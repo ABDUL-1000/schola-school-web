@@ -50,6 +50,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { z } from 'zod'
 import { cn } from '@/lib/utils'
 import { confirmDialog } from '@/components/ui/confirm-dialog'
+import { GuardianLinkCode } from '@/components/students/guardian-link-code'
 
 const tabsSchema = z.object({
   tab: z.enum(['bio-data', 'guardians', 'health', 'documents', 'payments']).catch('bio-data')
@@ -433,6 +434,7 @@ function StudentDetailsPage() {
 
           {tab === 'guardians' && (
             <div className="space-y-6">
+              <GuardianLinkCode studentId={studentId} code={student.guardianLinkCode} />
               {student.guardians?.map((g: any, i: number) => (
                 <div key={i} className="divide-border grid grid-cols-1 divide-y md:grid-cols-2 md:divide-y-0 pb-6 mb-6 border-b last:border-0">
                   <div className="divide-border divide-y">

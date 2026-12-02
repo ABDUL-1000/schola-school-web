@@ -1,6 +1,6 @@
 import { Outlet, createFileRoute, redirect } from '@tanstack/react-router'
 import { useEffect, useRef } from 'react'
-import { useAuthStore } from '@/api'
+import { useAuthStore, useSessionWatch, isSigningOut } from '@/api'
 import { getLoginUrl, isLocalDev } from '@/lib/subdomain'
 import { toast } from '@/lib/toast'
 
@@ -34,7 +34,7 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
     if (!isAuthenticated && !hasRedirected.current) {
       hasRedirected.current = true
 
-      toast.warning('Session expired', {
+      if (!isSigningOut()) toast.warning('Session expired', {
         description: 'You have been logged out. Redirecting to login...',
       })
 
@@ -57,6 +57,8 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
 }
 
 function RouteComponent() {
+  // Signs out an idle user when their session ends.
+  useSessionWatch()
   return (
     <AuthGuard>
       <Outlet />

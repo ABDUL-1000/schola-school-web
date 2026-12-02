@@ -8,6 +8,7 @@ import { AcademicCalendarCard } from '@/components/academic/academic-calendar-ca
 import { BranchManager } from '@/components/branches/branch-manager'
 import { ComingSoon } from '@/components/coming-soon'
 import { AiTutorTab } from '@/components/settings/ai-tutor-tab'
+import { BillingTab } from '@/components/settings/billing-tab'
 
 // Define the valid tabs we support
 const tabsSchema = z.object({
@@ -98,9 +99,10 @@ function SettingsPage() {
         {tab === 'academic' && <AcademicCalendarCard />}
         {tab === 'ai-tutor' && <AiTutorTab />}
         {tab === 'security' && <SecurityTab />}
+        {tab === 'billing' && <BillingTab />}
 
         {/* Placeholders for future tabs */}
-        {['billing', 'privacy', 'capabilities'].includes(tab) && (
+        {['privacy', 'capabilities'].includes(tab) && (
           <ComingSoon
             title="Coming Soon"
             description={`The ${tab} settings are currently under development. Check back later.`}

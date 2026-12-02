@@ -200,6 +200,10 @@ const data = {
           url: '/dashboard/finance/balances',
         },
         {
+          title: 'Reminders to Parents',
+          url: '/dashboard/reminders',
+        },
+        {
           title: 'Operational Expenses',
           url: '/dashboard/finance/expenses',
         },

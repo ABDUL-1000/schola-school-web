@@ -239,8 +239,8 @@ function TermBill({ plan, naira }: { plan: SchoolPlan; naira: (n: number) => str
           </div>
         </div>
         <p className="max-w-sm rounded-md bg-muted/60 px-3 py-2 text-xs text-muted-foreground">
-          Payment is by bank transfer for now. Contact the Schola team and we will send you the account details, then switch your
-          school to Standard as soon as payment is confirmed.
+          Pay online with Paystack in Settings → Billing; your plan switches to Standard as soon as the payment is confirmed. You can also pay by bank
+          transfer: contact the Schola team for the account details.
         </p>
       </CardContent>
     </Card>

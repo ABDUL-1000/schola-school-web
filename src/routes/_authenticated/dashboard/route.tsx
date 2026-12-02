@@ -1,4 +1,5 @@
 import { Navigate, Outlet, createFileRoute } from '@tanstack/react-router'
+import { NotificationBell } from '@/components/notifications/notification-bell'
 import { Loader2 } from 'lucide-react'
 import { AppSidebar } from '@/components/app-sidebar'
 import { UserNav } from '@/components/user-nav'
@@ -41,6 +42,7 @@ function RouteComponent() {
             <Separator orientation="vertical" className="mr-2 h-4" />
           </div>
           <div className="flex items-center gap-4">
+            <NotificationBell base="/school" />
             <UserNav />
           </div>
         </header>
