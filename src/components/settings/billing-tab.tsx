@@ -1,0 +1,549 @@
+import { useEffect, useRef, useState } from 'react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { AlertTriangle, BadgeCheck, Banknote, CheckCircle2, CreditCard, KeyRound, Landmark, Loader2, Lock, Mail, ShieldCheck } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { CustomSelect } from '@/components/ui/custom-select'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { alertDialog } from '@/components/ui/confirm-dialog'
+import { api } from '@/lib/api'
+import { toast } from '@/lib/toast'
+import { cn } from '@/lib/utils'
+
+/**
+ * Settings → Billing: the school's Schola subscription, and the bank account its
+ * online fee payments settle into (Paystack pays the school directly).
+ */
+
+type Bearer = 'PARENT' | 'SCHOOL'
+interface Payouts {
+  account: { bankName: string; bankCode: string; accountNumber: string; accountName: string; chargeBearer: Bearer; active: boolean; verifiedAt: string | null; locked: boolean } | null
+  hasPin: boolean
+  platformFee: { flat: number; percent: number }
+  examples: Record<Bearer, { fee: number; parentPays: number; schoolReceives: number }>
+  onlineReceived: { amount: number; payments: number }
+  events: Array<{ action: string; detail: string | null; at: string }>
+}
+interface Subscription {
+  plan: { state: 'TRIAL' | 'PAID' | 'FREE' | string; label: string; endsAt: string | null }
+  status: string
+  expiresAt: string | null
+  bill: { activeStudents: number; billedStudents: number; rate: number; total: number; capped: boolean; cap: number; floorApplied: boolean; flatFee: boolean } | null
+  history: Array<{ id: string; reference: string; amount: number; term: string; session: string | null; method: string; status: string; date: string }>
+}
+
+const naira = (n: number) => `₦${n.toLocaleString('en-NG', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })}`
+const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '')
+const errorText = (e: unknown, fallback: string) => {
+  const err = e as { response?: { data?: { message?: string } }; message?: string } | null
+  return err?.response?.data?.message || err?.message || fallback
+}
+const get = async <T,>(url: string) => (await api.get(url)).data.data as T
+const B = '/school/billing'
+
+export function BillingTab() {
+  const qc = useQueryClient()
+  const checked = useRef(false)
+  // Back from Paystack: confirm the subscription payment.
+  useEffect(() => {
+    if (checked.current) return
+    checked.current = true
+    const ref = new URLSearchParams(window.location.search).get('reference')
+    if (!ref?.startsWith('SUB-')) return
+    api
+      .get(`${B}/subscription/verify/${encodeURIComponent(ref)}`)
+      .then((r) => {
+        const d = r.data.data as { status: string; message: string }
+        if (d.status === 'SUCCESSFUL') toast.success(d.message)
+        else toast.error(d.message)
+      })
+      .catch((e) => toast.error(errorText(e, 'Could not confirm the payment')))
+      .finally(() => {
+        void qc.invalidateQueries({ queryKey: ['billing'] })
+        window.history.replaceState(null, '', `${window.location.pathname}?tab=billing`)
+      })
+  }, [qc])
+
+  return (
+    <div className="space-y-6">
+      <SubscriptionCard />
+      <PayoutsCard />
+    </div>
+  )
+}
+
+function Section({ icon: Icon, title, hint, children, aside }: { icon: typeof Landmark; title: string; hint?: string; children: React.ReactNode; aside?: React.ReactNode }) {
+  return (
+    <section className="rounded-2xl border bg-card">
+      <div className="flex flex-wrap items-start gap-3 border-b p-5">
+        <div className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+          <Icon className="size-4" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <h2 className="text-lg font-semibold">{title}</h2>
+          {hint && <p className="text-sm text-muted-foreground">{hint}</p>}
+        </div>
+        {aside}
+      </div>
+      <div className="p-5">{children}</div>
+    </section>
+  )
+}
+
+// ---------- Subscription ----------
+
+function SubscriptionCard() {
+  const { data, isLoading } = useQuery({ queryKey: ['billing', 'subscription'], queryFn: () => get<Subscription>(`${B}/subscription`) })
+  const pay = useMutation({
+    mutationFn: async () => (await api.post(`${B}/subscription/pay`, { callbackUrl: `${window.location.origin}/dashboard/settings?tab=billing` })).data.data as { authorizationUrl: string },
+    onSuccess: (r) => {
+      window.location.href = r.authorizationUrl
+    },
+    onError: (e) => toast.error(errorText(e, 'Could not start the payment')),
+  })
+  if (isLoading || !data) return <Loading />
+  const active = data.status === 'ACTIVE' && data.expiresAt && new Date(data.expiresAt) > new Date()
+  return (
+    <Section
+      icon={CreditCard}
+      title="Schola subscription"
+      hint="Your plan for each term, paid to Schola."
+      aside={
+        <span className={cn('rounded-full px-2.5 py-1 text-xs font-semibold', active ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-amber-500/15 text-amber-700 dark:text-amber-300')}>
+          {data.plan.label}
+          {data.expiresAt && active ? ` · until ${day(data.expiresAt)}` : ''}
+        </span>
+      }
+    >
+      {data.bill ? (
+        <div className="flex flex-wrap items-center gap-4 rounded-xl bg-muted/40 p-4">
+          <div className="min-w-0 flex-1">
+            <div className="text-sm text-muted-foreground">This term</div>
+            <div className="text-3xl font-bold">{naira(data.bill.total)}</div>
+            <div className="text-xs text-muted-foreground">
+              {data.bill.flatFee
+                ? 'Agreed flat fee for the term'
+                : `${data.bill.billedStudents} students × ${naira(data.bill.rate)}${data.bill.floorApplied ? ' (minimum students applies)' : ''}${data.bill.capped ? ` (you pay for ${data.bill.cap} at most)` : ''}`}
+            </div>
+          </div>
+          <Button className="gap-1.5" disabled={pay.isPending} onClick={() => pay.mutate()}>
+            {pay.isPending ? <Loader2 className="size-4 animate-spin" /> : <CreditCard className="size-4" />} Pay {naira(data.bill.total)} with Paystack
+          </Button>
+        </div>
+      ) : (
+        <p className="text-sm text-muted-foreground">There’s nothing to pay right now.</p>
+      )}
+      {active && <p className="mt-2 text-xs text-muted-foreground">Paying now adds another term after {day(data.expiresAt)}.</p>}
+      {data.history.length > 0 && (
+        <div className="mt-5 overflow-x-auto">
+          <table className="w-full min-w-[520px] text-sm">
+            <thead className="text-left text-xs text-muted-foreground">
+              <tr>
+                <th className="pb-2 font-medium">Date</th>
+                <th className="pb-2 font-medium">Term</th>
+                <th className="pb-2 font-medium">Amount</th>
+                <th className="pb-2 font-medium">Method</th>
+                <th className="pb-2 font-medium">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.history.map((h) => (
+                <tr key={h.id} className="border-t">
+                  <td className="py-2">{day(h.date)}</td>
+                  <td className="py-2">{[h.session, h.term].filter(Boolean).join(' ')}</td>
+                  <td className="py-2 font-medium">{naira(h.amount)}</td>
+                  <td className="py-2 text-xs">{h.method === 'PAYSTACK' ? 'Paystack' : h.method.replace(/_/g, ' ').toLowerCase()}</td>
+                  <td className="py-2">
+                    <span className={cn('rounded-full px-2 py-0.5 text-[11px] font-semibold', h.status === 'SUCCESSFUL' ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : h.status === 'PENDING' ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300' : 'bg-muted text-muted-foreground')}>
+                      {h.status === 'SUCCESSFUL' ? 'Paid' : h.status === 'PENDING' ? 'Pending' : 'Not paid'}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </Section>
+  )
+}
+
+// ---------- Online fee payments ----------
+
+function PayoutsCard() {
+  const { data, isLoading } = useQuery({ queryKey: ['billing', 'payouts'], queryFn: () => get<Payouts>(`${B}/payouts`) })
+  const [dialog, setDialog] = useState<'account' | 'pin' | 'reset' | 'bearer' | null>(null)
+  if (isLoading || !data) return <Loading />
+  const a = data.account
+  const fee = data.platformFee.flat || data.platformFee.percent ? `Schola’s fee is ${[data.platformFee.flat ? naira(data.platformFee.flat) : '', data.platformFee.percent ? `${data.platformFee.percent}%` : ''].filter(Boolean).join(' + ')} per payment. ` : ''
+
+  return (
+    <Section
+      icon={Landmark}
+      title="Online fee payments"
+      hint="Parents and students pay school fees online; Paystack pays the money straight into your bank account, usually the next working day. Schola never holds your money."
+      aside={a?.active ? <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300"><BadgeCheck className="size-3.5" /> Receiving payments</span> : null}
+    >
+      {!a ? (
+        <div className="space-y-4">
+          <ul className="space-y-2 text-sm">
+            {[
+              'Add the bank account fees should go into. We check the account name with your bank.',
+              'Confirm with a code sent to your school email, and create a 6-digit payout PIN.',
+              'Every online payment then settles straight into that account. Only your students’ payments can ever reach it.',
+            ].map((t) => (
+              <li key={t} className="flex gap-2">
+                <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-primary" /> {t}
+              </li>
+            ))}
+          </ul>
+          <Button className="gap-1.5" onClick={() => setDialog('account')}>
+            <Banknote className="size-4" /> Set up online payments
+          </Button>
+        </div>
+      ) : (
+        <div className="space-y-5">
+          {!a.active && (
+            <p className="flex items-center gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-800 dark:text-amber-200">
+              <AlertTriangle className="size-4 shrink-0" /> Online payments are switched off for your school. Contact Schola support.
+            </p>
+          )}
+          <div className="flex flex-wrap items-center gap-4 rounded-xl bg-muted/40 p-4">
+            <div className="min-w-0 flex-1">
+              <div className="text-xs text-muted-foreground">Payments settle into</div>
+              <div className="font-semibold">{a.accountName}</div>
+              <div className="text-sm text-muted-foreground">
+                {a.bankName} · {a.accountNumber}
+              </div>
+            </div>
+            <div className="text-right">
+              <div className="text-xs text-muted-foreground">Received online</div>
+              <div className="text-xl font-bold">{naira(data.onlineReceived.amount)}</div>
+              <div className="text-xs text-muted-foreground">{data.onlineReceived.payments} payments</div>
+            </div>
+          </div>
+
+          <div>
+            <h3 className="text-sm font-semibold">Who pays the payment charge?</h3>
+            <p className="text-xs text-muted-foreground">
+              Paystack charges about 1.5% + ₦100 per payment (at most ₦2,000). {fee}Example on a {naira(data.examples.PARENT.fee)} fee:
+            </p>
+            <div className="mt-2 grid gap-2 sm:grid-cols-2">
+              {(['PARENT', 'SCHOOL'] as const).map((b) => (
+                <div key={b} className={cn('rounded-xl border p-3 text-sm', a.chargeBearer === b && 'border-primary bg-primary/5')}>
+                  <div className="font-medium">{b === 'PARENT' ? 'Parents pay it' : 'The school pays it'}</div>
+                  <div className="text-xs text-muted-foreground">
+                    Parent pays {naira(data.examples[b].parentPays)}, you receive {naira(data.examples[b].schoolReceives)}
+                  </div>
+                  {a.chargeBearer === b && <div className="mt-1 text-[11px] font-semibold text-primary">Current setting</div>}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" size="sm" className="gap-1.5" onClick={() => setDialog('bearer')}>
+              Change who pays the charge
+            </Button>
+            <Button variant="outline" size="sm" className="gap-1.5" onClick={() => setDialog('account')}>
+              <Landmark className="size-4" /> Change bank account
+            </Button>
+            <Button variant="outline" size="sm" className="gap-1.5" onClick={() => setDialog('pin')}>
+              <KeyRound className="size-4" /> Change PIN
+            </Button>
+            <Button variant="ghost" size="sm" onClick={() => setDialog('reset')}>
+              Forgot PIN?
+            </Button>
+          </div>
+          {a.locked && (
+            <p className="flex items-center gap-2 text-sm text-destructive">
+              <Lock className="size-4" /> Too many wrong PINs; payout changes are locked for a while.
+            </p>
+          )}
+          <Settlements />
+          {data.events.length > 0 && (
+            <details className="text-sm">
+              <summary className="cursor-pointer text-muted-foreground">Recent activity</summary>
+              <ul className="mt-2 space-y-1 text-xs">
+                {data.events.map((e, i) => (
+                  <li key={i} className="flex gap-2">
+                    <span className="w-28 shrink-0 text-muted-foreground">{day(e.at)}</span>
+                    <span>
+                      {EVENT[e.action] ?? e.action}
+                      {e.detail ? `: ${e.detail}` : ''}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+        </div>
+      )}
+      {dialog === 'account' && <AccountDialog first={!data.hasPin} onClose={() => setDialog(null)} />}
+      {dialog === 'pin' && <PinDialog onClose={() => setDialog(null)} />}
+      {dialog === 'reset' && <ResetPinDialog onClose={() => setDialog(null)} />}
+      {dialog === 'bearer' && a && <BearerDialog current={a.chargeBearer} onClose={() => setDialog(null)} />}
+    </Section>
+  )
+}
+
+const EVENT: Record<string, string> = {
+  ACCOUNT_SET: 'Payout account set up',
+  ACCOUNT_CHANGED: 'Bank account changed',
+  BEARER_CHANGED: 'Payment charge setting changed',
+  PIN_CHANGED: 'PIN changed',
+  PIN_RESET: 'PIN reset',
+  PIN_WRONG: 'Wrong PIN entered',
+  PIN_LOCKED: 'Locked after wrong PINs',
+  CODE_SENT: 'Email code sent',
+  ENABLED_BY_SCHOLA: 'Switched on by Schola',
+  DISABLED_BY_SCHOLA: 'Switched off by Schola',
+}
+
+function Settlements() {
+  const { data } = useQuery({ queryKey: ['billing', 'settlements'], queryFn: () => get<{ settlements: Array<{ id: number; status: string; amount: number; date: string }>; error?: string }>(`${B}/payouts/settlements`) })
+  if (!data) return null
+  return (
+    <div>
+      <h3 className="text-sm font-semibold">Paid into your bank</h3>
+      {data.error ? (
+        <p className="text-xs text-muted-foreground">{data.error}</p>
+      ) : !data.settlements.length ? (
+        <p className="text-xs text-muted-foreground">No payouts yet. They appear here after your first online payments.</p>
+      ) : (
+        <ul className="mt-2 divide-y rounded-xl border text-sm">
+          {data.settlements.map((s) => (
+            <li key={s.id} className="flex items-center justify-between px-3 py-2">
+              <span>{day(s.date)}</span>
+              <span className="font-medium">{naira(s.amount)}</span>
+              <span className="text-xs capitalize text-muted-foreground">{s.status}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
+function Loading() {
+  return (
+    <div className="flex justify-center rounded-2xl border bg-card p-10">
+      <Loader2 className="size-6 animate-spin text-primary" />
+    </div>
+  )
+}
+
+// ---------- Dialogs ----------
+
+function PinInput({ label, value, onChange, autoFocus }: { label: string; value: string; onChange: (v: string) => void; autoFocus?: boolean }) {
+  return (
+    <div className="space-y-1.5">
+      <Label>{label}</Label>
+      <Input type="password" inputMode="numeric" autoComplete="off" maxLength={6} value={value} onChange={(e) => onChange(e.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="••••••" className="font-mono tracking-[0.4em]" autoFocus={autoFocus} />
+    </div>
+  )
+}
+
+function EmailCode({ purpose, value, onChange }: { purpose: 'PAYOUT_SETUP' | 'PAYOUT_CHANGE' | 'PIN_RESET'; value: string; onChange: (v: string) => void }) {
+  const [sent, setSent] = useState<string | null>(null)
+  const send = useMutation({
+    mutationFn: async () => (await api.post(`${B}/payouts/code`, { purpose })).data.data as { sentTo: string },
+    onSuccess: (r) => setSent(r.sentTo),
+    onError: (e) => toast.error(errorText(e, 'Could not send the code')),
+  })
+  return (
+    <div className="space-y-1.5">
+      <Label>Code from your school email</Label>
+      <div className="flex gap-2">
+        <Input inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={value} onChange={(e) => onChange(e.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="6-digit code" className="font-mono tracking-widest" />
+        <Button type="button" variant="outline" className="shrink-0 gap-1.5" disabled={send.isPending} onClick={() => send.mutate()}>
+          {send.isPending ? <Loader2 className="size-4 animate-spin" /> : <Mail className="size-4" />} {sent ? 'Resend' : 'Send code'}
+        </Button>
+      </div>
+      {sent && <p className="text-xs text-muted-foreground">Sent to {sent}. It expires in 10 minutes.</p>}
+    </div>
+  )
+}
+
+function useSave<T>(path: string, method: 'put' | 'post', onDone: () => void, success: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (body: T) => (method === 'put' ? await api.put(`${B}${path}`, body) : await api.post(`${B}${path}`, body)).data.data,
+    onSuccess: () => {
+      toast.success(success)
+      void qc.invalidateQueries({ queryKey: ['billing'] })
+      onDone()
+    },
+    onError: (e) => toast.error(errorText(e, 'Could not save')),
+  })
+}
+
+function AccountDialog({ first, onClose }: { first: boolean; onClose: () => void }) {
+  const { data: banks } = useQuery({ queryKey: ['billing', 'banks'], queryFn: () => get<{ banks: Array<{ name: string; code: string }> }>(`${B}/payouts/banks`), staleTime: 60 * 60 * 1000 })
+  const [bankCode, setBankCode] = useState('')
+  const [accountNumber, setAccountNumber] = useState('')
+  const [resolved, setResolved] = useState<{ accountName: string } | null>(null)
+  const [resolveError, setResolveError] = useState('')
+  const [code, setCode] = useState('')
+  const [pin, setPin] = useState('')
+  const [pin2, setPin2] = useState('')
+  const save = useSave<object>('/payouts', 'put', onClose, first ? 'Online payments are set up' : 'Bank account changed')
+
+  // Look up the account name as soon as the number is complete.
+  useEffect(() => {
+    setResolved(null)
+    setResolveError('')
+    if (!bankCode || accountNumber.length !== 10) return
+    let live = true
+    api
+      .post(`${B}/payouts/resolve`, { bankCode, accountNumber })
+      .then((r) => live && setResolved(r.data.data as { accountName: string }))
+      .catch((e) => live && setResolveError(errorText(e, 'Could not find this account')))
+    return () => {
+      live = false
+    }
+  }, [bankCode, accountNumber])
+
+  const ready = !!resolved && code.length === 6 && pin.length === 6 && (!first || pin === pin2)
+  return (
+    <Dialog open onOpenChange={(o) => !o && !save.isPending && onClose()}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>{first ? 'Set up online payments' : 'Change bank account'}</DialogTitle>
+          <DialogDescription>Fees paid online will settle into this account. The account name comes from your bank.</DialogDescription>
+        </DialogHeader>
+        <div className="space-y-4">
+          <CustomSelect label="Bank" value={bankCode} onValueChange={setBankCode} placeholder={banks ? 'Choose the bank' : 'Loading banks…'} items={(banks?.banks ?? []).map((b) => ({ label: b.name, value: b.code }))} />
+          <div className="space-y-1.5">
+            <Label>Account number</Label>
+            <Input inputMode="numeric" maxLength={10} value={accountNumber} onChange={(e) => setAccountNumber(e.target.value.replace(/\D/g, '').slice(0, 10))} placeholder="10 digits" className="font-mono" />
+            {resolved && (
+              <p className="flex items-center gap-1.5 text-sm font-medium text-emerald-700 dark:text-emerald-300">
+                <CheckCircle2 className="size-4" /> {resolved.accountName}
+              </p>
+            )}
+            {resolveError && <p className="text-sm text-destructive">{resolveError}</p>}
+            {bankCode && accountNumber.length === 10 && !resolved && !resolveError && <p className="text-xs text-muted-foreground">Checking with the bank…</p>}
+          </div>
+          <EmailCode purpose={first ? 'PAYOUT_SETUP' : 'PAYOUT_CHANGE'} value={code} onChange={setCode} />
+          {first ? (
+            <div className="grid grid-cols-2 gap-3">
+              <PinInput label="New payout PIN" value={pin} onChange={setPin} />
+              <PinInput label="Repeat PIN" value={pin2} onChange={setPin2} />
+            </div>
+          ) : (
+            <PinInput label="Payout PIN" value={pin} onChange={setPin} />
+          )}
+          {first && pin2.length === 6 && pin !== pin2 && <p className="text-sm text-destructive">The PINs don’t match.</p>}
+          <p className="flex gap-1.5 text-xs text-muted-foreground">
+            <ShieldCheck className="size-3.5 shrink-0" /> The PIN is needed to change this account later. Keep it private; Schola will never ask for it.
+          </p>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose} disabled={save.isPending}>
+            Cancel
+          </Button>
+          <Button disabled={!ready || save.isPending} onClick={() => save.mutate(first ? { bankCode, accountNumber, code, newPin: pin } : { bankCode, accountNumber, code, pin })} className="gap-1.5">
+            {save.isPending && <Loader2 className="size-4 animate-spin" />} {first ? 'Set up' : 'Change account'}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+function BearerDialog({ current, onClose }: { current: Bearer; onClose: () => void }) {
+  const [bearer, setBearer] = useState<Bearer>(current === 'PARENT' ? 'SCHOOL' : 'PARENT')
+  const [pin, setPin] = useState('')
+  const save = useSave<object>('/payouts/bearer', 'put', onClose, 'Saved')
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="sm:max-w-sm">
+        <DialogHeader>
+          <DialogTitle>Who pays the payment charge?</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-3">
+          {(['PARENT', 'SCHOOL'] as const).map((b) => (
+            <label key={b} className={cn('flex cursor-pointer items-center gap-2 rounded-xl border p-3 text-sm', bearer === b && 'border-primary bg-primary/5')}>
+              <input type="radio" className="accent-primary" checked={bearer === b} onChange={() => setBearer(b)} />
+              {b === 'PARENT' ? 'Parents pay it (added at checkout)' : 'The school pays it (taken from the fee)'}
+            </label>
+          ))}
+          <PinInput label="Payout PIN" value={pin} onChange={setPin} autoFocus />
+        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button disabled={pin.length !== 6 || save.isPending} onClick={() => save.mutate({ chargeBearer: bearer, pin })}>
+            Save
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+function PinDialog({ onClose }: { onClose: () => void }) {
+  const [pin, setPin] = useState('')
+  const [next, setNext] = useState('')
+  const [next2, setNext2] = useState('')
+  const save = useSave<object>('/payouts/pin', 'put', onClose, 'PIN changed')
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="sm:max-w-sm">
+        <DialogHeader>
+          <DialogTitle>Change payout PIN</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-3">
+          <PinInput label="Current PIN" value={pin} onChange={setPin} autoFocus />
+          <PinInput label="New PIN" value={next} onChange={setNext} />
+          <PinInput label="Repeat new PIN" value={next2} onChange={setNext2} />
+          {next2.length === 6 && next !== next2 && <p className="text-sm text-destructive">The PINs don’t match.</p>}
+        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button disabled={pin.length !== 6 || next.length !== 6 || next !== next2 || save.isPending} onClick={() => save.mutate({ pin, newPin: next })}>
+            Change PIN
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+function ResetPinDialog({ onClose }: { onClose: () => void }) {
+  const [code, setCode] = useState('')
+  const [next, setNext] = useState('')
+  const [next2, setNext2] = useState('')
+  const save = useSave<object>('/payouts/pin/reset', 'post', () => {
+    onClose()
+    void alertDialog({ title: 'PIN reset', description: 'Your new payout PIN is ready to use.' })
+  }, 'PIN reset')
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="sm:max-w-sm">
+        <DialogHeader>
+          <DialogTitle>Reset payout PIN</DialogTitle>
+          <DialogDescription>We’ll send a code to your school email.</DialogDescription>
+        </DialogHeader>
+        <div className="space-y-3">
+          <EmailCode purpose="PIN_RESET" value={code} onChange={setCode} />
+          <PinInput label="New PIN" value={next} onChange={setNext} />
+          <PinInput label="Repeat new PIN" value={next2} onChange={setNext2} />
+        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button disabled={code.length !== 6 || next.length !== 6 || next !== next2 || save.isPending} onClick={() => save.mutate({ code, newPin: next })}>
+            Reset PIN
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}

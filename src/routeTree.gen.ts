@@ -39,6 +39,7 @@ import { Route as AuthenticatedDashboardIdCardsRouteImport } from './routes/_aut
 import { Route as AuthenticatedDashboardLettersRouteImport } from './routes/_authenticated/dashboard/letters'
 import { Route as AuthenticatedDashboardPlanRouteImport } from './routes/_authenticated/dashboard/plan'
 import { Route as AuthenticatedDashboardPromotionRouteImport } from './routes/_authenticated/dashboard/promotion'
+import { Route as AuthenticatedDashboardRemindersRouteImport } from './routes/_authenticated/dashboard/reminders'
 import { Route as AuthenticatedDashboardReportsRouteImport } from './routes/_authenticated/dashboard/reports'
 import { Route as AuthenticatedDashboardResultsRouteImport } from './routes/_authenticated/dashboard/results'
 import { Route as AuthenticatedDashboardSessionsRouteImport } from './routes/_authenticated/dashboard/sessions'
@@ -246,6 +247,12 @@ const AuthenticatedDashboardPromotionRoute =
   AuthenticatedDashboardPromotionRouteImport.update({
     id: '/promotion',
     path: '/promotion',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
+const AuthenticatedDashboardRemindersRoute =
+  AuthenticatedDashboardRemindersRouteImport.update({
+    id: '/reminders',
+    path: '/reminders',
     getParentRoute: () => AuthenticatedDashboardRouteRoute,
   } as any)
 const AuthenticatedDashboardReportsRoute =
@@ -547,6 +554,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/letters': typeof AuthenticatedDashboardLettersRoute
   '/dashboard/plan': typeof AuthenticatedDashboardPlanRoute
   '/dashboard/promotion': typeof AuthenticatedDashboardPromotionRoute
+  '/dashboard/reminders': typeof AuthenticatedDashboardRemindersRoute
   '/dashboard/reports': typeof AuthenticatedDashboardReportsRoute
   '/dashboard/results': typeof AuthenticatedDashboardResultsRoute
   '/dashboard/sessions': typeof AuthenticatedDashboardSessionsRoute
@@ -621,6 +629,7 @@ export interface FileRoutesByTo {
   '/dashboard/letters': typeof AuthenticatedDashboardLettersRoute
   '/dashboard/plan': typeof AuthenticatedDashboardPlanRoute
   '/dashboard/promotion': typeof AuthenticatedDashboardPromotionRoute
+  '/dashboard/reminders': typeof AuthenticatedDashboardRemindersRoute
   '/dashboard/reports': typeof AuthenticatedDashboardReportsRoute
   '/dashboard/results': typeof AuthenticatedDashboardResultsRoute
   '/dashboard/sessions': typeof AuthenticatedDashboardSessionsRoute
@@ -699,6 +708,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/letters': typeof AuthenticatedDashboardLettersRoute
   '/_authenticated/dashboard/plan': typeof AuthenticatedDashboardPlanRoute
   '/_authenticated/dashboard/promotion': typeof AuthenticatedDashboardPromotionRoute
+  '/_authenticated/dashboard/reminders': typeof AuthenticatedDashboardRemindersRoute
   '/_authenticated/dashboard/reports': typeof AuthenticatedDashboardReportsRoute
   '/_authenticated/dashboard/results': typeof AuthenticatedDashboardResultsRoute
   '/_authenticated/dashboard/sessions': typeof AuthenticatedDashboardSessionsRoute
@@ -776,6 +786,7 @@ export interface FileRouteTypes {
     | '/dashboard/letters'
     | '/dashboard/plan'
     | '/dashboard/promotion'
+    | '/dashboard/reminders'
     | '/dashboard/reports'
     | '/dashboard/results'
     | '/dashboard/sessions'
@@ -850,6 +861,7 @@ export interface FileRouteTypes {
     | '/dashboard/letters'
     | '/dashboard/plan'
     | '/dashboard/promotion'
+    | '/dashboard/reminders'
     | '/dashboard/reports'
     | '/dashboard/results'
     | '/dashboard/sessions'
@@ -927,6 +939,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/letters'
     | '/_authenticated/dashboard/plan'
     | '/_authenticated/dashboard/promotion'
+    | '/_authenticated/dashboard/reminders'
     | '/_authenticated/dashboard/reports'
     | '/_authenticated/dashboard/results'
     | '/_authenticated/dashboard/sessions'
@@ -1200,6 +1213,13 @@ declare module '@tanstack/react-router' {
       path: '/promotion'
       fullPath: '/dashboard/promotion'
       preLoaderRoute: typeof AuthenticatedDashboardPromotionRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
+    '/_authenticated/dashboard/reminders': {
+      id: '/_authenticated/dashboard/reminders'
+      path: '/reminders'
+      fullPath: '/dashboard/reminders'
+      preLoaderRoute: typeof AuthenticatedDashboardRemindersRouteImport
       parentRoute: typeof AuthenticatedDashboardRouteRoute
     }
     '/_authenticated/dashboard/reports': {
@@ -1566,6 +1586,7 @@ interface AuthenticatedDashboardRouteRouteChildren {
   AuthenticatedDashboardLettersRoute: typeof AuthenticatedDashboardLettersRoute
   AuthenticatedDashboardPlanRoute: typeof AuthenticatedDashboardPlanRoute
   AuthenticatedDashboardPromotionRoute: typeof AuthenticatedDashboardPromotionRoute
+  AuthenticatedDashboardRemindersRoute: typeof AuthenticatedDashboardRemindersRoute
   AuthenticatedDashboardReportsRoute: typeof AuthenticatedDashboardReportsRoute
   AuthenticatedDashboardResultsRoute: typeof AuthenticatedDashboardResultsRoute
   AuthenticatedDashboardSessionsRoute: typeof AuthenticatedDashboardSessionsRoute
@@ -1626,6 +1647,7 @@ const AuthenticatedDashboardRouteRouteChildren: AuthenticatedDashboardRouteRoute
     AuthenticatedDashboardLettersRoute: AuthenticatedDashboardLettersRoute,
     AuthenticatedDashboardPlanRoute: AuthenticatedDashboardPlanRoute,
     AuthenticatedDashboardPromotionRoute: AuthenticatedDashboardPromotionRoute,
+    AuthenticatedDashboardRemindersRoute: AuthenticatedDashboardRemindersRoute,
     AuthenticatedDashboardReportsRoute: AuthenticatedDashboardReportsRoute,
     AuthenticatedDashboardResultsRoute: AuthenticatedDashboardResultsRoute,
     AuthenticatedDashboardSessionsRoute: AuthenticatedDashboardSessionsRoute,
