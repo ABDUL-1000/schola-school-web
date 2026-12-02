@@ -112,7 +112,7 @@ export function DialogHost() {
             <div className="min-w-0 space-y-1.5">
               <AlertDialogTitle className="text-base leading-snug">{current.opts.title}</AlertDialogTitle>
               {current.opts.description ? (
-                <AlertDialogDescription className="text-sm">{current.opts.description}</AlertDialogDescription>
+                <AlertDialogDescription className="whitespace-pre-line text-sm">{current.opts.description}</AlertDialogDescription>
               ) : (
                 <AlertDialogDescription className="sr-only">{current.opts.title}</AlertDialogDescription>
               )}

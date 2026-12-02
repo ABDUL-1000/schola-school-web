@@ -16,6 +16,7 @@ export type OnboardingStatus = {
   subscriptionStatus: string | null
   subscriptionTier: string | null
   subscriptionExpiresAt: string | null
+  institutionType?: 'BASIC_SECONDARY' | 'UNIVERSITY' | 'POLYTECHNIC' | 'COLLEGE_OF_EDUCATION'
   steps: { profile: boolean; branches: boolean; academic: boolean }
   setupComplete: boolean
   nextStep: 'profile' | 'branch' | 'academic' | null

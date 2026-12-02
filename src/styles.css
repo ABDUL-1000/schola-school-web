@@ -6,7 +6,64 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* ── UI size ────────────────────────────────────────────────────────────────
+ * Change these to resize the whole portal.
+ *   --ui-scale  spacing, padding, boxes and icons (1 = browser default; 0.75 looks
+ *               like 75% browser zoom).
+ *   --font-*    text sizes, exact pixels:
+ *               title    text-lg / text-xl / text-2xl (page and card titles)
+ *               subtitle text-base
+ *               body     text-sm (most text)
+ *               small    text-xs (labels, hints, table details)
+ *               display  text-3xl and up (big numbers)
+ * Phones get their own (slightly larger) values below, so text stays readable and buttons tappable. */
+:root {
+  --ui-scale: 0.75;
+  --font-title: 14px;
+  --font-subtitle: 12px;
+  --font-body: 10px;
+  --font-small: 10px;
+  --font-display: 18px;
+}
+@media (max-width: 767px) {
+  :root {
+    /* Smaller than the browser default, but large enough to read and tap.
+       Text inputs stay 16px on phones so iPhones don't zoom in on them. */
+    --ui-scale: 0.875;
+    --font-title: 15px;
+    --font-subtitle: 13px;
+    --font-body: 12px;
+    --font-small: 11px;
+    --font-display: 20px;
+  }
+}
+html {
+  font-size: calc(16px * var(--ui-scale));
+}
+
 @theme inline {
+  /* Text sizes come from the UI size settings (see "UI size" below). */
+  --text-xs: var(--font-small);
+  --text-xs--line-height: 1.45;
+  --text-sm: var(--font-body);
+  --text-sm--line-height: 1.5;
+  --text-base: var(--font-subtitle);
+  --text-base--line-height: 1.5;
+  --text-lg: var(--font-title);
+  --text-lg--line-height: 1.4;
+  --text-xl: var(--font-title);
+  --text-xl--line-height: 1.4;
+  --text-2xl: var(--font-title);
+  --text-2xl--line-height: 1.35;
+  --text-3xl: var(--font-display);
+  --text-3xl--line-height: 1.25;
+  --text-4xl: var(--font-display);
+  --text-4xl--line-height: 1.2;
+  --text-5xl: var(--font-display);
+  --text-5xl--line-height: 1.15;
+  --text-6xl: var(--font-display);
+  --text-6xl--line-height: 1.1;
+  --color-app: var(--app-bg);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: "Poppins", sans-serif; /* Poppins, Space Grotesk */
@@ -57,6 +114,8 @@
 }
 
 :root {
+  /* App background behind the cards. Change this one value to restyle every page. */
+  --app-bg: #EBEBEB;
   --radius: 0.625rem;
   --background: oklch(1 0 0);
   --foreground: oklch(0.24 0 0);
@@ -102,6 +161,8 @@
 }
 
 .dark {
+  /* Dark mode keeps its dark background. */
+  --app-bg: oklch(0.145 0 0);
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.205 0 0);
@@ -146,7 +207,7 @@
 @layer base {
   body {
     font-family: "Poppins", sans-serif;
-    @apply bg-background text-foreground;
+    @apply bg-app text-foreground;
   }
   * {
     @apply border-border outline-ring/50;

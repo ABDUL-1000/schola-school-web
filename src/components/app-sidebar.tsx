@@ -13,6 +13,7 @@ import {
   Briefcase,
   Landmark,
   Crown,
+  School,
 } from 'lucide-react'
 
 import { NavMain } from '@/components/nav-main'
@@ -28,6 +29,7 @@ import {
   SidebarRail,
 } from '@/components/ui/sidebar'
 import { useProfileQuery } from '@/hooks/queries/profile.queries'
+import { useInstitution } from '@/components/tertiary/api'
 
 const data = {
   navMain: [
@@ -223,6 +225,17 @@ const data = {
   ],
 }
 
+const SECONDARY_ONLY = new Set([
+  '/dashboard/students',
+  '/dashboard/departments',
+  '/dashboard/promotion',
+  '/dashboard/classes',
+  '/dashboard/subjects',
+  '/dashboard/academics/assessments-config',
+  '/dashboard/results',
+  '/dashboard/academics/report-card-design',
+])
+
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const { data: profile, isLoading: isProfileLoading } = useProfileQuery()
 
@@ -236,7 +249,41 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
   // Every school has at least one branch (its main campus) that staff, classes and
   // students belong to, so Branches is shown to single-campus schools too.
-  const dynamicNavMain = data.navMain
+  // Universities, polytechnics and colleges of education also get their academic setup.
+  const { data: institution } = useInstitution()
+  const dynamicNavMain = institution?.tertiary
+    ? [
+        data.navMain[0],
+        {
+          title: 'Academic Setup',
+          url: '#',
+          icon: School,
+          items: [
+            { title: 'Faculties & Programmes', url: '/dashboard/tertiary?tab=structure' },
+            { title: 'Courses & Curriculum', url: '/dashboard/tertiary?tab=courses' },
+            { title: 'Semesters', url: '/dashboard/tertiary?tab=semesters' },
+            { title: 'Grading Rules', url: '/dashboard/tertiary?tab=rules' },
+          ],
+        },
+        {
+          title: 'Students & Results',
+          url: '#',
+          icon: GraduationCap,
+          items: [
+            { title: 'Students', url: '/dashboard/tertiary?tab=students' },
+            { title: 'Lecturers & Advisers', url: '/dashboard/tertiary?tab=staffing' },
+            { title: 'Course Registration', url: '/dashboard/tertiary?tab=registration' },
+            { title: 'Results', url: '/dashboard/tertiary?tab=results' },
+            { title: 'Graduation', url: '/dashboard/tertiary?tab=graduation' },
+          ],
+        },
+        // Class-based pages don't apply to a tertiary institution.
+        ...data.navMain
+          .slice(1)
+          .map((g) => ({ ...g, items: g.items?.filter((i) => !SECONDARY_ONLY.has(i.url)) }))
+          .filter((g) => !g.items || g.items.length > 0),
+      ]
+    : data.navMain
 
   return (
     <Sidebar collapsible="icon" variant="sidebar" {...props}>

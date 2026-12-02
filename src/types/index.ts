@@ -57,6 +57,7 @@ export interface School extends BaseUser {
   schoolType: SchoolType | null;
   schoolCategory?: Array<("NURSERY" | "PRIMARY" | "SECONDARY" | "COMBINED")> | null;
   curriculumType?: "NIGERIAN" | "BRITISH" | "AMERICAN" | "MIXED" | null;
+  institutionType?: "BASIC_SECONDARY" | "UNIVERSITY" | "POLYTECHNIC" | "COLLEGE_OF_EDUCATION";
   address: string | null;
   logo: string | null;
   country: string | null;

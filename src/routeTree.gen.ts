@@ -45,6 +45,7 @@ import { Route as AuthenticatedDashboardSessionsRouteImport } from './routes/_au
 import { Route as AuthenticatedDashboardSettingsRouteImport } from './routes/_authenticated/dashboard/settings'
 import { Route as AuthenticatedDashboardStaffQueueRouteImport } from './routes/_authenticated/dashboard/staff-queue'
 import { Route as AuthenticatedDashboardSubjectsRouteImport } from './routes/_authenticated/dashboard/subjects'
+import { Route as AuthenticatedDashboardTertiaryRouteImport } from './routes/_authenticated/dashboard/tertiary'
 import { Route as AuthenticatedDashboardTimetableRouteImport } from './routes/_authenticated/dashboard/timetable'
 import { Route as AuthenticatedOnboardingAcademicRouteImport } from './routes/_authenticated/onboarding/academic'
 import { Route as AuthenticatedOnboardingBranchRouteImport } from './routes/_authenticated/onboarding/branch'
@@ -281,6 +282,12 @@ const AuthenticatedDashboardSubjectsRoute =
   AuthenticatedDashboardSubjectsRouteImport.update({
     id: '/subjects',
     path: '/subjects',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
+const AuthenticatedDashboardTertiaryRoute =
+  AuthenticatedDashboardTertiaryRouteImport.update({
+    id: '/tertiary',
+    path: '/tertiary',
     getParentRoute: () => AuthenticatedDashboardRouteRoute,
   } as any)
 const AuthenticatedDashboardTimetableRoute =
@@ -546,6 +553,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
   '/dashboard/staff-queue': typeof AuthenticatedDashboardStaffQueueRoute
   '/dashboard/subjects': typeof AuthenticatedDashboardSubjectsRoute
+  '/dashboard/tertiary': typeof AuthenticatedDashboardTertiaryRoute
   '/dashboard/timetable': typeof AuthenticatedDashboardTimetableRoute
   '/onboarding/academic': typeof AuthenticatedOnboardingAcademicRoute
   '/onboarding/branch': typeof AuthenticatedOnboardingBranchRoute
@@ -619,6 +627,7 @@ export interface FileRoutesByTo {
   '/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
   '/dashboard/staff-queue': typeof AuthenticatedDashboardStaffQueueRoute
   '/dashboard/subjects': typeof AuthenticatedDashboardSubjectsRoute
+  '/dashboard/tertiary': typeof AuthenticatedDashboardTertiaryRoute
   '/dashboard/timetable': typeof AuthenticatedDashboardTimetableRoute
   '/onboarding/academic': typeof AuthenticatedOnboardingAcademicRoute
   '/onboarding/branch': typeof AuthenticatedOnboardingBranchRoute
@@ -696,6 +705,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
   '/_authenticated/dashboard/staff-queue': typeof AuthenticatedDashboardStaffQueueRoute
   '/_authenticated/dashboard/subjects': typeof AuthenticatedDashboardSubjectsRoute
+  '/_authenticated/dashboard/tertiary': typeof AuthenticatedDashboardTertiaryRoute
   '/_authenticated/dashboard/timetable': typeof AuthenticatedDashboardTimetableRoute
   '/_authenticated/onboarding/academic': typeof AuthenticatedOnboardingAcademicRoute
   '/_authenticated/onboarding/branch': typeof AuthenticatedOnboardingBranchRoute
@@ -772,6 +782,7 @@ export interface FileRouteTypes {
     | '/dashboard/settings'
     | '/dashboard/staff-queue'
     | '/dashboard/subjects'
+    | '/dashboard/tertiary'
     | '/dashboard/timetable'
     | '/onboarding/academic'
     | '/onboarding/branch'
@@ -845,6 +856,7 @@ export interface FileRouteTypes {
     | '/dashboard/settings'
     | '/dashboard/staff-queue'
     | '/dashboard/subjects'
+    | '/dashboard/tertiary'
     | '/dashboard/timetable'
     | '/onboarding/academic'
     | '/onboarding/branch'
@@ -921,6 +933,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/settings'
     | '/_authenticated/dashboard/staff-queue'
     | '/_authenticated/dashboard/subjects'
+    | '/_authenticated/dashboard/tertiary'
     | '/_authenticated/dashboard/timetable'
     | '/_authenticated/onboarding/academic'
     | '/_authenticated/onboarding/branch'
@@ -1229,6 +1242,13 @@ declare module '@tanstack/react-router' {
       path: '/subjects'
       fullPath: '/dashboard/subjects'
       preLoaderRoute: typeof AuthenticatedDashboardSubjectsRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
+    '/_authenticated/dashboard/tertiary': {
+      id: '/_authenticated/dashboard/tertiary'
+      path: '/tertiary'
+      fullPath: '/dashboard/tertiary'
+      preLoaderRoute: typeof AuthenticatedDashboardTertiaryRouteImport
       parentRoute: typeof AuthenticatedDashboardRouteRoute
     }
     '/_authenticated/dashboard/timetable': {
@@ -1552,6 +1572,7 @@ interface AuthenticatedDashboardRouteRouteChildren {
   AuthenticatedDashboardSettingsRoute: typeof AuthenticatedDashboardSettingsRoute
   AuthenticatedDashboardStaffQueueRoute: typeof AuthenticatedDashboardStaffQueueRoute
   AuthenticatedDashboardSubjectsRoute: typeof AuthenticatedDashboardSubjectsRoute
+  AuthenticatedDashboardTertiaryRoute: typeof AuthenticatedDashboardTertiaryRoute
   AuthenticatedDashboardTimetableRoute: typeof AuthenticatedDashboardTimetableRoute
   AuthenticatedDashboardIndexRoute: typeof AuthenticatedDashboardIndexRoute
   AuthenticatedDashboardAcademicsAssessmentsConfigRoute: typeof AuthenticatedDashboardAcademicsAssessmentsConfigRoute
@@ -1612,6 +1633,7 @@ const AuthenticatedDashboardRouteRouteChildren: AuthenticatedDashboardRouteRoute
     AuthenticatedDashboardStaffQueueRoute:
       AuthenticatedDashboardStaffQueueRoute,
     AuthenticatedDashboardSubjectsRoute: AuthenticatedDashboardSubjectsRoute,
+    AuthenticatedDashboardTertiaryRoute: AuthenticatedDashboardTertiaryRoute,
     AuthenticatedDashboardTimetableRoute: AuthenticatedDashboardTimetableRoute,
     AuthenticatedDashboardIndexRoute: AuthenticatedDashboardIndexRoute,
     AuthenticatedDashboardAcademicsAssessmentsConfigRoute:
