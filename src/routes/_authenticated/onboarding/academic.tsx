@@ -40,6 +40,7 @@ function AcademicStep() {
   const { formData, updateFormData, setStep } = useOnboardingStore()
   const { mutateAsync: setupAcademic, isPending } = useSetupAcademicMutation()
   const queryClient = useQueryClient()
+  const tertiary = !!formData.institutionType && formData.institutionType !== 'BASIC_SECONDARY'
 
   useEffect(() => {
     setStep(3)
@@ -51,7 +52,7 @@ function AcademicStep() {
       })
     }
     
-    if (formData.classes.length === 0 && formData.schoolCategory && formData.schoolCategory.length > 0) {
+    if (!tertiary && formData.classes.length === 0 && formData.schoolCategory && formData.schoolCategory.length > 0) {
       let combinedTemplates: string[] = []
       formData.schoolCategory.forEach(category => {
         const template = CLASS_TEMPLATES[category as keyof typeof CLASS_TEMPLATES]
@@ -67,7 +68,7 @@ function AcademicStep() {
       }))
       updateFormData({ classes: defaultClasses })
     }
-  }, [setStep, formData.sessionName, formData.classes.length, formData.schoolCategory, updateFormData])
+  }, [setStep, formData.sessionName, formData.classes.length, formData.schoolCategory, updateFormData, tertiary])
 
   const handleNext = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -77,7 +78,7 @@ function AcademicStep() {
       return
     }
 
-    if (formData.classes.length === 0) {
+    if (!tertiary && formData.classes.length === 0) {
       toast.error('Please select at least one class')
       return
     }
@@ -87,12 +88,13 @@ function AcademicStep() {
         sessionName: formData.sessionName,
         sessionStartDate: new Date(formData.sessionStartDate).toISOString(),
         sessionEndDate: new Date(formData.sessionEndDate).toISOString(),
-        terms: formData.terms.map(t => ({
+        // Tertiary: the server creates the first and second semester itself.
+        terms: tertiary ? [] : formData.terms.map(t => ({
           name: t.name,
           startDate: t.startDate ? new Date(t.startDate).toISOString() : new Date().toISOString(),
           endDate: t.endDate ? new Date(t.endDate).toISOString() : new Date().toISOString(),
         })),
-        classes: formData.classes,
+        classes: tertiary ? [] : formData.classes,
       })
 
       toast.promise(promise, {
@@ -104,7 +106,10 @@ function AcademicStep() {
       await promise
       // Setup happens after approval, so this is the last step before the dashboard.
       await queryClient.invalidateQueries({ queryKey: onboardingKeys.status })
-      navigate({ to: '/dashboard' })
+      await queryClient.invalidateQueries({ queryKey: ['tertiary'] })
+      // Tertiary institutions continue on Academic setup, with a checklist of what to do next.
+      if (tertiary) navigate({ to: '/dashboard/tertiary', search: { tab: 'structure' } })
+      else navigate({ to: '/dashboard' })
     } catch (error) {
       console.error(error)
     }
@@ -160,6 +165,16 @@ function AcademicStep() {
         </div>
       </div>
 
+      {tertiary ? (
+        <div className="space-y-2 rounded-lg border bg-muted/30 p-4 text-sm">
+          <h3 className="font-semibold">Semesters</h3>
+          <p className="text-muted-foreground">
+            We’ll create a <b>First Semester</b> and <b>Second Semester</b> in this session. You can set their exact dates, add a summer semester, and open course registration later under Academic setup → Semesters.
+          </p>
+          <p className="text-muted-foreground">Next, you’ll add your faculties, departments, programmes and courses.</p>
+        </div>
+      ) : (
+      <>
       <div className="space-y-4">
         <h3 className="font-semibold text-lg border-b pb-2">Terms / Semesters</h3>
         <p className="text-sm text-muted-foreground">You can set exact dates later.</p>
@@ -202,6 +217,8 @@ function AcademicStep() {
           })}
         </div>
       </div>
+      </>
+      )}
 
       <div className="flex gap-4 pt-4">
         <Button type="button" variant="outline" className="flex-1 h-11 md:h-12" onClick={() => navigate({ to: '/onboarding/branch' })}>
