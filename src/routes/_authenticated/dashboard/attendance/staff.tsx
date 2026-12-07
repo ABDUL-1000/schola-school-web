@@ -44,8 +44,10 @@ import {
   Loader2,
   AlertCircle,
   FileSpreadsheet,
+  MapPin,
 } from 'lucide-react'
 import { confirmDialog } from '@/components/ui/confirm-dialog'
+import { ClockInLocationsDialog } from '@/components/attendance/clock-in-locations-dialog'
 
 export const Route = createFileRoute(
   '/_authenticated/dashboard/attendance/staff',
@@ -95,6 +97,7 @@ function StaffAttendancePage() {
   })
 
   const [settingsModalOpen, setSettingsModalOpen] = useState(false)
+  const [locationsOpen, setLocationsOpen] = useState(false)
   const [settingsForm, setSettingsForm] = useState({
     workdayStartTime: '08:00',
     workdayClosingTime: '16:00',
@@ -312,6 +315,14 @@ function StaffAttendancePage() {
             className="text-xs gap-1.5 h-9"
           >
             <Settings2 className="h-3.5 w-3.5" /> Attendance Policy
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setLocationsOpen(true)}
+            className="text-xs gap-1.5 h-9"
+          >
+            <MapPin className="h-3.5 w-3.5" /> Clock-in Locations
           </Button>
           <Button
             variant="outline"
@@ -659,6 +670,12 @@ function StaffAttendancePage() {
       </Dialog>
 
       {/* Modal: Attendance Policy Settings */}
+      <ClockInLocationsDialog
+        open={locationsOpen}
+        onOpenChange={setLocationsOpen}
+        branches={(branches || []).map((b: any) => ({ id: b.id, name: b.name }))}
+      />
+
       <Dialog open={settingsModalOpen} onOpenChange={setSettingsModalOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>

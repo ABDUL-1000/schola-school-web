@@ -39,6 +39,8 @@ export interface PayRecord {
   failureReason: string | null
   bank: BankView | null
   bankPending: boolean
+  /** This month's late-arrival fees for the staff member, and how much is taken from this pay. */
+  lateFee?: { amount: number; days: number; deducted: number }
 }
 export interface PayrollMonth {
   month: number
@@ -46,6 +48,18 @@ export interface PayrollMonth {
   records: Array<PayRecord>
   totals: { staff: number; net: number; paid: number; unpaid: number; held: number; processing: number }
   walletPay: { balance: number; count: number; salaries: number; fees: number; total: number; missingAccounts: number }
+  /** Staff late fees for the month and the school's choice (deduct from salaries or not). */
+  lateFees?: LateFees
+}
+export interface LateFees {
+  total: number
+  staff: number
+  decision: 'DEDUCT' | 'WAIVE' | null
+  deducted: number
+  /** Late fees exist and no choice yet: salaries can't be paid. */
+  needsDecision: boolean
+  /** Deducting, but new late days have come in since. */
+  outOfDate: boolean
 }
 export interface WalletEntry {
   id: string

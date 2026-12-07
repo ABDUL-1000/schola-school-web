@@ -15,6 +15,7 @@ import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 import { MONTHS, P, day, errorText, naira, usePayoutPin, usePayrollAction, usePayrollMonth } from './api'
 import type { LineType, PayLine, PayRecord, PayStatus, PayrollMonth } from './api'
+import { LateFeeChoiceDialog, LateFeesCard } from './late-fees'
 
 const STATUS: Record<PayStatus, { label: string; cls: string }> = {
   PENDING: { label: 'Unpaid', cls: 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300' },
@@ -34,6 +35,13 @@ export function SalariesPanel({ month, year, onPeriod }: { month: number; year: 
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const [editing, setEditing] = useState<PayRecord | null>(null)
   const [paying, setPaying] = useState<Array<string> | 'ALL' | null>(null)
+  // The late-fee question, and what to do after it's answered (pay, mark paid, download).
+  const [lateChoice, setLateChoice] = useState<{ then?: (fresh: PayrollMonth) => void } | null>(null)
+  /** Run `next` now, or after the school decides on this month's late fees (with the new amounts). */
+  const afterLateFees = (next: (fresh?: PayrollMonth) => void) => {
+    if (data?.lateFees?.needsDecision) setLateChoice({ then: next })
+    else next()
+  }
 
   const generate = usePayrollAction<PayrollMonth>('post', '/generate', (r) => (r.records.length ? `Payroll for ${MONTHS[month - 1]} is ready (${r.records.length} staff)` : 'No staff have a salary set yet. Set salaries on each staff member’s Contract tab.'))
   const hold = usePayrollAction('post', '/hold')
@@ -64,6 +72,12 @@ export function SalariesPanel({ month, year, onPeriod }: { month: number; year: 
     })
     if (ok) markPaid.mutate({ ids }, { onSuccess: clear })
   }
+  const askMarkPaid = (ids: Array<string>, total: number) =>
+    afterLateFees((fresh) => {
+      // Late fees may have just changed the amounts.
+      const sum = fresh ? fresh.records.filter((r) => ids.includes(r.id)).reduce((t, r) => t + r.netPay, 0) : total
+      void doMarkPaid(ids, sum)
+    })
   const exportCsv = async () => {
     try {
       const res = await api.get(`${P}/export`, { params: { month, year }, responseType: 'blob' })
@@ -99,7 +113,7 @@ export function SalariesPanel({ month, year, onPeriod }: { month: number; year: 
             </Button>
           )}
           {!!records.length && (
-            <Button variant="outline" size="sm" className="gap-1.5" onClick={() => void exportCsv()}>
+            <Button variant="outline" size="sm" className="gap-1.5" onClick={() => afterLateFees(() => void exportCsv())}>
               <Download className="size-4" /> Bank file (CSV)
             </Button>
           )}
@@ -107,7 +121,7 @@ export function SalariesPanel({ month, year, onPeriod }: { month: number; year: 
             {generate.isPending ? <Loader2 className="size-4 animate-spin" /> : <Play className="size-4" />} {records.length ? 'Add new staff' : `Run ${MONTHS[month - 1]} payroll`}
           </Button>
           {!!unpaid.length && (
-            <Button size="sm" className="gap-1.5" onClick={() => setPaying('ALL')}>
+            <Button size="sm" className="gap-1.5" onClick={() => afterLateFees(() => setPaying('ALL'))}>
               <Send className="size-4" /> Pay salaries
             </Button>
           )}
@@ -124,6 +138,8 @@ export function SalariesPanel({ month, year, onPeriod }: { month: number; year: 
         </div>
       )}
 
+      {data && records.length > 0 && <LateFeesCard data={data} onChoose={() => setLateChoice({})} />}
+
       {chosen.length > 0 && (
         <div className="sticky top-2 z-10 flex flex-wrap items-center gap-2 rounded-xl border bg-card p-2 shadow-sm">
           <span className="px-2 text-sm font-medium">{chosen.length} selected</span>
@@ -133,8 +149,8 @@ export function SalariesPanel({ month, year, onPeriod }: { month: number; year: 
             {chosen.some((r) => r.status === 'PENDING' || r.status === 'FAILED') && (
               <>
                 <Button size="sm" variant="outline" onClick={() => void doHold(chosen.filter((r) => r.status === 'PENDING' || r.status === 'FAILED').map((r) => r.id))}>Delay</Button>
-                <Button size="sm" variant="outline" onClick={() => { const c = chosen.filter((r) => r.status !== 'PAID' && r.status !== 'PROCESSING'); void doMarkPaid(c.map((r) => r.id), c.reduce((s, r) => s + r.netPay, 0)) }}>Mark as paid</Button>
-                <Button size="sm" onClick={() => setPaying(chosen.filter((r) => r.status === 'PENDING' || r.status === 'FAILED').map((r) => r.id))}>Pay selected</Button>
+                <Button size="sm" variant="outline" onClick={() => { const c = chosen.filter((r) => r.status !== 'PAID' && r.status !== 'PROCESSING'); askMarkPaid(c.map((r) => r.id), c.reduce((s, r) => s + r.netPay, 0)) }}>Mark as paid</Button>
+                <Button size="sm" onClick={() => { const ids = chosen.filter((r) => r.status === 'PENDING' || r.status === 'FAILED').map((r) => r.id); afterLateFees(() => setPaying(ids)) }}>Pay selected</Button>
               </>
             )}
           </div>
@@ -164,6 +180,7 @@ export function SalariesPanel({ month, year, onPeriod }: { month: number; year: 
               <div className="min-w-0">
                 <p className="truncate text-sm font-medium">{r.staff.fullname}</p>
                 {r.note && <p className="truncate text-xs text-muted-foreground">{r.note}</p>}
+                {!!r.lateFee?.deducted && <p className="truncate text-xs text-muted-foreground">Late fees taken: {naira(r.lateFee.deducted)}</p>}
                 {r.status === 'HELD' && r.holdReason && <p className="truncate text-xs text-muted-foreground">Delayed: {r.holdReason}</p>}
                 {r.status === 'FAILED' && r.failureReason && <p className="text-xs text-destructive">{r.failureReason}</p>}
                 {r.status === 'PROCESSING' && r.failureReason && <p className="text-xs text-muted-foreground">{r.failureReason}</p>}
@@ -191,7 +208,7 @@ export function SalariesPanel({ month, year, onPeriod }: { month: number; year: 
                 )}
                 {r.status === 'HELD' && <Button size="sm" variant="ghost" onClick={() => release.mutate({ ids: [r.id] })}>Release</Button>}
                 {(r.status === 'PENDING' || r.status === 'FAILED') && (
-                  <Button size="icon" variant="ghost" className="size-8" title="Mark as paid" onClick={() => void doMarkPaid([r.id], r.netPay)}><CheckCircle2 className="size-4" /></Button>
+                  <Button size="icon" variant="ghost" className="size-8" title="Mark as paid" onClick={() => askMarkPaid([r.id], r.netPay)}><CheckCircle2 className="size-4" /></Button>
                 )}
               </div>
             </div>
@@ -199,6 +216,7 @@ export function SalariesPanel({ month, year, onPeriod }: { month: number; year: 
         </div>
       )}
 
+      {lateChoice && data && <LateFeeChoiceDialog data={data} onClose={() => setLateChoice(null)} onDone={lateChoice.then} />}
       {editing && <EditPayDialog record={editing} onClose={() => setEditing(null)} />}
       {paying && data && <PayDialog data={data} ids={paying === 'ALL' ? null : paying} hasPin={!!pin.data?.hasPin} onClose={() => setPaying(null)} onPaid={clear} />}
     </div>

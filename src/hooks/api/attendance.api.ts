@@ -169,6 +169,45 @@ export const attendanceApi = {
     }>>(`/school/attendance/staff/${staffId}/history`, { params })
     return response.data.data
   },
+
+  // Where staff must be to clock in
+  listClockInLocations: async () => {
+    const response = await api.get<ApiResponse<Array<ClockInLocation>>>('/school/attendance/staff/locations')
+    return response.data.data
+  },
+
+  createClockInLocation: async (payload: ClockInLocationInput) => {
+    const response = await api.post<ApiResponse<ClockInLocation>>('/school/attendance/staff/locations', payload)
+    return response.data
+  },
+
+  updateClockInLocation: async ({ id, ...payload }: ClockInLocationInput & { id: string }) => {
+    const response = await api.patch<ApiResponse<ClockInLocation>>(`/school/attendance/staff/locations/${id}`, payload)
+    return response.data
+  },
+
+  deleteClockInLocation: async (id: string) => {
+    const response = await api.delete<ApiResponse<null>>(`/school/attendance/staff/locations/${id}`)
+    return response.data
+  },
 }
 
+/** A place staff must be at to clock in. */
+export interface ClockInLocation {
+  id: string
+  name: string
+  latitude: number
+  longitude: number
+  radiusMeters: number
+  branchId: string | null
+  branch?: { id: string; name: string } | null
+}
 
+export interface ClockInLocationInput {
+  name: string
+  latitude: number
+  longitude: number
+  radiusMeters: number
+  /** null = every branch */
+  branchId: string | null
+}

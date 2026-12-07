@@ -91,3 +91,25 @@ export function useUpdateAttendanceSettingsMutation() {
   })
 }
 
+
+// ----- clock-in locations -----
+
+export function useClockInLocationsQuery(enabled = true) {
+  return useQuery({
+    queryKey: [...attendanceKeys.all, 'clock-in-locations'],
+    queryFn: attendanceApi.listClockInLocations,
+    enabled,
+  })
+}
+
+function useLocationMutation<T>(fn: (v: T) => Promise<unknown>) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: fn,
+    onSuccess: () => qc.invalidateQueries({ queryKey: [...attendanceKeys.all, 'clock-in-locations'] }),
+  })
+}
+
+export const useCreateClockInLocationMutation = () => useLocationMutation(attendanceApi.createClockInLocation)
+export const useUpdateClockInLocationMutation = () => useLocationMutation(attendanceApi.updateClockInLocation)
+export const useDeleteClockInLocationMutation = () => useLocationMutation(attendanceApi.deleteClockInLocation)
