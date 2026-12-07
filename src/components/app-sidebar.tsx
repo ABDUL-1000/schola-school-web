@@ -173,8 +173,16 @@ const data = {
           url: '/dashboard/hr/leaves',
         },
         {
-          title: 'Payroll Runs',
+          title: 'Payroll',
           url: '/dashboard/hr/payroll',
+        },
+        {
+          title: 'Payroll Wallet',
+          url: '/dashboard/hr/payroll?tab=wallet',
+        },
+        {
+          title: 'Staff Salary Accounts',
+          url: '/dashboard/hr/payroll?tab=accounts',
         },
       ],
     },

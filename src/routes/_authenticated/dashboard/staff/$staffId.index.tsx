@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { z } from 'zod'
 import { cn } from '@/lib/utils'
 import { StaffContractTab } from '@/components/staff-contract-tab'
+import { StaffPayTab } from '@/components/payroll/staff-pay-tab'
 import { StaffTeachingPanel } from '@/components/curriculum/staff-teaching-panel'
 import { StaffLoginDialog } from '@/components/staff-login-dialog'
 import {
@@ -247,7 +248,7 @@ function StaffDetailsPage() {
           {/* Payroll Tab */}
           {tab === 'payroll' && (
             <div className="space-y-4">
-              <p className="text-sm text-muted-foreground">Payroll records will go here.</p>
+              <StaffPayTab staffId={staff.id} />
             </div>
           )}
         </div>

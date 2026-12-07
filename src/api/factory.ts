@@ -13,6 +13,12 @@ import {
 import { isTokenExpired } from "./auth-helpers";
 
 export class APIError extends Error {
+  /**
+   * Same shape as an axios error, so `err.response.data.message` (used across
+   * the apps) shows the server's message. Undefined for network errors.
+   */
+  public response?: { status: number; data: any };
+
   constructor(
     public statusCode: number,
     message: string,
@@ -20,6 +26,7 @@ export class APIError extends Error {
   ) {
     super(message);
     this.name = "APIError";
+    if (statusCode > 0) this.response = { status: statusCode, data: data ?? { message } };
   }
 }
 

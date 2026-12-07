@@ -336,7 +336,7 @@ function Loading() {
 
 // ---------- Dialogs ----------
 
-function PinInput({ label, value, onChange, autoFocus }: { label: string; value: string; onChange: (v: string) => void; autoFocus?: boolean }) {
+export function PinInput({ label, value, onChange, autoFocus }: { label: string; value: string; onChange: (v: string) => void; autoFocus?: boolean }) {
   return (
     <div className="space-y-1.5">
       <Label>{label}</Label>
