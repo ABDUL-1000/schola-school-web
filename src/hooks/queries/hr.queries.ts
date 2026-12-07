@@ -52,41 +52,4 @@ export const useUpdateLeaveStatus = () => {
   });
 };
 
-// Payroll
-export const useGeneratePayroll = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async (payload: { month: number; year: number }) => {
-      const { data } = await api.post(`/school/hr/payroll/generate`, payload);
-      return data.data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["school", "hr", "payroll"] });
-    },
-  });
-};
-
-export const usePayrollRecords = (month: number, year: number) => {
-  return useQuery({
-    queryKey: ["school", "hr", "payroll", month, year],
-    queryFn: async () => {
-      const { data } = await api.get(`/school/hr/payroll`, {
-        params: { month, year }
-      });
-      return data.data;
-    },
-  });
-};
-
-export const useUpdatePayrollRecord = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async ({ id, payload }: { id: string; payload: any }) => {
-      const { data } = await api.patch(`/school/hr/payroll/${id}`, payload);
-      return data.data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["school", "hr", "payroll"] });
-    },
-  });
-};
+// Payroll: see components/payroll/api.ts (/school/payroll).
