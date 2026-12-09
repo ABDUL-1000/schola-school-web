@@ -17,6 +17,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Badge } from '@/components/ui/badge'
+import { designationLabel, initialDesignations } from '@/components/staff-designations-field'
 import { Checkbox } from '@/components/ui/checkbox'
 import { DataTable } from '@/components/ui/data-table'
 import type { ColumnDef } from '@tanstack/react-table'
@@ -33,14 +34,19 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog'
 import { toast } from '@/lib/toast'
-import { Pencil, Eye, Mail, FileSpreadsheet } from 'lucide-react'
+import { Pencil, Eye, Mail, FileSpreadsheet, KeyRound } from 'lucide-react'
 import { CustomSelect } from '@/components/ui/custom-select'
 import { useRequireProfileCompletion } from '@/components/profile-completion-alert'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { StaffContractTab } from '@/components/staff-contract-tab'
 import { BulkImportModal } from '@/components/bulk-import/BulkImportModal'
+import { StaffLoginDialog, type StaffLoginTarget } from '@/components/staff-login-dialog'
+import { ApplicationLinkPill, PendingTabLabel, StaffQueue, useApplicationsOverview } from '@/components/applications/applications-manager'
+import { RecruitmentHome } from '@/components/recruitment/vacancy-list'
 
 export const Route = createFileRoute('/_authenticated/dashboard/staff/')({
+  validateSearch: (s: Record<string, unknown>): { tab?: 'pending' | 'recruitment' } =>
+    s.tab === 'pending' || s.tab === 'recruitment' ? { tab: s.tab } : {},
   component: StaffPage,
 })
 
@@ -57,6 +63,9 @@ const emptyForm: CreateStaffDTO = {
 function StaffPage() {
   const { user } = useAuth()
   const navigate = useNavigate()
+  const { tab } = Route.useSearch()
+  const [loginFor, setLoginFor] = useState<StaffLoginTarget | null>(null)
+  const applications = useApplicationsOverview('school')
   const [search, setSearch] = useState('')
   const [filterBranchId, setFilterBranchId] = useState('')
   const [selectedIds, setSelectedIds] = useState<Array<string>>([])
@@ -125,19 +134,56 @@ function StaffPage() {
     },
     {
       accessorKey: 'roles',
-      header: 'Role',
-      cell: ({ row }) => (
-        <Badge
-          variant={row.getValue('roles') === 'ADMIN' ? 'default' : 'secondary'}
-        >
-          {row.getValue('roles')}
-        </Badge>
-      ),
+      header: 'Staff type',
+      // Admin / Bursar / Exam officer (can hold several), form master, or plain staff.
+      cell: ({ row }) => {
+        const staff = row.original as any
+        const roles = initialDesignations(staff)
+        const formClass = staff.teaching?.formClass?.name as string | undefined
+        return (
+          <div className="flex flex-wrap gap-1">
+            {roles.map((d) => (
+              <Badge key={d} variant={d === 'ADMIN' ? 'default' : 'secondary'}>
+                {designationLabel(d)}
+              </Badge>
+            ))}
+            {formClass && <Badge variant="outline">Form master</Badge>}
+            {!roles.length && !formClass && <span className="text-sm text-muted-foreground">Staff</span>}
+          </div>
+        )
+      },
     },
     {
       id: 'branch',
       header: 'Branch',
       cell: ({ row }) => row.original.branch?.name || '—',
+    },
+    {
+      id: 'teaching',
+      header: 'Teaches',
+      cell: ({ row }) => {
+        const t = (row.original as any).teaching as
+          | { subjects: number; classes: number; formClass: { name: string } | null }
+          | undefined
+        if (!t) return '—'
+        return (
+          <button
+            type="button"
+            className="text-left text-sm hover:underline"
+            onClick={() => navigate({ to: `/dashboard/staff/${row.original.id}` })}
+            title="See subjects and classes"
+          >
+            {t.subjects || t.classes ? (
+              <span>
+                {t.subjects} subject{t.subjects === 1 ? '' : 's'} · {t.classes} class{t.classes === 1 ? '' : 'es'}
+              </span>
+            ) : (
+              <span className="text-muted-foreground">Nothing yet</span>
+            )}
+            {t.formClass && <span className="block text-xs text-muted-foreground">Form master: {t.formClass.name}</span>}
+          </button>
+        )
+      },
     },
     {
       id: 'employmentType',
@@ -213,6 +259,16 @@ function StaffPage() {
             variant="ghost"
             size="icon"
             className="size-8"
+            onClick={() => setLoginFor({ id: staff.id, fullname: staff.fullname, email: staff.email })}
+            title="Sign-in details (email / password)"
+            aria-label="Sign-in details"
+          >
+            <KeyRound className="size-4 text-muted-foreground hover:text-foreground" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-8"
             onClick={() => openEdit(row.original)}
             title="Edit staff"
           >
@@ -224,10 +280,10 @@ function StaffPage() {
     },
   ]
 
+  // Adding one staff member shouldn't wait for the school's address/logo
+  // (those matter for printed documents); bulk upload still asks for them.
   const openCreate = () => {
-    requireCompleteProfile(() => {
-      navigate({ to: '/dashboard/staff/new' })
-    })
+    navigate({ to: '/dashboard/staff/new' })
   }
 
   const openEdit = (staff: Staff) => {
@@ -277,6 +333,23 @@ function StaffPage() {
         </p>
       </div>
 
+      <Tabs
+        value={tab ?? 'staff'}
+        onValueChange={(v) => navigate({ to: '/dashboard/staff', search: v === 'pending' || v === 'recruitment' ? { tab: v } : {}, replace: true })}
+        className="w-full space-y-6"
+      >
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+          <TabsList>
+            <TabsTrigger value="staff">All staff</TabsTrigger>
+            <TabsTrigger value="pending">
+              <PendingTabLabel label="Pending applications" count={applications.pendingStaff} />
+            </TabsTrigger>
+            <TabsTrigger value="recruitment">Recruitment</TabsTrigger>
+          </TabsList>
+          {tab !== 'recruitment' && <ApplicationLinkPill link={applications.staffLink} label="Staff registration link" />}
+        </div>
+
+      <TabsContent value="staff" className="space-y-6">
       {/* Controls */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-3">
@@ -363,6 +436,17 @@ function StaffPage() {
         selectedRowIds={selectedIds}
         onRowSelectionChange={setSelectedIds}
       />
+      </TabsContent>
+
+        <TabsContent value="pending" className="mt-0">
+          <StaffQueue mode="school" />
+        </TabsContent>
+        <TabsContent value="recruitment" className="mt-0">
+          <RecruitmentHome />
+        </TabsContent>
+      </Tabs>
+
+      <StaffLoginDialog staff={loginFor} onClose={() => setLoginFor(null)} />
 
       {/* Bulk Import Modal */}
       <BulkImportModal

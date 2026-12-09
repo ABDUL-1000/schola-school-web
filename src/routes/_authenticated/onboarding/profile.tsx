@@ -16,7 +16,16 @@ import { toast } from '@/lib/toast'
 import React, { useState, useEffect } from 'react'
 import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/api'
-import { RefreshCw } from 'lucide-react'
+import { Building2, GraduationCap, Landmark, RefreshCw, School } from 'lucide-react'
+import { useOnboardingStatusQuery } from '@/hooks/queries/onboarding.queries'
+import type { InstitutionChoice } from '@/hooks/stores/onboarding.store'
+
+const KINDS: Array<{ value: InstitutionChoice; label: string; hint: string; icon: typeof School }> = [
+  { value: 'BASIC_SECONDARY', label: 'Nursery, primary or secondary school', hint: 'Classes, terms and report cards', icon: School },
+  { value: 'UNIVERSITY', label: 'University', hint: 'Faculties, courses and CGPA (NUC 5-point scale)', icon: Landmark },
+  { value: 'POLYTECHNIC', label: 'Polytechnic', hint: 'ND/HND programmes and CGPA (NBTE 4-point scale)', icon: Building2 },
+  { value: 'COLLEGE_OF_EDUCATION', label: 'College of Education', hint: 'NCE programmes and CGPA (NCE 5-point scale)', icon: GraduationCap },
+]
 
 export const Route = createFileRoute('/_authenticated/onboarding/profile')({
   component: ProfileStep,
@@ -31,6 +40,13 @@ function ProfileStep() {
   const { mutateAsync: generateSlug, isPending: isGeneratingSlug } = useGenerateSlugMutation()
   
   const [errors, setErrors] = useState<Record<string, boolean>>({})
+  // Start from the type the Schola team may already have set.
+  const { data: status } = useOnboardingStatusQuery()
+  useEffect(() => {
+    if (!formData.institutionType && status?.institutionType) updateFormData({ institutionType: status.institutionType })
+  }, [status?.institutionType, formData.institutionType, updateFormData])
+  const kind = formData.institutionType
+  const tertiary = !!kind && kind !== 'BASIC_SECONDARY'
   const [slugStatus, setSlugStatus] = useState<'idle' | 'checking' | 'available' | 'taken'>('idle')
 
   useEffect(() => {
@@ -74,9 +90,10 @@ function ProfileStep() {
 
   const validate = () => {
     const newErrors: Record<string, boolean> = {}
+    if (!kind) newErrors.institutionType = true
     if (!formData.schoolName) newErrors.schoolName = true
-    if (!formData.schoolCategory || formData.schoolCategory.length === 0) newErrors.schoolCategory = true
-    if (!formData.curriculumType) newErrors.curriculumType = true
+    if (!tertiary && (!formData.schoolCategory || formData.schoolCategory.length === 0)) newErrors.schoolCategory = true
+    if (!tertiary && !formData.curriculumType) newErrors.curriculumType = true
     if (!formData.slug) newErrors.slug = true
     if (!formData.schoolType) newErrors.schoolType = true
 
@@ -100,8 +117,8 @@ function ProfileStep() {
     try {
       const promise = updateProfile({
         schoolName: formData.schoolName,
-        schoolCategory: formData.schoolCategory,
-        curriculumType: formData.curriculumType,
+        institutionType: kind,
+        ...(tertiary ? {} : { schoolCategory: formData.schoolCategory, curriculumType: formData.curriculumType }),
         slug: formData.slug,
         schoolType: formData.schoolType,
       })
@@ -121,6 +138,41 @@ function ProfileStep() {
 
   return (
     <form onSubmit={handleNext} className="space-y-6">
+      <div className="space-y-3">
+        <Label>What kind of institution are you?</Label>
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {KINDS.map((k) => (
+            <button
+              key={k.value}
+              type="button"
+              onClick={() => {
+                updateFormData({ institutionType: k.value })
+                setErrors((p) => ({ ...p, institutionType: false }))
+              }}
+              className={cn(
+                'flex items-start gap-3 rounded-lg border p-3 text-left transition-colors hover:bg-muted/50',
+                kind === k.value && 'border-primary bg-primary/5 ring-1 ring-primary',
+                errors.institutionType && 'border-red-500',
+              )}
+            >
+              <k.icon className={cn('mt-0.5 size-5 shrink-0', kind === k.value ? 'text-primary' : 'text-muted-foreground')} />
+              <span>
+                <span className="block text-sm font-medium leading-tight">{k.label}</span>
+                <span className="mt-0.5 block text-xs text-muted-foreground">{k.hint}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+        {errors.institutionType && <p className="text-sm text-red-500">Choose the kind of institution</p>}
+        {tertiary && (
+          <p className="rounded-lg bg-muted/50 p-3 text-xs text-muted-foreground">
+            You’ll start on the {kind === 'POLYTECHNIC' ? 'NBTE 4-point' : kind === 'UNIVERSITY' ? 'NUC 5-point' : 'NCE 5-point'} grading scale, with carry-overs counted the usual way. You can change the grades, classes of degree and carry-over rules later under Academic setup → Grading rules.
+          </p>
+        )}
+      </div>
+
+      {!tertiary && (
+      <>
       <div className="space-y-3">
         <Label>School Category</Label>
         <p className="text-sm text-muted-foreground mt-1 mb-2">Select all that apply to your school.</p>
@@ -172,9 +224,11 @@ function ProfileStep() {
           </SelectContent>
         </Select>
       </div>
+      </>
+      )}
 
       <div className="space-y-2">
-        <Label htmlFor="schoolType">School Branch Layout</Label>
+        <Label htmlFor="schoolType">{tertiary ? 'Campuses' : 'School Branch Layout'}</Label>
         <Select
           value={formData.schoolType}
           onValueChange={(val: any) => {
@@ -185,17 +239,17 @@ function ProfileStep() {
             <SelectValue placeholder="Select Layout" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="SINGLE_BRANCH">Single Branch (One Location)</SelectItem>
-            <SelectItem value="MULTI_BRANCH">Multi-Branch (Multiple Locations)</SelectItem>
+            <SelectItem value="SINGLE_BRANCH">{tertiary ? 'One campus' : 'Single Branch (One Location)'}</SelectItem>
+            <SelectItem value="MULTI_BRANCH">{tertiary ? 'Several campuses' : 'Multi-Branch (Multiple Locations)'}</SelectItem>
           </SelectContent>
         </Select>
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="schoolName">School Name</Label>
+        <Label htmlFor="schoolName">{tertiary ? 'Institution Name' : 'School Name'}</Label>
         <Input
           id="schoolName"
-          placeholder="Enter school name"
+          placeholder={tertiary ? 'e.g. Federal Polytechnic, Ilaro' : 'Enter school name'}
           value={formData.schoolName || ''}
           onChange={(e) => {
             updateFormData({ schoolName: e.target.value })

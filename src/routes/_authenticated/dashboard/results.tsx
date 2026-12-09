@@ -1,6 +1,7 @@
-import { createFileRoute } from '@tanstack/react-router'
-import { useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { createFileRoute, Link } from '@tanstack/react-router'
+import { useDefaultToCurrent } from '@/lib/current-term'
+import { useEffect, useRef, useState } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/lib/api'
 import {
   useClassBroadsheetQuery,
@@ -30,6 +31,9 @@ import {
   Award,
   Sparkles,
   CheckCircle2,
+  Printer,
+  Palette,
+  Lock,
 } from 'lucide-react'
 import {
   Table,
@@ -40,7 +44,11 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { toast } from '@/lib/toast'
+import { ResultsLockControls } from '@/components/grading/results-lock-controls'
 import { NigerianReportSheet } from '@/components/grading/nigerian-report-sheet'
+import { printA4 } from '@/lib/print-a4'
+import { usePlanAllows } from '@/hooks/queries/plan.queries'
+import { requestUpgrade } from '@/components/plan/upgrade-dialog'
 
 export const Route = createFileRoute('/_authenticated/dashboard/results')({
   component: ResultsIndexRoute,
@@ -74,6 +82,8 @@ function ResultsIndexRoute() {
   })
 
   const terms = academicData?.flatMap((session: any) => session.terms) || []
+  // Open on the current term.
+  useDefaultToCurrent(academicData, ({ term }) => term && !selectedTermId && setSelectedTermId(term.id))
   const classes = classesData || []
 
   // Broadsheet Data
@@ -97,28 +107,22 @@ function ResultsIndexRoute() {
   const publishMutation = usePublishReportSheetsMutation()
 
   // Local settings state
+  // CA / exam scores are set on the Assessment Configuration page (one place).
   const [settingsForm, setSettingsForm] = useState({
-    cbtMode: 'HYBRID',
-    ca1MaxScore: 10,
-    ca2MaxScore: 10,
-    ca3MaxScore: 10,
-    assignmentMaxScore: 10,
-    examMaxScore: 60,
+    cbtMode: 'MANUAL_ONLY',
     nextTermBegins: '',
+    positionDisplay: 'ALL',
   })
+  const assessmentColumns: Array<{ name: string; maxScore: number }> = gradingConfig?.assessmentColumns || []
 
   const openSettings = () => {
     if (gradingConfig) {
       setSettingsForm({
-        cbtMode: gradingConfig.cbtMode || 'HYBRID',
-        ca1MaxScore: Number(gradingConfig.ca1MaxScore) || 10,
-        ca2MaxScore: Number(gradingConfig.ca2MaxScore) || 10,
-        ca3MaxScore: Number(gradingConfig.ca3MaxScore) || 10,
-        assignmentMaxScore: Number(gradingConfig.assignmentMaxScore) || 10,
-        examMaxScore: Number(gradingConfig.examMaxScore) || 60,
+        cbtMode: gradingConfig.cbtMode || 'MANUAL_ONLY',
         nextTermBegins: gradingConfig.nextTermBegins
           ? new Date(gradingConfig.nextTermBegins).toISOString().split('T')[0]
           : '',
+        positionDisplay: gradingConfig.positionDisplay || 'ALL',
       })
     }
     setIsSettingsOpen(true)
@@ -147,8 +151,19 @@ function ResultsIndexRoute() {
     }
   }
 
+  // Free plan: publishing and printing a whole class are locked (report cards still preview, watermarked).
+  const canPublish = usePlanAllows('publishResults')
+  const canPrintAll = usePlanAllows('printAllReportCards')
+
   const handlePublishReportSheets = async () => {
     if (!selectedTermId || !selectedClassId) return
+    if (!canPublish) {
+      requestUpgrade({
+        message: 'Publishing results to students and parents is part of the paid plans. You can still preview and print single report cards.',
+        requiredTier: 'STANDARD',
+      })
+      return
+    }
     try {
       const res = await publishMutation.mutateAsync({
         termId: selectedTermId,
@@ -159,6 +174,93 @@ function ResultsIndexRoute() {
       toast.error(err?.message || 'Failed to publish report sheets')
     }
   }
+
+  // ── Print every report card in the class at once (one A4 page per student) ──
+  const queryClient = useQueryClient()
+  const batchRef = useRef<HTMLDivElement>(null)
+  const [batchSheets, setBatchSheets] = useState<Array<any> | null>(null)
+  const [batchProgress, setBatchProgress] = useState<{ done: number; total: number } | null>(null)
+
+  const handlePrintAllReportCards = async () => {
+    const rows: Array<any> = broadsheet?.students || []
+    if (!selectedTermId || !rows.length || batchProgress) return
+    if (!canPrintAll) {
+      requestUpgrade({
+        message: "Printing a whole class's report cards at once is part of the paid plans. You can still print them one at a time.",
+        requiredTier: 'STANDARD',
+      })
+      return
+    }
+    const total = rows.length
+    setBatchProgress({ done: 0, total })
+    const sheets: Array<any> = new Array(total).fill(null)
+    let done = 0
+    let next = 0
+    // A few requests at a time so a large class doesn't flood the server.
+    const worker = async () => {
+      while (next < total) {
+        const i = next++
+        const studentId = rows[i].student.id
+        try {
+          sheets[i] = await queryClient.fetchQuery({
+            queryKey: ['singleReportSheet', selectedTermId, studentId],
+            queryFn: async () => {
+              const { data } = await api.get(`/school/grading/${selectedTermId}/student/${studentId}/report-sheet`)
+              return data?.data
+            },
+            staleTime: 30_000,
+          })
+        } catch {
+          sheets[i] = null
+        }
+        setBatchProgress({ done: ++done, total })
+      }
+    }
+    await Promise.all(Array.from({ length: Math.min(5, total) }, worker))
+
+    const ready = sheets.filter((d) => d?.student)
+    const failed = total - ready.length
+    if (!ready.length) {
+      toast.error('Could not load any report cards for this class')
+      setBatchProgress(null)
+      return
+    }
+    if (failed) toast.error(`${failed} report card${failed === 1 ? '' : 's'} could not be loaded and will be skipped`)
+    setBatchSheets(ready) // rendered off-screen below, then printed by the effect
+  }
+
+  useEffect(() => {
+    if (!batchSheets) return
+    const container = batchRef.current
+    if (!container) return
+    let cancelled = false
+    // Wait for logos / signatures to load so they appear on every page.
+    const imgs = Array.from(container.querySelectorAll('img'))
+    Promise.all(
+      imgs.map((img) =>
+        img.complete
+          ? Promise.resolve()
+          : new Promise<void>((r) => {
+              img.addEventListener('load', () => r(), { once: true })
+              img.addEventListener('error', () => r(), { once: true })
+            }),
+      ),
+    ).then(() => {
+      if (cancelled) return
+      const pages = Array.from(container.querySelectorAll<HTMLElement>('[data-report-sheet]'))
+      const className = classes.find((c: any) => c.id === selectedClassId)?.name || 'Class'
+      const term = batchSheets[0]?.term
+      printA4(pages, {
+        title: `Report cards - ${className} - ${term?.name || ''} ${term?.sessionName || ''}`.trim(),
+      })
+      // printA4 copies the pages, so the off-screen originals can go now.
+      setBatchSheets(null)
+      setBatchProgress(null)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [batchSheets])
 
   const handleExportCSV = () => {
     if (!broadsheet?.students || !broadsheet?.subjects) return
@@ -216,6 +318,13 @@ function ResultsIndexRoute() {
             Grading Config
           </Button>
 
+          <Button variant="outline" size="sm" asChild className="gap-1.5">
+            <Link to="/dashboard/academics/report-card-design">
+              <Palette className="w-4 h-4" />
+              Report Card Design
+            </Link>
+          </Button>
+
           {selectedTermId && selectedClassId && (
             <>
               <Button
@@ -242,10 +351,34 @@ function ResultsIndexRoute() {
               >
                 {publishMutation.isPending ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
-                ) : (
+                ) : canPublish ? (
                   <Share2 className="w-4 h-4" />
+                ) : (
+                  <Lock className="w-4 h-4" />
                 )}
                 Publish to Students & Parents
+              </Button>
+
+              <ResultsLockControls termId={selectedTermId} classId={selectedClassId} publication={broadsheet?.publication} />
+
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handlePrintAllReportCards}
+                disabled={!!batchProgress || !broadsheet?.students?.length}
+                className="gap-1.5"
+                title="Print or save every student's report card as one PDF"
+              >
+                {batchProgress ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : canPrintAll ? (
+                  <Printer className="w-4 h-4" />
+                ) : (
+                  <Lock className="w-4 h-4" />
+                )}
+                {batchProgress
+                  ? `Preparing ${batchProgress.done}/${batchProgress.total}…`
+                  : 'Print All Report Cards'}
               </Button>
 
               <Button variant="outline" size="sm" onClick={handleExportCSV} className="gap-1.5">
@@ -463,6 +596,19 @@ function ResultsIndexRoute() {
         </Card>
       )}
 
+      {/* Off-screen copies of every report card, used only for "Print All Report Cards" */}
+      {batchSheets && (
+        <div
+          ref={batchRef}
+          aria-hidden
+          style={{ position: 'fixed', left: -100000, top: 0, width: 1100, pointerEvents: 'none' }}
+        >
+          {batchSheets.map((d, i) => (
+            <NigerianReportSheet key={i} data={d} sheetOnly />
+          ))}
+        </div>
+      )}
+
       {/* Single Student Report Sheet Modal */}
       <Dialog
         open={!!viewingStudentId}
@@ -506,59 +652,45 @@ function ResultsIndexRoute() {
                 value={settingsForm.cbtMode}
                 onChange={(e) => setSettingsForm({ ...settingsForm, cbtMode: e.target.value })}
               >
+                <option value="MANUAL_ONLY">100% Manual Grading by Teachers (default)</option>
                 <option value="HYBRID">Hybrid (CBT Objective + Teacher Essay/Theory)</option>
                 <option value="CBT_ONLY">100% CBT Automated</option>
-                <option value="MANUAL_ONLY">100% Manual Grading by Teachers</option>
               </select>
               <p className="text-[11px] text-muted-foreground">
                 Determines whether exam scores are automated, manual, or split between CBT and essay.
               </p>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 pt-2 border-t">
-              <div className="space-y-1">
-                <Label className="text-xs font-semibold">1st CA Max Score</Label>
-                <Input
-                  type="number"
-                  value={settingsForm.ca1MaxScore}
-                  onChange={(e) => setSettingsForm({ ...settingsForm, ca1MaxScore: Number(e.target.value) })}
-                />
+            <div className="space-y-2 rounded-md border bg-muted/30 p-3">
+              <div className="text-xs font-semibold">CA and exam scores</div>
+              <div className="flex flex-wrap gap-1.5">
+                {assessmentColumns.map((c) => (
+                  <span key={c.name} className="rounded-full bg-background px-2 py-0.5 text-xs ring-1 ring-border">
+                    {c.name} · {c.maxScore}
+                  </span>
+                ))}
               </div>
-              <div className="space-y-1">
-                <Label className="text-xs font-semibold">2nd CA Max Score</Label>
-                <Input
-                  type="number"
-                  value={settingsForm.ca2MaxScore}
-                  onChange={(e) => setSettingsForm({ ...settingsForm, ca2MaxScore: Number(e.target.value) })}
-                />
-              </div>
-              <div className="space-y-1">
-                <Label className="text-xs font-semibold">3rd CA Max Score</Label>
-                <Input
-                  type="number"
-                  value={settingsForm.ca3MaxScore}
-                  onChange={(e) => setSettingsForm({ ...settingsForm, ca3MaxScore: Number(e.target.value) })}
-                />
-              </div>
-              <div className="space-y-1">
-                <Label className="text-xs font-semibold">Assignment Max Score</Label>
-                <Input
-                  type="number"
-                  value={settingsForm.assignmentMaxScore}
-                  onChange={(e) => setSettingsForm({ ...settingsForm, assignmentMaxScore: Number(e.target.value) })}
-                />
-              </div>
+              <p className="text-[11px] text-muted-foreground">
+                Teachers' score sheets use this.{' '}
+                <Link to="/dashboard/academics/assessments-config" className="font-medium text-primary underline-offset-2 hover:underline">
+                  Change in Assessment Configuration
+                </Link>
+              </p>
             </div>
 
-            <div className="space-y-1 pt-1">
-              <Label className="text-xs font-semibold">Terminal Exam Max Score</Label>
-              <Input
-                type="number"
-                value={settingsForm.examMaxScore}
-                onChange={(e) => setSettingsForm({ ...settingsForm, examMaxScore: Number(e.target.value) })}
-              />
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold">Positions on report cards</Label>
+              <select
+                className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm"
+                value={settingsForm.positionDisplay}
+                onChange={(e) => setSettingsForm({ ...settingsForm, positionDisplay: e.target.value })}
+              >
+                <option value="ALL">Show every student's position (default)</option>
+                <option value="TOP_3">Show only 1st, 2nd and 3rd</option>
+                <option value="NONE">Don't show positions</option>
+              </select>
               <p className="text-[11px] text-muted-foreground">
-                Usually 60 or 70 (so that Continuous Assessment + Exam = 100).
+                Applies to each student's report card (class and subject positions). The class report sheet for staff always shows positions.
               </p>
             </div>
 

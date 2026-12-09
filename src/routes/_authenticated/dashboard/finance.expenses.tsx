@@ -11,6 +11,7 @@ import { Badge } from '@/components/ui/badge'
 import { Plus, Trash2, Calendar, FileText, ArrowDownRight } from 'lucide-react'
 import { useExpenses, useLogExpense, useDeleteExpense } from '@/hooks/queries/finance.queries'
 import { toast } from '@/lib/toast'
+import { confirmDialog } from '@/components/ui/confirm-dialog'
 
 export const Route = createFileRoute('/_authenticated/dashboard/finance/expenses')({
   component: OperationalExpensesPage,
@@ -38,7 +39,7 @@ export function OperationalExpensesPage() {
   const [title, setTitle] = useState('')
   const [category, setCategory] = useState('FACILITY_MAINTENANCE')
   const [amount, setAmount] = useState<number | ''>('')
-  const [expenseDate, setExpenseDate] = useState(new Date().toISOString().split('T')[0])
+  const [expenseDate, setExpenseDate] = useState(new Date().toLocaleDateString('en-CA') /* local YYYY-MM-DD */)
   const [vendorOrPayee, setVendorOrPayee] = useState('')
   const [description, setDescription] = useState('')
 
@@ -73,8 +74,8 @@ export function OperationalExpensesPage() {
     )
   }
 
-  const handleDelete = (id: string) => {
-    if (confirm('Are you sure you want to remove this expense record?')) {
+  const handleDelete = async (id: string) => {
+    if (await confirmDialog({ title: 'Remove this expense record?', description: 'This cannot be undone.', confirmText: 'Remove', danger: true })) {
       deleteExpense(id, {
         onSuccess: () => toast.success('Expense removed'),
       })

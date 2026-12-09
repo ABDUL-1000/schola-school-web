@@ -57,6 +57,7 @@ export interface School extends BaseUser {
   schoolType: SchoolType | null;
   schoolCategory?: Array<("NURSERY" | "PRIMARY" | "SECONDARY" | "COMBINED")> | null;
   curriculumType?: "NIGERIAN" | "BRITISH" | "AMERICAN" | "MIXED" | null;
+  institutionType?: "BASIC_SECONDARY" | "UNIVERSITY" | "POLYTECHNIC" | "COLLEGE_OF_EDUCATION";
   address: string | null;
   logo: string | null;
   country: string | null;
@@ -371,7 +372,7 @@ export interface Staff extends BaseUser {
   schoolId: string;
   branchId: string;
   roles: StaffRole;
-  designations?: Array<'ADMIN' | 'BURSAR' | 'EXAM_OFFICER'>;
+  designations?: Array<'ADMIN' | 'BURSAR' | 'EXAM_OFFICER' | 'HR'>;
   branch?: {
     name: string;
   };
@@ -385,7 +386,7 @@ export interface CreateStaffDTO {
   email: string;
   phone: string;
   roles?: StaffRole;
-  designations?: Array<'ADMIN' | 'BURSAR' | 'EXAM_OFFICER'>;
+  designations?: Array<'ADMIN' | 'BURSAR' | 'EXAM_OFFICER' | 'HR'>;
   jobTitle?: string;
   departmentId?: string;
   profileImage?: string;

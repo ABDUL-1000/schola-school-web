@@ -3,14 +3,17 @@ import { z } from 'zod'
 import { cn } from '@/lib/utils'
 import { ProfileTab } from '@/components/settings/profile-tab'
 import { SecurityTab } from '@/components/settings/security-tab'
-import { User, ShieldCheck, EyeOff, CreditCard, Zap, Building2 } from 'lucide-react'
+import { User, ShieldCheck, EyeOff, CreditCard, Zap, Building2, CalendarClock, Sparkles } from 'lucide-react'
+import { AcademicCalendarCard } from '@/components/academic/academic-calendar-card'
 import { BranchManager } from '@/components/branches/branch-manager'
 import { ComingSoon } from '@/components/coming-soon'
+import { AiTutorTab } from '@/components/settings/ai-tutor-tab'
+import { BillingTab } from '@/components/settings/billing-tab'
 
 // Define the valid tabs we support
 const tabsSchema = z.object({
   tab: z
-    .enum(['profile', 'branches', 'security', 'billing', 'privacy', 'capabilities'])
+    .enum(['profile', 'branches', 'academic', 'ai-tutor', 'security', 'billing', 'privacy', 'capabilities'])
     .catch('profile'),
 })
 
@@ -22,6 +25,8 @@ export const Route = createFileRoute('/_authenticated/dashboard/settings')({
 const SETTINGS_TABS = [
   { id: 'profile', label: 'Profile', icon: User },
   { id: 'branches', label: 'Branches', icon: Building2 },
+  { id: 'academic', label: 'Academic year', icon: CalendarClock },
+  { id: 'ai-tutor', label: 'AI Tutor', icon: Sparkles },
 
   { id: 'security', label: 'Security', icon: ShieldCheck },
   { id: 'privacy', label: 'Privacy', icon: EyeOff },
@@ -91,10 +96,13 @@ function SettingsPage() {
       <div className="pb-10 transition-all duration-300">
         {tab === 'profile' && <ProfileTab />}
         {tab === 'branches' && <BranchManager embedded />}
+        {tab === 'academic' && <AcademicCalendarCard />}
+        {tab === 'ai-tutor' && <AiTutorTab />}
         {tab === 'security' && <SecurityTab />}
+        {tab === 'billing' && <BillingTab />}
 
         {/* Placeholders for future tabs */}
-        {['billing', 'privacy', 'capabilities'].includes(tab) && (
+        {['privacy', 'capabilities'].includes(tab) && (
           <ComingSoon
             title="Coming Soon"
             description={`The ${tab} settings are currently under development. Check back later.`}

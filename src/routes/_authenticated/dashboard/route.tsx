@@ -1,4 +1,5 @@
 import { Navigate, Outlet, createFileRoute } from '@tanstack/react-router'
+import { NotificationBell } from '@/components/notifications/notification-bell'
 import { Loader2 } from 'lucide-react'
 import { AppSidebar } from '@/components/app-sidebar'
 import { UserNav } from '@/components/user-nav'
@@ -10,6 +11,8 @@ import {
 import { Separator } from '@/components/ui/separator'
 import { ProfileCompletionAlert } from '@/components/profile-completion-alert'
 import { useOnboardingStatusQuery } from '@/hooks/queries/onboarding.queries'
+import { PlanBanner } from '@/components/plan/plan-banner'
+import { UpgradeDialog } from '@/components/plan/upgrade-dialog'
 
 export const Route = createFileRoute('/_authenticated/dashboard')({
   component: RouteComponent,
@@ -39,13 +42,16 @@ function RouteComponent() {
             <Separator orientation="vertical" className="mr-2 h-4" />
           </div>
           <div className="flex items-center gap-4">
+            <NotificationBell base="/school" />
             <UserNav />
           </div>
         </header>
         <div className="flex flex-1 flex-col gap-6 px-4 pt-6 pb-6 md:px-8 md:pt-8 md:pb-8">
+          <PlanBanner />
           <Outlet />
         </div>
         <ProfileCompletionAlert />
+        <UpgradeDialog plansHref="/dashboard/plan" />
       </SidebarInset>
     </SidebarProvider>
   )

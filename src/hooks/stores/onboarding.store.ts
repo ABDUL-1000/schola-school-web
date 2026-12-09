@@ -1,8 +1,12 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
+export type InstitutionChoice = 'BASIC_SECONDARY' | 'UNIVERSITY' | 'POLYTECHNIC' | 'COLLEGE_OF_EDUCATION'
+
 interface OnboardingData {
   schoolName?: string
+  /** Nursery/primary/secondary school, or a tertiary institution. */
+  institutionType?: InstitutionChoice
   schoolCategory?: Array<('NURSERY' | 'PRIMARY' | 'SECONDARY' | 'COMBINED')>
   curriculumType?: 'NIGERIAN' | 'BRITISH' | 'AMERICAN' | 'MIXED'
   slug?: string

@@ -19,6 +19,12 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar'
 
+/** A sub-item url may carry a query string (e.g. /dashboard/tertiary?tab=rules). */
+const splitUrl = (url: string) => {
+  const [path, query = ''] = url.split('?')
+  return { path, search: Object.fromEntries(new URLSearchParams(query)) }
+}
+
 export function NavMain({
   items,
 }: {
@@ -33,21 +39,29 @@ export function NavMain({
     }>
   }>
 }) {
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
+  const matches = (url: string) => {
+    const u = splitUrl(url)
+    const current = search as Record<string, unknown>
+    if (pathname !== u.path) return false
+    // With no query in the address bar, the first sub-item for this path is the default.
+    const firstForPath = items.flatMap((i) => i.items ?? []).find((x) => splitUrl(x.url).path === u.path)?.url
+    return Object.entries(u.search).every(([k, v]) => (current[k] === undefined ? url === firstForPath : String(current[k]) === v))
+  }
   const { state, setOpen } = useSidebar()
   const [openSection, setOpenSection] = React.useState<string | null>(null)
 
   // Update open section based on current route
   React.useEffect(() => {
     const activeSection = items.find((item) =>
-      item.items?.some((sub) => pathname === sub.url),
+      item.items?.some((sub) => matches(sub.url)),
     )
     if (activeSection) {
       setOpenSection(activeSection.title)
     } else {
       setOpenSection(null)
     }
-  }, [pathname, items])
+  }, [pathname, search, items])
 
   return (
     <SidebarGroup>
@@ -76,7 +90,7 @@ export function NavMain({
           }
 
           const isSectionOpen = openSection === item.title
-          const isSectionActive = item.items?.some((subItem) => pathname === subItem.url)
+          const isSectionActive = item.items?.some((subItem) => matches(subItem.url))
 
           return (
             <Collapsible
@@ -110,9 +124,9 @@ export function NavMain({
                       <SidebarMenuSubItem key={subItem.title}>
                         <SidebarMenuSubButton
                           asChild
-                          isActive={pathname === subItem.url}
+                          isActive={matches(subItem.url)}
                         >
-                          <Link to={subItem.url}>
+                          <Link to={splitUrl(subItem.url).path} search={splitUrl(subItem.url).search}>
                             <span>{subItem.title}</span>
                           </Link>
                         </SidebarMenuSubButton>

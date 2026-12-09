@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useDefaultToCurrent } from '@/lib/current-term'
 import { createFileRoute } from '@tanstack/react-router'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -21,6 +22,7 @@ import { Plus, Trash2, Calendar, Users, RefreshCw, Layers, AlertCircle, CheckCir
 import { useFeeStructures, useCreateFeeStructure, useSyncFeeBills, useDeleteFeeStructure } from '@/hooks/queries/finance.queries'
 import { useSessionsQuery } from '@/hooks/queries/academic.queries'
 import { toast } from '@/lib/toast'
+import { useInstitution, useStructure } from '@/components/tertiary/api'
 
 export const Route = createFileRoute('/_authenticated/dashboard/finance/structures')({
   component: FeeStructuresPage,
@@ -38,6 +40,11 @@ export function FeeStructuresPage() {
 
   const { data: sessionsData } = useSessionsQuery()
   const sessions = sessionsData || []
+  // Open on the current session and term.
+  useDefaultToCurrent(sessionsData, ({ session, term }) => {
+    if (session) setSelectedSessionId(session.id)
+    if (term) setSelectedTermId(term.id)
+  })
   const activeSession = sessions.find((s: any) => s.id === selectedSessionId) || sessions.find((s: any) => s.isCurrent) || sessions[0]
   const terms = activeSession?.terms || []
 
@@ -70,6 +77,18 @@ export function FeeStructuresPage() {
   const [formSessionId, setFormSessionId] = useState('')
   const [formTermId, setFormTermId] = useState('')
   const [classLevel, setClassLevel] = useState('ALL')
+  // Universities, polytechnics and colleges bill by programme and/or level instead of class.
+  const { data: institution } = useInstitution()
+  const tertiary = !!institution?.tertiary
+  const { data: tStructure } = useStructure(tertiary)
+  const tProgrammes = (tStructure?.faculties ?? []).flatMap((f) => f.departments.flatMap((d) => d.programmes.map((p) => ({ id: p.id, label: `${p.award} ${p.name}`, levels: p.levels }))))
+  const [tProgrammeId, setTProgrammeId] = useState('')
+  const [tLevel, setTLevel] = useState('')
+  const tLevels = [...new Set((tProgrammeId ? tProgrammes.filter((p) => p.id === tProgrammeId) : tProgrammes).flatMap((p) => p.levels))].sort((a, b) => a - b)
+  const targetLabel = (x: { classLevel: string; tertiaryProgrammeId?: string | null; tertiaryLevel?: number | null }) =>
+    tertiary
+      ? [x.tertiaryProgrammeId ? tProgrammes.find((p) => p.id === x.tertiaryProgrammeId)?.label ?? 'Programme' : 'All programmes', x.tertiaryLevel ? `${x.tertiaryLevel} Level` : 'all levels'].join(', ')
+      : x.classLevel
   const [dueDate, setDueDate] = useState('')
   const [gracePeriodDays, setGracePeriodDays] = useState(7)
   const [warningNotice, setWarningNotice] = useState('')
@@ -99,7 +118,8 @@ export function FeeStructuresPage() {
       {
         sessionId: formSessionId,
         termId: formTermId,
-        classLevel,
+        classLevel: tertiary ? 'ALL' : classLevel,
+        ...(tertiary ? { tertiaryProgrammeId: tProgrammeId || null, tertiaryLevel: tLevel ? Number(tLevel) : null } : {}),
         title,
         description,
         items,
@@ -182,6 +202,18 @@ export function FeeStructuresPage() {
                       onChange={(e) => setTitle(e.target.value)}
                     />
                   </div>
+                  {tertiary ? (
+                    <div className="grid grid-cols-2 gap-2">
+                      <div className="space-y-1.5">
+                        <Label className="text-xs">Programme</Label>
+                        <CustomSelect items={[{ label: 'All programmes', value: '' }, ...tProgrammes.map((p) => ({ label: p.label, value: p.id }))]} value={tProgrammeId} onValueChange={setTProgrammeId} />
+                      </div>
+                      <div className="space-y-1.5">
+                        <Label className="text-xs">Level</Label>
+                        <CustomSelect items={[{ label: 'All levels', value: '' }, ...tLevels.map((l) => ({ label: `${l} Level`, value: String(l) }))]} value={tLevel} onValueChange={setTLevel} />
+                      </div>
+                    </div>
+                  ) : (
                   <div className="space-y-1.5">
                     <Label className="text-xs">Class Level *</Label>
                     <CustomSelect
@@ -199,6 +231,7 @@ export function FeeStructuresPage() {
                       onValueChange={(val: string) => setClassLevel(val)}
                     />
                   </div>
+                  )}
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
@@ -306,7 +339,7 @@ export function FeeStructuresPage() {
               <CardHeader className="pb-3">
                 <div className="flex items-center justify-between">
                   <Badge variant="secondary" className="font-medium text-[11px]">
-                    {s.classLevel}
+                    {targetLabel(s)}
                   </Badge>
                   <span className="text-xs text-muted-foreground flex items-center gap-1">
                     <Calendar className="h-3 w-3" />

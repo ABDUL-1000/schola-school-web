@@ -23,30 +23,43 @@ import { Route as AuthRegisterRouteImport } from './routes/_auth/register'
 import { Route as AuthenticatedDashboardRouteRouteImport } from './routes/_authenticated/dashboard/route'
 import { Route as AuthenticatedOnboardingRouteRouteImport } from './routes/_authenticated/onboarding/route'
 import { Route as AuthenticatedPendingApprovalRouteImport } from './routes/_authenticated/pending-approval'
-import { Route as DemoTanstackQueryRouteImport } from './routes/demo/tanstack-query'
+import { Route as JobsCodeRouteImport } from './routes/jobs.$code'
+import { Route as JobsTestRouteImport } from './routes/jobs.test'
 import { Route as StaffRegisterRouteImport } from './routes/staff.register'
 import { Route as SchoolSlugStaffRegisterRouteImport } from './routes/$schoolSlug.staff.register'
 import { Route as AuthenticatedDashboardIndexRouteImport } from './routes/_authenticated/dashboard/index'
+import { Route as AuthenticatedDashboardAlumniRouteImport } from './routes/_authenticated/dashboard/alumni'
 import { Route as AuthenticatedDashboardAnnouncementsRouteImport } from './routes/_authenticated/dashboard/announcements'
 import { Route as AuthenticatedDashboardAssignmentsRouteImport } from './routes/_authenticated/dashboard/assignments'
 import { Route as AuthenticatedDashboardBranchesRouteImport } from './routes/_authenticated/dashboard/branches'
-import { Route as AuthenticatedDashboardClassesRouteImport } from './routes/_authenticated/dashboard/classes'
 import { Route as AuthenticatedDashboardDepartmentsRouteImport } from './routes/_authenticated/dashboard/departments'
 import { Route as AuthenticatedDashboardEnrolmentQueueRouteImport } from './routes/_authenticated/dashboard/enrolment-queue'
 import { Route as AuthenticatedDashboardExamsRouteImport } from './routes/_authenticated/dashboard/exams'
+import { Route as AuthenticatedDashboardIdCardsRouteImport } from './routes/_authenticated/dashboard/id-cards'
+import { Route as AuthenticatedDashboardLettersRouteImport } from './routes/_authenticated/dashboard/letters'
+import { Route as AuthenticatedDashboardPlanRouteImport } from './routes/_authenticated/dashboard/plan'
+import { Route as AuthenticatedDashboardPromotionRouteImport } from './routes/_authenticated/dashboard/promotion'
+import { Route as AuthenticatedDashboardRemindersRouteImport } from './routes/_authenticated/dashboard/reminders'
 import { Route as AuthenticatedDashboardReportsRouteImport } from './routes/_authenticated/dashboard/reports'
 import { Route as AuthenticatedDashboardResultsRouteImport } from './routes/_authenticated/dashboard/results'
 import { Route as AuthenticatedDashboardSessionsRouteImport } from './routes/_authenticated/dashboard/sessions'
 import { Route as AuthenticatedDashboardSettingsRouteImport } from './routes/_authenticated/dashboard/settings'
 import { Route as AuthenticatedDashboardStaffQueueRouteImport } from './routes/_authenticated/dashboard/staff-queue'
 import { Route as AuthenticatedDashboardSubjectsRouteImport } from './routes/_authenticated/dashboard/subjects'
+import { Route as AuthenticatedDashboardTertiaryRouteImport } from './routes/_authenticated/dashboard/tertiary'
 import { Route as AuthenticatedDashboardTimetableRouteImport } from './routes/_authenticated/dashboard/timetable'
 import { Route as AuthenticatedOnboardingAcademicRouteImport } from './routes/_authenticated/onboarding/academic'
 import { Route as AuthenticatedOnboardingBranchRouteImport } from './routes/_authenticated/onboarding/branch'
 import { Route as AuthenticatedOnboardingProfileRouteImport } from './routes/_authenticated/onboarding/profile'
 import { Route as AuthenticatedDashboardAcademicsAssessmentsConfigRouteImport } from './routes/_authenticated/dashboard/academics.assessments-config'
+import { Route as AuthenticatedDashboardAcademicsReportCardDesignRouteImport } from './routes/_authenticated/dashboard/academics.report-card-design'
 import { Route as AuthenticatedDashboardAttendanceStaffRouteImport } from './routes/_authenticated/dashboard/attendance/staff'
 import { Route as AuthenticatedDashboardAttendanceStudentsRouteImport } from './routes/_authenticated/dashboard/attendance/students'
+import { Route as AuthenticatedDashboardCertificatesIndexRouteImport } from './routes/_authenticated/dashboard/certificates.index'
+import { Route as AuthenticatedDashboardCertificatesTemplateIdRouteImport } from './routes/_authenticated/dashboard/certificates.$templateId'
+import { Route as AuthenticatedDashboardCertificatesIssueRouteImport } from './routes/_authenticated/dashboard/certificates.issue'
+import { Route as AuthenticatedDashboardClassesIndexRouteImport } from './routes/_authenticated/dashboard/classes.index'
+import { Route as AuthenticatedDashboardClassesClassIdRouteImport } from './routes/_authenticated/dashboard/classes.$classId'
 import { Route as AuthenticatedDashboardFinanceIndexRouteImport } from './routes/_authenticated/dashboard/finance.index'
 import { Route as AuthenticatedDashboardFinanceBalancesRouteImport } from './routes/_authenticated/dashboard/finance.balances'
 import { Route as AuthenticatedDashboardFinanceExpensesRouteImport } from './routes/_authenticated/dashboard/finance.expenses'
@@ -58,6 +71,7 @@ import { Route as AuthenticatedDashboardLessonNotesIndexRouteImport } from './ro
 import { Route as AuthenticatedDashboardLessonPlansIndexRouteImport } from './routes/_authenticated/dashboard/lesson-plans.index'
 import { Route as AuthenticatedDashboardLessonPlansPlanIdRouteImport } from './routes/_authenticated/dashboard/lesson-plans.$planId'
 import { Route as AuthenticatedDashboardQuestionBankIndexRouteImport } from './routes/_authenticated/dashboard/question-bank.index'
+import { Route as AuthenticatedDashboardRecruitmentVacancyIdRouteImport } from './routes/_authenticated/dashboard/recruitment.$vacancyId'
 import { Route as AuthenticatedDashboardStaffIndexRouteImport } from './routes/_authenticated/dashboard/staff.index'
 import { Route as AuthenticatedDashboardStaffNewRouteImport } from './routes/_authenticated/dashboard/staff.new'
 import { Route as AuthenticatedDashboardStudentsIndexRouteImport } from './routes/_authenticated/dashboard/students.index'
@@ -143,9 +157,14 @@ const AuthenticatedPendingApprovalRoute =
     path: '/pending-approval',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const DemoTanstackQueryRoute = DemoTanstackQueryRouteImport.update({
-  id: '/demo/tanstack-query',
-  path: '/demo/tanstack-query',
+const JobsCodeRoute = JobsCodeRouteImport.update({
+  id: '/jobs/$code',
+  path: '/jobs/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JobsTestRoute = JobsTestRouteImport.update({
+  id: '/jobs/test',
+  path: '/jobs/test',
   getParentRoute: () => rootRouteImport,
 } as any)
 const StaffRegisterRoute = StaffRegisterRouteImport.update({
@@ -162,6 +181,12 @@ const AuthenticatedDashboardIndexRoute =
   AuthenticatedDashboardIndexRouteImport.update({
     id: '/',
     path: '/',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
+const AuthenticatedDashboardAlumniRoute =
+  AuthenticatedDashboardAlumniRouteImport.update({
+    id: '/alumni',
+    path: '/alumni',
     getParentRoute: () => AuthenticatedDashboardRouteRoute,
   } as any)
 const AuthenticatedDashboardAnnouncementsRoute =
@@ -182,12 +207,6 @@ const AuthenticatedDashboardBranchesRoute =
     path: '/branches',
     getParentRoute: () => AuthenticatedDashboardRouteRoute,
   } as any)
-const AuthenticatedDashboardClassesRoute =
-  AuthenticatedDashboardClassesRouteImport.update({
-    id: '/classes',
-    path: '/classes',
-    getParentRoute: () => AuthenticatedDashboardRouteRoute,
-  } as any)
 const AuthenticatedDashboardDepartmentsRoute =
   AuthenticatedDashboardDepartmentsRouteImport.update({
     id: '/departments',
@@ -204,6 +223,36 @@ const AuthenticatedDashboardExamsRoute =
   AuthenticatedDashboardExamsRouteImport.update({
     id: '/exams',
     path: '/exams',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
+const AuthenticatedDashboardIdCardsRoute =
+  AuthenticatedDashboardIdCardsRouteImport.update({
+    id: '/id-cards',
+    path: '/id-cards',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
+const AuthenticatedDashboardLettersRoute =
+  AuthenticatedDashboardLettersRouteImport.update({
+    id: '/letters',
+    path: '/letters',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
+const AuthenticatedDashboardPlanRoute =
+  AuthenticatedDashboardPlanRouteImport.update({
+    id: '/plan',
+    path: '/plan',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
+const AuthenticatedDashboardPromotionRoute =
+  AuthenticatedDashboardPromotionRouteImport.update({
+    id: '/promotion',
+    path: '/promotion',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
+const AuthenticatedDashboardRemindersRoute =
+  AuthenticatedDashboardRemindersRouteImport.update({
+    id: '/reminders',
+    path: '/reminders',
     getParentRoute: () => AuthenticatedDashboardRouteRoute,
   } as any)
 const AuthenticatedDashboardReportsRoute =
@@ -242,6 +291,12 @@ const AuthenticatedDashboardSubjectsRoute =
     path: '/subjects',
     getParentRoute: () => AuthenticatedDashboardRouteRoute,
   } as any)
+const AuthenticatedDashboardTertiaryRoute =
+  AuthenticatedDashboardTertiaryRouteImport.update({
+    id: '/tertiary',
+    path: '/tertiary',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
 const AuthenticatedDashboardTimetableRoute =
   AuthenticatedDashboardTimetableRouteImport.update({
     id: '/timetable',
@@ -272,6 +327,12 @@ const AuthenticatedDashboardAcademicsAssessmentsConfigRoute =
     path: '/academics/assessments-config',
     getParentRoute: () => AuthenticatedDashboardRouteRoute,
   } as any)
+const AuthenticatedDashboardAcademicsReportCardDesignRoute =
+  AuthenticatedDashboardAcademicsReportCardDesignRouteImport.update({
+    id: '/academics/report-card-design',
+    path: '/academics/report-card-design',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
 const AuthenticatedDashboardAttendanceStaffRoute =
   AuthenticatedDashboardAttendanceStaffRouteImport.update({
     id: '/attendance/staff',
@@ -282,6 +343,36 @@ const AuthenticatedDashboardAttendanceStudentsRoute =
   AuthenticatedDashboardAttendanceStudentsRouteImport.update({
     id: '/attendance/students',
     path: '/attendance/students',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
+const AuthenticatedDashboardCertificatesIndexRoute =
+  AuthenticatedDashboardCertificatesIndexRouteImport.update({
+    id: '/certificates/',
+    path: '/certificates/',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
+const AuthenticatedDashboardCertificatesTemplateIdRoute =
+  AuthenticatedDashboardCertificatesTemplateIdRouteImport.update({
+    id: '/certificates/$templateId',
+    path: '/certificates/$templateId',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
+const AuthenticatedDashboardCertificatesIssueRoute =
+  AuthenticatedDashboardCertificatesIssueRouteImport.update({
+    id: '/certificates/issue',
+    path: '/certificates/issue',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
+const AuthenticatedDashboardClassesIndexRoute =
+  AuthenticatedDashboardClassesIndexRouteImport.update({
+    id: '/classes/',
+    path: '/classes/',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
+const AuthenticatedDashboardClassesClassIdRoute =
+  AuthenticatedDashboardClassesClassIdRouteImport.update({
+    id: '/classes/$classId',
+    path: '/classes/$classId',
     getParentRoute: () => AuthenticatedDashboardRouteRoute,
   } as any)
 const AuthenticatedDashboardFinanceIndexRoute =
@@ -348,6 +439,12 @@ const AuthenticatedDashboardQuestionBankIndexRoute =
   AuthenticatedDashboardQuestionBankIndexRouteImport.update({
     id: '/question-bank/',
     path: '/question-bank/',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
+const AuthenticatedDashboardRecruitmentVacancyIdRoute =
+  AuthenticatedDashboardRecruitmentVacancyIdRouteImport.update({
+    id: '/recruitment/$vacancyId',
+    path: '/recruitment/$vacancyId',
     getParentRoute: () => AuthenticatedDashboardRouteRoute,
   } as any)
 const AuthenticatedDashboardStaffIndexRoute =
@@ -442,30 +539,41 @@ export interface FileRoutesByFullPath {
   '/login': typeof AuthLoginRoute
   '/register': typeof AuthRegisterRoute
   '/pending-approval': typeof AuthenticatedPendingApprovalRoute
-  '/demo/tanstack-query': typeof DemoTanstackQueryRoute
+  '/jobs/$code': typeof JobsCodeRoute
+  '/jobs/test': typeof JobsTestRoute
   '/staff/register': typeof StaffRegisterRoute
   '/$schoolSlug/staff/register': typeof SchoolSlugStaffRegisterRoute
+  '/dashboard/alumni': typeof AuthenticatedDashboardAlumniRoute
   '/dashboard/announcements': typeof AuthenticatedDashboardAnnouncementsRoute
   '/dashboard/assignments': typeof AuthenticatedDashboardAssignmentsRouteWithChildren
   '/dashboard/branches': typeof AuthenticatedDashboardBranchesRoute
-  '/dashboard/classes': typeof AuthenticatedDashboardClassesRoute
   '/dashboard/departments': typeof AuthenticatedDashboardDepartmentsRoute
   '/dashboard/enrolment-queue': typeof AuthenticatedDashboardEnrolmentQueueRoute
   '/dashboard/exams': typeof AuthenticatedDashboardExamsRoute
+  '/dashboard/id-cards': typeof AuthenticatedDashboardIdCardsRoute
+  '/dashboard/letters': typeof AuthenticatedDashboardLettersRoute
+  '/dashboard/plan': typeof AuthenticatedDashboardPlanRoute
+  '/dashboard/promotion': typeof AuthenticatedDashboardPromotionRoute
+  '/dashboard/reminders': typeof AuthenticatedDashboardRemindersRoute
   '/dashboard/reports': typeof AuthenticatedDashboardReportsRoute
   '/dashboard/results': typeof AuthenticatedDashboardResultsRoute
   '/dashboard/sessions': typeof AuthenticatedDashboardSessionsRoute
   '/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
   '/dashboard/staff-queue': typeof AuthenticatedDashboardStaffQueueRoute
   '/dashboard/subjects': typeof AuthenticatedDashboardSubjectsRoute
+  '/dashboard/tertiary': typeof AuthenticatedDashboardTertiaryRoute
   '/dashboard/timetable': typeof AuthenticatedDashboardTimetableRoute
   '/onboarding/academic': typeof AuthenticatedOnboardingAcademicRoute
   '/onboarding/branch': typeof AuthenticatedOnboardingBranchRoute
   '/onboarding/profile': typeof AuthenticatedOnboardingProfileRoute
   '/dashboard/': typeof AuthenticatedDashboardIndexRoute
   '/dashboard/academics/assessments-config': typeof AuthenticatedDashboardAcademicsAssessmentsConfigRoute
+  '/dashboard/academics/report-card-design': typeof AuthenticatedDashboardAcademicsReportCardDesignRoute
   '/dashboard/attendance/staff': typeof AuthenticatedDashboardAttendanceStaffRoute
   '/dashboard/attendance/students': typeof AuthenticatedDashboardAttendanceStudentsRoute
+  '/dashboard/certificates/$templateId': typeof AuthenticatedDashboardCertificatesTemplateIdRoute
+  '/dashboard/certificates/issue': typeof AuthenticatedDashboardCertificatesIssueRoute
+  '/dashboard/classes/$classId': typeof AuthenticatedDashboardClassesClassIdRoute
   '/dashboard/finance/balances': typeof AuthenticatedDashboardFinanceBalancesRoute
   '/dashboard/finance/expenses': typeof AuthenticatedDashboardFinanceExpensesRoute
   '/dashboard/finance/payments': typeof AuthenticatedDashboardFinancePaymentsRoute
@@ -473,8 +581,11 @@ export interface FileRoutesByFullPath {
   '/dashboard/hr/leaves': typeof AuthenticatedDashboardHrLeavesRoute
   '/dashboard/hr/payroll': typeof AuthenticatedDashboardHrPayrollRoute
   '/dashboard/lesson-plans/$planId': typeof AuthenticatedDashboardLessonPlansPlanIdRoute
+  '/dashboard/recruitment/$vacancyId': typeof AuthenticatedDashboardRecruitmentVacancyIdRoute
   '/dashboard/staff/new': typeof AuthenticatedDashboardStaffNewRoute
   '/dashboard/students/new': typeof AuthenticatedDashboardStudentsNewRoute
+  '/dashboard/certificates/': typeof AuthenticatedDashboardCertificatesIndexRoute
+  '/dashboard/classes/': typeof AuthenticatedDashboardClassesIndexRoute
   '/dashboard/finance/': typeof AuthenticatedDashboardFinanceIndexRoute
   '/dashboard/lesson-notes/': typeof AuthenticatedDashboardLessonNotesIndexRoute
   '/dashboard/lesson-plans/': typeof AuthenticatedDashboardLessonPlansIndexRoute
@@ -503,30 +614,41 @@ export interface FileRoutesByTo {
   '/login': typeof AuthLoginRoute
   '/register': typeof AuthRegisterRoute
   '/pending-approval': typeof AuthenticatedPendingApprovalRoute
-  '/demo/tanstack-query': typeof DemoTanstackQueryRoute
+  '/jobs/$code': typeof JobsCodeRoute
+  '/jobs/test': typeof JobsTestRoute
   '/staff/register': typeof StaffRegisterRoute
   '/$schoolSlug/staff/register': typeof SchoolSlugStaffRegisterRoute
+  '/dashboard/alumni': typeof AuthenticatedDashboardAlumniRoute
   '/dashboard/announcements': typeof AuthenticatedDashboardAnnouncementsRoute
   '/dashboard/assignments': typeof AuthenticatedDashboardAssignmentsRouteWithChildren
   '/dashboard/branches': typeof AuthenticatedDashboardBranchesRoute
-  '/dashboard/classes': typeof AuthenticatedDashboardClassesRoute
   '/dashboard/departments': typeof AuthenticatedDashboardDepartmentsRoute
   '/dashboard/enrolment-queue': typeof AuthenticatedDashboardEnrolmentQueueRoute
   '/dashboard/exams': typeof AuthenticatedDashboardExamsRoute
+  '/dashboard/id-cards': typeof AuthenticatedDashboardIdCardsRoute
+  '/dashboard/letters': typeof AuthenticatedDashboardLettersRoute
+  '/dashboard/plan': typeof AuthenticatedDashboardPlanRoute
+  '/dashboard/promotion': typeof AuthenticatedDashboardPromotionRoute
+  '/dashboard/reminders': typeof AuthenticatedDashboardRemindersRoute
   '/dashboard/reports': typeof AuthenticatedDashboardReportsRoute
   '/dashboard/results': typeof AuthenticatedDashboardResultsRoute
   '/dashboard/sessions': typeof AuthenticatedDashboardSessionsRoute
   '/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
   '/dashboard/staff-queue': typeof AuthenticatedDashboardStaffQueueRoute
   '/dashboard/subjects': typeof AuthenticatedDashboardSubjectsRoute
+  '/dashboard/tertiary': typeof AuthenticatedDashboardTertiaryRoute
   '/dashboard/timetable': typeof AuthenticatedDashboardTimetableRoute
   '/onboarding/academic': typeof AuthenticatedOnboardingAcademicRoute
   '/onboarding/branch': typeof AuthenticatedOnboardingBranchRoute
   '/onboarding/profile': typeof AuthenticatedOnboardingProfileRoute
   '/dashboard': typeof AuthenticatedDashboardIndexRoute
   '/dashboard/academics/assessments-config': typeof AuthenticatedDashboardAcademicsAssessmentsConfigRoute
+  '/dashboard/academics/report-card-design': typeof AuthenticatedDashboardAcademicsReportCardDesignRoute
   '/dashboard/attendance/staff': typeof AuthenticatedDashboardAttendanceStaffRoute
   '/dashboard/attendance/students': typeof AuthenticatedDashboardAttendanceStudentsRoute
+  '/dashboard/certificates/$templateId': typeof AuthenticatedDashboardCertificatesTemplateIdRoute
+  '/dashboard/certificates/issue': typeof AuthenticatedDashboardCertificatesIssueRoute
+  '/dashboard/classes/$classId': typeof AuthenticatedDashboardClassesClassIdRoute
   '/dashboard/finance/balances': typeof AuthenticatedDashboardFinanceBalancesRoute
   '/dashboard/finance/expenses': typeof AuthenticatedDashboardFinanceExpensesRoute
   '/dashboard/finance/payments': typeof AuthenticatedDashboardFinancePaymentsRoute
@@ -534,8 +656,11 @@ export interface FileRoutesByTo {
   '/dashboard/hr/leaves': typeof AuthenticatedDashboardHrLeavesRoute
   '/dashboard/hr/payroll': typeof AuthenticatedDashboardHrPayrollRoute
   '/dashboard/lesson-plans/$planId': typeof AuthenticatedDashboardLessonPlansPlanIdRoute
+  '/dashboard/recruitment/$vacancyId': typeof AuthenticatedDashboardRecruitmentVacancyIdRoute
   '/dashboard/staff/new': typeof AuthenticatedDashboardStaffNewRoute
   '/dashboard/students/new': typeof AuthenticatedDashboardStudentsNewRoute
+  '/dashboard/certificates': typeof AuthenticatedDashboardCertificatesIndexRoute
+  '/dashboard/classes': typeof AuthenticatedDashboardClassesIndexRoute
   '/dashboard/finance': typeof AuthenticatedDashboardFinanceIndexRoute
   '/dashboard/lesson-notes': typeof AuthenticatedDashboardLessonNotesIndexRoute
   '/dashboard/lesson-plans': typeof AuthenticatedDashboardLessonPlansIndexRoute
@@ -568,30 +693,41 @@ export interface FileRoutesById {
   '/_auth/login': typeof AuthLoginRoute
   '/_auth/register': typeof AuthRegisterRoute
   '/_authenticated/pending-approval': typeof AuthenticatedPendingApprovalRoute
-  '/demo/tanstack-query': typeof DemoTanstackQueryRoute
+  '/jobs/$code': typeof JobsCodeRoute
+  '/jobs/test': typeof JobsTestRoute
   '/staff/register': typeof StaffRegisterRoute
   '/$schoolSlug/staff/register': typeof SchoolSlugStaffRegisterRoute
+  '/_authenticated/dashboard/alumni': typeof AuthenticatedDashboardAlumniRoute
   '/_authenticated/dashboard/announcements': typeof AuthenticatedDashboardAnnouncementsRoute
   '/_authenticated/dashboard/assignments': typeof AuthenticatedDashboardAssignmentsRouteWithChildren
   '/_authenticated/dashboard/branches': typeof AuthenticatedDashboardBranchesRoute
-  '/_authenticated/dashboard/classes': typeof AuthenticatedDashboardClassesRoute
   '/_authenticated/dashboard/departments': typeof AuthenticatedDashboardDepartmentsRoute
   '/_authenticated/dashboard/enrolment-queue': typeof AuthenticatedDashboardEnrolmentQueueRoute
   '/_authenticated/dashboard/exams': typeof AuthenticatedDashboardExamsRoute
+  '/_authenticated/dashboard/id-cards': typeof AuthenticatedDashboardIdCardsRoute
+  '/_authenticated/dashboard/letters': typeof AuthenticatedDashboardLettersRoute
+  '/_authenticated/dashboard/plan': typeof AuthenticatedDashboardPlanRoute
+  '/_authenticated/dashboard/promotion': typeof AuthenticatedDashboardPromotionRoute
+  '/_authenticated/dashboard/reminders': typeof AuthenticatedDashboardRemindersRoute
   '/_authenticated/dashboard/reports': typeof AuthenticatedDashboardReportsRoute
   '/_authenticated/dashboard/results': typeof AuthenticatedDashboardResultsRoute
   '/_authenticated/dashboard/sessions': typeof AuthenticatedDashboardSessionsRoute
   '/_authenticated/dashboard/settings': typeof AuthenticatedDashboardSettingsRoute
   '/_authenticated/dashboard/staff-queue': typeof AuthenticatedDashboardStaffQueueRoute
   '/_authenticated/dashboard/subjects': typeof AuthenticatedDashboardSubjectsRoute
+  '/_authenticated/dashboard/tertiary': typeof AuthenticatedDashboardTertiaryRoute
   '/_authenticated/dashboard/timetable': typeof AuthenticatedDashboardTimetableRoute
   '/_authenticated/onboarding/academic': typeof AuthenticatedOnboardingAcademicRoute
   '/_authenticated/onboarding/branch': typeof AuthenticatedOnboardingBranchRoute
   '/_authenticated/onboarding/profile': typeof AuthenticatedOnboardingProfileRoute
   '/_authenticated/dashboard/': typeof AuthenticatedDashboardIndexRoute
   '/_authenticated/dashboard/academics/assessments-config': typeof AuthenticatedDashboardAcademicsAssessmentsConfigRoute
+  '/_authenticated/dashboard/academics/report-card-design': typeof AuthenticatedDashboardAcademicsReportCardDesignRoute
   '/_authenticated/dashboard/attendance/staff': typeof AuthenticatedDashboardAttendanceStaffRoute
   '/_authenticated/dashboard/attendance/students': typeof AuthenticatedDashboardAttendanceStudentsRoute
+  '/_authenticated/dashboard/certificates/$templateId': typeof AuthenticatedDashboardCertificatesTemplateIdRoute
+  '/_authenticated/dashboard/certificates/issue': typeof AuthenticatedDashboardCertificatesIssueRoute
+  '/_authenticated/dashboard/classes/$classId': typeof AuthenticatedDashboardClassesClassIdRoute
   '/_authenticated/dashboard/finance/balances': typeof AuthenticatedDashboardFinanceBalancesRoute
   '/_authenticated/dashboard/finance/expenses': typeof AuthenticatedDashboardFinanceExpensesRoute
   '/_authenticated/dashboard/finance/payments': typeof AuthenticatedDashboardFinancePaymentsRoute
@@ -599,8 +735,11 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/hr/leaves': typeof AuthenticatedDashboardHrLeavesRoute
   '/_authenticated/dashboard/hr/payroll': typeof AuthenticatedDashboardHrPayrollRoute
   '/_authenticated/dashboard/lesson-plans/$planId': typeof AuthenticatedDashboardLessonPlansPlanIdRoute
+  '/_authenticated/dashboard/recruitment/$vacancyId': typeof AuthenticatedDashboardRecruitmentVacancyIdRoute
   '/_authenticated/dashboard/staff/new': typeof AuthenticatedDashboardStaffNewRoute
   '/_authenticated/dashboard/students/new': typeof AuthenticatedDashboardStudentsNewRoute
+  '/_authenticated/dashboard/certificates/': typeof AuthenticatedDashboardCertificatesIndexRoute
+  '/_authenticated/dashboard/classes/': typeof AuthenticatedDashboardClassesIndexRoute
   '/_authenticated/dashboard/finance/': typeof AuthenticatedDashboardFinanceIndexRoute
   '/_authenticated/dashboard/lesson-notes/': typeof AuthenticatedDashboardLessonNotesIndexRoute
   '/_authenticated/dashboard/lesson-plans/': typeof AuthenticatedDashboardLessonPlansIndexRoute
@@ -632,30 +771,41 @@ export interface FileRouteTypes {
     | '/login'
     | '/register'
     | '/pending-approval'
-    | '/demo/tanstack-query'
+    | '/jobs/$code'
+    | '/jobs/test'
     | '/staff/register'
     | '/$schoolSlug/staff/register'
+    | '/dashboard/alumni'
     | '/dashboard/announcements'
     | '/dashboard/assignments'
     | '/dashboard/branches'
-    | '/dashboard/classes'
     | '/dashboard/departments'
     | '/dashboard/enrolment-queue'
     | '/dashboard/exams'
+    | '/dashboard/id-cards'
+    | '/dashboard/letters'
+    | '/dashboard/plan'
+    | '/dashboard/promotion'
+    | '/dashboard/reminders'
     | '/dashboard/reports'
     | '/dashboard/results'
     | '/dashboard/sessions'
     | '/dashboard/settings'
     | '/dashboard/staff-queue'
     | '/dashboard/subjects'
+    | '/dashboard/tertiary'
     | '/dashboard/timetable'
     | '/onboarding/academic'
     | '/onboarding/branch'
     | '/onboarding/profile'
     | '/dashboard/'
     | '/dashboard/academics/assessments-config'
+    | '/dashboard/academics/report-card-design'
     | '/dashboard/attendance/staff'
     | '/dashboard/attendance/students'
+    | '/dashboard/certificates/$templateId'
+    | '/dashboard/certificates/issue'
+    | '/dashboard/classes/$classId'
     | '/dashboard/finance/balances'
     | '/dashboard/finance/expenses'
     | '/dashboard/finance/payments'
@@ -663,8 +813,11 @@ export interface FileRouteTypes {
     | '/dashboard/hr/leaves'
     | '/dashboard/hr/payroll'
     | '/dashboard/lesson-plans/$planId'
+    | '/dashboard/recruitment/$vacancyId'
     | '/dashboard/staff/new'
     | '/dashboard/students/new'
+    | '/dashboard/certificates/'
+    | '/dashboard/classes/'
     | '/dashboard/finance/'
     | '/dashboard/lesson-notes/'
     | '/dashboard/lesson-plans/'
@@ -693,30 +846,41 @@ export interface FileRouteTypes {
     | '/login'
     | '/register'
     | '/pending-approval'
-    | '/demo/tanstack-query'
+    | '/jobs/$code'
+    | '/jobs/test'
     | '/staff/register'
     | '/$schoolSlug/staff/register'
+    | '/dashboard/alumni'
     | '/dashboard/announcements'
     | '/dashboard/assignments'
     | '/dashboard/branches'
-    | '/dashboard/classes'
     | '/dashboard/departments'
     | '/dashboard/enrolment-queue'
     | '/dashboard/exams'
+    | '/dashboard/id-cards'
+    | '/dashboard/letters'
+    | '/dashboard/plan'
+    | '/dashboard/promotion'
+    | '/dashboard/reminders'
     | '/dashboard/reports'
     | '/dashboard/results'
     | '/dashboard/sessions'
     | '/dashboard/settings'
     | '/dashboard/staff-queue'
     | '/dashboard/subjects'
+    | '/dashboard/tertiary'
     | '/dashboard/timetable'
     | '/onboarding/academic'
     | '/onboarding/branch'
     | '/onboarding/profile'
     | '/dashboard'
     | '/dashboard/academics/assessments-config'
+    | '/dashboard/academics/report-card-design'
     | '/dashboard/attendance/staff'
     | '/dashboard/attendance/students'
+    | '/dashboard/certificates/$templateId'
+    | '/dashboard/certificates/issue'
+    | '/dashboard/classes/$classId'
     | '/dashboard/finance/balances'
     | '/dashboard/finance/expenses'
     | '/dashboard/finance/payments'
@@ -724,8 +888,11 @@ export interface FileRouteTypes {
     | '/dashboard/hr/leaves'
     | '/dashboard/hr/payroll'
     | '/dashboard/lesson-plans/$planId'
+    | '/dashboard/recruitment/$vacancyId'
     | '/dashboard/staff/new'
     | '/dashboard/students/new'
+    | '/dashboard/certificates'
+    | '/dashboard/classes'
     | '/dashboard/finance'
     | '/dashboard/lesson-notes'
     | '/dashboard/lesson-plans'
@@ -757,30 +924,41 @@ export interface FileRouteTypes {
     | '/_auth/login'
     | '/_auth/register'
     | '/_authenticated/pending-approval'
-    | '/demo/tanstack-query'
+    | '/jobs/$code'
+    | '/jobs/test'
     | '/staff/register'
     | '/$schoolSlug/staff/register'
+    | '/_authenticated/dashboard/alumni'
     | '/_authenticated/dashboard/announcements'
     | '/_authenticated/dashboard/assignments'
     | '/_authenticated/dashboard/branches'
-    | '/_authenticated/dashboard/classes'
     | '/_authenticated/dashboard/departments'
     | '/_authenticated/dashboard/enrolment-queue'
     | '/_authenticated/dashboard/exams'
+    | '/_authenticated/dashboard/id-cards'
+    | '/_authenticated/dashboard/letters'
+    | '/_authenticated/dashboard/plan'
+    | '/_authenticated/dashboard/promotion'
+    | '/_authenticated/dashboard/reminders'
     | '/_authenticated/dashboard/reports'
     | '/_authenticated/dashboard/results'
     | '/_authenticated/dashboard/sessions'
     | '/_authenticated/dashboard/settings'
     | '/_authenticated/dashboard/staff-queue'
     | '/_authenticated/dashboard/subjects'
+    | '/_authenticated/dashboard/tertiary'
     | '/_authenticated/dashboard/timetable'
     | '/_authenticated/onboarding/academic'
     | '/_authenticated/onboarding/branch'
     | '/_authenticated/onboarding/profile'
     | '/_authenticated/dashboard/'
     | '/_authenticated/dashboard/academics/assessments-config'
+    | '/_authenticated/dashboard/academics/report-card-design'
     | '/_authenticated/dashboard/attendance/staff'
     | '/_authenticated/dashboard/attendance/students'
+    | '/_authenticated/dashboard/certificates/$templateId'
+    | '/_authenticated/dashboard/certificates/issue'
+    | '/_authenticated/dashboard/classes/$classId'
     | '/_authenticated/dashboard/finance/balances'
     | '/_authenticated/dashboard/finance/expenses'
     | '/_authenticated/dashboard/finance/payments'
@@ -788,8 +966,11 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/hr/leaves'
     | '/_authenticated/dashboard/hr/payroll'
     | '/_authenticated/dashboard/lesson-plans/$planId'
+    | '/_authenticated/dashboard/recruitment/$vacancyId'
     | '/_authenticated/dashboard/staff/new'
     | '/_authenticated/dashboard/students/new'
+    | '/_authenticated/dashboard/certificates/'
+    | '/_authenticated/dashboard/classes/'
     | '/_authenticated/dashboard/finance/'
     | '/_authenticated/dashboard/lesson-notes/'
     | '/_authenticated/dashboard/lesson-plans/'
@@ -816,7 +997,8 @@ export interface RootRouteChildren {
   RedirectRoute: typeof RedirectRoute
   UnauthorizedRoute: typeof UnauthorizedRoute
   SchoolSlugEnrollRoute: typeof SchoolSlugEnrollRoute
-  DemoTanstackQueryRoute: typeof DemoTanstackQueryRoute
+  JobsCodeRoute: typeof JobsCodeRoute
+  JobsTestRoute: typeof JobsTestRoute
   StaffRegisterRoute: typeof StaffRegisterRoute
   SchoolSlugStaffRegisterRoute: typeof SchoolSlugStaffRegisterRoute
 }
@@ -921,11 +1103,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPendingApprovalRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/demo/tanstack-query': {
-      id: '/demo/tanstack-query'
-      path: '/demo/tanstack-query'
-      fullPath: '/demo/tanstack-query'
-      preLoaderRoute: typeof DemoTanstackQueryRouteImport
+    '/jobs/$code': {
+      id: '/jobs/$code'
+      path: '/jobs/$code'
+      fullPath: '/jobs/$code'
+      preLoaderRoute: typeof JobsCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/jobs/test': {
+      id: '/jobs/test'
+      path: '/jobs/test'
+      fullPath: '/jobs/test'
+      preLoaderRoute: typeof JobsTestRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/staff/register': {
@@ -949,6 +1138,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardIndexRouteImport
       parentRoute: typeof AuthenticatedDashboardRouteRoute
     }
+    '/_authenticated/dashboard/alumni': {
+      id: '/_authenticated/dashboard/alumni'
+      path: '/alumni'
+      fullPath: '/dashboard/alumni'
+      preLoaderRoute: typeof AuthenticatedDashboardAlumniRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
     '/_authenticated/dashboard/announcements': {
       id: '/_authenticated/dashboard/announcements'
       path: '/announcements'
@@ -970,13 +1166,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardBranchesRouteImport
       parentRoute: typeof AuthenticatedDashboardRouteRoute
     }
-    '/_authenticated/dashboard/classes': {
-      id: '/_authenticated/dashboard/classes'
-      path: '/classes'
-      fullPath: '/dashboard/classes'
-      preLoaderRoute: typeof AuthenticatedDashboardClassesRouteImport
-      parentRoute: typeof AuthenticatedDashboardRouteRoute
-    }
     '/_authenticated/dashboard/departments': {
       id: '/_authenticated/dashboard/departments'
       path: '/departments'
@@ -996,6 +1185,41 @@ declare module '@tanstack/react-router' {
       path: '/exams'
       fullPath: '/dashboard/exams'
       preLoaderRoute: typeof AuthenticatedDashboardExamsRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
+    '/_authenticated/dashboard/id-cards': {
+      id: '/_authenticated/dashboard/id-cards'
+      path: '/id-cards'
+      fullPath: '/dashboard/id-cards'
+      preLoaderRoute: typeof AuthenticatedDashboardIdCardsRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
+    '/_authenticated/dashboard/letters': {
+      id: '/_authenticated/dashboard/letters'
+      path: '/letters'
+      fullPath: '/dashboard/letters'
+      preLoaderRoute: typeof AuthenticatedDashboardLettersRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
+    '/_authenticated/dashboard/plan': {
+      id: '/_authenticated/dashboard/plan'
+      path: '/plan'
+      fullPath: '/dashboard/plan'
+      preLoaderRoute: typeof AuthenticatedDashboardPlanRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
+    '/_authenticated/dashboard/promotion': {
+      id: '/_authenticated/dashboard/promotion'
+      path: '/promotion'
+      fullPath: '/dashboard/promotion'
+      preLoaderRoute: typeof AuthenticatedDashboardPromotionRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
+    '/_authenticated/dashboard/reminders': {
+      id: '/_authenticated/dashboard/reminders'
+      path: '/reminders'
+      fullPath: '/dashboard/reminders'
+      preLoaderRoute: typeof AuthenticatedDashboardRemindersRouteImport
       parentRoute: typeof AuthenticatedDashboardRouteRoute
     }
     '/_authenticated/dashboard/reports': {
@@ -1040,6 +1264,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardSubjectsRouteImport
       parentRoute: typeof AuthenticatedDashboardRouteRoute
     }
+    '/_authenticated/dashboard/tertiary': {
+      id: '/_authenticated/dashboard/tertiary'
+      path: '/tertiary'
+      fullPath: '/dashboard/tertiary'
+      preLoaderRoute: typeof AuthenticatedDashboardTertiaryRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
     '/_authenticated/dashboard/timetable': {
       id: '/_authenticated/dashboard/timetable'
       path: '/timetable'
@@ -1075,6 +1306,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardAcademicsAssessmentsConfigRouteImport
       parentRoute: typeof AuthenticatedDashboardRouteRoute
     }
+    '/_authenticated/dashboard/academics/report-card-design': {
+      id: '/_authenticated/dashboard/academics/report-card-design'
+      path: '/academics/report-card-design'
+      fullPath: '/dashboard/academics/report-card-design'
+      preLoaderRoute: typeof AuthenticatedDashboardAcademicsReportCardDesignRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
     '/_authenticated/dashboard/attendance/staff': {
       id: '/_authenticated/dashboard/attendance/staff'
       path: '/attendance/staff'
@@ -1087,6 +1325,41 @@ declare module '@tanstack/react-router' {
       path: '/attendance/students'
       fullPath: '/dashboard/attendance/students'
       preLoaderRoute: typeof AuthenticatedDashboardAttendanceStudentsRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
+    '/_authenticated/dashboard/certificates/': {
+      id: '/_authenticated/dashboard/certificates/'
+      path: '/certificates'
+      fullPath: '/dashboard/certificates/'
+      preLoaderRoute: typeof AuthenticatedDashboardCertificatesIndexRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
+    '/_authenticated/dashboard/certificates/$templateId': {
+      id: '/_authenticated/dashboard/certificates/$templateId'
+      path: '/certificates/$templateId'
+      fullPath: '/dashboard/certificates/$templateId'
+      preLoaderRoute: typeof AuthenticatedDashboardCertificatesTemplateIdRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
+    '/_authenticated/dashboard/certificates/issue': {
+      id: '/_authenticated/dashboard/certificates/issue'
+      path: '/certificates/issue'
+      fullPath: '/dashboard/certificates/issue'
+      preLoaderRoute: typeof AuthenticatedDashboardCertificatesIssueRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
+    '/_authenticated/dashboard/classes/': {
+      id: '/_authenticated/dashboard/classes/'
+      path: '/classes'
+      fullPath: '/dashboard/classes/'
+      preLoaderRoute: typeof AuthenticatedDashboardClassesIndexRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
+    '/_authenticated/dashboard/classes/$classId': {
+      id: '/_authenticated/dashboard/classes/$classId'
+      path: '/classes/$classId'
+      fullPath: '/dashboard/classes/$classId'
+      preLoaderRoute: typeof AuthenticatedDashboardClassesClassIdRouteImport
       parentRoute: typeof AuthenticatedDashboardRouteRoute
     }
     '/_authenticated/dashboard/finance/': {
@@ -1164,6 +1437,13 @@ declare module '@tanstack/react-router' {
       path: '/question-bank'
       fullPath: '/dashboard/question-bank/'
       preLoaderRoute: typeof AuthenticatedDashboardQuestionBankIndexRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
+    '/_authenticated/dashboard/recruitment/$vacancyId': {
+      id: '/_authenticated/dashboard/recruitment/$vacancyId'
+      path: '/recruitment/$vacancyId'
+      fullPath: '/dashboard/recruitment/$vacancyId'
+      preLoaderRoute: typeof AuthenticatedDashboardRecruitmentVacancyIdRouteImport
       parentRoute: typeof AuthenticatedDashboardRouteRoute
     }
     '/_authenticated/dashboard/staff/': {
@@ -1295,24 +1575,34 @@ const AuthenticatedDashboardAssignmentsRouteWithChildren =
   )
 
 interface AuthenticatedDashboardRouteRouteChildren {
+  AuthenticatedDashboardAlumniRoute: typeof AuthenticatedDashboardAlumniRoute
   AuthenticatedDashboardAnnouncementsRoute: typeof AuthenticatedDashboardAnnouncementsRoute
   AuthenticatedDashboardAssignmentsRoute: typeof AuthenticatedDashboardAssignmentsRouteWithChildren
   AuthenticatedDashboardBranchesRoute: typeof AuthenticatedDashboardBranchesRoute
-  AuthenticatedDashboardClassesRoute: typeof AuthenticatedDashboardClassesRoute
   AuthenticatedDashboardDepartmentsRoute: typeof AuthenticatedDashboardDepartmentsRoute
   AuthenticatedDashboardEnrolmentQueueRoute: typeof AuthenticatedDashboardEnrolmentQueueRoute
   AuthenticatedDashboardExamsRoute: typeof AuthenticatedDashboardExamsRoute
+  AuthenticatedDashboardIdCardsRoute: typeof AuthenticatedDashboardIdCardsRoute
+  AuthenticatedDashboardLettersRoute: typeof AuthenticatedDashboardLettersRoute
+  AuthenticatedDashboardPlanRoute: typeof AuthenticatedDashboardPlanRoute
+  AuthenticatedDashboardPromotionRoute: typeof AuthenticatedDashboardPromotionRoute
+  AuthenticatedDashboardRemindersRoute: typeof AuthenticatedDashboardRemindersRoute
   AuthenticatedDashboardReportsRoute: typeof AuthenticatedDashboardReportsRoute
   AuthenticatedDashboardResultsRoute: typeof AuthenticatedDashboardResultsRoute
   AuthenticatedDashboardSessionsRoute: typeof AuthenticatedDashboardSessionsRoute
   AuthenticatedDashboardSettingsRoute: typeof AuthenticatedDashboardSettingsRoute
   AuthenticatedDashboardStaffQueueRoute: typeof AuthenticatedDashboardStaffQueueRoute
   AuthenticatedDashboardSubjectsRoute: typeof AuthenticatedDashboardSubjectsRoute
+  AuthenticatedDashboardTertiaryRoute: typeof AuthenticatedDashboardTertiaryRoute
   AuthenticatedDashboardTimetableRoute: typeof AuthenticatedDashboardTimetableRoute
   AuthenticatedDashboardIndexRoute: typeof AuthenticatedDashboardIndexRoute
   AuthenticatedDashboardAcademicsAssessmentsConfigRoute: typeof AuthenticatedDashboardAcademicsAssessmentsConfigRoute
+  AuthenticatedDashboardAcademicsReportCardDesignRoute: typeof AuthenticatedDashboardAcademicsReportCardDesignRoute
   AuthenticatedDashboardAttendanceStaffRoute: typeof AuthenticatedDashboardAttendanceStaffRoute
   AuthenticatedDashboardAttendanceStudentsRoute: typeof AuthenticatedDashboardAttendanceStudentsRoute
+  AuthenticatedDashboardCertificatesTemplateIdRoute: typeof AuthenticatedDashboardCertificatesTemplateIdRoute
+  AuthenticatedDashboardCertificatesIssueRoute: typeof AuthenticatedDashboardCertificatesIssueRoute
+  AuthenticatedDashboardClassesClassIdRoute: typeof AuthenticatedDashboardClassesClassIdRoute
   AuthenticatedDashboardFinanceBalancesRoute: typeof AuthenticatedDashboardFinanceBalancesRoute
   AuthenticatedDashboardFinanceExpensesRoute: typeof AuthenticatedDashboardFinanceExpensesRoute
   AuthenticatedDashboardFinancePaymentsRoute: typeof AuthenticatedDashboardFinancePaymentsRoute
@@ -1320,8 +1610,11 @@ interface AuthenticatedDashboardRouteRouteChildren {
   AuthenticatedDashboardHrLeavesRoute: typeof AuthenticatedDashboardHrLeavesRoute
   AuthenticatedDashboardHrPayrollRoute: typeof AuthenticatedDashboardHrPayrollRoute
   AuthenticatedDashboardLessonPlansPlanIdRoute: typeof AuthenticatedDashboardLessonPlansPlanIdRoute
+  AuthenticatedDashboardRecruitmentVacancyIdRoute: typeof AuthenticatedDashboardRecruitmentVacancyIdRoute
   AuthenticatedDashboardStaffNewRoute: typeof AuthenticatedDashboardStaffNewRoute
   AuthenticatedDashboardStudentsNewRoute: typeof AuthenticatedDashboardStudentsNewRoute
+  AuthenticatedDashboardCertificatesIndexRoute: typeof AuthenticatedDashboardCertificatesIndexRoute
+  AuthenticatedDashboardClassesIndexRoute: typeof AuthenticatedDashboardClassesIndexRoute
   AuthenticatedDashboardFinanceIndexRoute: typeof AuthenticatedDashboardFinanceIndexRoute
   AuthenticatedDashboardLessonNotesIndexRoute: typeof AuthenticatedDashboardLessonNotesIndexRoute
   AuthenticatedDashboardLessonPlansIndexRoute: typeof AuthenticatedDashboardLessonPlansIndexRoute
@@ -1339,17 +1632,22 @@ interface AuthenticatedDashboardRouteRouteChildren {
 
 const AuthenticatedDashboardRouteRouteChildren: AuthenticatedDashboardRouteRouteChildren =
   {
+    AuthenticatedDashboardAlumniRoute: AuthenticatedDashboardAlumniRoute,
     AuthenticatedDashboardAnnouncementsRoute:
       AuthenticatedDashboardAnnouncementsRoute,
     AuthenticatedDashboardAssignmentsRoute:
       AuthenticatedDashboardAssignmentsRouteWithChildren,
     AuthenticatedDashboardBranchesRoute: AuthenticatedDashboardBranchesRoute,
-    AuthenticatedDashboardClassesRoute: AuthenticatedDashboardClassesRoute,
     AuthenticatedDashboardDepartmentsRoute:
       AuthenticatedDashboardDepartmentsRoute,
     AuthenticatedDashboardEnrolmentQueueRoute:
       AuthenticatedDashboardEnrolmentQueueRoute,
     AuthenticatedDashboardExamsRoute: AuthenticatedDashboardExamsRoute,
+    AuthenticatedDashboardIdCardsRoute: AuthenticatedDashboardIdCardsRoute,
+    AuthenticatedDashboardLettersRoute: AuthenticatedDashboardLettersRoute,
+    AuthenticatedDashboardPlanRoute: AuthenticatedDashboardPlanRoute,
+    AuthenticatedDashboardPromotionRoute: AuthenticatedDashboardPromotionRoute,
+    AuthenticatedDashboardRemindersRoute: AuthenticatedDashboardRemindersRoute,
     AuthenticatedDashboardReportsRoute: AuthenticatedDashboardReportsRoute,
     AuthenticatedDashboardResultsRoute: AuthenticatedDashboardResultsRoute,
     AuthenticatedDashboardSessionsRoute: AuthenticatedDashboardSessionsRoute,
@@ -1357,14 +1655,23 @@ const AuthenticatedDashboardRouteRouteChildren: AuthenticatedDashboardRouteRoute
     AuthenticatedDashboardStaffQueueRoute:
       AuthenticatedDashboardStaffQueueRoute,
     AuthenticatedDashboardSubjectsRoute: AuthenticatedDashboardSubjectsRoute,
+    AuthenticatedDashboardTertiaryRoute: AuthenticatedDashboardTertiaryRoute,
     AuthenticatedDashboardTimetableRoute: AuthenticatedDashboardTimetableRoute,
     AuthenticatedDashboardIndexRoute: AuthenticatedDashboardIndexRoute,
     AuthenticatedDashboardAcademicsAssessmentsConfigRoute:
       AuthenticatedDashboardAcademicsAssessmentsConfigRoute,
+    AuthenticatedDashboardAcademicsReportCardDesignRoute:
+      AuthenticatedDashboardAcademicsReportCardDesignRoute,
     AuthenticatedDashboardAttendanceStaffRoute:
       AuthenticatedDashboardAttendanceStaffRoute,
     AuthenticatedDashboardAttendanceStudentsRoute:
       AuthenticatedDashboardAttendanceStudentsRoute,
+    AuthenticatedDashboardCertificatesTemplateIdRoute:
+      AuthenticatedDashboardCertificatesTemplateIdRoute,
+    AuthenticatedDashboardCertificatesIssueRoute:
+      AuthenticatedDashboardCertificatesIssueRoute,
+    AuthenticatedDashboardClassesClassIdRoute:
+      AuthenticatedDashboardClassesClassIdRoute,
     AuthenticatedDashboardFinanceBalancesRoute:
       AuthenticatedDashboardFinanceBalancesRoute,
     AuthenticatedDashboardFinanceExpensesRoute:
@@ -1377,9 +1684,15 @@ const AuthenticatedDashboardRouteRouteChildren: AuthenticatedDashboardRouteRoute
     AuthenticatedDashboardHrPayrollRoute: AuthenticatedDashboardHrPayrollRoute,
     AuthenticatedDashboardLessonPlansPlanIdRoute:
       AuthenticatedDashboardLessonPlansPlanIdRoute,
+    AuthenticatedDashboardRecruitmentVacancyIdRoute:
+      AuthenticatedDashboardRecruitmentVacancyIdRoute,
     AuthenticatedDashboardStaffNewRoute: AuthenticatedDashboardStaffNewRoute,
     AuthenticatedDashboardStudentsNewRoute:
       AuthenticatedDashboardStudentsNewRoute,
+    AuthenticatedDashboardCertificatesIndexRoute:
+      AuthenticatedDashboardCertificatesIndexRoute,
+    AuthenticatedDashboardClassesIndexRoute:
+      AuthenticatedDashboardClassesIndexRoute,
     AuthenticatedDashboardFinanceIndexRoute:
       AuthenticatedDashboardFinanceIndexRoute,
     AuthenticatedDashboardLessonNotesIndexRoute:
@@ -1457,7 +1770,8 @@ const rootRouteChildren: RootRouteChildren = {
   RedirectRoute: RedirectRoute,
   UnauthorizedRoute: UnauthorizedRoute,
   SchoolSlugEnrollRoute: SchoolSlugEnrollRoute,
-  DemoTanstackQueryRoute: DemoTanstackQueryRoute,
+  JobsCodeRoute: JobsCodeRoute,
+  JobsTestRoute: JobsTestRoute,
   StaffRegisterRoute: StaffRegisterRoute,
   SchoolSlugStaffRegisterRoute: SchoolSlugStaffRegisterRoute,
 }

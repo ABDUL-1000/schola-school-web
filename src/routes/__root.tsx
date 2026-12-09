@@ -3,11 +3,7 @@ import {
   createRootRouteWithContext,
   redirect,
 } from '@tanstack/react-router'
-import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
-import { TanStackDevtools } from '@tanstack/react-devtools'
 import { Toaster } from '@/components/ui/sonner'
-
-import TanStackQueryDevtools from '../integrations/tanstack-query/devtools'
 
 import type { QueryClient } from '@tanstack/react-query'
 import type { AuthState } from '@/types'
@@ -17,6 +13,7 @@ import { GlobalErrorComponent } from '@/components/ui/error-component'
 import { authApi } from '@/hooks/api/auth.api'
 import { useSchoolStore } from '@/api/school-store'
 import { getSubdomain } from '@/lib/subdomain'
+import { DialogHost } from '@/components/ui/confirm-dialog'
 
 interface MyRouterContext {
   queryClient: QueryClient
@@ -65,19 +62,8 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
   component: () => (
     <>
       <Outlet />
+      <DialogHost />
       <Toaster richColors closeButton />
-      <TanStackDevtools
-        config={{
-          position: 'bottom-right',
-        }}
-        plugins={[
-          {
-            name: 'Tanstack Router',
-            render: <TanStackRouterDevtoolsPanel />,
-          },
-          TanStackQueryDevtools,
-        ]}
-      />
     </>
   ),
   notFoundComponent: () => <NotFound />,
