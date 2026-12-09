@@ -35,6 +35,7 @@ import { Route as AuthenticatedDashboardBranchesRouteImport } from './routes/_au
 import { Route as AuthenticatedDashboardDepartmentsRouteImport } from './routes/_authenticated/dashboard/departments'
 import { Route as AuthenticatedDashboardEnrolmentQueueRouteImport } from './routes/_authenticated/dashboard/enrolment-queue'
 import { Route as AuthenticatedDashboardExamsRouteImport } from './routes/_authenticated/dashboard/exams'
+import { Route as AuthenticatedDashboardGuardiansRouteImport } from './routes/_authenticated/dashboard/guardians'
 import { Route as AuthenticatedDashboardIdCardsRouteImport } from './routes/_authenticated/dashboard/id-cards'
 import { Route as AuthenticatedDashboardLettersRouteImport } from './routes/_authenticated/dashboard/letters'
 import { Route as AuthenticatedDashboardPlanRouteImport } from './routes/_authenticated/dashboard/plan'
@@ -223,6 +224,12 @@ const AuthenticatedDashboardExamsRoute =
   AuthenticatedDashboardExamsRouteImport.update({
     id: '/exams',
     path: '/exams',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
+const AuthenticatedDashboardGuardiansRoute =
+  AuthenticatedDashboardGuardiansRouteImport.update({
+    id: '/guardians',
+    path: '/guardians',
     getParentRoute: () => AuthenticatedDashboardRouteRoute,
   } as any)
 const AuthenticatedDashboardIdCardsRoute =
@@ -550,6 +557,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/departments': typeof AuthenticatedDashboardDepartmentsRoute
   '/dashboard/enrolment-queue': typeof AuthenticatedDashboardEnrolmentQueueRoute
   '/dashboard/exams': typeof AuthenticatedDashboardExamsRoute
+  '/dashboard/guardians': typeof AuthenticatedDashboardGuardiansRoute
   '/dashboard/id-cards': typeof AuthenticatedDashboardIdCardsRoute
   '/dashboard/letters': typeof AuthenticatedDashboardLettersRoute
   '/dashboard/plan': typeof AuthenticatedDashboardPlanRoute
@@ -625,6 +633,7 @@ export interface FileRoutesByTo {
   '/dashboard/departments': typeof AuthenticatedDashboardDepartmentsRoute
   '/dashboard/enrolment-queue': typeof AuthenticatedDashboardEnrolmentQueueRoute
   '/dashboard/exams': typeof AuthenticatedDashboardExamsRoute
+  '/dashboard/guardians': typeof AuthenticatedDashboardGuardiansRoute
   '/dashboard/id-cards': typeof AuthenticatedDashboardIdCardsRoute
   '/dashboard/letters': typeof AuthenticatedDashboardLettersRoute
   '/dashboard/plan': typeof AuthenticatedDashboardPlanRoute
@@ -704,6 +713,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/departments': typeof AuthenticatedDashboardDepartmentsRoute
   '/_authenticated/dashboard/enrolment-queue': typeof AuthenticatedDashboardEnrolmentQueueRoute
   '/_authenticated/dashboard/exams': typeof AuthenticatedDashboardExamsRoute
+  '/_authenticated/dashboard/guardians': typeof AuthenticatedDashboardGuardiansRoute
   '/_authenticated/dashboard/id-cards': typeof AuthenticatedDashboardIdCardsRoute
   '/_authenticated/dashboard/letters': typeof AuthenticatedDashboardLettersRoute
   '/_authenticated/dashboard/plan': typeof AuthenticatedDashboardPlanRoute
@@ -782,6 +792,7 @@ export interface FileRouteTypes {
     | '/dashboard/departments'
     | '/dashboard/enrolment-queue'
     | '/dashboard/exams'
+    | '/dashboard/guardians'
     | '/dashboard/id-cards'
     | '/dashboard/letters'
     | '/dashboard/plan'
@@ -857,6 +868,7 @@ export interface FileRouteTypes {
     | '/dashboard/departments'
     | '/dashboard/enrolment-queue'
     | '/dashboard/exams'
+    | '/dashboard/guardians'
     | '/dashboard/id-cards'
     | '/dashboard/letters'
     | '/dashboard/plan'
@@ -935,6 +947,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/departments'
     | '/_authenticated/dashboard/enrolment-queue'
     | '/_authenticated/dashboard/exams'
+    | '/_authenticated/dashboard/guardians'
     | '/_authenticated/dashboard/id-cards'
     | '/_authenticated/dashboard/letters'
     | '/_authenticated/dashboard/plan'
@@ -1185,6 +1198,13 @@ declare module '@tanstack/react-router' {
       path: '/exams'
       fullPath: '/dashboard/exams'
       preLoaderRoute: typeof AuthenticatedDashboardExamsRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
+    '/_authenticated/dashboard/guardians': {
+      id: '/_authenticated/dashboard/guardians'
+      path: '/guardians'
+      fullPath: '/dashboard/guardians'
+      preLoaderRoute: typeof AuthenticatedDashboardGuardiansRouteImport
       parentRoute: typeof AuthenticatedDashboardRouteRoute
     }
     '/_authenticated/dashboard/id-cards': {
@@ -1582,6 +1602,7 @@ interface AuthenticatedDashboardRouteRouteChildren {
   AuthenticatedDashboardDepartmentsRoute: typeof AuthenticatedDashboardDepartmentsRoute
   AuthenticatedDashboardEnrolmentQueueRoute: typeof AuthenticatedDashboardEnrolmentQueueRoute
   AuthenticatedDashboardExamsRoute: typeof AuthenticatedDashboardExamsRoute
+  AuthenticatedDashboardGuardiansRoute: typeof AuthenticatedDashboardGuardiansRoute
   AuthenticatedDashboardIdCardsRoute: typeof AuthenticatedDashboardIdCardsRoute
   AuthenticatedDashboardLettersRoute: typeof AuthenticatedDashboardLettersRoute
   AuthenticatedDashboardPlanRoute: typeof AuthenticatedDashboardPlanRoute
@@ -1643,6 +1664,7 @@ const AuthenticatedDashboardRouteRouteChildren: AuthenticatedDashboardRouteRoute
     AuthenticatedDashboardEnrolmentQueueRoute:
       AuthenticatedDashboardEnrolmentQueueRoute,
     AuthenticatedDashboardExamsRoute: AuthenticatedDashboardExamsRoute,
+    AuthenticatedDashboardGuardiansRoute: AuthenticatedDashboardGuardiansRoute,
     AuthenticatedDashboardIdCardsRoute: AuthenticatedDashboardIdCardsRoute,
     AuthenticatedDashboardLettersRoute: AuthenticatedDashboardLettersRoute,
     AuthenticatedDashboardPlanRoute: AuthenticatedDashboardPlanRoute,
