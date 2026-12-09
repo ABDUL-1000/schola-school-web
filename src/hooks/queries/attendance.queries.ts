@@ -113,3 +113,21 @@ function useLocationMutation<T>(fn: (v: T) => Promise<unknown>) {
 export const useCreateClockInLocationMutation = () => useLocationMutation(attendanceApi.createClockInLocation)
 export const useUpdateClockInLocationMutation = () => useLocationMutation(attendanceApi.updateClockInLocation)
 export const useDeleteClockInLocationMutation = () => useLocationMutation(attendanceApi.deleteClockInLocation)
+
+// ----- clock-in phones and browsers -----
+
+export function useStaffDevicesQuery(enabled = true) {
+  return useQuery({
+    queryKey: [...attendanceKeys.all, 'staff-devices'],
+    queryFn: () => attendanceApi.listStaffDevices(),
+    enabled,
+  })
+}
+
+export function useDecideStaffDeviceMutation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: attendanceApi.decideStaffDevice,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: [...attendanceKeys.all, 'staff-devices'] }),
+  })
+}

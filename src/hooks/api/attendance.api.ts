@@ -135,6 +135,10 @@ export const attendanceApi = {
       workdayClosingTime: string
       lateArrivalThresholdMinutes: number
       staffLateFee: number
+      /** Staff take a selfie when they clock in (kept 60 days). */
+      clockInSelfie?: boolean
+      /** Staff may clock in from the staff website, not only the app. */
+      allowWebClockIn?: boolean
     }>>('/school/attendance/staff/settings')
     return response.data.data
   },
@@ -144,6 +148,8 @@ export const attendanceApi = {
     workdayClosingTime?: string
     lateArrivalThresholdMinutes?: number
     staffLateFee?: number
+    clockInSelfie?: boolean
+    allowWebClockIn?: boolean
   }) => {
     const response = await api.put<ApiResponse<any>>('/school/attendance/staff/settings', payload)
     return response.data
@@ -190,6 +196,35 @@ export const attendanceApi = {
     const response = await api.delete<ApiResponse<null>>(`/school/attendance/staff/locations/${id}`)
     return response.data
   },
+
+  /** Phones and browsers staff clock in from (waiting requests first). */
+  listStaffDevices: async (params: { status?: StaffDeviceStatus; staffId?: string } = {}) => {
+    const response = await api.get<ApiResponse<Array<StaffDevice>>>('/school/attendance/staff/devices', { params })
+    return response.data.data
+  },
+
+  decideStaffDevice: async ({ id, action }: { id: string; action: 'APPROVE' | 'REJECT' | 'REVOKE' }) => {
+    const response = await api.post<ApiResponse<{ message: string }>>(`/school/attendance/staff/devices/${id}/decide`, { action })
+    return response.data
+  },
+
+  /** A link to a clock-in selfie that works for 10 minutes. */
+  getClockInSelfie: async (attendanceId: string) => {
+    const response = await api.get<ApiResponse<{ url: string; takenAt: string | null }>>(`/school/attendance/staff/records/${attendanceId}/selfie`)
+    return response.data.data
+  },
+}
+
+export type StaffDeviceStatus = 'APPROVED' | 'PENDING' | 'REJECTED' | 'REVOKED'
+export interface StaffDevice {
+  id: string
+  kind: 'APP' | 'WEB'
+  label: string
+  status: StaffDeviceStatus
+  requestedAt: string
+  decidedAt: string | null
+  lastUsedAt: string | null
+  staff: { id: string; fullname: string; profileImage: string | null; title: string | null }
 }
 
 /** A place staff must be at to clock in. */
