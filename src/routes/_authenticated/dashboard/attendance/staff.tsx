@@ -9,12 +9,15 @@ import {
   useAttendanceSettingsQuery,
   useUpdateAttendanceSettingsMutation,
   useStaffAttendanceProfileQuery,
+  useStaffDevicesQuery,
 } from '@/hooks/queries/attendance.queries'
+import { ClockInSelfieDialog, StaffDevicesDialog } from '@/components/attendance/staff-devices-dialog'
 import { useBranchesQuery } from '@/hooks/queries/branch.queries'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Badge } from '@/components/ui/badge'
+import { Checkbox } from '@/components/ui/checkbox'
 import { CustomSelect } from '@/components/ui/custom-select'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import {
@@ -45,6 +48,8 @@ import {
   AlertCircle,
   FileSpreadsheet,
   MapPin,
+  Smartphone,
+  Camera,
 } from 'lucide-react'
 import { confirmDialog } from '@/components/ui/confirm-dialog'
 import { ClockInLocationsDialog } from '@/components/attendance/clock-in-locations-dialog'
@@ -52,6 +57,8 @@ import { ClockInLocationsDialog } from '@/components/attendance/clock-in-locatio
 export const Route = createFileRoute(
   '/_authenticated/dashboard/attendance/staff',
 )({
+  // ?devices=1 opens the phone requests (link in the "new phone" notification/email).
+  validateSearch: (s: Record<string, unknown>): { devices?: 1 } => (s.devices === 1 || s.devices === '1' ? { devices: 1 } : {}),
   component: StaffAttendancePage,
 })
 
@@ -98,11 +105,17 @@ function StaffAttendancePage() {
 
   const [settingsModalOpen, setSettingsModalOpen] = useState(false)
   const [locationsOpen, setLocationsOpen] = useState(false)
+  const search = Route.useSearch()
+  const [devicesOpen, setDevicesOpen] = useState(search.devices === 1)
+  const waitingPhones = (useStaffDevicesQuery().data ?? []).filter((d) => d.status === 'PENDING').length
+  const [selfieFor, setSelfieFor] = useState<{ id: string; name: string } | null>(null)
   const [settingsForm, setSettingsForm] = useState({
     workdayStartTime: '08:00',
     workdayClosingTime: '16:00',
     lateArrivalThresholdMinutes: 15,
     staffLateFee: 500,
+    clockInSelfie: false,
+    allowWebClockIn: true,
   })
 
   const [historyModalOpen, setHistoryModalOpen] = useState(false)
@@ -186,6 +199,8 @@ function StaffAttendancePage() {
         workdayClosingTime: settingsData.workdayClosingTime || '16:00',
         lateArrivalThresholdMinutes: settingsData.lateArrivalThresholdMinutes ?? 15,
         staffLateFee: settingsData.staffLateFee ?? 500,
+        clockInSelfie: settingsData.clockInSelfie ?? false,
+        allowWebClockIn: settingsData.allowWebClockIn ?? true,
       })
     }
     setSettingsModalOpen(true)
@@ -199,6 +214,8 @@ function StaffAttendancePage() {
         workdayClosingTime: settingsForm.workdayClosingTime,
         lateArrivalThresholdMinutes: Number(settingsForm.lateArrivalThresholdMinutes),
         staffLateFee: Number(settingsForm.staffLateFee),
+        clockInSelfie: settingsForm.clockInSelfie,
+        allowWebClockIn: settingsForm.allowWebClockIn,
       },
       {
         onSuccess: () => {
@@ -307,14 +324,15 @@ function StaffAttendancePage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        {/* Wraps on phones: two buttons per row, the bulk action full width underneath. */}
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:justify-end">
           <Button
             variant="outline"
             size="sm"
             onClick={handleOpenSettings}
             className="text-xs gap-1.5 h-9"
           >
-            <Settings2 className="h-3.5 w-3.5" /> Attendance Policy
+            <Settings2 className="h-3.5 w-3.5 shrink-0" /> <span className="truncate">Attendance Policy</span>
           </Button>
           <Button
             variant="outline"
@@ -322,14 +340,25 @@ function StaffAttendancePage() {
             onClick={() => setLocationsOpen(true)}
             className="text-xs gap-1.5 h-9"
           >
-            <MapPin className="h-3.5 w-3.5" /> Clock-in Locations
+            <MapPin className="h-3.5 w-3.5 shrink-0" /> <span className="truncate">Clock-in Locations</span>
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setDevicesOpen(true)}
+            className="text-xs gap-1.5 h-9"
+          >
+            <Smartphone className="h-3.5 w-3.5 shrink-0" /> <span className="truncate">Staff Phones</span>
+            {waitingPhones > 0 && (
+              <span className="rounded-full bg-amber-500 px-1.5 text-[10px] font-bold text-white">{waitingPhones}</span>
+            )}
           </Button>
           <Button
             variant="outline"
             size="sm"
             onClick={handleMarkUnmarkedAbsent}
             disabled={bulkMarkMutation.isPending || overview.unmarkedCount === 0}
-            className="text-xs gap-1.5 h-9 text-rose-600 border-rose-500/30 hover:bg-rose-500/10"
+            className="col-span-2 text-xs gap-1.5 h-9 text-rose-600 border-rose-500/30 hover:bg-rose-500/10"
           >
             <AlertCircle className="h-3.5 w-3.5" /> Mark Remaining Absent
           </Button>
@@ -465,7 +494,75 @@ function StaffAttendancePage() {
             No staff found matching your criteria.
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+          {/* Phones: one card per staff member instead of an 8-column table. */}
+          <ul className="divide-y md:hidden">
+            {roster.map((item: any) => {
+              const staff = item.staff
+              const att = item.attendance
+              return (
+                <li key={staff.id} className="space-y-3 p-4">
+                  <div className="flex items-start gap-3">
+                    <Avatar className="h-9 w-9 shrink-0">
+                      <AvatarImage src={staff.profileImage} />
+                      <AvatarFallback className="text-[10px] font-bold bg-primary/10 text-primary">
+                        {staff.fullname.split(' ').map((n: string) => n[0]).slice(0, 2).join('')}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="min-w-0 flex-1">
+                      <div className="truncate text-sm font-semibold text-foreground">{staff.fullname}</div>
+                      <div className="truncate text-[11px] text-muted-foreground">
+                        {staff.roles} · {staff.branch?.name || 'Main Campus'}
+                      </div>
+                    </div>
+                    <div className="shrink-0">{renderStatusBadge(att)}</div>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2 rounded-lg bg-muted/40 p-2.5 text-[11px]">
+                    <div>
+                      <div className="text-muted-foreground">Clock in</div>
+                      <div className="flex items-center gap-1 font-mono font-medium">
+                        {att?.checkinTime ? format(new Date(att.checkinTime), 'hh:mm a') : '—'}
+                        {att?.hasSelfie && (
+                          <button type="button" aria-label="See clock-in selfie" className="text-primary" onClick={() => setSelfieFor({ id: att.id, name: staff.fullname })}>
+                            <Camera className="h-3.5 w-3.5" />
+                          </button>
+                        )}
+                      </div>
+                      {att?.device && <div className="truncate text-[10px] text-muted-foreground">{att.device.label}</div>}
+                    </div>
+                    <div>
+                      <div className="text-muted-foreground">Clock out</div>
+                      <div className="font-mono font-medium">{att?.checkoutTime ? format(new Date(att.checkoutTime), 'hh:mm a') : '—'}</div>
+                    </div>
+                    <div>
+                      <div className="text-muted-foreground">Late fee</div>
+                      <div className={att?.lateFee > 0 ? 'font-mono font-semibold text-rose-600' : 'font-mono text-muted-foreground'}>
+                        ₦{Number(att?.lateFee || 0).toLocaleString()}
+                      </div>
+                    </div>
+                  </div>
+                  {att?.remark && <p className="text-[11px] text-muted-foreground break-words">{att.remark}</p>}
+                  <div className="grid grid-cols-2 gap-2">
+                    <Button variant="outline" size="sm" onClick={() => handleOpenOverride(item)} className="h-8 text-xs gap-1">
+                      <Pencil className="h-3 w-3" /> Edit
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setSelectedStaffForHistory(staff)
+                        setHistoryModalOpen(true)
+                      }}
+                      className="h-8 text-xs gap-1 text-primary"
+                    >
+                      <History className="h-3 w-3" /> History
+                    </Button>
+                  </div>
+                </li>
+              )
+            })}
+          </ul>
+          <div className="hidden overflow-x-auto md:block">
             <table className="w-full text-xs text-left">
               <thead className="bg-muted/50 text-muted-foreground font-semibold border-b">
                 <tr>
@@ -513,7 +610,15 @@ function StaffAttendancePage() {
                       <td className="py-3 px-4">{renderStatusBadge(att)}</td>
 
                       <td className="py-3 px-4 font-mono font-medium">
-                        {att?.checkinTime ? format(new Date(att.checkinTime), 'hh:mm a') : '—'}
+                        <div className="flex items-center gap-1.5">
+                          {att?.checkinTime ? format(new Date(att.checkinTime), 'hh:mm a') : '—'}
+                          {att?.hasSelfie && (
+                            <button type="button" aria-label="See clock-in selfie" title="See clock-in selfie" className="text-primary hover:opacity-70" onClick={() => setSelfieFor({ id: att.id, name: staff.fullname })}>
+                              <Camera className="h-3.5 w-3.5" />
+                            </button>
+                          )}
+                        </div>
+                        {att?.device && <div className="font-sans text-[10px] font-normal text-muted-foreground">{att.device.label}</div>}
                       </td>
 
                       <td className="py-3 px-4 font-mono font-medium">
@@ -563,6 +668,7 @@ function StaffAttendancePage() {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </div>
 
@@ -676,6 +782,9 @@ function StaffAttendancePage() {
         branches={(branches || []).map((b: any) => ({ id: b.id, name: b.name }))}
       />
 
+      <StaffDevicesDialog open={devicesOpen} onOpenChange={setDevicesOpen} />
+      <ClockInSelfieDialog attendanceId={selfieFor?.id ?? null} name={selfieFor?.name ?? ''} onClose={() => setSelfieFor(null)} />
+
       <Dialog open={settingsModalOpen} onOpenChange={setSettingsModalOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
@@ -736,6 +845,36 @@ function StaffAttendancePage() {
                 Deducted automatically from staff payroll report upon late arrival.
               </p>
             </div>
+
+            {/* Stop staff clocking in for each other. */}
+            <div className="space-y-3 rounded-lg border p-3">
+              <div className="text-xs font-semibold">Clock-in checks</div>
+              <label className="flex cursor-pointer items-start gap-3">
+                <Checkbox
+                  checked={settingsForm.clockInSelfie}
+                  onCheckedChange={(v) => setSettingsForm({ ...settingsForm, clockInSelfie: v === true })}
+                  className="mt-0.5"
+                />
+                <span>
+                  <span className="block text-xs font-medium">Take a selfie when clocking in</span>
+                  <span className="block text-[11px] text-muted-foreground">Free. You can see each selfie on this page; they're deleted after 60 days.</span>
+                </span>
+              </label>
+              <label className="flex cursor-pointer items-start gap-3">
+                <Checkbox
+                  checked={settingsForm.allowWebClockIn}
+                  onCheckedChange={(v) => setSettingsForm({ ...settingsForm, allowWebClockIn: v === true })}
+                  className="mt-0.5"
+                />
+                <span>
+                  <span className="block text-xs font-medium">Allow clocking in from the staff website</span>
+                  <span className="block text-[11px] text-muted-foreground">Turn off to make staff use the Schola Staff app on their own phone.</span>
+                </span>
+              </label>
+              <p className="text-[11px] text-muted-foreground">
+                Always on: each person clocks in from their own phone (new phones need your approval under Staff Phones), one phone can't clock in two people on the same day, and the app asks for the phone's fingerprint or PIN.
+              </p>
+            </div>
           </div>
 
           <DialogFooter>
@@ -775,7 +914,7 @@ function StaffAttendancePage() {
           ) : (
             <div className="space-y-4 pt-1">
               {/* Profile Summary Cards */}
-              <div className="grid grid-cols-4 gap-2">
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 <div className="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-lg text-xs">
                   <div className="text-emerald-700 dark:text-emerald-400 font-medium">On Time</div>
                   <div className="text-lg font-bold text-emerald-600 mt-0.5">
