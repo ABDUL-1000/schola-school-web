@@ -1,49 +1,132 @@
-name: Deploy School Web
+name: School Web CI/CD
 
+# - Pull requests into main (from ABDUL-BRANCH or farex): check only (build + lint).
+# - Push to main (merging a pull request): build, then copy the files to the server.
+#
+# How a deploy works on the server (no Docker):
+#   ~/htdocs/schola-school-web/releases/<commit>   one folder per deploy (the newest 3 are kept)
+#   ~/htdocs/schola-school-web/dist  ->  releases/<commit>   the folder CloudPanel serves; switched in one step
+# Roll back:  cd ~/htdocs/schola-school-web && ls releases && ln -sfn releases/<older> dist
 on:
+  pull_request:
+    branches: [main]
   push:
-    branches:
-      - main
+    branches: [main]
+  workflow_dispatch: # "Run workflow" button in the Actions tab (deploys if run on main)
+
+concurrency:
+  group: schola-school-web-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+env:
+  # Inside the home folder of the server user in the SSH_USER secret.
+  SITE_DIR: htdocs/schola-school-web
+  # The folder name CloudPanel's Root Directory points at, inside SITE_DIR.
+  LIVE_DIR: dist
+  # Optional: after deploying, check this domain serves the new build.
+  SITE_DOMAIN: ""
+  VITE_API_BASE_URL: https://api.schola.com.ng/api/v1
 
 jobs:
-  deploy-production:
-    if: github.ref == 'refs/heads/main'
+  build:
+    name: Build & lint
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Build Docker Image
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Install
+        run: bun install
+
+      # The build also runs the TypeScript check. It must pass.
+      - name: Build
         run: |
-          echo "VITE_API_BASE_URL=https://api.schola.com.ng/api/v1" > .env
-          echo "VITE_APP_URL=edumatrix.xyz" >> .env
-          docker build -t schola-school-web:latest -f Dockerfile .
-          docker save -o school-web-prod.tar schola-school-web:latest
-          sudo chmod 666 school-web-prod.tar
+          echo "VITE_API_BASE_URL=${VITE_API_BASE_URL}" > .env.production
+          bun run build
+          test -f dist/index.html
 
-      - name: Debug SSH Host Secret
-        run: |
-          echo "The SSH_HOST secret is exactly:"
-          echo "${{ secrets.SSH_HOST }}" | sed 's/./& /g'
+      # Lint is reported but doesn't block yet (older files still have lint errors).
+      - name: Lint
+        continue-on-error: true
+        run: bunx eslint .
 
-      - name: Transfer Files to VPS
+      - name: Package the site
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: tar -czf site.tgz -C dist .
+
+      - name: Keep the package for the deploy job
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: site.tgz
+          retention-days: 3
+
+  deploy:
+    name: Deploy to server
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+
+      - name: Copy the package to the server
         uses: appleboy/scp-action@v0.1.7
         with:
           host: ${{ secrets.SSH_HOST }}
           port: ${{ secrets.SSH_PORT }}
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
-          source: "school-web-prod.tar,docker-compose.yml,deploy.sh"
-          target: "/home/edumatrixapi/htdocs/schola-school-web"
+          source: site.tgz
+          target: ${{ env.SITE_DIR }}/incoming
 
-      - name: Load and Run on VPS
+      - name: Switch the site to the new release
         uses: appleboy/ssh-action@v1.0.3
+        env:
+          TAG: ${{ github.sha }}
         with:
           host: ${{ secrets.SSH_HOST }}
           port: ${{ secrets.SSH_PORT }}
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
+          envs: SITE_DIR,LIVE_DIR,TAG
           script: |
-            chmod +x /home/edumatrixapi/htdocs/schola-school-web/deploy.sh
-            /home/edumatrixapi/htdocs/schola-school-web/deploy.sh "/home/edumatrixapi/htdocs/schola-school-web" "school-web" "schola-school-web:latest" "school-web-prod.tar"
+            set -e
+            SITE="$HOME/$SITE_DIR"
+            REL_NAME="$(date +%Y%m%d-%H%M%S)-${TAG:0:7}"
+            REL="$SITE/releases/$REL_NAME"
+            mkdir -p "$REL"
+            tar -xzf "$SITE/incoming/site.tgz" -C "$REL"
+            rm -f "$SITE/incoming/site.tgz"
+            test -f "$REL/index.html"
+
+            # First run only: the live folder is a real folder. Keep it as a backup.
+            if [ -d "$SITE/$LIVE_DIR" ] && [ ! -L "$SITE/$LIVE_DIR" ]; then
+              mv "$SITE/$LIVE_DIR" "$SITE/before-ci-backup-$(date +%Y%m%d-%H%M%S)"
+              echo "Moved the old $LIVE_DIR folder aside as a backup"
+            fi
+
+            # Switch in one step: build the link beside it, then rename it over the old one.
+            ln -sfn "releases/$REL_NAME" "$SITE/.$LIVE_DIR-next"
+            mv -Tf "$SITE/.$LIVE_DIR-next" "$SITE/$LIVE_DIR"
+            echo "Live: $SITE/$LIVE_DIR -> releases/$REL_NAME"
+
+            # Keep the newest 3 releases.
+            cd "$SITE/releases" && ls -1t | tail -n +4 | xargs -r rm -rf
+
+      - name: Check the live site
+        if: env.SITE_DOMAIN != ''
+        run: |
+          for i in $(seq 1 10); do
+            if curl -fsS -o /dev/null "https://${SITE_DOMAIN}/"; then
+              echo "https://${SITE_DOMAIN} is up"
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "https://${SITE_DOMAIN} did not answer"
+          exit 1
