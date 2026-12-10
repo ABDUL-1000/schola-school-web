@@ -53,6 +53,14 @@ const data = {
           url: '/dashboard/students',
         },
         {
+          title: 'Guardians',
+          url: '/dashboard/guardians',
+        },
+        {
+          title: 'Activity Log',
+          url: '/dashboard/activity',
+        },
+        {
           title: 'ID Cards',
           url: '/dashboard/id-cards',
         },
