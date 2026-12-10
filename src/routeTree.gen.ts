@@ -28,6 +28,7 @@ import { Route as JobsTestRouteImport } from './routes/jobs.test'
 import { Route as StaffRegisterRouteImport } from './routes/staff.register'
 import { Route as SchoolSlugStaffRegisterRouteImport } from './routes/$schoolSlug.staff.register'
 import { Route as AuthenticatedDashboardIndexRouteImport } from './routes/_authenticated/dashboard/index'
+import { Route as AuthenticatedDashboardActivityRouteImport } from './routes/_authenticated/dashboard/activity'
 import { Route as AuthenticatedDashboardAlumniRouteImport } from './routes/_authenticated/dashboard/alumni'
 import { Route as AuthenticatedDashboardAnnouncementsRouteImport } from './routes/_authenticated/dashboard/announcements'
 import { Route as AuthenticatedDashboardAssignmentsRouteImport } from './routes/_authenticated/dashboard/assignments'
@@ -182,6 +183,12 @@ const AuthenticatedDashboardIndexRoute =
   AuthenticatedDashboardIndexRouteImport.update({
     id: '/',
     path: '/',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
+const AuthenticatedDashboardActivityRoute =
+  AuthenticatedDashboardActivityRouteImport.update({
+    id: '/activity',
+    path: '/activity',
     getParentRoute: () => AuthenticatedDashboardRouteRoute,
   } as any)
 const AuthenticatedDashboardAlumniRoute =
@@ -550,6 +557,7 @@ export interface FileRoutesByFullPath {
   '/jobs/test': typeof JobsTestRoute
   '/staff/register': typeof StaffRegisterRoute
   '/$schoolSlug/staff/register': typeof SchoolSlugStaffRegisterRoute
+  '/dashboard/activity': typeof AuthenticatedDashboardActivityRoute
   '/dashboard/alumni': typeof AuthenticatedDashboardAlumniRoute
   '/dashboard/announcements': typeof AuthenticatedDashboardAnnouncementsRoute
   '/dashboard/assignments': typeof AuthenticatedDashboardAssignmentsRouteWithChildren
@@ -626,6 +634,7 @@ export interface FileRoutesByTo {
   '/jobs/test': typeof JobsTestRoute
   '/staff/register': typeof StaffRegisterRoute
   '/$schoolSlug/staff/register': typeof SchoolSlugStaffRegisterRoute
+  '/dashboard/activity': typeof AuthenticatedDashboardActivityRoute
   '/dashboard/alumni': typeof AuthenticatedDashboardAlumniRoute
   '/dashboard/announcements': typeof AuthenticatedDashboardAnnouncementsRoute
   '/dashboard/assignments': typeof AuthenticatedDashboardAssignmentsRouteWithChildren
@@ -706,6 +715,7 @@ export interface FileRoutesById {
   '/jobs/test': typeof JobsTestRoute
   '/staff/register': typeof StaffRegisterRoute
   '/$schoolSlug/staff/register': typeof SchoolSlugStaffRegisterRoute
+  '/_authenticated/dashboard/activity': typeof AuthenticatedDashboardActivityRoute
   '/_authenticated/dashboard/alumni': typeof AuthenticatedDashboardAlumniRoute
   '/_authenticated/dashboard/announcements': typeof AuthenticatedDashboardAnnouncementsRoute
   '/_authenticated/dashboard/assignments': typeof AuthenticatedDashboardAssignmentsRouteWithChildren
@@ -785,6 +795,7 @@ export interface FileRouteTypes {
     | '/jobs/test'
     | '/staff/register'
     | '/$schoolSlug/staff/register'
+    | '/dashboard/activity'
     | '/dashboard/alumni'
     | '/dashboard/announcements'
     | '/dashboard/assignments'
@@ -861,6 +872,7 @@ export interface FileRouteTypes {
     | '/jobs/test'
     | '/staff/register'
     | '/$schoolSlug/staff/register'
+    | '/dashboard/activity'
     | '/dashboard/alumni'
     | '/dashboard/announcements'
     | '/dashboard/assignments'
@@ -940,6 +952,7 @@ export interface FileRouteTypes {
     | '/jobs/test'
     | '/staff/register'
     | '/$schoolSlug/staff/register'
+    | '/_authenticated/dashboard/activity'
     | '/_authenticated/dashboard/alumni'
     | '/_authenticated/dashboard/announcements'
     | '/_authenticated/dashboard/assignments'
@@ -1149,6 +1162,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/dashboard/'
       preLoaderRoute: typeof AuthenticatedDashboardIndexRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
+    '/_authenticated/dashboard/activity': {
+      id: '/_authenticated/dashboard/activity'
+      path: '/activity'
+      fullPath: '/dashboard/activity'
+      preLoaderRoute: typeof AuthenticatedDashboardActivityRouteImport
       parentRoute: typeof AuthenticatedDashboardRouteRoute
     }
     '/_authenticated/dashboard/alumni': {
@@ -1595,6 +1615,7 @@ const AuthenticatedDashboardAssignmentsRouteWithChildren =
   )
 
 interface AuthenticatedDashboardRouteRouteChildren {
+  AuthenticatedDashboardActivityRoute: typeof AuthenticatedDashboardActivityRoute
   AuthenticatedDashboardAlumniRoute: typeof AuthenticatedDashboardAlumniRoute
   AuthenticatedDashboardAnnouncementsRoute: typeof AuthenticatedDashboardAnnouncementsRoute
   AuthenticatedDashboardAssignmentsRoute: typeof AuthenticatedDashboardAssignmentsRouteWithChildren
@@ -1653,6 +1674,7 @@ interface AuthenticatedDashboardRouteRouteChildren {
 
 const AuthenticatedDashboardRouteRouteChildren: AuthenticatedDashboardRouteRouteChildren =
   {
+    AuthenticatedDashboardActivityRoute: AuthenticatedDashboardActivityRoute,
     AuthenticatedDashboardAlumniRoute: AuthenticatedDashboardAlumniRoute,
     AuthenticatedDashboardAnnouncementsRoute:
       AuthenticatedDashboardAnnouncementsRoute,
