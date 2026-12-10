@@ -336,16 +336,30 @@ function Loading() {
 
 // ---------- Dialogs ----------
 
-export function PinInput({ label, value, onChange, autoFocus }: { label: string; value: string; onChange: (v: string) => void; autoFocus?: boolean }) {
+/** Shown under a field: an error in red, otherwise a muted hint. */
+function FieldNote({ error, hint }: { error?: string; hint?: string }) {
+  if (error) return <p className="text-xs font-medium text-destructive">{error}</p>
+  if (hint) return <p className="text-xs text-muted-foreground">{hint}</p>
+  return null
+}
+
+/** "4 of 6 digits" while typing, so it's clear a PIN or code needs all 6. */
+const digitsHint = (value: string, of = 6) => (value.length > 0 && value.length < of ? `${value.length} of ${of} digits` : undefined)
+
+export function PinInput({ label, value, onChange, autoFocus, error }: { label: string; value: string; onChange: (v: string) => void; autoFocus?: boolean; error?: string }) {
   return (
     <div className="space-y-1.5">
       <Label>{label}</Label>
-      <Input type="password" inputMode="numeric" autoComplete="off" maxLength={6} value={value} onChange={(e) => onChange(e.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="••••••" className="font-mono tracking-[0.4em]" autoFocus={autoFocus} />
+      <Input type="password" inputMode="numeric" autoComplete="off" maxLength={6} value={value} onChange={(e) => onChange(e.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="6 digits" aria-invalid={!!error} className={cn('font-mono tracking-[0.4em]', error && 'border-destructive')} autoFocus={autoFocus} />
+      <FieldNote error={error} hint={digitsHint(value)} />
     </div>
   )
 }
 
-function EmailCode({ purpose, value, onChange }: { purpose: 'PAYOUT_SETUP' | 'PAYOUT_CHANGE' | 'PIN_RESET'; value: string; onChange: (v: string) => void }) {
+/** Error text for a 6-digit PIN field, or undefined when it's fine. */
+const pinError = (v: string) => (v.length === 0 ? 'Enter a 6-digit PIN' : v.length < 6 ? `The PIN must be 6 digits (you entered ${v.length})` : undefined)
+
+function EmailCode({ purpose, value, onChange, error }: { purpose: 'PAYOUT_SETUP' | 'PAYOUT_CHANGE' | 'PIN_RESET'; value: string; onChange: (v: string) => void; error?: string }) {
   const [sent, setSent] = useState<string | null>(null)
   const send = useMutation({
     mutationFn: async () => (await api.post(`${B}/payouts/code`, { purpose })).data.data as { sentTo: string },
@@ -356,12 +370,13 @@ function EmailCode({ purpose, value, onChange }: { purpose: 'PAYOUT_SETUP' | 'PA
     <div className="space-y-1.5">
       <Label>Code from your school email</Label>
       <div className="flex gap-2">
-        <Input inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={value} onChange={(e) => onChange(e.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="6-digit code" className="font-mono tracking-widest" />
+        <Input inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={value} onChange={(e) => onChange(e.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="6-digit code" aria-invalid={!!error} className={cn('font-mono tracking-widest', error && 'border-destructive')} />
         <Button type="button" variant="outline" className="shrink-0 gap-1.5" disabled={send.isPending} onClick={() => send.mutate()}>
           {send.isPending ? <Loader2 className="size-4 animate-spin" /> : <Mail className="size-4" />} {sent ? 'Resend' : 'Send code'}
         </Button>
       </div>
       {sent && <p className="text-xs text-muted-foreground">Sent to {sent}. It expires in 10 minutes.</p>}
+      <FieldNote error={error} hint={sent ? digitsHint(value) : 'Click “Send code” and we’ll email you a 6-digit code.'} />
     </div>
   )
 }
@@ -405,7 +420,31 @@ function AccountDialog({ first, onClose }: { first: boolean; onClose: () => void
     }
   }, [bankCode, accountNumber])
 
-  const ready = !!resolved && code.length === 6 && pin.length === 6 && (!first || pin === pin2)
+  // Clicking the button with something missing shows what's wrong under each field.
+  const [tried, setTried] = useState(false)
+  const errors = {
+    bank: !bankCode ? 'Choose the bank' : undefined,
+    account:
+      accountNumber.length === 0
+        ? 'Enter the 10-digit account number'
+        : accountNumber.length < 10
+          ? `Account numbers have 10 digits (you entered ${accountNumber.length})`
+          : bankCode && !resolved && !resolveError
+            ? 'Wait a moment while we check the account with the bank'
+            : resolveError
+              ? 'Check the bank and account number'
+              : undefined,
+    code: code.length === 0 ? 'Enter the 6-digit code from your email (click “Send code” first)' : code.length < 6 ? `The code has 6 digits (you entered ${code.length})` : undefined,
+    pin: pinError(pin),
+    pin2: first ? (pin2.length === 0 ? 'Type the same PIN again' : pin !== pin2 ? 'The PINs don’t match' : undefined) : undefined,
+  }
+  const problems = Object.values(errors).filter(Boolean).length
+  const show = (e: string | undefined) => (tried ? e : undefined)
+  const submit = () => {
+    setTried(true)
+    if (problems) return
+    save.mutate(first ? { bankCode, accountNumber, code, newPin: pin } : { bankCode, accountNumber, code, pin })
+  }
   return (
     <Dialog open onOpenChange={(o) => !o && !save.isPending && onClose()}>
       <DialogContent className="sm:max-w-md">
@@ -414,37 +453,54 @@ function AccountDialog({ first, onClose }: { first: boolean; onClose: () => void
           <DialogDescription>Fees paid online will settle into this account. The account name comes from your bank.</DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
-          <CustomSelect label="Bank" value={bankCode} onValueChange={setBankCode} placeholder={banks ? 'Choose the bank' : 'Loading banks…'} items={(banks?.banks ?? []).map((b) => ({ label: b.name, value: b.code }))} />
+          <div className="space-y-1.5">
+            <CustomSelect label="Bank" value={bankCode} onValueChange={setBankCode} placeholder={banks ? 'Choose the bank' : 'Loading banks…'} items={(banks?.banks ?? []).map((b) => ({ label: b.name, value: b.code }))} />
+            <FieldNote error={show(errors.bank)} />
+          </div>
           <div className="space-y-1.5">
             <Label>Account number</Label>
-            <Input inputMode="numeric" maxLength={10} value={accountNumber} onChange={(e) => setAccountNumber(e.target.value.replace(/\D/g, '').slice(0, 10))} placeholder="10 digits" className="font-mono" />
+            <Input inputMode="numeric" maxLength={10} value={accountNumber} onChange={(e) => setAccountNumber(e.target.value.replace(/\D/g, '').slice(0, 10))} placeholder="10 digits" aria-invalid={!!show(errors.account)} className={cn('font-mono', show(errors.account) && !resolveError && 'border-destructive')} />
             {resolved && (
               <p className="flex items-center gap-1.5 text-sm font-medium text-emerald-700 dark:text-emerald-300">
                 <CheckCircle2 className="size-4" /> {resolved.accountName}
               </p>
             )}
             {resolveError && <p className="text-sm text-destructive">{resolveError}</p>}
-            {bankCode && accountNumber.length === 10 && !resolved && !resolveError && <p className="text-xs text-muted-foreground">Checking with the bank…</p>}
+            {bankCode && accountNumber.length === 10 && !resolved && !resolveError && (
+              <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <Loader2 className="size-3 animate-spin" /> Checking with the bank…
+              </p>
+            )}
+            {!resolveError && !(bankCode && accountNumber.length === 10) && (
+              <FieldNote
+                error={show(errors.account)}
+                hint={accountNumber.length > 0 && accountNumber.length < 10 ? `${accountNumber.length} of 10 digits` : !bankCode && accountNumber.length === 10 ? 'Choose the bank so we can check the account name' : undefined}
+              />
+            )}
           </div>
-          <EmailCode purpose={first ? 'PAYOUT_SETUP' : 'PAYOUT_CHANGE'} value={code} onChange={setCode} />
+          <EmailCode purpose={first ? 'PAYOUT_SETUP' : 'PAYOUT_CHANGE'} value={code} onChange={setCode} error={show(errors.code)} />
           {first ? (
-            <div className="grid grid-cols-2 gap-3">
-              <PinInput label="New payout PIN" value={pin} onChange={setPin} />
-              <PinInput label="Repeat PIN" value={pin2} onChange={setPin2} />
+            <div className="grid grid-cols-2 items-start gap-3">
+              <PinInput label="New payout PIN" value={pin} onChange={setPin} error={show(errors.pin)} />
+              <PinInput label="Repeat PIN" value={pin2} onChange={setPin2} error={show(errors.pin2) ?? (pin2.length === 6 && pin.length === 6 && pin !== pin2 ? 'The PINs don’t match' : undefined)} />
             </div>
           ) : (
-            <PinInput label="Payout PIN" value={pin} onChange={setPin} />
+            <PinInput label="Payout PIN" value={pin} onChange={setPin} error={show(errors.pin)} />
           )}
-          {first && pin2.length === 6 && pin !== pin2 && <p className="text-sm text-destructive">The PINs don’t match.</p>}
           <p className="flex gap-1.5 text-xs text-muted-foreground">
-            <ShieldCheck className="size-3.5 shrink-0" /> The PIN is needed to change this account later. Keep it private; Schola will never ask for it.
+            <ShieldCheck className="size-3.5 shrink-0" /> {first ? 'Choose a 6-digit PIN. ' : ''}The PIN is needed to change this account later. Keep it private; Schola will never ask for it.
           </p>
+          {tried && problems > 0 && (
+            <p className="rounded-lg bg-destructive/10 px-3 py-2 text-xs font-medium text-destructive">
+              {problems === 1 ? 'One thing still needs fixing' : `${problems} things still need fixing`}. See the red notes above.
+            </p>
+          )}
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose} disabled={save.isPending}>
             Cancel
           </Button>
-          <Button disabled={!ready || save.isPending} onClick={() => save.mutate(first ? { bankCode, accountNumber, code, newPin: pin } : { bankCode, accountNumber, code, pin })} className="gap-1.5">
+          <Button disabled={save.isPending} onClick={submit} className="gap-1.5">
             {save.isPending && <Loader2 className="size-4 animate-spin" />} {first ? 'Set up' : 'Change account'}
           </Button>
         </DialogFooter>
@@ -457,6 +513,11 @@ function BearerDialog({ current, onClose }: { current: Bearer; onClose: () => vo
   const [bearer, setBearer] = useState<Bearer>(current === 'PARENT' ? 'SCHOOL' : 'PARENT')
   const [pin, setPin] = useState('')
   const save = useSave<object>('/payouts/bearer', 'put', onClose, 'Saved')
+  const [tried, setTried] = useState(false)
+  const submit = () => {
+    setTried(true)
+    if (!pinError(pin)) save.mutate({ chargeBearer: bearer, pin })
+  }
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-sm">
@@ -470,13 +531,13 @@ function BearerDialog({ current, onClose }: { current: Bearer; onClose: () => vo
               {b === 'PARENT' ? 'Parents pay it (added at checkout)' : 'The school pays it (taken from the fee)'}
             </label>
           ))}
-          <PinInput label="Payout PIN" value={pin} onChange={setPin} autoFocus />
+          <PinInput label="Payout PIN" value={pin} onChange={setPin} autoFocus error={tried ? pinError(pin) : undefined} />
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
             Cancel
           </Button>
-          <Button disabled={pin.length !== 6 || save.isPending} onClick={() => save.mutate({ chargeBearer: bearer, pin })}>
+          <Button disabled={save.isPending} onClick={submit}>
             Save
           </Button>
         </DialogFooter>
@@ -490,6 +551,12 @@ function PinDialog({ onClose }: { onClose: () => void }) {
   const [next, setNext] = useState('')
   const [next2, setNext2] = useState('')
   const save = useSave<object>('/payouts/pin', 'put', onClose, 'PIN changed')
+  const [tried, setTried] = useState(false)
+  const errs = { pin: pinError(pin), next: pinError(next), next2: next2.length === 0 ? 'Type the new PIN again' : next !== next2 ? 'The PINs don’t match' : undefined }
+  const submit = () => {
+    setTried(true)
+    if (!errs.pin && !errs.next && !errs.next2) save.mutate({ pin, newPin: next })
+  }
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-sm">
@@ -497,16 +564,15 @@ function PinDialog({ onClose }: { onClose: () => void }) {
           <DialogTitle>Change payout PIN</DialogTitle>
         </DialogHeader>
         <div className="space-y-3">
-          <PinInput label="Current PIN" value={pin} onChange={setPin} autoFocus />
-          <PinInput label="New PIN" value={next} onChange={setNext} />
-          <PinInput label="Repeat new PIN" value={next2} onChange={setNext2} />
-          {next2.length === 6 && next !== next2 && <p className="text-sm text-destructive">The PINs don’t match.</p>}
+          <PinInput label="Current PIN" value={pin} onChange={setPin} autoFocus error={tried ? errs.pin : undefined} />
+          <PinInput label="New PIN" value={next} onChange={setNext} error={tried ? errs.next : undefined} />
+          <PinInput label="Repeat new PIN" value={next2} onChange={setNext2} error={tried || (next2.length === 6 && next.length === 6) ? errs.next2 : undefined} />
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
             Cancel
           </Button>
-          <Button disabled={pin.length !== 6 || next.length !== 6 || next !== next2 || save.isPending} onClick={() => save.mutate({ pin, newPin: next })}>
+          <Button disabled={save.isPending} onClick={submit}>
             Change PIN
           </Button>
         </DialogFooter>
@@ -523,6 +589,16 @@ function ResetPinDialog({ onClose }: { onClose: () => void }) {
     onClose()
     void alertDialog({ title: 'PIN reset', description: 'Your new payout PIN is ready to use.' })
   }, 'PIN reset')
+  const [tried, setTried] = useState(false)
+  const errs = {
+    code: code.length === 0 ? 'Enter the 6-digit code from your email' : code.length < 6 ? `The code has 6 digits (you entered ${code.length})` : undefined,
+    next: pinError(next),
+    next2: next2.length === 0 ? 'Type the new PIN again' : next !== next2 ? 'The PINs don’t match' : undefined,
+  }
+  const submit = () => {
+    setTried(true)
+    if (!errs.code && !errs.next && !errs.next2) save.mutate({ code, newPin: next })
+  }
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-sm">
@@ -531,15 +607,15 @@ function ResetPinDialog({ onClose }: { onClose: () => void }) {
           <DialogDescription>We’ll send a code to your school email.</DialogDescription>
         </DialogHeader>
         <div className="space-y-3">
-          <EmailCode purpose="PIN_RESET" value={code} onChange={setCode} />
-          <PinInput label="New PIN" value={next} onChange={setNext} />
-          <PinInput label="Repeat new PIN" value={next2} onChange={setNext2} />
+          <EmailCode purpose="PIN_RESET" value={code} onChange={setCode} error={tried ? errs.code : undefined} />
+          <PinInput label="New PIN" value={next} onChange={setNext} error={tried ? errs.next : undefined} />
+          <PinInput label="Repeat new PIN" value={next2} onChange={setNext2} error={tried || (next2.length === 6 && next.length === 6) ? errs.next2 : undefined} />
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
             Cancel
           </Button>
-          <Button disabled={code.length !== 6 || next.length !== 6 || next !== next2 || save.isPending} onClick={() => save.mutate({ code, newPin: next })}>
+          <Button disabled={save.isPending} onClick={submit}>
             Reset PIN
           </Button>
         </DialogFooter>
