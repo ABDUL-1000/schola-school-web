@@ -226,13 +226,10 @@ export function ProfileTab() {
 
   const validate = () => {
     const newErrors: Record<string, boolean> = {}
-    if (!formData.fullname) newErrors.fullname = true
-    if (!formData.schoolName) newErrors.schoolName = true
-    if (!formData.phone) newErrors.phone = true
-    if (!formData.address) newErrors.address = true
-    if (!formData.country) newErrors.country = true
-    if (!formData.state) newErrors.state = true
-    if (!formData.city) newErrors.city = true
+    // Only the names are required: many schools signed up without an address yet,
+    // and that mustn't stop them changing their name.
+    if (!formData.fullname.trim()) newErrors.fullname = true
+    if (!formData.schoolName.trim()) newErrors.schoolName = true
 
     setErrors(newErrors)
     const isValid = Object.keys(newErrors).length === 0
@@ -250,8 +247,30 @@ export function ProfileTab() {
     if (!validate()) return
 
     try {
-      const payload = { ...formData }
-      const promise = updateProfile(payload as any)
+      // Send only what changed (and never blank choices like an unset school type).
+      const before: Record<string, unknown> = {
+        fullname: profile?.fullname || '',
+        schoolName: profile?.schoolName || '',
+        phone: profile?.phone || '',
+        address: profile?.address || '',
+        country: profile?.country || '',
+        state: profile?.state || '',
+        city: profile?.city || '',
+        schoolType: profile?.schoolType || '',
+        logo: profile?.logo || '',
+      }
+      const payload: Record<string, unknown> = {}
+      for (const [k, v] of Object.entries(formData)) {
+        const value = typeof v === 'string' ? v.trim() : v
+        if (value === before[k]) continue
+        if (k === 'schoolType' && !value) continue
+        payload[k] = value
+      }
+      if (!Object.keys(payload).length) {
+        setIsEditing(false)
+        return
+      }
+      const promise = updateProfile(payload)
 
       toast.promise(promise, {
         loading: 'Updating profile...',
