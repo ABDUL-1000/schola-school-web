@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
+import { FeesReceived } from '@/components/finance/fees-received'
 import { useDashboardMetricsQuery } from '@/hooks/queries/main.queries'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import {
@@ -176,6 +177,8 @@ function DashboardPage() {
           </CardContent>
         </Card>
       </div>
+
+      <FeesReceived paymentsLink="/dashboard/finance/payments" />
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-7 mb-6">
         {/* Daily Attendance Widget */}
