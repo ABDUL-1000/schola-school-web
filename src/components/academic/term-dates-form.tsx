@@ -4,10 +4,10 @@ import { Sparkles } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
 /**
- * Dates for First, Second and Third Term. Changing First Term's dates suggests the
- * other two (same length, with a short break between terms) until they're edited
- * by hand. Any dates are allowed as long as the terms run in order — even a whole
- * session inside one week for testing.
+ * Dates for First, Second and Third Term, fully by hand: changing one term never moves
+ * the others. Any dates are allowed as long as the terms run in order, so a term can be a
+ * single day and a whole session can fit in one week. "Suggest from First Term" fills the
+ * other two only when asked.
  */
 
 export interface TermDates {
@@ -70,10 +70,10 @@ export function TermDatesForm({
 }) {
   // One range picker per term: both dates arrive together.
   const setRange = (i: number, startDate: string, endDate: string) => {
+    // Empty later terms are filled from First Term the first time; after that, nothing moves by itself.
     let next = terms.map((t, j) => (j === i ? { ...t, startDate, endDate } : t))
-    if (i === 0) {
-      if (!touched) next = [next[0], ...suggestFromFirst(next[0], next.slice(1))]
-    } else onTouched(true)
+    if (i === 0 && !touched && next.slice(1).every((t) => !t.startDate && !t.endDate)) next = [next[0], ...suggestFromFirst(next[0], next.slice(1))]
+    onTouched(true)
     onChange(next)
   }
   const problem = termProblem(terms)
@@ -97,10 +97,8 @@ export function TermDatesForm({
         ))}
       </div>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-xs text-muted-foreground">
-          {touched ? 'Second and Third Term dates are your own.' : 'Second and Third Term follow First Term (same length, short break). Change them if you need to.'}
-        </p>
-        {touched && (
+        <p className="text-xs text-muted-foreground">Set each term's dates exactly. A term can be as short as one day; terms just can't overlap.</p>
+        {terms[0]?.startDate && terms[0]?.endDate && (
           <Button
             type="button"
             variant="ghost"
