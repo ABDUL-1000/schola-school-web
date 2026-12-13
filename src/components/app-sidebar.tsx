@@ -154,6 +154,10 @@ const data = {
           url: '/dashboard/exams',
         },
         {
+          title: 'Offline Exam Centres',
+          url: '/dashboard/exam-centres',
+        },
+        {
           title: 'Assignments',
           url: '/dashboard/assignments',
         },
