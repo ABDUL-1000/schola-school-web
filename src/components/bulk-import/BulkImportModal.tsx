@@ -60,7 +60,24 @@ interface ParsedRow {
   [key: string]: any
 }
 
+const DUPE = 'Also on row '
+/** Registration numbers that appear twice in the file (capitals and spaces ignored). */
+function markRegDuplicates<T extends { _id: string; _valid: boolean; _errors: Record<string, string>; regNumber?: unknown }>(rows: Array<T>): Array<T> {
+  const first = new Map<string, number>()
+  return rows.map((r, i) => {
+    const errors = { ...r._errors }
+    if ((errors.regNumber as string | undefined)?.startsWith(DUPE)) delete errors.regNumber
+    const key = String(r.regNumber ?? '').replace(/\s+/g, '').toUpperCase()
+    if (key) {
+      if (first.has(key) && !errors.regNumber) errors.regNumber = `${DUPE}${first.get(key)! + 1}: each student needs their own number`
+      else if (!first.has(key)) first.set(key, i)
+    }
+    return { ...r, _errors: errors, _valid: Object.keys(errors).length === 0 }
+  })
+}
+
 const STUDENT_COLUMNS = [
+  { key: 'regNumber', label: 'Reg. Number', required: false },
   { key: 'firstName', label: 'First Name', required: true },
   { key: 'lastName', label: 'Last Name', required: true },
   { key: 'middleName', label: 'Middle Name', required: false },
@@ -120,9 +137,20 @@ export function BulkImportModal({
     const clean = rawHeader
       .trim()
       .toLowerCase()
-      .replace(/[\s_-]+/g, '')
+      .replace(/[\s_.#/-]+/g, '')
 
     const map: Record<string, string> = {
+      regnumber: 'regNumber',
+      regno: 'regNumber',
+      registrationnumber: 'regNumber',
+      registrationno: 'regNumber',
+      admissionnumber: 'regNumber',
+      admissionno: 'regNumber',
+      admno: 'regNumber',
+      studentid: 'regNumber',
+      studentnumber: 'regNumber',
+      matricnumber: 'regNumber',
+      matricno: 'regNumber',
       firstname: 'firstName',
       first_name: 'firstName',
       fname: 'firstName',
@@ -184,6 +212,9 @@ export function BulkImportModal({
       } else {
         errors.gender = 'Invalid gender (use Male, Female, M, or F)'
       }
+
+      // Registration number: Excel may have changed it before we got it.
+      if (row._regDamage) errors.regNumber = row._regDamage
 
       // Class validation
       const cRaw = row.className?.toString().trim()
@@ -260,10 +291,11 @@ export function BulkImportModal({
       const firstSheetName = workbook.SheetNames[0]
       const worksheet = workbook.Sheets[firstSheetName]
 
+      // Rows with nothing typed (the template pre-formats 2000 empty rows as Text) are skipped.
       const rawJson = XLSX.utils.sheet_to_json<Record<string, any>>(worksheet, {
         defval: '',
         raw: false,
-      })
+      }).filter((row) => Object.values(row).some((v) => String(v ?? '').trim() !== ''))
 
       if (rawJson.length === 0) {
         toast.error('The uploaded sheet contains no data rows.')
@@ -272,6 +304,11 @@ export function BulkImportModal({
         return
       }
 
+      // Which column holds the registration number (to look at the real cell, not the text).
+      const headerRow: Array<unknown> = XLSX.utils.sheet_to_json<Array<unknown>>(worksheet, { header: 1, blankrows: false })[0] ?? []
+      const regCol = headerRow.findIndex((h) => normalizeKey(String(h ?? '')) === 'regNumber')
+      const range = XLSX.utils.decode_range(worksheet['!ref'] || 'A1')
+
       const seenEmails = new Set<string>()
       const normalizedRows: Array<ParsedRow> = rawJson.map((row, idx) => {
         const cleanedRow: Record<string, any> = {}
@@ -279,6 +316,15 @@ export function BulkImportModal({
           const normKey = normalizeKey(rawKey)
           cleanedRow[normKey] = typeof val === 'string' ? val.trim() : val
         })
+        if (type === 'student' && regCol >= 0) {
+          const rowNum = (row as any).__rowNum__ as number | undefined
+          const cell = rowNum !== undefined ? worksheet[XLSX.utils.encode_cell({ r: rowNum, c: range.s.c + regCol })] : undefined
+          if (cell && (cell.t === 'd' || (cell.t === 'n' && XLSX.SSF.is_date(cell.z || '')))) {
+            cleanedRow._regDamage = 'Excel turned this number into a date. Set the column to Text in Excel and type it again, or type it here.'
+          } else if (cell && cell.t === 'n' && /e\+/i.test(String(cell.w ?? ''))) {
+            cleanedRow._regDamage = 'Excel shortened this number (E+). Set the column to Text in Excel and type it again, or type it here.'
+          }
+        }
 
         const email = cleanedRow.email?.toString().trim().toLowerCase()
         const validated = validateRow(cleanedRow, idx, seenEmails)
@@ -288,7 +334,7 @@ export function BulkImportModal({
         return validated
       })
 
-      setParsedRows(normalizedRows)
+      setParsedRows(markRegDuplicates(normalizedRows))
       toast.success(
         `Parsed ${normalizedRows.length} rows (${normalizedRows.filter((r) => r._valid).length} valid)`
       )
@@ -304,22 +350,22 @@ export function BulkImportModal({
   const handleCellEdit = (rowId: string, field: string, newValue: string) => {
     setParsedRows((prevRows) => {
       const seenEmails = new Set<string>()
-      return prevRows.map((row, idx) => {
+      return markRegDuplicates(prevRows.map((row, idx) => {
         if (row._id === rowId) {
-          const updatedRow = { ...row, [field]: newValue }
+          const updatedRow = { ...row, [field]: newValue, ...(field === 'regNumber' ? { _regDamage: undefined } : {}) }
           return validateRow(updatedRow, idx, seenEmails)
         } else {
           const email = row.email?.toString().trim().toLowerCase()
           if (email && !row._errors.email) seenEmails.add(email)
           return row
         }
-      })
+      }))
     })
   }
 
   // Delete row from preview table
   const handleDeleteRow = (rowId: string) => {
-    setParsedRows((prev) => prev.filter((r) => r._id !== rowId))
+    setParsedRows((prev) => markRegDuplicates(prev.filter((r) => r._id !== rowId)))
   }
 
   // Statistics
@@ -370,10 +416,37 @@ export function BulkImportModal({
 
     try {
       if (type === 'student' && onImportStudents) {
-        await onImportStudents({
-          branchId: effectiveBranchId,
-          students: validRows.map(({ _id, _valid, _errors, ...data }) => data),
-        })
+        let result: { importedCount?: number; failedCount?: number; errors?: Array<{ row: number; error: string }> } | undefined
+        try {
+          const res = await onImportStudents({
+            branchId: effectiveBranchId,
+            students: validRows.map(({ _id, _valid, _errors, _regDamage, ...data }) => data),
+          })
+          result = res?.data ?? res
+        } catch (err: any) {
+          const data = err?.data?.data ?? err?.response?.data?.data
+          if (!data?.errors?.length) throw err
+          result = data
+        }
+        // Rows the server refused (e.g. a number another student already has): keep them here with the reason.
+        if (result?.failedCount) {
+          const refused = new Map((result.errors ?? []).map((e) => [e.row, e.error]))
+          const keep = new Set(validRows.filter((_, i) => refused.has(i + 1)).map((r) => r._id))
+          setParsedRows((prev) =>
+            prev
+              .filter((r) => !r._valid || keep.has(r._id))
+              .map((r) => {
+                const i = validRows.findIndex((v) => v._id === r._id)
+                const why = i >= 0 ? refused.get(i + 1) : undefined
+                return why ? { ...r, _valid: false, _errors: { ...r._errors, regNumber: why } } : r
+              }),
+          )
+          const imported = result.importedCount ?? 0
+          ;(imported ? toast.warning : toast.error)(
+            `${imported} imported. ${result.failedCount} row${result.failedCount === 1 ? '' : 's'} need fixing: see the reasons below.`,
+          )
+          return
+        }
       } else if (type === 'staff' && onImportStaff) {
         await onImportStaff({
           branchId: effectiveBranchId,

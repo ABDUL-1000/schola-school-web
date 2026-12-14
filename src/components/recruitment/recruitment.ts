@@ -26,7 +26,9 @@ export interface TestQuestion {
   id: string
   type: 'objective' | 'theory'
   text: string
-  options: Array<{ id: string; text: string }>
+  /** A diagram or picture for the question. */
+  image?: string | null
+  options: Array<{ id: string; text: string; image?: string | null }>
   answer: string | null
   marks: number
 }
@@ -146,6 +148,8 @@ export interface TestSettings {
   instructions: string | null
   durationMinutes: number
   shuffle: boolean
+  /** Each candidate gets the options (A–D) in their own order. */
+  shuffleOptions?: boolean
   supervised: boolean
   sessionOpen: boolean
   sessionCode: string | null

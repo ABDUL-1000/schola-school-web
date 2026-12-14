@@ -22,7 +22,9 @@ import {
   Square,
   Trash2,
   X,
+  ImageIcon,
 } from 'lucide-react'
+import { MathField } from '@/components/math/equation-button'
 import { api } from '@/lib/api'
 import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
@@ -36,11 +38,11 @@ import { errorText, newId, useMonitor, useRecruitmentAction, useRecruitmentBase,
 import type { TestQuestion, TestSettings, Vacancy } from './recruitment'
 import { CopyLink } from './vacancy-list'
 
-type Draft = Pick<TestSettings, 'title' | 'instructions' | 'durationMinutes' | 'shuffle' | 'supervised' | 'questions'>
+type Draft = Pick<TestSettings, 'title' | 'instructions' | 'durationMinutes' | 'shuffle' | 'shuffleOptions' | 'supervised' | 'questions'>
 const LETTERS = 'ABCDEF'
 
-const blank = (title: string): Draft => ({ title: `${title} test`, instructions: '', durationMinutes: 30, shuffle: true, supervised: true, questions: [] })
-const toDraft = (t: TestSettings): Draft => ({ title: t.title, instructions: t.instructions ?? '', durationMinutes: t.durationMinutes, shuffle: t.shuffle, supervised: t.supervised, questions: t.questions })
+const blank = (title: string): Draft => ({ title: `${title} test`, instructions: '', durationMinutes: 30, shuffle: true, shuffleOptions: true, supervised: true, questions: [] })
+const toDraft = (t: TestSettings): Draft => ({ title: t.title, instructions: t.instructions ?? '', durationMinutes: t.durationMinutes, shuffle: t.shuffle, shuffleOptions: t.shuffleOptions ?? true, supervised: t.supervised, questions: t.questions })
 
 const newObjective = (): TestQuestion => {
   const options = [0, 1, 2, 3].map(() => ({ id: newId(), text: '' }))
@@ -113,7 +115,7 @@ function Editor({ vacancy, test }: { vacancy: Vacancy; test: TestSettings | null
     setTimeout(() => document.getElementById(`q-${q.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50)
   }
   const totalMarks = qs.reduce((s, q) => s + (Number(q.marks) || 0), 0)
-  const problems = qs.filter((q) => !q.text.trim() || (q.type === 'objective' && q.options.filter((o) => o.text.trim()).length < 2)).length
+  const problems = qs.filter((q) => (!q.text.trim() && !q.image) || (q.type === 'objective' && q.options.filter((o) => o.text.trim() || o.image).length < 2)).length
 
   return (
     <div className="grid items-start gap-5 pb-20 lg:grid-cols-[minmax(0,1fr)_300px]">
@@ -179,9 +181,18 @@ function Editor({ vacancy, test }: { vacancy: Vacancy; test: TestSettings | null
             <Checkbox checked={draft.shuffle} onCheckedChange={(c) => setDraft((d) => ({ ...d, shuffle: !!c }))} className="mt-0.5" />
             <span>
               <span className="inline-flex items-center gap-1 font-medium">
-                <Shuffle className="size-3.5" /> Shuffle
+                <Shuffle className="size-3.5" /> Shuffle the questions
               </span>
-              <span className="block text-xs text-muted-foreground">Each candidate gets the questions and options in a different order.</span>
+              <span className="block text-xs text-muted-foreground">Each candidate gets the questions in a different order.</span>
+            </span>
+          </label>
+          <label className="flex items-start gap-2 text-sm">
+            <Checkbox checked={draft.shuffleOptions ?? true} onCheckedChange={(c) => setDraft((d) => ({ ...d, shuffleOptions: !!c }))} className="mt-0.5" />
+            <span>
+              <span className="inline-flex items-center gap-1 font-medium">
+                <Shuffle className="size-3.5" /> Shuffle the options (A–D)
+              </span>
+              <span className="block text-xs text-muted-foreground">Each candidate gets the options in a different order. Online and at the Exam Centre.</span>
             </span>
           </label>
           <label className="flex items-start gap-2 text-sm">
@@ -251,7 +262,7 @@ function QuestionCard({
   onCopy: () => void
   onDelete: () => void
 }) {
-  const setOption = (id: string, text: string) => onChange({ ...q, options: q.options.map((o) => (o.id === id ? { ...o, text } : o)) })
+  const setOption = (id: string, patch: { text?: string; image?: string | null }) => onChange({ ...q, options: q.options.map((o) => (o.id === id ? { ...o, ...patch } : o)) })
   return (
     <div id={`q-${q.id}`} className="group rounded-2xl border bg-card p-4 transition-shadow focus-within:shadow-md focus-within:ring-1 focus-within:ring-primary/30">
       <div className="mb-3 flex items-center gap-2">
@@ -270,7 +281,11 @@ function QuestionCard({
           <IconBtn label="Delete" onClick={onDelete} icon={Trash2} danger />
         </div>
       </div>
-      <Textarea rows={2} value={q.text} onChange={(e) => onChange({ ...q, text: e.target.value })} placeholder="Type the question…" maxLength={4000} className="resize-y text-sm" />
+      <div className="flex items-start gap-1.5">
+        <MathField multiline rows={2} value={q.text} onChange={(text) => onChange({ ...q, text })} placeholder="Type the question…" maxLength={4000} className="resize-y text-sm" />
+        <PictureButton onPicked={(image) => onChange({ ...q, image })} title={q.image ? 'Change the picture' : 'Add a diagram or picture'} />
+      </div>
+      {q.image && <Picture src={q.image} onRemove={() => onChange({ ...q, image: null })} big />}
 
       {q.type === 'objective' ? (
         <div className="mt-3 space-y-2">
@@ -282,13 +297,18 @@ function QuestionCard({
                   {right ? <CheckCircle2 className="size-5 text-emerald-600" /> : <Circle className="size-5 text-muted-foreground/50 hover:text-emerald-600" />}
                 </button>
                 <span className="w-4 text-xs font-semibold text-muted-foreground">{LETTERS[i]}</span>
-                <input
-                  value={o.text}
-                  onChange={(e) => setOption(o.id, e.target.value)}
-                  placeholder={`Option ${LETTERS[i]}`}
-                  maxLength={500}
-                  className="h-8 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground/60"
-                />
+                <div className="min-w-0 flex-1">
+                  <MathField
+                    compact
+                    value={o.text}
+                    onChange={(text) => setOption(o.id, { text })}
+                    placeholder={`Option ${LETTERS[i]}`}
+                    maxLength={1000}
+                    className="h-8 border-0 bg-transparent px-1 text-sm shadow-none focus-visible:ring-0"
+                  />
+                  {o.image && <Picture src={o.image} onRemove={() => setOption(o.id, { image: null })} />}
+                </div>
+                <PictureButton onPicked={(image) => setOption(o.id, { image })} title={o.image ? 'Change the picture' : 'Use a picture for this option'} />
                 {q.options.length > 2 && (
                   <button
                     type="button"
@@ -315,6 +335,52 @@ function QuestionCard({
           <Textarea rows={2} value={q.answer ?? ''} onChange={(e) => onChange({ ...q, answer: e.target.value })} placeholder="What a good answer includes…" maxLength={4000} className="text-sm" />
         </div>
       )}
+    </div>
+  )
+}
+
+/** Upload a picture and hand back its web address. */
+function PictureButton({ onPicked, title }: { onPicked: (url: string) => void; title: string }) {
+  const [busy, setBusy] = useState(false)
+  return (
+    <label className={cn('inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground', busy && 'pointer-events-none opacity-60')} title={title}>
+      {busy ? <Loader2 className="size-4 animate-spin" /> : <ImageIcon className="size-4" />}
+      <input
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={async (e) => {
+          const file = e.target.files?.[0]
+          e.target.value = ''
+          if (!file) return
+          if (!file.type.startsWith('image/')) return void toast.error('Choose a picture (JPG or PNG)')
+          setBusy(true)
+          try {
+            const form = new FormData()
+            form.append('file', file)
+            form.append('folder', 'recruitment')
+            const res = await api.post('/upload', form, { headers: { 'Content-Type': 'multipart/form-data' } })
+            const url = res.data?.data?.url ?? res.data?.data?.fileUrl
+            if (!url) throw new Error('no url')
+            onPicked(url)
+          } catch {
+            toast.error("Couldn't upload the picture")
+          } finally {
+            setBusy(false)
+          }
+        }}
+      />
+    </label>
+  )
+}
+
+function Picture({ src, onRemove, big }: { src: string; onRemove: () => void; big?: boolean }) {
+  return (
+    <div className="mt-1.5 flex items-start gap-2">
+      <img src={src} alt="" className={cn('rounded-md border bg-white object-contain', big ? 'max-h-56' : 'max-h-28')} />
+      <button type="button" onClick={onRemove} className="rounded p-1 text-xs text-muted-foreground hover:bg-muted hover:text-destructive">
+        Remove
+      </button>
     </div>
   )
 }

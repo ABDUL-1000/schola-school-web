@@ -20,6 +20,7 @@ import {
   X,
 } from 'lucide-react'
 import { api } from '@/lib/api'
+import { MathText } from '@/components/math/math-text'
 import { cn } from '@/lib/utils'
 
 /**
@@ -41,7 +42,7 @@ interface Paper extends Intro {
     deadline: string
     serverNow: string
     answers: Record<string, string>
-    questions: Array<{ id: string; type: 'objective' | 'theory'; text: string; marks: number; options: Array<{ id: string; text: string }> }>
+    questions: Array<{ id: string; type: 'objective' | 'theory'; text: string; image?: string | null; marks: number; options: Array<{ id: string; text: string; image?: string | null }> }>
   }
 }
 type Creds = { email: string; accessCode: string }
@@ -626,7 +627,8 @@ function Exam({ creds, paper, onFinish }: { creds: Creds; paper: Paper; onFinish
           </div>
 
           <Glass className="mt-4 p-6 sm:p-8">
-            <p className="whitespace-pre-line text-lg leading-relaxed sm:text-xl">{q.text}</p>
+            <MathText text={q.text} className="text-lg leading-relaxed sm:text-xl" />
+            {q.image && <img src={q.image} alt="Diagram" className="mt-3 max-h-96 max-w-full rounded-lg border bg-white object-contain" />}
 
             {q.type === 'objective' ? (
               <div className="mt-7 grid gap-3">
@@ -655,7 +657,10 @@ function Exam({ creds, paper, onFinish }: { creds: Creds; paper: Paper; onFinish
                       >
                         {on ? <CheckCircle2 className="size-5" /> : LETTERS[i]}
                       </span>
-                      <span className="text-base">{o.text}</span>
+                      <span className="text-base">
+                        <MathText text={o.text} inline />
+                        {o.image && <img src={o.image} alt="" className="mt-2 block max-h-44 max-w-full rounded-md border bg-white object-contain" />}
+                      </span>
                     </button>
                   )
                 })}

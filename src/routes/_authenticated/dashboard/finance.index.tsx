@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useDefaultToCurrent } from '@/lib/current-term'
 import { createFileRoute } from '@tanstack/react-router'
+import { FeesReceived } from '@/components/finance/fees-received'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { useFinanceDashboard } from '@/hooks/queries/finance.queries'
 import { useSessionsQuery } from '@/hooks/queries/academic.queries'
@@ -105,6 +106,8 @@ export function SchoolFinanceOverviewPage() {
           </div>
         </div>
       </div>
+
+      <FeesReceived paymentsLink="/dashboard/finance/payments" />
 
       {/* Top 5 KPI Cards */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">

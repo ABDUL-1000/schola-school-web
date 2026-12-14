@@ -22,6 +22,7 @@ export function downloadStudentTemplate(
   // 1. Main Student Data Sheet
   const studentData = [
     {
+      regNumber: '',
       firstName: 'Chinedu',
       lastName: 'Okeke',
       middleName: 'Emeka',
@@ -33,6 +34,7 @@ export function downloadStudentTemplate(
       guardianEmail: 'arthur.okeke@example.com',
     },
     {
+      regNumber: '',
       firstName: 'Amina',
       lastName: 'Bello',
       middleName: 'Fatima',
@@ -47,6 +49,7 @@ export function downloadStudentTemplate(
 
   const wsStudents = XLSX.utils.json_to_sheet(studentData, {
     header: [
+      'regNumber',
       'firstName',
       'lastName',
       'middleName',
@@ -60,7 +63,19 @@ export function downloadStudentTemplate(
   })
 
   // Set column widths for readability
+  // Registration numbers are text: Excel must not turn 0012 into 12, 2024/01 into a date or
+  // long numbers into 1.2E+11. Format the whole column (first 2000 rows) as Text.
+  for (let r = 1; r <= 2000; r++) {
+    const ref = XLSX.utils.encode_cell({ r, c: 0 })
+    const cell = wsStudents[ref] ?? { t: 's', v: '' }
+    cell.t = 's'
+    cell.z = '@'
+    wsStudents[ref] = cell
+  }
+  wsStudents['!ref'] = XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: 2000, c: 9 } })
+
   wsStudents['!cols'] = [
+    { wch: 18 }, // regNumber
     { wch: 16 }, // firstName
     { wch: 16 }, // lastName
     { wch: 16 }, // middleName
@@ -76,6 +91,12 @@ export function downloadStudentTemplate(
 
   // 2. Instructions & Valid Classes Reference Sheet
   const instructionsData: Array<Record<string, string>> = [
+    {
+      Field: 'regNumber',
+      Requirement: 'Optional',
+      Description:
+        "Your school's own registration / admission number, typed exactly as you write it (e.g. GHS/2019/045). Leave blank and Schola gives the next number from your numbering format. The column is already set to Text so Excel keeps leading zeros and slashes.",
+    },
     {
       Field: 'firstName',
       Requirement: 'Required',

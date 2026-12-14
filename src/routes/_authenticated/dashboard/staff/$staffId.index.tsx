@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useStaffByIdQuery, useDeleteStaffsMutation } from '@/hooks/queries/staff.queries'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { Loader2, ArrowLeft, Mail, Phone, Building2, User, FileText, CalendarDays, KeyRound, Pencil, Banknote, Users, BookOpen } from 'lucide-react'
+import { Loader2, ArrowLeft, Mail, Phone, Building2, User, FileText, CalendarDays, KeyRound, Pencil, Banknote, Users, BookOpen, LogOut, Undo2 } from 'lucide-react'
 import { format } from 'date-fns'
 import { toast } from '@/lib/toast'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
@@ -14,6 +14,7 @@ import { StaffContractTab } from '@/components/staff-contract-tab'
 import { StaffPayTab } from '@/components/payroll/staff-pay-tab'
 import { StaffTeachingPanel } from '@/components/curriculum/staff-teaching-panel'
 import { StaffLoginDialog } from '@/components/staff-login-dialog'
+import { StaffLeavingDialog, staffStatusLabel, useReinstateStaff } from '@/components/staff-leaving-dialog'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -77,7 +78,9 @@ function StaffDetailsPage() {
   
   const { data: response, isLoading } = useStaffByIdQuery(staffId)
   const [loginOpen, setLoginOpen] = useState(false)
+  const [leavingOpen, setLeavingOpen] = useState(false)
   const deleteMutation = useDeleteStaffsMutation()
+  const reinstate = useReinstateStaff(staffId)
 
   if (isLoading) return <div className="p-8 flex items-center justify-center"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>
   
@@ -166,7 +169,7 @@ function StaffDetailsPage() {
                 </h2>
                 <div className="flex flex-wrap items-center gap-2 mt-1">
                   <Badge variant={staff.status === 'ACTIVE' ? 'default' : 'destructive'}>
-                    {staff.status}
+                    {staffStatusLabel(staff.status)}
                   </Badge>
                   <Badge variant="secondary">Teacher</Badge>
                   {initialDesignations(staff).map((d) => (
@@ -185,17 +188,27 @@ function StaffDetailsPage() {
                   <Pencil className="w-4 h-4 mr-2" /> Edit Staff
                 </Button>
               </Link>
+              {staff.status === 'INACTIVE' ? (
+                <Button variant="outline" size="sm" onClick={() => reinstate.mutate()} disabled={reinstate.isPending}>
+                  <Undo2 className="w-4 h-4 mr-2" /> Bring back
+                </Button>
+              ) : (
+                <Button variant="outline" size="sm" className="text-destructive" onClick={() => setLeavingOpen(true)}>
+                  <LogOut className="w-4 h-4 mr-2" /> Staff is leaving
+                </Button>
+              )}
               <AlertDialog>
                 <AlertDialogTrigger asChild>
-                  <Button variant="destructive" size="sm">
+                  <Button variant="ghost" size="sm" className="text-muted-foreground">
                     Delete
                   </Button>
                 </AlertDialogTrigger>
                 <AlertDialogContent>
                   <AlertDialogHeader>
-                    <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                    <AlertDialogTitle>Delete {staff.fullname}?</AlertDialogTitle>
                     <AlertDialogDescription>
-                      This will permanently delete {staff.fullname} and all associated data.
+                      Only for someone added by mistake. Deleting removes everything linked to them, so it's refused once they have scores,
+                      attendance, exams or payslips. If they're leaving the school, use "Staff is leaving" instead.
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
@@ -208,6 +221,13 @@ function StaffDetailsPage() {
               </AlertDialog>
             </div>
           </div>
+
+          {staff.status === 'INACTIVE' && (
+            <div className="mb-6 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+              {staff.fullname} left the school{staff.leftAt ? ` on ${format(new Date(staff.leftAt), 'd MMM yyyy')}` : ''}
+              {staff.leftReason ? ` (${staff.leftReason})` : ''}. They can't sign in. Their records are kept below.
+            </div>
+          )}
 
           {/* Details Tab */}
           {tab === 'details' && (
@@ -254,6 +274,7 @@ function StaffDetailsPage() {
         </div>
       </div>
 
+      <StaffLeavingDialog staffId={staff.id} open={leavingOpen} onClose={() => setLeavingOpen(false)} />
       <StaffLoginDialog
         staff={loginOpen ? { id: staff.id, fullname: staff.fullname, email: staff.email } : null}
         onClose={() => setLoginOpen(false)}

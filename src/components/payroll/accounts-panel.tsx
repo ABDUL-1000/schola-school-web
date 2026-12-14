@@ -4,7 +4,7 @@ import { Link } from '@tanstack/react-router'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { CustomSelect } from '@/components/ui/custom-select'
+import { BankPicker } from '@/components/ui/bank-picker'
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog'
 import { promptDialog } from '@/components/ui/confirm-dialog'
 import { PinInput } from '@/components/settings/billing-tab'
@@ -180,7 +180,7 @@ function SetAccountDialog({ staff, onClose }: { staff: { id: string; fullname: s
       }
     >
       <div className="space-y-3">
-        <CustomSelect label="Bank" value={bankCode} onValueChange={setBankCode} placeholder={banks ? 'Choose the bank' : 'Loading banks…'} items={(banks?.banks ?? []).map((b) => ({ label: b.name, value: b.code }))} />
+        <BankPicker banks={banks?.banks} value={bankCode} onChange={setBankCode} />
         <div className="space-y-1.5">
           <Label>Account number</Label>
           <Input inputMode="numeric" maxLength={10} value={accountNumber} onChange={(e) => setAccountNumber(e.target.value.replace(/\D/g, '').slice(0, 10))} placeholder="10 digits" className="font-mono" />

@@ -3,17 +3,18 @@ import { z } from 'zod'
 import { cn } from '@/lib/utils'
 import { ProfileTab } from '@/components/settings/profile-tab'
 import { SecurityTab } from '@/components/settings/security-tab'
-import { User, ShieldCheck, EyeOff, CreditCard, Zap, Building2, CalendarClock, Sparkles } from 'lucide-react'
+import { User, ShieldCheck, EyeOff, CreditCard, Zap, Building2, CalendarClock, Sparkles, Hash } from 'lucide-react'
 import { AcademicCalendarCard } from '@/components/academic/academic-calendar-card'
 import { BranchManager } from '@/components/branches/branch-manager'
 import { ComingSoon } from '@/components/coming-soon'
 import { AiTutorTab } from '@/components/settings/ai-tutor-tab'
 import { BillingTab } from '@/components/settings/billing-tab'
+import { RegNumberTab } from '@/components/settings/reg-number-tab'
 
 // Define the valid tabs we support
 const tabsSchema = z.object({
   tab: z
-    .enum(['profile', 'branches', 'academic', 'ai-tutor', 'security', 'billing', 'privacy', 'capabilities'])
+    .enum(['profile', 'branches', 'academic', 'student-numbers', 'ai-tutor', 'security', 'billing', 'privacy', 'capabilities'])
     .catch('profile'),
 })
 
@@ -26,6 +27,7 @@ const SETTINGS_TABS = [
   { id: 'profile', label: 'Profile', icon: User },
   { id: 'branches', label: 'Branches', icon: Building2 },
   { id: 'academic', label: 'Academic year', icon: CalendarClock },
+  { id: 'student-numbers', label: 'Student numbers', icon: Hash },
   { id: 'ai-tutor', label: 'AI Tutor', icon: Sparkles },
 
   { id: 'security', label: 'Security', icon: ShieldCheck },
@@ -97,6 +99,7 @@ function SettingsPage() {
         {tab === 'profile' && <ProfileTab />}
         {tab === 'branches' && <BranchManager embedded />}
         {tab === 'academic' && <AcademicCalendarCard />}
+        {tab === 'student-numbers' && <RegNumberTab />}
         {tab === 'ai-tutor' && <AiTutorTab />}
         {tab === 'security' && <SecurityTab />}
         {tab === 'billing' && <BillingTab />}

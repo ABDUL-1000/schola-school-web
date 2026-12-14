@@ -39,7 +39,9 @@ import {
   Trash2,
   CheckCheck,
   EyeOff,
+  Users,
 } from 'lucide-react'
+import { ExamSittingPanel } from '@/components/exams/exam-sitting-panel'
 import { CustomSelect } from '@/components/ui/custom-select'
 import { format } from 'date-fns'
 import { ExamPreview } from '@/components/exams/exam-preview'
@@ -60,6 +62,7 @@ function ExamsPage() {
   const [viewDrawerOpen, setViewDrawerOpen] = useState(false)
   const [viewingExamId, setViewingExamId] = useState<string | null>(null)
   const [examToDelete, setExamToDelete] = useState<string | null>(null)
+  const [sittingExam, setSittingExam] = useState<Exam | null>(null)
   const [resultsModalTarget, setResultsModalTarget] = useState<{ exam: Exam; nextState: boolean } | null>(null)
 
   const { data: metrics } = useExamMetricsQuery()
@@ -224,6 +227,15 @@ function ExamsPage() {
               ) : (
                 <EyeOff className="size-4" />
               )}
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-8"
+              title="Who sat it: absent students, make-ups and retakes"
+              onClick={() => setSittingExam(row.original)}
+            >
+              <Users className="size-4" />
             </Button>
             <Button
               variant="ghost"
@@ -683,6 +695,15 @@ function ExamsPage() {
             )}
           </div>
         ) : null}
+      </AppDrawer>
+
+      <AppDrawer
+        open={!!sittingExam}
+        onOpenChange={(o) => !o && setSittingExam(null)}
+        title={sittingExam ? `Who sat it: ${sittingExam.title}` : 'Who sat it'}
+        description="See who wrote, who is writing and who was absent. Allow make-ups and retakes."
+      >
+        {sittingExam && <ExamSittingPanel base={`/school/exam/${sittingExam.id}`} />}
       </AppDrawer>
     </div>
   )
