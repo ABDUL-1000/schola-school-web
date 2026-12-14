@@ -30,8 +30,12 @@ export function PlanBanner() {
     }
   }
 
-  // What Standard would cost this school per term (shown while on trial / free).
-  const standardCost = plan.bill ? ` Standard for your school: ₦${plan.bill.total.toLocaleString('en-NG')} a term.` : ''
+  // The cheapest paid plan for this school per term (shown while on trial / free).
+  const cheapest = plan.plans
+    .filter((p) => !p.free && p.bill)
+    .sort((a, b) => (a.bill?.total ?? 0) - (b.bill?.total ?? 0))
+    .at(0)
+  const standardCost = cheapest?.bill ? ` Plans start at ₦${cheapest.bill.total.toLocaleString('en-NG')} a term for your school.` : ''
 
   let tone: 'info' | 'warn' | 'danger' = 'info'
   let icon = <Sparkles className="size-4 shrink-0" />

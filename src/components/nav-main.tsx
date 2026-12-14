@@ -1,5 +1,6 @@
 import { Link, useLocation } from '@tanstack/react-router'
-import { ChevronRight, type LucideIcon } from 'lucide-react'
+import { ChevronRight, Lock, type LucideIcon } from 'lucide-react'
+import { moduleForPath, useLockedModules } from '@/components/plan/module-routes'
 import * as React from 'react'
 
 import {
@@ -49,6 +50,12 @@ export function NavMain({
     return Object.entries(u.search).every(([k, v]) => (current[k] === undefined ? url === firstForPath : String(current[k]) === v))
   }
   const { state, setOpen } = useSidebar()
+  // Pages outside the school's plan get a lock (they still open, read-only).
+  const locked = useLockedModules()
+  const isLocked = (url: string) => {
+    const m = moduleForPath(url)
+    return !!m && locked.has(m)
+  }
   const [openSection, setOpenSection] = React.useState<string | null>(null)
 
   // Update open section based on current route
@@ -128,6 +135,7 @@ export function NavMain({
                         >
                           <Link to={splitUrl(subItem.url).path} search={splitUrl(subItem.url).search}>
                             <span>{subItem.title}</span>
+                            {isLocked(subItem.url) && <Lock className="ml-auto size-3 opacity-60" aria-label="Not in your plan" />}
                           </Link>
                         </SidebarMenuSubButton>
                       </SidebarMenuSubItem>
