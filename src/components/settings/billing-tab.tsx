@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
 import { AlertTriangle, BadgeCheck, Banknote, CheckCircle2, CreditCard, KeyRound, Landmark, Loader2, Lock, Mail, ShieldCheck } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -26,7 +27,7 @@ interface Payouts {
   events: Array<{ action: string; detail: string | null; at: string }>
 }
 interface Subscription {
-  plan: { state: 'TRIAL' | 'PAID' | 'FREE' | string; label: string; endsAt: string | null }
+  plan: { state: 'TRIAL' | 'PAID' | 'FREE' | string; label: string; endsAt: string | null; current: { name: string } | null }
   status: string
   expiresAt: string | null
   bill: { activeStudents: number; billedStudents: number; rate: number; total: number; capped: boolean; cap: number; floorApplied: boolean; flatFee: boolean } | null
@@ -95,13 +96,6 @@ function Section({ icon: Icon, title, hint, children, aside }: { icon: typeof La
 
 function SubscriptionCard() {
   const { data, isLoading } = useQuery({ queryKey: ['billing', 'subscription'], queryFn: () => get<Subscription>(`${B}/subscription`) })
-  const pay = useMutation({
-    mutationFn: async () => (await api.post(`${B}/subscription/pay`, { callbackUrl: `${window.location.origin}/dashboard/settings?tab=billing` })).data.data as { authorizationUrl: string },
-    onSuccess: (r) => {
-      window.location.href = r.authorizationUrl
-    },
-    onError: (e) => toast.error(errorText(e, 'Could not start the payment')),
-  })
   if (isLoading || !data) return <Loading />
   const active = data.status === 'ACTIVE' && data.expiresAt && new Date(data.expiresAt) > new Date()
   return (
@@ -119,7 +113,7 @@ function SubscriptionCard() {
       {data.bill ? (
         <div className="flex flex-wrap items-center gap-4 rounded-xl bg-muted/40 p-4">
           <div className="min-w-0 flex-1">
-            <div className="text-sm text-muted-foreground">This term</div>
+            <div className="text-sm text-muted-foreground">This term{data.plan.current ? ` on ${data.plan.current.name}` : ''}</div>
             <div className="text-3xl font-bold">{naira(data.bill.total)}</div>
             <div className="text-xs text-muted-foreground">
               {data.bill.flatFee
@@ -127,14 +121,22 @@ function SubscriptionCard() {
                 : `${data.bill.billedStudents} students × ${naira(data.bill.rate)}${data.bill.floorApplied ? ' (minimum students applies)' : ''}${data.bill.capped ? ` (you pay for ${data.bill.cap} at most)` : ''}`}
             </div>
           </div>
-          <Button className="gap-1.5" disabled={pay.isPending} onClick={() => pay.mutate()}>
-            {pay.isPending ? <Loader2 className="size-4 animate-spin" /> : <CreditCard className="size-4" />} Pay {naira(data.bill.total)} with Paystack
+          <Button asChild className="gap-1.5">
+            <Link to="/dashboard/plan">
+              <CreditCard className="size-4" /> Renew or change plan
+            </Link>
           </Button>
         </div>
       ) : (
-        <p className="text-sm text-muted-foreground">There’s nothing to pay right now.</p>
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-muted/40 p-4">
+          <p className="text-sm text-muted-foreground">Choose Basic, Pro or Elite to pay for your school's plan.</p>
+          <Button asChild className="gap-1.5">
+            <Link to="/dashboard/plan">
+              <CreditCard className="size-4" /> See plans
+            </Link>
+          </Button>
+        </div>
       )}
-      {active && <p className="mt-2 text-xs text-muted-foreground">Paying now adds another term after {day(data.expiresAt)}.</p>}
       {data.history.length > 0 && (
         <div className="mt-5 overflow-x-auto">
           <table className="w-full min-w-[520px] text-sm">

@@ -16,6 +16,9 @@ export type UpgradeDetail = {
   feature?: string
   resource?: string
   requiredTier?: string
+  /** The cheapest plan that includes what was refused, e.g. { key: "pro", name: "Pro" }. */
+  requiredPlan?: { key: string; name: string } | null
+  module?: string
   contact?: { email?: string; whatsapp?: string | null }
 }
 
@@ -25,8 +28,6 @@ const EVENT = 'schola:plan-limit'
 export function requestUpgrade(detail: UpgradeDetail) {
   window.dispatchEvent(new CustomEvent(EVENT, { detail }))
 }
-
-const TIER_LABEL: Record<string, string> = { STANDARD: 'Standard', CBT_PRO: 'CBT Pro', AI_ELITE: 'AI Elite' }
 
 export function UpgradeDialog({ plansHref, isStaff }: { plansHref?: string; isStaff?: boolean }) {
   const [detail, setDetail] = useState<UpgradeDetail | null>(null)
@@ -57,7 +58,7 @@ export function UpgradeDialog({ plansHref, isStaff }: { plansHref?: string; isSt
             <Lock className="size-6" />
           </div>
           <DialogTitle className="text-center">
-            {detail?.requiredTier ? `Available on ${TIER_LABEL[detail.requiredTier] || 'a paid plan'}` : 'Upgrade to continue'}
+            {detail?.requiredPlan ? `Available on ${detail.requiredPlan.name}` : 'Upgrade to continue'}
           </DialogTitle>
           <DialogDescription className="text-center">
             {detail?.message || "Your school's current plan doesn't include this."}
@@ -71,31 +72,31 @@ export function UpgradeDialog({ plansHref, isStaff }: { plansHref?: string; isSt
         ) : (
           <div className="space-y-3">
             <p className="text-center text-sm text-muted-foreground">
-              Contact the Schola team to upgrade. Everything you've already added stays as it is.
+              Choose a plan and pay online, or talk to the Schola team. Everything you've already added stays as it is.
             </p>
+            {plansHref && (
+              <Button asChild className="w-full">
+                <a href={plansHref} onClick={() => setDetail(null)}>
+                  See plans and prices
+                </a>
+              </Button>
+            )}
             <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
               {whatsapp && (
-                <Button asChild className="gap-1.5">
+                <Button asChild variant="outline" className="gap-1.5">
                   <a href={whatsapp} target="_blank" rel="noreferrer">
                     <MessageCircle className="size-4" /> Chat on WhatsApp
                   </a>
                 </Button>
               )}
               {email && (
-                <Button asChild variant={whatsapp ? 'outline' : 'default'} className="gap-1.5">
+                <Button asChild variant="outline" className="gap-1.5">
                   <a href={email}>
                     <Mail className="size-4" /> Email us
                   </a>
                 </Button>
               )}
             </div>
-            {plansHref && (
-              <div className="text-center">
-                <a href={plansHref} onClick={() => setDetail(null)} className="text-sm font-medium text-primary underline-offset-2 hover:underline">
-                  Compare plans
-                </a>
-              </div>
-            )}
           </div>
         )}
       </DialogContent>
