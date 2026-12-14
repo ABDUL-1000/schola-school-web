@@ -147,6 +147,7 @@ export interface ExamOption {
   text: string;
   isCorrect: boolean;
   orderIndex: number;
+  imageUrl?: string | null;
 }
 
 export interface ExamAttachment {

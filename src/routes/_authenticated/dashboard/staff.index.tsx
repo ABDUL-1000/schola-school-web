@@ -41,6 +41,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { StaffContractTab } from '@/components/staff-contract-tab'
 import { BulkImportModal } from '@/components/bulk-import/BulkImportModal'
 import { StaffLoginDialog, type StaffLoginTarget } from '@/components/staff-login-dialog'
+import { staffStatusLabel } from '@/components/staff-leaving-dialog'
 import { ApplicationLinkPill, PendingTabLabel, StaffQueue, useApplicationsOverview } from '@/components/applications/applications-manager'
 import { RecruitmentHome } from '@/components/recruitment/vacancy-list'
 
@@ -204,7 +205,7 @@ function StaffPage() {
         const staff = row.original as any;
         const status = row.getValue('status');
         const isIncomplete =
-          status !== 'ACTIVE' &&
+          status !== 'ACTIVE' && status !== 'INACTIVE' &&
           (staff.contract
             ? !staff.contract.baseSalary || !staff.contract.startDate
             : true);
@@ -216,7 +217,7 @@ function StaffPage() {
                 status === 'ACTIVE' ? 'default' : 'destructive'
               }
             >
-              {status as string}
+              {staffStatusLabel(status as string)}
             </Badge>
             {isIncomplete && (
               <Badge variant="outline" className="text-amber-600 border-amber-600/30 bg-amber-50 whitespace-nowrap">

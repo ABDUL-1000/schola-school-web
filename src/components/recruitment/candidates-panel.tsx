@@ -235,6 +235,7 @@ export function InviteDialog({ vacancy, people, onClose, onDone }: { vacancy: Va
   const [note, setNote] = useState('')
   const [forTest, setForTest] = useState(vacancy.useTest)
   const [forInterview, setForInterview] = useState(vacancy.useInterview)
+  const [atCentre, setAtCentre] = useState(false)
   const decided = people.filter((p) => FINAL.includes(p.stage))
   const send = useRecruitmentAction<object, { invited: number; emailed: number }>('post', () => '/candidates/invite', {
     success: (r) => `${r.invited} invited, ${r.emailed} emailed`,
@@ -282,6 +283,17 @@ export function InviteDialog({ vacancy, people, onClose, onDone }: { vacancy: Va
               )}
             </div>
           )}
+          {vacancy.useTest && forTest && (
+            <label className="flex items-start gap-2 rounded-md border p-3 text-sm">
+              <Checkbox className="mt-0.5" checked={atCentre} onCheckedChange={(c) => setAtCentre(!!c)} />
+              <span>
+                <span className="font-medium">Write the test at our Exam Centre (offline CBT)</span>
+                <span className="block text-xs text-muted-foreground">
+                  Each candidate's email gives an exam number and PIN to sign in on a computer in your lab. They can't take the test online. On the Exam Centre, download the test under Get exams from Schola.
+                </span>
+              </span>
+            </label>
+          )}
           <div className="space-y-1.5">
             <Label>Note (optional)</Label>
             <Textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} maxLength={2000} placeholder="e.g. Come with your original certificates and a lesson plan for a 10-minute demonstration." />
@@ -295,7 +307,7 @@ export function InviteDialog({ vacancy, people, onClose, onDone }: { vacancy: Va
           <Button
             className="gap-1.5"
             disabled={send.isPending || !date}
-            onClick={() => send.mutate({ ids: people.map((p) => p.id), date, time, venue, note, forTest, forInterview })}
+            onClick={() => send.mutate({ ids: people.map((p) => p.id), date, time, venue, note, forTest, forInterview, atCentre: vacancy.useTest && forTest && atCentre })}
           >
             {send.isPending ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />} Send invitation{people.length > 1 ? 's' : ''}
           </Button>

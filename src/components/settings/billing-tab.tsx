@@ -4,7 +4,7 @@ import { AlertTriangle, BadgeCheck, Banknote, CheckCircle2, CreditCard, KeyRound
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { CustomSelect } from '@/components/ui/custom-select'
+import { BankPicker } from '@/components/ui/bank-picker'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { alertDialog } from '@/components/ui/confirm-dialog'
 import { api } from '@/lib/api'
@@ -454,7 +454,7 @@ function AccountDialog({ first, onClose }: { first: boolean; onClose: () => void
         </DialogHeader>
         <div className="space-y-4">
           <div className="space-y-1.5">
-            <CustomSelect label="Bank" value={bankCode} onValueChange={setBankCode} placeholder={banks ? 'Choose the bank' : 'Loading banks…'} items={(banks?.banks ?? []).map((b) => ({ label: b.name, value: b.code }))} />
+            <BankPicker banks={banks?.banks} value={bankCode} onChange={setBankCode} />
             <FieldNote error={show(errors.bank)} />
           </div>
           <div className="space-y-1.5">

@@ -3,6 +3,7 @@ import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { CheckCircle2, FileIcon, HelpCircle, AlignLeft, ListTodo, FileText, Check } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { MathText } from '@/components/math/math-text'
 
 interface ExamPreviewProps {
   exam: Exam
@@ -96,7 +97,7 @@ function QuestionPreview({ question, index }: { question: ExamQuestion; index: n
           </div>
           
           <p className="text-sm font-semibold leading-relaxed text-foreground md:text-base">
-            {question.text}
+            <MathText text={question.text} />
           </p>
 
           {/* Options */}
@@ -122,7 +123,10 @@ function QuestionPreview({ question, index }: { question: ExamQuestion; index: n
                     "flex-1",
                     option.isCorrect ? "font-bold text-green-900" : "text-muted-foreground"
                   )}>
-                    {option.text}
+                    <MathText text={option.text} inline />
+                    {option.imageUrl && (
+                      <img src={option.imageUrl} alt="Option" className="mt-1 block max-h-32 rounded border bg-white object-contain" />
+                    )}
                   </span>
                   {option.isCorrect && (
                     <Badge variant="secondary" className="bg-green-100 text-green-700 text-[8px] h-4 uppercase font-black tracking-tighter">

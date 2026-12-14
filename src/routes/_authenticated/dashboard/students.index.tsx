@@ -503,7 +503,7 @@ function StudentsPage() {
         schoolName={(user as any)?.schoolName || (user as any)?.fullname || 'School'}
         defaultBranchId={filterBranchId || undefined}
         onImportStudents={async ({ branchId, students }) => {
-          await bulkImportMutation.mutateAsync({ branchId, students })
+          return bulkImportMutation.mutateAsync({ branchId, students })
         }}
       />
     </div>
