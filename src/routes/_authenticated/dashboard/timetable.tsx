@@ -69,6 +69,7 @@ function TimetablePage() {
   const isTimetableLoading = viewMode === 'CLASS' ? classTimetableLoading : teacherTimetableLoading
   const isFetching = viewMode === 'CLASS' ? isClassFetching : isTeacherFetching
   const timetableToDisplay = viewMode === 'CLASS' ? classTimetableData?.timetable : teacherTimetableData?.timetable
+  const activeData = viewMode === 'CLASS' ? classTimetableData : teacherTimetableData
 
   return (
     // min-w-0 keeps the wide grid scrolling inside its box instead of widening the page.
@@ -224,6 +225,8 @@ function TimetablePage() {
           ) : (
             <TimetableGrid
               periods={activePeriods}
+              dayPeriods={activeData?.dayPeriods}
+              days={activeData?.days}
               timetable={timetableToDisplay}
               subjects={subjects?.data || []}
               staffs={staffs?.data || []}

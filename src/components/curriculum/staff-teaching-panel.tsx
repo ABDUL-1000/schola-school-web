@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { BookOpen, Loader2, Plus, Search, X } from 'lucide-react'
+import { BookOpen, CalendarClock, Loader2, Plus, Search, X } from 'lucide-react'
 import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -13,13 +13,21 @@ import {
   sortClasses,
   useAllClasses,
   useAllSubjects,
+  clashInfo,
   useAssignTeaching,
   useSetFormClass,
+  useSetTeachingSlots,
   useStaffTeaching,
   useUnassignTeaching,
+  type LessonSlot,
   type LevelKey,
 } from '@/hooks/queries/curriculum.queries'
 import { confirmDialog } from '@/components/ui/confirm-dialog'
+import { SlotPicker, keyToSlot, slotKey } from './slot-picker'
+
+const dayShort = (d: string) => d.charAt(0) + d.slice(1, 3).toLowerCase()
+const lessonText = (l: LessonSlot) => `${dayShort(l.day)} ${l.startTime}`
+const errorText = (e: any, fallback: string) => e?.response?.data?.message || e?.message || fallback
 
 const fieldSelect =
   'h-9 w-full rounded-md border border-input bg-background px-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50'
@@ -31,16 +39,18 @@ export function StaffTeachingPanel({ staffId, staffName }: { staffId: string; st
   const unassign = useUnassignTeaching(staffId)
   const setForm = useSetFormClass(staffId)
   const [assignOpen, setAssignOpen] = useState(false)
+  const [periodsFor, setPeriodsFor] = useState<PeriodsTarget | null>(null)
 
   const bySubject = useMemo(() => {
-    const m = new Map<string, Array<{ id: string; className: string }>>()
+    const m = new Map<string, Array<PeriodsTarget & { lessons: Array<LessonSlot> }>>()
     for (const a of data?.assignments || []) {
       const list = m.get(a.subject.name) || []
-      list.push({ id: a.id, className: a.class.name })
+      list.push({ id: a.id, className: a.class.name, classId: a.class.id, subjectId: a.subject.id, subjectName: a.subject.name, lessons: a.lessons || [] })
       m.set(a.subject.name, list)
     }
     return [...m.entries()]
   }, [data])
+  const weekly = (data?.assignments || []).reduce((n, a) => n + (a.lessons?.length || 0), 0)
 
   const changeFormClass = async (classId: string) => {
     const target = classes.find((c) => c.id === classId)
@@ -66,7 +76,9 @@ export function StaffTeachingPanel({ staffId, staffName }: { staffId: string; st
             <BookOpen className="size-4 text-primary" /> Subjects & classes
           </h3>
           <p className="text-xs text-muted-foreground">
-            {data ? `${data.counts.subjects} subject${data.counts.subjects === 1 ? '' : 's'} in ${data.counts.classes} class${data.counts.classes === 1 ? '' : 'es'}` : ' '}
+            {data
+              ? `${data.counts.subjects} subject${data.counts.subjects === 1 ? '' : 's'} in ${data.counts.classes} class${data.counts.classes === 1 ? '' : 'es'} · ${weekly} lesson${weekly === 1 ? '' : 's'} a week on the timetable`
+              : ' '}
           </p>
         </div>
         <Button size="sm" onClick={() => setAssignOpen(true)}>
@@ -108,8 +120,25 @@ export function StaffTeachingPanel({ staffId, staffName }: { staffId: string; st
               <span className="text-sm font-medium sm:w-48 sm:shrink-0">{subject}</span>
               <div className="flex flex-wrap gap-1.5">
                 {list.map((a) => (
-                  <span key={a.id} className="inline-flex items-center gap-1 rounded-full bg-primary/10 py-0.5 pl-2.5 pr-1 text-xs text-primary">
-                    {a.className}
+                  <span
+                    key={a.id}
+                    className={cn(
+                      'inline-flex items-center gap-1 rounded-full py-0.5 pl-2.5 pr-1 text-xs',
+                      a.lessons.length ? 'bg-primary/10 text-primary' : 'bg-amber-100 text-amber-900 dark:bg-amber-950/50 dark:text-amber-200',
+                    )}
+                  >
+                    <button
+                      type="button"
+                      className="inline-flex items-center gap-1 hover:underline"
+                      title={a.lessons.length ? a.lessons.map(lessonText).join(', ') : 'Not on the timetable yet'}
+                      onClick={() => setPeriodsFor(a)}
+                    >
+                      {a.className}
+                      <span className="inline-flex items-center gap-0.5 opacity-80">
+                        <CalendarClock className="size-3" />
+                        {a.lessons.length ? `${a.lessons.length}/wk` : 'no periods'}
+                      </span>
+                    </button>
                     <button
                       type="button"
                       className="rounded-full p-0.5 hover:bg-primary/20"
@@ -132,8 +161,66 @@ export function StaffTeachingPanel({ staffId, staffName }: { staffId: string; st
         </ul>
       )}
 
+      {bySubject.length > 0 && (
+        <p className="text-xs text-muted-foreground">Click a class to see or change the periods it has with {staffName}.</p>
+      )}
+
       <AssignTeachingDialog open={assignOpen} onClose={() => setAssignOpen(false)} staffId={staffId} staffName={staffName} />
+      <PeriodsDialog target={periodsFor} onClose={() => setPeriodsFor(null)} staffId={staffId} staffName={staffName} />
     </section>
+  )
+}
+
+type PeriodsTarget = { id: string; className: string; classId: string; subjectId: string; subjectName: string }
+
+/** See and change which periods a teacher has for one subject in one class. */
+function PeriodsDialog({ target, onClose, staffId, staffName }: { target: PeriodsTarget | null; onClose: () => void; staffId: string; staffName: string }) {
+  const save = useSetTeachingSlots(staffId)
+  const [value, setValue] = useState<Set<string>>(new Set())
+  const [clashes, setClashes] = useState<Set<string>>(new Set())
+  const close = () => {
+    setValue(new Set())
+    setClashes(new Set())
+    onClose()
+  }
+  const submit = async () => {
+    if (!target) return
+    try {
+      const res = await save.mutateAsync({ assignmentId: target.id, slots: [...value].map(keyToSlot) })
+      toast.success(res.message)
+      close()
+    } catch (e) {
+      const info = clashInfo(e)
+      if (info?.clashes) setClashes(new Set(info.clashes.map(slotKey)))
+      toast.error(errorText(e, 'Could not save the periods'))
+    }
+  }
+  return (
+    <Dialog open={!!target} onOpenChange={(o) => !o && close()}>
+      <DialogContent className="sm:max-w-3xl">
+        <DialogHeader>
+          <DialogTitle>
+            {target?.subjectName} in {target?.className}
+          </DialogTitle>
+          <DialogDescription>
+            Pick the periods {staffName} teaches it. Only periods free for both the class and {staffName} can be picked; the
+            timetable updates when you save.
+          </DialogDescription>
+        </DialogHeader>
+        {target && (
+          <SlotPicker staffId={staffId} classId={target.classId} subjectId={target.subjectId} value={value} onChange={setValue} clashKeys={clashes} />
+        )}
+        <DialogFooter className="gap-2 sm:gap-0">
+          <Button variant="outline" onClick={close}>
+            Cancel
+          </Button>
+          <Button onClick={submit} disabled={save.isPending}>
+            {save.isPending && <Loader2 className="mr-2 size-4 animate-spin" />}
+            Save {value.size} period{value.size === 1 ? '' : 's'}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   )
 }
 
@@ -146,6 +233,10 @@ function AssignTeachingDialog({ open, onClose, staffId, staffName }: { open: boo
   const [classIds, setClassIds] = useState<Set<string>>(new Set())
   const [search, setSearch] = useState('')
   const [level, setLevel] = useState<LevelKey | ''>('')
+  const [perWeek, setPerWeek] = useState(3)
+  const [pickMyself, setPickMyself] = useState(false)
+  const [slots, setSlots] = useState<Set<string>>(new Set())
+  const [clashes, setClashes] = useState<Set<string>>(new Set())
 
   // One entry per subject name (multi-branch schools list a name per branch).
   const uniqueSubjects = useMemo(() => {
@@ -172,27 +263,41 @@ function AssignTeachingDialog({ open, onClose, staffId, staffName }: { open: boo
     return next
   }
   const pairs = subjectIds.size * classIds.size
+  // Choosing exact periods works for one subject in one class.
+  const single = subjectIds.size === 1 && classIds.size === 1
+  const choosing = single && pickMyself
+  const onlySubject = [...subjectIds].at(0)
+  const onlyClass = [...classIds].at(0)
 
   const close = () => {
     setSubjectIds(new Set())
     setClassIds(new Set())
     setSearch('')
+    setPickMyself(false)
+    setSlots(new Set())
+    setClashes(new Set())
     onClose()
   }
 
   const submit = async () => {
     try {
-      const res = await assign.mutateAsync({ subjectIds: [...subjectIds], classIds: [...classIds] })
+      const res = await assign.mutateAsync({
+        subjectIds: [...subjectIds],
+        classIds: [...classIds],
+        ...(choosing ? { slots: [...slots].map(keyToSlot) } : { periodsPerWeek: perWeek, placeLessons: perWeek > 0 }),
+      })
       const replaced = res.data.replaced
-      toast.success(
-        res.message,
-        replaced.length
-          ? `Took over from: ${replaced.map((r) => `${r.previousTeacher} (${r.subject}, ${r.class})`).join('; ')}`
-          : undefined,
-      )
+      const short = (res.data.placements || []).filter((p) => p.short > 0)
+      const notes = [
+        replaced.length ? `Took over from: ${replaced.map((r) => `${r.previousTeacher} (${r.subject}, ${r.class})`).join('; ')}` : '',
+        short.length ? 'Some lessons could not be placed: no period is free for both the class and the teacher. Click the class to pick periods, or free some up on the timetable.' : '',
+      ].filter(Boolean)
+      ;(short.length ? toast.warning : toast.success)(res.message, notes.length ? notes.join(' ') : undefined)
       close()
-    } catch (e: any) {
-      toast.error(e?.message || 'Could not assign')
+    } catch (e) {
+      const info = clashInfo(e)
+      if (info?.clashes) setClashes(new Set(info.clashes.map(slotKey)))
+      toast.error(errorText(e, 'Could not assign'))
     }
   }
 
@@ -283,13 +388,52 @@ function AssignTeachingDialog({ open, onClose, staffId, staffName }: { open: boo
             ? `${subjectIds.size} subject${subjectIds.size === 1 ? '' : 's'} × ${classIds.size} class${classIds.size === 1 ? '' : 'es'}. Subjects a class doesn't have yet are added to it. Where another teacher teaches it, ${staffName} takes over.`
             : 'Pick at least one subject and one class.'}
         </p>
+
+        {/* Timetable */}
+        {pairs > 0 && (
+          <section className="space-y-3 rounded-lg border p-3">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <span className="flex items-center gap-1.5 text-sm font-medium">
+                <CalendarClock className="size-4 text-primary" /> Timetable
+              </span>
+              {!choosing && (
+                <label className="flex items-center gap-2 text-sm">
+                  Lessons a week{pairs > 1 ? ' (each)' : ''}
+                  <Input
+                    type="number"
+                    min={0}
+                    max={10}
+                    value={perWeek}
+                    onChange={(e) => setPerWeek(Math.max(0, Math.min(10, Number(e.target.value) || 0)))}
+                    className="h-8 w-16"
+                  />
+                </label>
+              )}
+              {single && (
+                <label className="flex items-center gap-2 text-sm">
+                  <Checkbox checked={pickMyself} onCheckedChange={(v) => setPickMyself(v === true)} />
+                  Choose the periods myself
+                </label>
+              )}
+            </div>
+            {choosing && onlyClass && onlySubject ? (
+              <SlotPicker staffId={staffId} classId={onlyClass} subjectId={onlySubject} value={slots} onChange={setSlots} clashKeys={clashes} />
+            ) : (
+              <p className="text-xs text-muted-foreground">
+                {perWeek > 0
+                  ? `Lessons go into periods that are free for both the class and ${staffName}, spread over the week. You can move them later on the timetable${single ? ' or tick “Choose the periods myself”' : ''}.`
+                  : 'No lessons will be put on the timetable now.'}
+              </p>
+            )}
+          </section>
+        )}
         <DialogFooter className="gap-2 sm:gap-0">
           <Button variant="outline" onClick={close}>
             Cancel
           </Button>
-          <Button onClick={submit} disabled={!pairs || assign.isPending}>
+          <Button onClick={submit} disabled={!pairs || assign.isPending || (choosing && slots.size === 0)}>
             {assign.isPending && <Loader2 className="mr-2 size-4 animate-spin" />}
-            Assign
+            {choosing ? `Assign with ${slots.size} period${slots.size === 1 ? '' : 's'}` : 'Assign'}
           </Button>
         </DialogFooter>
       </DialogContent>

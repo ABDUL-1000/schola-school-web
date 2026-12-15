@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { timetableApi, type BellScheduleDTO, type CreatePeriodDTO, type SlotSwap } from '../api/timetable.api'
+import { timetableApi, type BellScheduleDTO, type CreatePeriodDTO, type SlotSwap, type WeekDay } from '../api/timetable.api'
 
 // ===== Selector Queries (using dedicated API files) =====
 
@@ -158,6 +158,25 @@ export function useApplyBellScheduleMutation() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (data: BellScheduleDTO) => timetableApi.applyBellSchedule(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: timetableKeys.all })
+    },
+  })
+}
+
+/** Each school day's times (normal days, and days with their own times). */
+export function useScheduleQuery(branchId?: string, enabled = true) {
+  return useQuery({
+    queryKey: [...timetableKeys.all, 'schedule', { branchId }],
+    queryFn: () => timetableApi.getSchedule(branchId!),
+    enabled: !!branchId && enabled,
+  })
+}
+
+export function useResetDayScheduleMutation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (v: { branchId: string; day: WeekDay }) => timetableApi.resetDaySchedule(v.branchId, v.day),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: timetableKeys.all })
     },
