@@ -36,6 +36,9 @@ const DAY_LABELS: Record<string, string> = {
 
 interface TimetableGridProps {
   periods: Array<TimetablePeriod>
+  /** Each day's own periods (from the timetable response); days not listed use `periods`. */
+  dayPeriods?: Partial<Record<WeekDay, Array<TimetablePeriod>>>
+  days?: Array<WeekDay>
   timetable: Record<WeekDay, Array<TimetableEntry | null>> | undefined
   subjects: Array<{ id: string; name: string }>
   staffs: Array<{ id: string; fullname: string }>
@@ -48,6 +51,8 @@ interface TimetableGridProps {
 
 export function TimetableGrid({
   periods,
+  dayPeriods,
+  days,
   timetable,
   subjects,
   staffs,
@@ -60,6 +65,11 @@ export function TimetableGrid({
   // Moving lessons: drag one onto another slot (desktop), or turn on "Swap lessons"
   // and tap two slots (phones). Only in an editable class timetable.
   const canSwap = !readOnly && viewType === 'CLASS' && !!classId
+  const dayList = days?.length ? days : DAYS
+  const periodsFor = (day: WeekDay) => dayPeriods?.[day] ?? periods
+  const ownTimes = (day: WeekDay) => periodsFor(day).some((p) => !!p.day)
+  const colCount = Math.max(periods.length, ...dayList.map((d) => periodsFor(d).length))
+  const columns = Array.from({ length: colCount }, (_, i) => i)
   const swap = useSwapSlotsMutation()
   const [swapMode, setSwapMode] = useState(false)
   const [picked, setPicked] = useState<Slot | null>(null)
@@ -230,31 +240,48 @@ export function TimetableGrid({
                 <TableHead className="bg-muted/50 sticky left-0 z-10 w-[80px] border-r font-semibold">
                   Day
                 </TableHead>
-                {periods.map((period) => (
-                  <TableHead
-                    key={period.id}
-                    className={`min-w-[140px] text-center ${getPeriodHeaderStyle(period)}`}
-                  >
-                    <div className="font-semibold text-sm">{period.label}</div>
-                    <div className="text-muted-foreground text-[10px] font-normal">
-                      {period.startTime} – {period.endTime}
-                    </div>
-                  </TableHead>
-                ))}
+                {columns.map((i) => {
+                  const period = periods.at(i)
+                  if (!period) return <TableHead key={`extra-${i}`} className="min-w-[140px]" />
+                  return (
+                    <TableHead
+                      key={period.id}
+                      className={`min-w-[140px] text-center ${getPeriodHeaderStyle(period)}`}
+                    >
+                      <div className="font-semibold text-sm">{period.label}</div>
+                      <div className="text-muted-foreground text-[10px] font-normal">
+                        {period.startTime} – {period.endTime}
+                      </div>
+                    </TableHead>
+                  )
+                })}
               </TableRow>
             </TableHeader>
             <TableBody>
-              {DAYS.map((day) => {
+              {dayList.map((day) => {
                 let skipPeriods = 0
+                const dp = periodsFor(day)
+                const own = ownTimes(day)
+                const timeTag = (period: TimetablePeriod) =>
+                  own ? (
+                    <div className="mb-1 text-center text-[10px] tabular-nums text-muted-foreground">
+                      {period.startTime}–{period.endTime}
+                    </div>
+                  ) : null
                 return (
                   <TableRow key={day}>
                     <TableCell className="bg-muted/50 sticky left-0 z-10 border-r font-semibold text-center">
                       {DAY_LABELS[day]}
+                      {own && <div className="text-[10px] font-normal text-muted-foreground">own times</div>}
                     </TableCell>
-                    {periods.map((period, periodIdx) => {
+                    {columns.map((periodIdx) => {
                       if (skipPeriods > 0) {
                         skipPeriods--
                         return null
+                      }
+                      const period = dp.at(periodIdx)
+                      if (!period) {
+                        return <TableCell key={`none-${periodIdx}`} className="bg-muted/30" title="School has closed" />
                       }
 
                       // Check non-academic global slot
@@ -264,6 +291,7 @@ export function TimetableGrid({
                             key={period.id}
                             className="p-1.5 text-center select-none"
                           >
+                            {timeTag(period)}
                             {renderNonAcademicCell(period)}
                           </TableCell>
                         )
@@ -274,8 +302,8 @@ export function TimetableGrid({
                       // Consecutive double period spanning
                       let colSpan = 1
                       if (entry?.subject && !canSwap) {
-                        for (let j = periodIdx + 1; j < periods.length; j++) {
-                          if (isNonAcademic(periods[j])) break
+                        for (let j = periodIdx + 1; j < dp.length; j++) {
+                          if (isNonAcademic(dp[j])) break
                           const nextEntry = timetable?.[day][j]
                           if (
                             nextEntry?.subject?.id === entry.subject.id &&
@@ -289,7 +317,6 @@ export function TimetableGrid({
                           }
                         }
                       }
-
                       const isSport = entry?.isSport
                       const slot: Slot = { day, periodId: period.id }
                       const isPicked = !!picked && key(picked) === key(slot)
@@ -329,6 +356,7 @@ export function TimetableGrid({
                             setDragFrom(null)
                           }}
                         >
+                          {timeTag(period)}
                           {entry?.subject ? (
                             <div className="relative space-y-0.5 text-center rounded border bg-background/80 p-2 shadow-xs">
                               {entry.isLocked && (

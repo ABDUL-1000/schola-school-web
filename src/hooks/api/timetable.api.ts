@@ -21,6 +21,8 @@ export interface TimetablePeriod {
   periodType?: PeriodType
   globalActivityName?: string | null
   sortOrder: number
+  /** Set when the period belongs to a day with its own times (e.g. a short Friday). */
+  day?: WeekDay | null
   createdAt: string
   updatedAt: string
 }
@@ -46,14 +48,26 @@ export type WeekDay =
   | 'SATURDAY'
   | 'SUNDAY'
 
-export interface ClassTimetableResponse {
+/** Days the school runs, and each day's periods (a day with its own times has its own list). */
+export interface DayPeriodsInfo {
+  days?: Array<WeekDay>
+  dayPeriods?: Partial<Record<WeekDay, Array<TimetablePeriod>>>
+}
+
+/** The periods of one day: its own when it has its own times, otherwise the normal ones. */
+export const periodsOfDay = (data: { periods: Array<TimetablePeriod> } & DayPeriodsInfo, day: WeekDay) =>
+  data.dayPeriods?.[day] ?? data.periods
+
+export const SCHOOL_DAYS: Array<WeekDay> = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY']
+
+export interface ClassTimetableResponse extends DayPeriodsInfo {
   classId: string
   className: string
   periods: Array<TimetablePeriod>
   timetable: Record<WeekDay, Array<TimetableEntry | null>>
 }
 
-export interface TeacherTimetableResponse {
+export interface TeacherTimetableResponse extends DayPeriodsInfo {
   staffId: string
   staffName: string
   periods: Array<TimetablePeriod>
@@ -138,18 +152,33 @@ export interface BellScheduleDTO {
   breakAt: string | null
   breakMinutes: number
   periodMinutes: number
+  /** Only these days get these times (e.g. Friday); leave out for the normal day. */
+  days?: Array<WeekDay>
+}
+
+export interface DaySchedule {
+  day: WeekDay
+  custom: boolean
+  settings: Omit<BellScheduleDTO, 'branchId' | 'days'> | null
+  teachingPeriods: number
+  periods: Array<TimetablePeriod>
+}
+
+export interface ScheduleOverview {
+  normal: { settings: Omit<BellScheduleDTO, 'branchId' | 'days'> | null; periods: Array<TimetablePeriod> }
+  days: Array<DaySchedule>
 }
 
 /** Defaults every school starts with; all editable. */
 export const DEFAULT_BELL_SCHEDULE: Omit<BellScheduleDTO, 'branchId'> = {
   startTime: '08:00',
   endTime: '14:00',
-  breakAt: '10:00',
-  breakMinutes: 30,
+  breakAt: '10:40',
+  breakMinutes: 40,
   periodMinutes: 40,
 }
 
-export interface TimetableOverview {
+export interface TimetableOverview extends DayPeriodsInfo {
   school: { schoolName: string; logo: string | null } | null
   branch: { id: string; name: string }
   periods: Array<TimetablePeriod>
@@ -261,6 +290,16 @@ export const timetableApi = {
   applyBellSchedule: async (data: BellScheduleDTO) => {
     const response = await api.post<any>(`${TT_PATHS.timetable}/period/schedule`, data)
     return { message: response.data.message as string, periods: response.data.data as Array<TimetablePeriod> }
+  },
+
+  getSchedule: async (branchId: string) => {
+    const response = await api.get<any>(`${TT_PATHS.timetable}/schedule`, { params: { branchId } })
+    return response.data.data as ScheduleOverview
+  },
+
+  resetDaySchedule: async (branchId: string, day: WeekDay) => {
+    const response = await api.delete<any>(`${TT_PATHS.timetable}/schedule/${day}`, { params: { branchId } })
+    return { message: response.data.message as string }
   },
 
   getOverview: async (branchId: string, by: 'class' | 'teacher') => {

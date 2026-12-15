@@ -102,7 +102,7 @@ export function useClassSubjects(classId?: string | null) {
 }
 
 const invalidateAll = (qc: ReturnType<typeof useQueryClient>) => {
-  for (const k of [KEYS.subjects, KEYS.classes, KEYS.staffs, ['class-subjects'], ['staff-teaching'], ['class-leads']]) {
+  for (const k of [KEYS.subjects, KEYS.classes, KEYS.staffs, ['class-subjects'], ['staff-teaching'], ['class-leads'], ['timetable'], ['teaching-slots']]) {
     void qc.invalidateQueries({ queryKey: k })
   }
 }
@@ -120,9 +120,25 @@ export function useSetClassSubjects() {
   })
 }
 
+export type WeekDayKey = 'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY' | 'SATURDAY' | 'SUNDAY'
+export interface LessonSlot {
+  day: WeekDayKey
+  periodId: string
+  label: string
+  startTime: string
+  endTime: string
+}
+
 export interface StaffTeaching {
   staff: { id: string; fullname: string }
-  assignments: Array<{ id: string; subject: { id: string; name: string }; class: { id: string; name: string; level: string | null } }>
+  assignments: Array<{
+    id: string
+    subject: { id: string; name: string }
+    class: { id: string; name: string; level: string | null }
+    periodsPerWeek?: number
+    /** Where this subject sits on the class timetable with this teacher. */
+    lessons?: Array<LessonSlot>
+  }>
   formClass: { id: string; name: string } | null
   counts: { subjects: number; classes: number }
 }
@@ -138,14 +154,61 @@ export function useStaffTeaching(staffId?: string) {
 export function useAssignTeaching(staffId: string) {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async (body: { subjectIds: Array<string>; classIds: Array<string> }) =>
+    mutationFn: async (body: {
+      subjectIds: Array<string>
+      classIds: Array<string>
+      /** Exactly these periods (one subject, one class). */
+      slots?: Array<{ day: WeekDayKey; periodId: string }>
+      /** Otherwise: this many lessons a week go into free periods. */
+      periodsPerWeek?: number
+      placeLessons?: boolean
+    }) =>
       (await api.post(`/school/staff/${staffId}/teaching`, body)).data as {
         message: string
-        data: { replaced: Array<{ subject: string; class: string; previousTeacher: string }> }
+        data: {
+          replaced: Array<{ subject: string; class: string; previousTeacher: string }>
+          placements?: Array<{ class: string; subject: string; placed: number; total: number; wanted: number; short: number }>
+        }
       },
     onSuccess: () => invalidateAll(qc),
   })
 }
+
+export type SlotKind = 'break' | 'free' | 'mine' | 'class' | 'teacher' | 'blocked'
+export interface SlotOption extends LessonSlot {
+  kind: SlotKind
+  detail?: string
+}
+export interface SlotOptions {
+  class: { id: string; name: string }
+  subjectId: string | null
+  days: Array<{ day: WeekDayKey; periods: Array<SlotOption> }>
+  counts: { mine: number; free: number }
+}
+
+/** The class's week, each period marked free or taken (by the class, or by this teacher elsewhere). */
+export function useTeachingSlots(staffId: string, classId?: string, subjectId?: string) {
+  return useQuery({
+    queryKey: ['teaching-slots', { staffId, classId, subjectId }],
+    queryFn: async () =>
+      (await api.get(`/school/staff/${staffId}/teaching/slots`, { params: { classId, subjectId } })).data?.data as SlotOptions,
+    enabled: !!staffId && !!classId,
+  })
+}
+
+/** Choose exactly which periods a teacher has for one of their subjects. */
+export function useSetTeachingSlots(staffId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (v: { assignmentId: string; slots: Array<{ day: WeekDayKey; periodId: string }> }) =>
+      (await api.put(`/school/staff/${staffId}/teaching/${v.assignmentId}/slots`, { slots: v.slots })).data as { message: string },
+    onSuccess: () => invalidateAll(qc),
+  })
+}
+
+/** The free periods the server sent back with a clash (409), if any. */
+export const clashInfo = (e: unknown) =>
+  (e as { response?: { data?: { data?: { clashes?: Array<SlotOption>; available?: Array<SlotOption> } } } } | null)?.response?.data?.data
 
 export function useUnassignTeaching(staffId: string) {
   const qc = useQueryClient()

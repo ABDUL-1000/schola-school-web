@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ChevronDown, Download, Loader2 } from 'lucide-react'
 import {
   isFreePeriod,
+  periodsOfDay,
   timetableApi,
   type TimetableEntry,
   type TimetableOverview,
@@ -14,7 +15,7 @@ import { printA4 } from '@/lib/print-a4'
 import { toast } from '@/lib/toast'
 
 const DAYS: Array<WeekDay> = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY']
-const DAY_NAMES: Record<string, string> = { MONDAY: 'Monday', TUESDAY: 'Tuesday', WEDNESDAY: 'Wednesday', THURSDAY: 'Thursday', FRIDAY: 'Friday' }
+const DAY_NAMES: Record<string, string> = { MONDAY: 'Monday', TUESDAY: 'Tuesday', WEDNESDAY: 'Wednesday', THURSDAY: 'Thursday', FRIDAY: 'Friday', SATURDAY: 'Saturday', SUNDAY: 'Sunday' }
 
 const isTeaching = (p: TimetablePeriod) => !p.isBreak && (!p.periodType || p.periodType === 'ACADEMIC')
 
@@ -24,6 +25,8 @@ export function PrintSheet({
   branchName,
   heading,
   periods,
+  dayPeriods,
+  days = DAYS,
   timetable,
   by,
 }: {
@@ -31,9 +34,31 @@ export function PrintSheet({
   branchName: string
   heading: string
   periods: Array<TimetablePeriod>
+  dayPeriods?: Partial<Record<WeekDay, Array<TimetablePeriod>>>
+  days?: Array<WeekDay>
   timetable: Record<WeekDay, Array<TimetableEntry | null>>
   by: 'class' | 'teacher'
 }) {
+  const periodsFor = (day: WeekDay) => dayPeriods?.[day] ?? periods
+  const own = (day: WeekDay) => periodsFor(day).some((p) => !!p.day)
+  const colCount = Math.max(periods.length, ...days.map((d) => periodsFor(d).length))
+  const columns = Array.from({ length: colCount }, (_, i) => i)
+  // A break runs down the rows of neighbouring days that share the normal times.
+  const runLength = (d: number) => {
+    let n = 0
+    while (d + n < days.length && !own(days[d + n])) n++
+    return n
+  }
+  const lesson = (e: TimetableEntry | null | undefined) =>
+    e?.subject ? (
+      <>
+        <div className="font-semibold">{e.subject.name}</div>
+        <div className="text-[10px] text-gray-700">{by === 'class' ? e.staff?.fullname || '' : e.class?.name || ''}</div>
+        {e.note && <div className="text-[9px] text-gray-500">{e.note}</div>}
+      </>
+    ) : isFreePeriod(e) ? (
+      <span className="italic text-gray-500">Free</span>
+    ) : null
   return (
     <div className="bg-white p-2 font-sans text-black">
       <div className="mb-3 flex items-center gap-3 border-b-2 border-black pb-2">
@@ -51,25 +76,51 @@ export function PrintSheet({
         <thead>
           <tr className="bg-gray-200">
             <th className="w-20 border border-black p-1 text-left">Day</th>
-            {periods.map((p) => (
-              <th key={p.id} className={`border border-black p-1 text-center ${isTeaching(p) ? '' : 'w-16 bg-gray-300 text-[9px] break-words'}`}>
-                <div className="font-bold">{p.label}</div>
-                <div className="font-normal text-gray-700">
-                  {p.startTime}–{p.endTime}
-                </div>
-              </th>
-            ))}
+            {columns.map((i) => {
+              const p = periods.at(i)
+              if (!p) return <th key={`x${i}`} className="border border-black p-1" />
+              return (
+                <th key={p.id} className={`border border-black p-1 text-center ${isTeaching(p) ? '' : 'w-16 bg-gray-300 text-[9px] break-words'}`}>
+                  <div className="font-bold">{p.label}</div>
+                  <div className="font-normal text-gray-700">
+                    {p.startTime}–{p.endTime}
+                  </div>
+                </th>
+              )
+            })}
           </tr>
         </thead>
         <tbody>
-          {DAYS.map((day, d) => (
+          {days.map((day, d) => (
             <tr key={day} className="h-20">
-              <td className="border border-black bg-gray-100 p-1 font-bold">{DAY_NAMES[day]}</td>
-              {periods.map((p, i) => {
+              <td className="border border-black bg-gray-100 p-1 font-bold">
+                {DAY_NAMES[day] || day.charAt(0) + day.slice(1).toLowerCase()}
+                {own(day) && (
+                  <div className="text-[9px] font-normal text-gray-600">
+                    {periodsFor(day).at(0)?.startTime}–{periodsFor(day).at(-1)?.endTime}
+                  </div>
+                )}
+              </td>
+              {own(day) &&
+                columns.map((i) => {
+                  const p = periodsFor(day).at(i)
+                  if (!p) return <td key={`none${i}`} className="border border-black bg-gray-50" />
+                  return (
+                    <td key={p.id} className={`border border-black p-1 text-center align-middle leading-tight ${isTeaching(p) ? '' : 'bg-gray-100'}`}>
+                      <div className="text-[9px] text-gray-500">
+                        {p.startTime}–{p.endTime}
+                      </div>
+                      {isTeaching(p) ? lesson(timetable[day][i]) : <span className="text-[9px] font-bold uppercase">{p.globalActivityName || p.label}</span>}
+                    </td>
+                  )
+                })}
+              {!own(day) && columns.map((i) => {
+                const p = periods.at(i)
+                if (!p) return <td key={`none${i}`} className="border border-black" />
                 if (!isTeaching(p)) {
-                  // One tall cell for the break / assembly down the whole week.
-                  return d === 0 ? (
-                    <td key={p.id} rowSpan={DAYS.length} className="border border-black bg-gray-100 p-1 text-center align-middle">
+                  // One tall cell for the break / assembly down neighbouring normal days.
+                  return d === 0 || own(days[d - 1]) ? (
+                    <td key={p.id} rowSpan={runLength(d)} className="border border-black bg-gray-100 p-1 text-center align-middle">
                       <span
                         className="mx-auto inline-block max-h-[22rem] overflow-hidden text-[10px] font-bold uppercase tracking-widest"
                         style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}
@@ -79,18 +130,9 @@ export function PrintSheet({
                     </td>
                   ) : null
                 }
-                const e = timetable[day][i]
                 return (
                   <td key={p.id} className="border border-black p-1 text-center align-middle leading-tight">
-                    {e?.subject ? (
-                      <>
-                        <div className="font-semibold">{e.subject.name}</div>
-                        <div className="text-[10px] text-gray-700">{by === 'class' ? e.staff?.fullname || '' : e.class?.name || ''}</div>
-                        {e.note && <div className="text-[9px] text-gray-500">{e.note}</div>}
-                      </>
-                    ) : isFreePeriod(e) ? (
-                      <span className="italic text-gray-500">Free</span>
-                    ) : null}
+                    {lesson(timetable[day][i])}
                   </td>
                 )
               })}
@@ -125,7 +167,7 @@ export function TimetableDownloadMenu({
     try {
       const data = await timetableApi.getOverview(branchId, by)
       const items = only ? data.items.filter((x) => x.id === only.id) : data.items
-      if (only && !items.length) items.push({ id: only.id, name: only.name, timetable: emptyWeek(data.periods) })
+      if (only && !items.length) items.push({ id: only.id, name: only.name, timetable: emptyWeek(data) })
       if (!items.length) {
         toast.error(by === 'class' ? 'No classes in this branch yet.' : 'No teacher has lessons on the timetable yet.')
         return
@@ -183,6 +225,8 @@ export function TimetableDownloadMenu({
                 branchName={job.data.branch.name}
                 heading={item.name}
                 periods={job.data.periods}
+                dayPeriods={job.data.dayPeriods}
+                days={job.data.days}
                 timetable={item.timetable}
                 by={job.by}
               />
@@ -194,8 +238,8 @@ export function TimetableDownloadMenu({
   )
 }
 
-function emptyWeek(periods: Array<TimetablePeriod>) {
+function emptyWeek(data: TimetableOverview) {
   const week = {} as Record<WeekDay, Array<TimetableEntry | null>>
-  for (const d of [...DAYS, 'SATURDAY', 'SUNDAY'] as Array<WeekDay>) week[d] = periods.map(() => null)
+  for (const d of [...DAYS, 'SATURDAY', 'SUNDAY'] as Array<WeekDay>) week[d] = periodsOfDay(data, d).map(() => null)
   return week
 }

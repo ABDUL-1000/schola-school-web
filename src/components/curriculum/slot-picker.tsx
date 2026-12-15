@@ -1,0 +1,133 @@
+import { useEffect, useRef } from 'react'
+import { Loader2 } from 'lucide-react'
+import { cn } from '@/lib/utils'
+import { useTeachingSlots, type SlotOption, type WeekDayKey } from '@/hooks/queries/curriculum.queries'
+
+export const slotKey = (s: { day: WeekDayKey; periodId: string }) => `${s.day}_${s.periodId}`
+export const keyToSlot = (k: string) => {
+  const [day, periodId] = k.split('_') as [WeekDayKey, string]
+  return { day, periodId }
+}
+const dayShort = (d: string) => d.charAt(0) + d.slice(1, 3).toLowerCase()
+
+const WHY: Record<SlotOption['kind'], string> = {
+  break: 'Break',
+  free: 'Free',
+  mine: 'This subject',
+  class: 'Class has',
+  teacher: 'Teacher is in',
+  blocked: 'Teacher unavailable',
+}
+
+/**
+ * The class's week, period by period. Free periods (free for the class and for
+ * this teacher) can be picked; taken ones show who has them. `value` holds the
+ * chosen slot keys; it starts from where the subject already is.
+ */
+export function SlotPicker({
+  staffId,
+  classId,
+  subjectId,
+  value,
+  onChange,
+  clashKeys,
+}: {
+  staffId: string
+  classId: string
+  subjectId?: string
+  value: Set<string>
+  onChange: (next: Set<string>) => void
+  /** Slots the server just refused, shown in red. */
+  clashKeys?: Set<string>
+}) {
+  const { data, isLoading, isFetching } = useTeachingSlots(staffId, classId, subjectId)
+  const seeded = useRef('')
+
+  // Start with the periods the subject already has in this class.
+  useEffect(() => {
+    if (!data) return
+    const id = `${classId}|${subjectId}`
+    if (seeded.current === id) return
+    seeded.current = id
+    onChange(new Set(data.days.flatMap((d) => d.periods.filter((p) => p.kind === 'mine').map(slotKey))))
+  }, [data, classId, subjectId])
+
+  if (isLoading || !data) {
+    return (
+      <div className="flex items-center justify-center gap-2 py-6 text-sm text-muted-foreground">
+        <Loader2 className="size-4 animate-spin" /> Loading the timetable…
+      </div>
+    )
+  }
+
+  const toggle = (p: SlotOption) => {
+    if (p.kind !== 'free' && p.kind !== 'mine') return
+    const next = new Set(value)
+    const k = slotKey(p)
+    next.has(k) ? next.delete(k) : next.add(k)
+    onChange(next)
+  }
+  const free = data.days.reduce((a, d) => a + d.periods.filter((p) => p.kind === 'free' || p.kind === 'mine').length, 0)
+
+  return (
+    <div className="space-y-2">
+      <div className="flex flex-wrap items-center gap-3 text-[11px] text-muted-foreground">
+        <span className="inline-flex items-center gap-1">
+          <span className="size-3 rounded border border-primary bg-primary" /> Chosen
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <span className="size-3 rounded border border-emerald-400 bg-emerald-50 dark:bg-emerald-950/40" /> Free
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <span className="size-3 rounded border bg-muted" /> Taken
+        </span>
+        <span className="ml-auto">
+          {value.size} chosen · {free} free {isFetching && <Loader2 className="inline size-3 animate-spin" />}
+        </span>
+      </div>
+      <div className="space-y-1.5 overflow-x-auto">
+        {data.days.map((d) => (
+          <div key={d.day} className="flex min-w-max items-stretch gap-1">
+            <div className="flex w-10 shrink-0 items-center text-xs font-semibold">{dayShort(d.day)}</div>
+            {d.periods.map((p) => {
+              const k = slotKey(p)
+              const chosen = value.has(k)
+              const pickable = p.kind === 'free' || p.kind === 'mine'
+              const clash = clashKeys?.has(k)
+              if (p.kind === 'break') {
+                return (
+                  <div
+                    key={k}
+                    title={`${p.detail || 'Break'} ${p.startTime}–${p.endTime}`}
+                    className="flex w-5 items-center justify-center rounded bg-amber-100 text-[9px] font-medium text-amber-800 dark:bg-amber-950/50 dark:text-amber-200"
+                  >
+                    <span style={{ writingMode: 'vertical-rl' }}>{(p.detail || 'Break').slice(0, 5)}</span>
+                  </div>
+                )
+              }
+              return (
+                <button
+                  key={k}
+                  type="button"
+                  disabled={!pickable}
+                  onClick={() => toggle(p)}
+                  title={`${p.label} ${p.startTime}–${p.endTime}${pickable ? '' : ` · ${WHY[p.kind]} ${p.detail || ''}`}`}
+                  className={cn(
+                    'flex w-[4.75rem] flex-col items-start rounded border px-1.5 py-1 text-left text-[10px] leading-tight transition-colors',
+                    chosen && 'border-primary bg-primary text-primary-foreground',
+                    !chosen && pickable && 'border-emerald-300 bg-emerald-50 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/40',
+                    !pickable && 'cursor-not-allowed bg-muted text-muted-foreground',
+                    clash && 'border-destructive ring-1 ring-destructive',
+                  )}
+                >
+                  <span className="font-semibold tabular-nums">{p.startTime}</span>
+                  <span className="w-full truncate">{pickable ? p.label : p.detail || WHY[p.kind]}</span>
+                </button>
+              )
+            })}
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
