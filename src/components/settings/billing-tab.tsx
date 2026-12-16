@@ -19,7 +19,7 @@ import { cn } from '@/lib/utils'
 
 type Bearer = 'PARENT' | 'SCHOOL'
 interface Payouts {
-  account: { bankName: string; bankCode: string; accountNumber: string; accountName: string; chargeBearer: Bearer; active: boolean; verifiedAt: string | null; locked: boolean } | null
+  account: { bankName: string; bankCode: string; accountNumber: string; accountName: string; chargeBearer: Bearer; active: boolean; needsResave?: boolean; verifiedAt: string | null; locked: boolean } | null
   hasPin: boolean
   platformFee: { flat: number; percent: number }
   examples: Record<Bearer, { fee: number; parentPays: number; schoolReceives: number }>
@@ -208,7 +208,10 @@ function PayoutsCard() {
         <div className="space-y-5">
           {!a.active && (
             <p className="flex items-center gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-800 dark:text-amber-200">
-              <AlertTriangle className="size-4 shrink-0" /> Online payments are switched off for your school. Contact Schola support.
+              <AlertTriangle className="size-4 shrink-0" />{' '}
+              {a.needsResave
+                ? 'Online payments are paused: Paystack no longer has your payout account. Choose “Change bank account” below and save your bank account again to turn them back on.'
+                : 'Online payments are switched off for your school. Contact Schola support.'}
             </p>
           )}
           <div className="flex flex-wrap items-center gap-4 rounded-xl bg-muted/40 p-4">
@@ -301,6 +304,9 @@ const EVENT: Record<string, string> = {
   CODE_SENT: 'Email code sent',
   ENABLED_BY_SCHOLA: 'Switched on by Schola',
   DISABLED_BY_SCHOLA: 'Switched off by Schola',
+  SUBACCOUNT_MISSING: 'Paused: payout account missing on Paystack',
+  SUBACCOUNT_REPLACED: 'New payout account created on Paystack',
+  SUBACCOUNT_CLEARED: 'Payout account reset by Schola',
 }
 
 function Settlements() {
