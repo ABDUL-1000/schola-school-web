@@ -16,6 +16,7 @@ import { CustomSelect } from '@/components/ui/custom-select'
 import { Loader2, ArrowLeft, CheckCircle2 } from 'lucide-react'
 import { toast } from '@/lib/toast'
 import { StaffDesignationsField } from '@/components/staff-designations-field'
+import { BranchSelect } from '@/components/pickers'
 
 const staffSchema = z.object({
   branchId: z.string().min(1, 'Required'),
@@ -132,13 +133,10 @@ function NewStaffComponent() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2">
                 <Label>Branch <span className="text-destructive">*</span></Label>
-                <CustomSelect
+                <BranchSelect
+                  className="w-full"
                   value={watch('branchId')}
-                  onValueChange={(val) => setValue('branchId', val)}
-                  items={[
-                    { label: 'Select branch', value: '' },
-                    ...(branches || []).map((b: any) => ({ label: b.name, value: b.id }))
-                  ]}
+                  onChange={(val) => setValue('branchId', val)}
                 />
                 <NoBranchesHint branches={branches} />
                 {errors.branchId && <p className="text-sm text-destructive">{errors.branchId.message}</p>}

@@ -44,6 +44,7 @@ import { StaffLoginDialog, type StaffLoginTarget } from '@/components/staff-logi
 import { staffStatusLabel } from '@/components/staff-leaving-dialog'
 import { ApplicationLinkPill, PendingTabLabel, StaffQueue, useApplicationsOverview } from '@/components/applications/applications-manager'
 import { RecruitmentHome } from '@/components/recruitment/vacancy-list'
+import { BranchSelect } from '@/components/pickers'
 
 export const Route = createFileRoute('/_authenticated/dashboard/staff/')({
   validateSearch: (s: Record<string, unknown>): { tab?: 'pending' | 'recruitment' } =>
@@ -354,20 +355,14 @@ function StaffPage() {
       {/* Controls */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-3">
-          <CustomSelect
-            fieldClassName="w-[260px]"
+          <BranchSelect
+            allowAll
+            className="w-[260px]"
             value={filterBranchId}
-            onValueChange={(value) => {
+            onChange={(value) => {
               setFilterBranchId(value)
               setSelectedIds([])
             }}
-            items={[
-              { label: 'All branches', value: '' },
-              ...(branches || []).map((b: Branch) => ({
-                label: b.name,
-                value: b.id,
-              })),
-            ]}
           />
           <Input
             placeholder="Search staff..."

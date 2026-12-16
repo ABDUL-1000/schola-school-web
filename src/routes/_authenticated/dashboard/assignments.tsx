@@ -31,6 +31,7 @@ import { CustomSelect } from '@/components/ui/custom-select'
 import { format } from 'date-fns'
 
 import type { AssignmentStatus } from '@/types'
+import { ClassSelect } from '@/components/pickers'
 
 export const Route = createFileRoute('/_authenticated/dashboard/assignments')({
   component: AssignmentsPage,
@@ -241,20 +242,14 @@ function AssignmentsPage() {
 
       {/* Controls */}
       <div className="flex flex-wrap items-center gap-3">
-        <CustomSelect
-          fieldClassName="w-[180px]"
+        <ClassSelect
+          allowAll
+          className="w-[180px]"
           value={filterClassId}
-          onValueChange={(value) => {
+          onChange={(value) => {
             setFilterClassId(value)
             setPage(1)
           }}
-          items={[
-            { label: 'All Classes', value: '' },
-            ...classes.map((c: any) => ({
-              label: c.name,
-              value: c.id,
-            })),
-          ]}
         />
         <CustomSelect
           fieldClassName="w-[180px]"

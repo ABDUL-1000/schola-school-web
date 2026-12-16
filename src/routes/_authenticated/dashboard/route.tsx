@@ -14,6 +14,7 @@ import { useOnboardingStatusQuery } from '@/hooks/queries/onboarding.queries'
 import { PlanBanner } from '@/components/plan/plan-banner'
 import { ModuleLockBanner } from '@/components/plan/module-routes'
 import { UpgradeDialog } from '@/components/plan/upgrade-dialog'
+import { usePlanLiveUpdates } from '@/hooks/queries/plan.queries'
 
 export const Route = createFileRoute('/_authenticated/dashboard')({
   component: RouteComponent,
@@ -23,6 +24,8 @@ function RouteComponent() {
   // Not approved yet → the "application under review" page. Approved but setup not
   // finished (profile, branches, academic session) → the next setup step.
   const { data: status, isLoading } = useOnboardingStatusQuery()
+  // Plan changes (an upgrade, or Schola changing it) show at once everywhere.
+  usePlanLiveUpdates()
   if (isLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center">

@@ -12,8 +12,12 @@ import { NotFound } from '@/components/not-found'
 import { GlobalErrorComponent } from '@/components/ui/error-component'
 import { authApi } from '@/hooks/api/auth.api'
 import { useSchoolStore } from '@/api/school-store'
-import { getSubdomain } from '@/lib/subdomain'
+import { getSubdomain, sameSiteOnSlug } from '@/lib/subdomain'
 import { DialogHost } from '@/components/ui/confirm-dialog'
+
+// Checked once per page load, so a school whose address changed is forwarded
+// even when this browser still remembers the old one.
+let checkedThisLoad = false
 
 interface MyRouterContext {
   queryClient: QueryClient
@@ -38,11 +42,18 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
     try {
       const store = useSchoolStore.getState()
       // If we already have the school loaded for this slug, skip the network request
-      if (store.school?.slug === subdomain) {
+      if (checkedThisLoad && store.school?.slug === subdomain) {
         return
       }
 
       const schoolData = await authApi.resolveSlug(subdomain)
+      checkedThisLoad = true
+
+      // An old address: the school has moved. Go to the same page on the new one.
+      if (schoolData.slug && schoolData.slug !== subdomain) {
+        window.location.replace(sameSiteOnSlug(schoolData.slug))
+        await new Promise(() => {}) // stop here while the browser leaves
+      }
 
       // Save to store
       store.setSchool({

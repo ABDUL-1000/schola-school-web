@@ -15,6 +15,7 @@ import {
   useTermAssessmentConfigsQuery,
   useUpsertAssessmentConfigMutation,
 } from '@/hooks/queries/assessment.queries'
+import { TermSelect } from '@/components/pickers'
 
 export const Route = createFileRoute('/_authenticated/dashboard/academics/assessments-config')({
   component: AssessmentsConfigRoute,
@@ -200,16 +201,7 @@ function AssessmentsConfigRoute() {
           <div className={cn('grid gap-4', scope === 'one' && 'sm:grid-cols-2')}>
             <div className="space-y-2">
               <Label>Term</Label>
-              <select className={selectClass} value={termId} onChange={(e) => setTermId(e.target.value)}>
-                <option value="" disabled>
-                  {terms.length ? 'Select term' : 'Create an academic session first'}
-                </option>
-                {terms.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.name} · {t.sessionName}
-                  </option>
-                ))}
-              </select>
+              <TermSelect className="w-full" value={termId} onChange={setTermId} />
             </div>
             {scope === 'one' && (
               <div className="space-y-2">

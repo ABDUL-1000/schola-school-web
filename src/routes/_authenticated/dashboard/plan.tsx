@@ -171,6 +171,11 @@ function CurrentPlan({ plan, label }: { plan: SchoolPlan; label: (k: string) => 
             )
           })}
         </div>
+        {!!plan.removed?.length && (
+          <p className="rounded-lg bg-muted px-3 py-2 text-sm text-muted-foreground">
+            Switched off for your school by Schola: {plan.removed.map(label).join(', ')}. Contact Schola to switch them back on.
+          </p>
+        )}
         {plan.extras.length > 0 && (
           <p className="flex items-center gap-2 rounded-lg bg-primary/5 px-3 py-2 text-sm">
             <Gift className="size-4 text-primary" /> Also switched on for your school by Schola: {plan.extras.map(label).join(', ')}.
@@ -255,6 +260,8 @@ interface Quote {
   credit: number
   startsNow: boolean
   startsOn: string
+  endsOn: string
+  coversTerm: { name: string; session: string } | null
   bill: { billedStudents: number; activeStudents: number; rate: number; total: number; capped: boolean }
 }
 
@@ -305,7 +312,10 @@ function PayDialog({ choice, onClose }: { choice: PlanChoice; onClose: () => voi
               <span className="tabular-nums">{naira(q.amount)}</span>
             </div>
             <p className="text-xs text-muted-foreground">
-              {q.startsNow ? `${q.plan.name} starts as soon as you pay and runs for one term.` : `This adds a term after your current one ends (${fmt(q.startsOn)}).`}
+              {q.startsNow ? `${q.plan.name} starts as soon as you pay` : `This starts when your current plan ends (${fmt(q.startsOn)})`}
+              {q.coversTerm
+                ? ` and covers ${q.coversTerm.name}, ${q.coversTerm.session}, until ${fmt(q.endsOn)}.`
+                : ` and runs until ${fmt(q.endsOn)}. Add your term dates under Sessions so payments follow your terms.`}
             </p>
           </div>
         )}

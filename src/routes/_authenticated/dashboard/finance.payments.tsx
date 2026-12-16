@@ -17,6 +17,7 @@ import {
 } from '@/hooks/queries/finance.queries'
 import { useClassesQuery } from '@/hooks/queries/class.queries'
 import { toast } from '@/lib/toast'
+import { ClassSelect } from '@/components/pickers'
 
 export const Route = createFileRoute('/_authenticated/dashboard/finance/payments')({
   component: FeeCollectionPage,
@@ -174,12 +175,7 @@ export function FeeCollectionPage() {
 
         <div className="flex items-center gap-3">
           <div className="w-56">
-            <CustomSelect
-              placeholder="Select Class Roster"
-              items={classes.map((c: any) => ({ label: c.name, value: c.id }))}
-              value={effectiveClassId}
-              onValueChange={(val: string) => setSelectedClassId(val)}
-            />
+            <ClassSelect className="w-full" value={selectedClassId} onChange={setSelectedClassId} />
           </div>
         </div>
       </div>

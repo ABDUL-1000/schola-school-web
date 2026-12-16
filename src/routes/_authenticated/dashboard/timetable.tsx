@@ -19,6 +19,7 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { AutoGeneratorDialog } from '@/components/timetable/auto-generator-dialog'
 import { TimetableDownloadMenu } from '@/components/timetable/timetable-print'
 import { SwapFormButton } from '@/components/timetable/swap-form'
+import { BranchSelect } from '@/components/pickers'
 
 export const Route = createFileRoute('/_authenticated/dashboard/timetable')({
   component: TimetablePage,
@@ -121,20 +122,11 @@ function TimetablePage() {
         <div className="flex flex-wrap items-end gap-4">
         {/* Branch selector */}
         <div className="w-[220px] space-y-1.5">
-          <CustomSelect
+          <BranchSelect
             label="Branch"
+            className="w-full"
             value={selectedBranchId}
-            onValueChange={handleBranchChange}
-            items={[
-              {
-                label: branchesLoading ? 'Loading...' : 'Select branch',
-                value: '',
-              },
-              ...(branches || []).map((b: any) => ({
-                label: b.name,
-                value: b.id,
-              })),
-            ]}
+            onChange={handleBranchChange}
           />
         </div>
 

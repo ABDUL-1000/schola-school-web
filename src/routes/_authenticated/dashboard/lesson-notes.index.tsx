@@ -29,6 +29,7 @@ import {
 import { CustomSelect } from '@/components/ui/custom-select'
 import { toast } from '@/lib/toast'
 import { Pencil, Eye, XCircle } from 'lucide-react'
+import { BranchSelect, ClassSelect } from '@/components/pickers'
 
 export const Route = createFileRoute(
   '/_authenticated/dashboard/lesson-notes/',
@@ -192,35 +193,18 @@ function LessonNotesPage() {
 
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-3">
-          <CustomSelect
-            fieldClassName="w-[200px]"
+          <BranchSelect
+            allowAll
+            className="w-[200px]"
             value={filterBranchId}
-            onValueChange={(value) => {
+            onChange={(value) => {
               setFilterBranchId(value)
               setFilterClassId('')
               setFilterStaffId('')
               setSelectedIds([])
             }}
-            items={[
-              { label: 'All branches', value: '' },
-              ...(branches || []).map((b: Branch) => ({
-                label: b.name,
-                value: b.id,
-              })),
-            ]}
           />
-          <CustomSelect
-            fieldClassName="w-[200px]"
-            value={filterClassId}
-            onValueChange={setFilterClassId}
-            items={[
-              { label: 'All classes', value: '' },
-              ...classes.map((c: ClassItem) => ({
-                label: c.name,
-                value: c.id,
-              })),
-            ]}
-          />
+          <ClassSelect allowAll className="w-[200px]" branchId={filterBranchId || undefined} value={filterClassId} onChange={setFilterClassId} />
           <CustomSelect
             fieldClassName="w-[200px]"
             value={filterStaffId}

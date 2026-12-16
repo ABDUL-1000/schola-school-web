@@ -21,6 +21,7 @@ import {
   usePublishReportSheetsMutation,
   useSingleReportSheetQuery,
 } from '@/hooks/queries/grading.queries'
+import { TermSelect } from '@/components/pickers'
 
 export const Route = createFileRoute('/_authenticated/dashboard/classes/$classId')({
   validateSearch: (s: Record<string, unknown>): { tab?: 'students' | 'subjects' | 'report' } =>
@@ -91,19 +92,7 @@ function ClassPage() {
               {cls.branch?.name && <span>{cls.branch.name}</span>}
             </div>
           </div>
-          <select
-            aria-label="Term"
-            className="h-9 rounded-md border border-input bg-background px-2 text-sm sm:w-64"
-            value={termId}
-            onChange={(e) => setTermId(e.target.value)}
-          >
-            {terms.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name} · {t.sessionName}
-                {t.isCurrent ? ' (current)' : ''}
-              </option>
-            ))}
-          </select>
+          <TermSelect className="sm:w-64" value={termId} onChange={setTermId} />
         </div>
       </div>
 

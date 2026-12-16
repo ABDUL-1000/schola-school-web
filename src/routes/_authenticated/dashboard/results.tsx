@@ -49,6 +49,7 @@ import { NigerianReportSheet } from '@/components/grading/nigerian-report-sheet'
 import { printA4 } from '@/lib/print-a4'
 import { usePlanAllows } from '@/hooks/queries/plan.queries'
 import { requestUpgrade } from '@/components/plan/upgrade-dialog'
+import { ClassSelect, TermSelect } from '@/components/pickers'
 
 export const Route = createFileRoute('/_authenticated/dashboard/results')({
   component: ResultsIndexRoute,
@@ -82,8 +83,6 @@ function ResultsIndexRoute() {
   })
 
   const terms = academicData?.flatMap((session: any) => session.terms) || []
-  // Open on the current term.
-  useDefaultToCurrent(academicData, ({ term }) => term && !selectedTermId && setSelectedTermId(term.id))
   const classes = classesData || []
 
   // Broadsheet Data
@@ -400,34 +399,12 @@ function ResultsIndexRoute() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1.5">
               <Label className="text-xs font-semibold">Academic Term</Label>
-              <select
-                className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
-                value={selectedTermId}
-                onChange={(e) => setSelectedTermId(e.target.value)}
-              >
-                <option value="">Select Term</option>
-                {terms.map((term: any) => (
-                  <option key={term.id} value={term.id}>
-                    {term.name} ({term.session?.name || 'Session'})
-                  </option>
-                ))}
-              </select>
+              <TermSelect className="w-full" value={selectedTermId} onChange={setSelectedTermId} />
             </div>
 
             <div className="space-y-1.5">
               <Label className="text-xs font-semibold">Class / Arm</Label>
-              <select
-                className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
-                value={selectedClassId}
-                onChange={(e) => setSelectedClassId(e.target.value)}
-              >
-                <option value="">Select Class</option>
-                {classes.map((c: any) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
+              <ClassSelect className="w-full" value={selectedClassId} onChange={setSelectedClassId} />
             </div>
           </div>
         </CardContent>

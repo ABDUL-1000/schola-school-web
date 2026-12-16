@@ -34,6 +34,7 @@ import {
   Receipt,
   Layers,
 } from 'lucide-react'
+import { BranchSelect, SessionSelect, TermSelect } from '@/components/pickers'
 
 export const Route = createFileRoute('/_authenticated/dashboard/reports')({
   component: ReportsPage,
@@ -47,11 +48,6 @@ function ReportsPage() {
 
   // Queries
   const { data: sessions } = useSessionsQuery()
-  // Open on the current session and term.
-  useDefaultToCurrent(sessions, ({ session, term }) => {
-    if (session) setSelectedSessionId(session.id)
-    if (term) setSelectedTermId(term.id)
-  })
   const { data: branches } = useBranchesQuery()
   const { data: school } = useProfileQuery()
   const schoolAddress = [school?.address, school?.city, school?.state, school?.country]
@@ -166,41 +162,24 @@ function ReportsPage() {
       <div className="p-4 rounded-xl border bg-card shadow-sm grid grid-cols-1 sm:grid-cols-3 gap-3 print:hidden">
         <div className="space-y-1">
           <label className="text-xs font-medium text-muted-foreground">Academic Session</label>
-          <CustomSelect
-            value={selectedSessionId || currentSession?.id || ''}
-            onValueChange={(val) => {
+          <SessionSelect
+            className="w-full"
+            value={selectedSessionId}
+            onChange={(val) => {
               setSelectedSessionId(val)
               setSelectedTermId('')
             }}
-            items={(sessions || []).map((s: any) => ({
-              label: `${s.name} ${s.isCurrent ? '(Current)' : ''}`,
-              value: s.id,
-            }))}
           />
         </div>
 
         <div className="space-y-1">
           <label className="text-xs font-medium text-muted-foreground">Term / Period</label>
-          <CustomSelect
-            value={selectedTermId}
-            onValueChange={setSelectedTermId}
-            items={[
-              { label: 'All Terms in Session', value: '' },
-              ...availableTerms.map((t: any) => ({ label: t.name, value: t.id })),
-            ]}
-          />
+          <TermSelect allowAll allLabel="All terms in session" className="w-full" sessionId={selectedSessionId || currentSession?.id} value={selectedTermId} onChange={setSelectedTermId} />
         </div>
 
         <div className="space-y-1">
           <label className="text-xs font-medium text-muted-foreground">Campus Branch</label>
-          <CustomSelect
-            value={selectedBranchId}
-            onValueChange={setSelectedBranchId}
-            items={[
-              { label: 'All Campuses (Whole School)', value: '' },
-              ...(branches || []).map((b: any) => ({ label: b.name, value: b.id })),
-            ]}
-          />
+          <BranchSelect allowAll allLabel="All branches (whole school)" className="w-full" value={selectedBranchId} onChange={setSelectedBranchId} />
         </div>
       </div>
 

@@ -1,5 +1,10 @@
-import { useState, useMemo, useRef } from 'react'
+import { useEffect, useState, useMemo, useRef } from 'react'
 import * as XLSX from 'xlsx'
+import { Link } from '@tanstack/react-router'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { api } from '@/lib/api'
+import { classApi } from '@/hooks/api/class.api'
+import { matchClass } from '@/lib/class-names'
 import {
   Dialog,
   DialogContent,
@@ -127,10 +132,39 @@ export function BulkImportModal({
 
   const columns = type === 'student' ? STUDENT_COLUMNS : STAFF_COLUMNS
 
-  // Map of valid class names lowercase for quick O(1) matching
-  const classNamesSet = useMemo(() => {
-    return new Set(availableClasses.map((c) => c.name.trim().toLowerCase()))
-  }, [availableClasses])
+  // Students: every class in the school (any branch) and the registration number format.
+  // Both must be set up before a template can be downloaded or a file imported.
+  const isStudent = type === 'student'
+  const qc = useQueryClient()
+  const { data: schoolClasses, isLoading: classesLoading } = useQuery({
+    queryKey: ['import-classes'],
+    queryFn: async () => (await classApi.getAllClasses(undefined, undefined, 1, 1000)).data,
+    enabled: open && isStudent,
+  })
+  const { data: regFormat, isLoading: regLoading } = useQuery({
+    queryKey: ['reg-format'],
+    queryFn: async () => (await api.get('/school/student/reg-format')).data.data as { format: string; saved: boolean; example: string },
+    enabled: open && isStudent,
+  })
+  const useFormat = useMutation({
+    mutationFn: async (format: string) => (await api.put('/school/student/reg-format', { format })).data.data,
+    onSuccess: (d) => {
+      qc.setQueryData(['reg-format'], d)
+      toast.success('Registration number format saved')
+    },
+    onError: (e: any) => toast.error(e?.response?.data?.message || e?.message || "Couldn't save the format"),
+  })
+  const classes = useMemo(
+    () => (schoolClasses ?? availableClasses).map((c: any) => ({ id: c.id ?? c.name, name: c.name, level: c.level ?? null, branchId: c.branchId ?? null })),
+    [schoolClasses, availableClasses],
+  )
+  const noClasses = isStudent && !classesLoading && classes.length === 0
+  const noFormat = isStudent && !regLoading && !!regFormat && !regFormat.saved
+  const blocked = isStudent && (classesLoading || regLoading || noClasses || noFormat)
+  const templateClasses = useMemo(
+    () => classes.filter((c) => !effectiveBranchId || !c.branchId || c.branchId === effectiveBranchId),
+    [classes, effectiveBranchId],
+  )
 
   // Normalize column headers from user spreadsheets
   const normalizeKey = (rawHeader: string): string => {
@@ -216,12 +250,14 @@ export function BulkImportModal({
       // Registration number: Excel may have changed it before we got it.
       if (row._regDamage) errors.regNumber = row._regDamage
 
-      // Class validation
+      // Class: matched however it's written ("JSS 1" finds "Basic 7"), this branch first.
       const cRaw = row.className?.toString().trim()
       if (!cRaw) {
         errors.className = 'Class is required'
-      } else if (classNamesSet.size > 0 && !classNamesSet.has(cRaw.toLowerCase())) {
-        errors.className = `Class "${cRaw}" does not exist in school`
+      } else if (classes.length > 0) {
+        const found = matchClass(cRaw, classes, effectiveBranchId)
+        if ('error' in found) errors.className = found.error
+        else updated.className = found.cls.name
       }
 
       // Guardian email check if present
@@ -345,6 +381,12 @@ export function BulkImportModal({
       setIsParsing(false)
     }
   }
+
+  // Re-check class names when the branch or the class list changes.
+  useEffect(() => {
+    if (!isStudent) return
+    setParsedRows((prev) => (prev.length ? markRegDuplicates(prev.map((r, i) => validateRow(r, i, new Set()))) : prev))
+  }, [effectiveBranchId, classes])
 
   // Handle cell edit directly in preview table
   const handleCellEdit = (rowId: string, field: string, newValue: string) => {
@@ -487,10 +529,11 @@ export function BulkImportModal({
               <Button
                 variant="outline"
                 size="sm"
+                disabled={blocked}
                 className="gap-2 border-primary/40 hover:bg-primary/5 text-primary self-start sm:self-auto shrink-0 shadow-xs"
                 onClick={() => {
                   if (type === 'student') {
-                    downloadStudentTemplate(availableClasses, schoolName)
+                    downloadStudentTemplate(templateClasses, schoolName)
                   } else {
                     downloadStaffTemplate(schoolName)
                   }
@@ -517,9 +560,9 @@ export function BulkImportModal({
                     value: b.id,
                   }))}
                 />
-                {type === 'student' && availableClasses.length > 0 && (
+                {isStudent && templateClasses.length > 0 && (
                   <span className="text-xs text-muted-foreground hidden sm:inline">
-                    ({availableClasses.length} active classes available for matching)
+                    ({templateClasses.length} classes in this branch. "JSS 1" or "Basic 7", either name works)
                   </span>
                 )}
               </div>
@@ -528,7 +571,17 @@ export function BulkImportModal({
 
           {/* Modal Body */}
           <div className="flex-1 overflow-y-auto p-6 space-y-6">
-            {!file || parsedRows.length === 0 ? (
+            {blocked ? (
+              <ImportSetupNeeded
+                loading={classesLoading || regLoading}
+                noClasses={noClasses}
+                noFormat={noFormat}
+                format={regFormat}
+                saving={useFormat.isPending}
+                onUseFormat={() => regFormat && useFormat.mutate(regFormat.format)}
+                onNavigate={() => onOpenChange(false)}
+              />
+            ) : !file || parsedRows.length === 0 ? (
               /* Step 1: Upload Dropzone */
               <div className="space-y-6">
                 <div
@@ -850,5 +903,63 @@ export function BulkImportModal({
         </DialogContent>
       </Dialog>
     </TooltipProvider>
+  )
+}
+
+/** Shown instead of the upload area until the school has classes and a registration number format. */
+function ImportSetupNeeded({
+  loading,
+  noClasses,
+  noFormat,
+  format,
+  saving,
+  onUseFormat,
+  onNavigate,
+}: {
+  loading: boolean
+  noClasses: boolean
+  noFormat: boolean
+  format?: { format: string; example: string }
+  saving: boolean
+  onUseFormat: () => void
+  onNavigate: () => void
+}) {
+  if (loading) return <div className="py-16 text-center text-sm text-muted-foreground">Checking your school setup…</div>
+  return (
+    <div className="space-y-4">
+      <p className="text-sm text-muted-foreground">
+        Before importing students, set these up so every row lands in the right class and gets a registration number that won't clash.
+      </p>
+      {noClasses && (
+        <div className="rounded-lg border border-amber-500/40 bg-amber-500/5 p-4 space-y-2">
+          <div className="font-semibold text-sm">1. Add your classes</div>
+          <p className="text-xs text-muted-foreground">
+            The template lists your classes, and each student must go into one. Name them the way your school does: JSS 1 or Basic 7, Primary 1 or Middle Basic 1, Nursery 1 or Lower Basic 1. Imports accept either name.
+          </p>
+          <Button asChild size="sm" variant="outline" onClick={onNavigate}>
+            <Link to="/dashboard/classes">Go to Classes</Link>
+          </Button>
+        </div>
+      )}
+      {noFormat && format && (
+        <div className="rounded-lg border border-amber-500/40 bg-amber-500/5 p-4 space-y-2">
+          <div className="font-semibold text-sm">{noClasses ? '2.' : '1.'} Choose how registration numbers look</div>
+          <p className="text-xs text-muted-foreground">
+            Students you leave without a number get the next one in this format. Numbers you type in the file are kept as they are.
+          </p>
+          <div className="text-xs">
+            Current format <code className="rounded bg-muted px-1.5 py-0.5">{format.format}</code>, e.g. <strong>{format.example}</strong>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" onClick={onUseFormat} disabled={saving}>
+              {saving ? 'Saving…' : 'Use this format'}
+            </Button>
+            <Button asChild size="sm" variant="outline" onClick={onNavigate}>
+              <Link to="/dashboard/settings" search={{ tab: 'student-numbers' }}>Choose a different format</Link>
+            </Button>
+          </div>
+        </div>
+      )}
+    </div>
   )
 }

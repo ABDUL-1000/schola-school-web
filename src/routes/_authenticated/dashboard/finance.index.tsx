@@ -19,6 +19,7 @@ import {
 } from 'lucide-react'
 import { Progress } from '@/components/ui/progress'
 import { Badge } from '@/components/ui/badge'
+import { SessionSelect, TermSelect } from '@/components/pickers'
 
 export const Route = createFileRoute('/_authenticated/dashboard/finance/')({
   component: SchoolFinanceOverviewPage,
@@ -30,15 +31,8 @@ export function SchoolFinanceOverviewPage() {
 
   const { data: sessionsData } = useSessionsQuery()
   const sessions = sessionsData || []
-  // Open on the current session and term.
-  useDefaultToCurrent(sessionsData, ({ session, term }) => {
-    if (session) setSelectedSessionId(session.id)
-    if (term) setSelectedTermId(term.id)
-  })
 
-  // Extract terms from selected session
   const activeSession = sessions.find((s: any) => s.id === selectedSessionId) || sessions.find((s: any) => s.isCurrent) || sessions[0]
-  const terms = activeSession?.terms || []
 
   const { data: financeData, isLoading } = useFinanceDashboard({
     sessionId: selectedSessionId || activeSession?.id,
@@ -79,31 +73,14 @@ export function SchoolFinanceOverviewPage() {
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="w-48">
-            <CustomSelect
-              placeholder="Select Session"
-              items={sessions.map((s: any) => ({
-                label: `${s.name} ${s.isCurrent ? '(Current)' : ''}`,
-                value: s.id,
-              }))}
-              value={selectedSessionId || activeSession?.id || ''}
-              onValueChange={(val: string) => {
-                setSelectedSessionId(val)
-                setSelectedTermId('')
-              }}
-            />
-          </div>
-          <div className="w-44">
-            <CustomSelect
-              placeholder="All Terms"
-              items={[
-                { label: 'All Terms', value: '' },
-                ...terms.map((t: any) => ({ label: t.name, value: t.id })),
-              ]}
-              value={selectedTermId}
-              onValueChange={(val: string) => setSelectedTermId(val)}
-            />
-          </div>
+          <SessionSelect
+            value={selectedSessionId}
+            onChange={(val) => {
+              setSelectedSessionId(val)
+              setSelectedTermId('')
+            }}
+          />
+          <TermSelect allowAll className="w-44" sessionId={selectedSessionId || activeSession?.id} value={selectedTermId} onChange={setSelectedTermId} />
         </div>
       </div>
 

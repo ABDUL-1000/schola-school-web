@@ -40,12 +40,14 @@ import { toast } from '@/lib/toast'
 import { Pencil, Eye, Users, BookOpen } from 'lucide-react'
 import { ClassSubjectsSheet } from '@/components/curriculum/class-subjects-sheet'
 import { CustomSelect } from '@/components/ui/custom-select'
+import { levelOfName, parseClassName, STAGE_LABEL } from '@/lib/class-names'
+import { BranchSelect } from '@/components/pickers'
 
 export const Route = createFileRoute('/_authenticated/dashboard/classes/')({
   component: ClassesPage,
 })
 
-const LEVELS = ['Nursery', 'Primary', 'Junior Secondary', 'Senior Secondary']
+const LEVELS = ['Creche', 'Nursery', 'Primary', 'Junior Secondary', 'Senior Secondary']
 
 const emptyForm: CreateClassDTO = {
   branchId: '',
@@ -377,7 +379,14 @@ function ClassesPage() {
   const isPending = createMutation.isPending || editMutation.isPending
 
   const updateField = (field: keyof CreateClassDTO, value: string) =>
-    setForm((prev) => ({ ...prev, [field]: value }))
+    setForm((prev) => {
+      // Typing the name fills in the level while it's empty or was filled in from the name.
+      if (field === 'name' && (!prev.level || prev.level === levelOfName(prev.name))) {
+        return { ...prev, name: value, level: levelOfName(value) ?? prev.level }
+      }
+      return { ...prev, [field]: value }
+    })
+  const parsedName = parseClassName(form.name)
 
   return (
     <div className="space-y-6">
@@ -392,20 +401,14 @@ function ClassesPage() {
       {/* Controls */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-3">
-          <CustomSelect
-            fieldClassName="w-[260px]"
+          <BranchSelect
+            allowAll
+            className="w-[260px]"
             value={filterBranchId}
-            onValueChange={(value) => {
+            onChange={(value) => {
               setFilterBranchId(value)
               setSelectedIds([])
             }}
-            items={[
-              { label: 'All branches', value: '' },
-              ...(branches || []).map((b: Branch) => ({
-                label: b.name,
-                value: b.id,
-              })),
-            ]}
           />
           <CustomSelect
             fieldClassName="w-[180px]"
@@ -505,21 +508,15 @@ function ClassesPage() {
         }
       >
         <div className="space-y-2">
-          <CustomSelect
+          <BranchSelect
             label={
               <>
                 Branch <span className="text-destructive">*</span>
               </>
             }
+            className="w-full"
             value={form.branchId}
-            onValueChange={(value) => updateField('branchId', value)}
-            items={[
-              { label: 'Select branch', value: '' },
-              ...(branches || []).map((b: Branch) => ({
-                label: b.name,
-                value: b.id,
-              })),
-            ]}
+            onChange={(value) => updateField('branchId', value)}
           />
         </div>
 
@@ -528,10 +525,17 @@ function ClassesPage() {
             Name <span className="text-destructive">*</span>
           </Label>
           <Input
-            placeholder="e.g. Primary 1A"
+            placeholder="e.g. JSS 1A, Basic 7 Gold, Middle Basic 2"
             value={form.name}
             onChange={(e) => updateField('name', e.target.value)}
           />
+          {form.name.trim() !== '' && (
+            <p className="text-xs text-muted-foreground">
+              {parsedName
+                ? `Schola reads this as ${STAGE_LABEL[parsedName.stage]}${parsedName.num ? ` ${parsedName.num}` : ''}${parsedName.arm ? ` (arm ${parsedName.arm.toUpperCase()})` : ''}, for promotion order and imports. JSS 1 and Basic 7 are the same class, so use one name per class.`
+                : "Schola can't tell which year this is, so set where it moves to on the Promotion page."}
+            </p>
+          )}
         </div>
 
         <div className="space-y-2 mt-5">

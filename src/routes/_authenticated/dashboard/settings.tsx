@@ -10,6 +10,7 @@ import { ComingSoon } from '@/components/coming-soon'
 import { AiTutorTab } from '@/components/settings/ai-tutor-tab'
 import { BillingTab } from '@/components/settings/billing-tab'
 import { RegNumberTab } from '@/components/settings/reg-number-tab'
+import { CapabilitiesTab } from '@/components/settings/capabilities-tab'
 
 // Define the valid tabs we support
 const tabsSchema = z.object({
@@ -103,9 +104,10 @@ function SettingsPage() {
         {tab === 'ai-tutor' && <AiTutorTab />}
         {tab === 'security' && <SecurityTab />}
         {tab === 'billing' && <BillingTab />}
+        {tab === 'capabilities' && <CapabilitiesTab />}
 
         {/* Placeholders for future tabs */}
-        {['privacy', 'capabilities'].includes(tab) && (
+        {tab === 'privacy' && (
           <ComingSoon
             title="Coming Soon"
             description={`The ${tab} settings are currently under development. Check back later.`}

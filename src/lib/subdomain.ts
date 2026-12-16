@@ -51,6 +51,12 @@ export function buildSlugUrl(slug: string, path = '/dashboard'): string {
   return `https://${slug}.${BASE_DOMAIN}${path}`
 }
 
+/** This page (path, query, hash) on another school's subdomain. */
+export function sameSiteOnSlug(slug: string): string {
+  const { protocol, port, pathname, search, hash } = window.location
+  return `${protocol}//${slug}.${BASE_DOMAIN}${port ? ':' + port : ''}${pathname}${search}${hash}`
+}
+
 /** Build the login portal URL */
 export function getLoginUrl(): string {
   if (isLocalDev()) return '/login'

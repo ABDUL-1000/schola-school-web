@@ -1,5 +1,6 @@
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/lib/api'
+import { useRealtime } from '@/lib/realtime'
 
 export type PlanState = 'TRIAL' | 'PAID' | 'FREE'
 export type PlanResource = 'students' | 'staff' | 'branches' | 'cbtExams'
@@ -70,6 +71,8 @@ export interface SchoolPlan {
   /** Modules the school can use now (plan + extras from the Schola team). */
   modules: Array<ModuleKey>
   extras: Array<ModuleKey>
+  /** Plan features Schola switched off for this school. */
+  removed?: Array<ModuleKey>
   usage: Record<PlanResource, number>
   overLimit: Array<PlanResource>
   plans: Array<PlanChoice>
@@ -84,11 +87,22 @@ export interface SchoolPlan {
 
 export const planKeys = { all: ['plan'] as const }
 
-export function usePlanQuery() {
+export function usePlanQuery(options?: { refetchInterval?: number }) {
   return useQuery({
     queryKey: planKeys.all,
     queryFn: async () => (await api.get('/school/plan')).data?.data as SchoolPlan | null,
     staleTime: 60_000,
+    refetchOnWindowFocus: true,
+    refetchInterval: options?.refetchInterval,
+  })
+}
+
+/** Reload the plan the moment Schola changes it or a payment goes through (server sends "plan-changed"). */
+export function usePlanLiveUpdates() {
+  const qc = useQueryClient()
+  useRealtime('plan-changed', () => {
+    void qc.invalidateQueries({ queryKey: planKeys.all })
+    void qc.invalidateQueries({ queryKey: ['billing'] })
   })
 }
 
