@@ -306,6 +306,7 @@ const EVENT: Record<string, string> = {
   DISABLED_BY_SCHOLA: 'Switched off by Schola',
   SUBACCOUNT_MISSING: 'Paused: payout account missing on Paystack',
   SUBACCOUNT_REPLACED: 'New payout account created on Paystack',
+  SUBACCOUNT_CLEARED: 'Payout account reset by Schola',
 }
 
 function Settlements() {
