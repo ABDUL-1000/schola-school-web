@@ -51,6 +51,7 @@ import { z } from 'zod'
 import { cn } from '@/lib/utils'
 import { confirmDialog } from '@/components/ui/confirm-dialog'
 import { GuardianLinkCode } from '@/components/students/guardian-link-code'
+import { BranchSelect, ClassSelect } from '@/components/pickers'
 
 const tabsSchema = z.object({
   tab: z.enum(['bio-data', 'guardians', 'health', 'documents', 'payments']).catch('bio-data')
@@ -734,22 +735,24 @@ function StudentDetailsPage() {
               <div className="space-y-4 py-4">
                 <div className="space-y-2">
                   <Label>Assign to Branch</Label>
-                  <CustomSelect
+                  <BranchSelect
+                    className="w-full"
                     value={approvalForm.branchId}
-                    onValueChange={(val) => {
-                      setApprovalForm({ ...approvalForm, branchId: val, classId: '' })
+                    onChange={(val) => {
+                      setApprovalForm((f) => ({ ...f, branchId: val, classId: f.branchId === val ? f.classId : '' }))
                       setSelectedBranchId(val)
                     }}
-                    items={(branches || []).map((b: any) => ({ label: b.name, value: b.id }))}
                   />
                 </div>
                 <div className="space-y-2">
                   <Label>Assign to Class</Label>
-                  <CustomSelect
+                  <ClassSelect
+                    noDefault
+                    className="w-full"
+                    branchId={approvalForm.branchId || undefined}
                     value={approvalForm.classId}
-                    onValueChange={(val) => setApprovalForm({ ...approvalForm, classId: val })}
+                    onChange={(val) => setApprovalForm((f) => ({ ...f, classId: val }))}
                     disabled={!approvalForm.branchId}
-                    items={classes.map((c: any) => ({ label: c.name, value: c.id }))}
                   />
                 </div>
                 <div className="space-y-2">

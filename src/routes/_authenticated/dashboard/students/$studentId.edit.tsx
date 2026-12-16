@@ -22,6 +22,7 @@ import { countries } from 'countries-list'
 import { format } from 'date-fns'
 import { cn } from '@/lib/utils'
 import { Image } from '@unpic/react'
+import { BranchSelect, ClassSelect } from '@/components/pickers'
 
 const guardianSchema = z.object({
   firstName: z.string().min(1, 'Required'),
@@ -476,22 +477,12 @@ function EditStudentComponent() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label>Branch <span className="text-destructive">*</span></Label>
-                  <Select value={branchId} onValueChange={(val) => { setValue('branchId', val); setValue('classId', '') }} aria-invalid={!!errors.branchId}>
-                    <SelectTrigger><SelectValue placeholder="Select branch" /></SelectTrigger>
-                    <SelectContent>
-                      {branches?.map((b: any) => <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>)}
-                    </SelectContent>
-                  </Select>
+                  <BranchSelect className="w-full" value={branchId} onChange={(val) => { if (val !== branchId) { setValue('branchId', val); setValue('classId', '') } }} />
                   {errors.branchId && <p className="text-sm text-destructive">{errors.branchId.message}</p>}
                 </div>
                 <div className="space-y-2">
                   <Label>Class <span className="text-destructive">*</span></Label>
-                  <Select value={classId} onValueChange={(val) => setValue('classId', val)} disabled={!branchId} aria-invalid={!!errors.classId}>
-                    <SelectTrigger><SelectValue placeholder="Select class" /></SelectTrigger>
-                    <SelectContent>
-                      {classes.map((c: any) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
-                    </SelectContent>
-                  </Select>
+                  <ClassSelect noDefault className="w-full" branchId={branchId || undefined} value={classId} onChange={(val) => setValue('classId', val)} disabled={!branchId} />
                   {errors.classId && <p className="text-sm text-destructive">{errors.classId.message}</p>}
                 </div>
                 {isSSS && (

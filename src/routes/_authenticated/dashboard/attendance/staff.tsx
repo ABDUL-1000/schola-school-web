@@ -53,6 +53,7 @@ import {
 } from 'lucide-react'
 import { confirmDialog } from '@/components/ui/confirm-dialog'
 import { ClockInLocationsDialog } from '@/components/attendance/clock-in-locations-dialog'
+import { BranchSelect } from '@/components/pickers'
 
 export const Route = createFileRoute(
   '/_authenticated/dashboard/attendance/staff',
@@ -381,13 +382,12 @@ function StaffAttendancePage() {
 
         <div className="space-y-1">
           <Label className="text-xs text-muted-foreground">Campus / Branch</Label>
-          <CustomSelect
+          <BranchSelect
+            allowAll
+            allLabel="All Branches / Campuses"
+            className="w-full"
             value={selectedBranchId}
-            onValueChange={setSelectedBranchId}
-            items={[
-              { label: 'All Branches / Campuses', value: '' },
-              ...(branches || []).map((b: any) => ({ label: b.name, value: b.id })),
-            ]}
+            onChange={setSelectedBranchId}
           />
         </div>
 

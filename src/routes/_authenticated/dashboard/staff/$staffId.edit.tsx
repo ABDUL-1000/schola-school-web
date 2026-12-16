@@ -17,6 +17,7 @@ import { Loader2, ArrowLeft, Camera } from 'lucide-react'
 import { toast } from '@/lib/toast'
 import { StaffDesignationsField, initialDesignations } from '@/components/staff-designations-field'
 import { StaffTeachingPanel } from '@/components/curriculum/staff-teaching-panel'
+import { BranchSelect } from '@/components/pickers'
 
 const staffSchema = z.object({
   branchId: z.string().min(1, 'Required'),
@@ -164,13 +165,10 @@ function EditStaffComponent() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2">
                 <Label>Branch <span className="text-destructive">*</span></Label>
-                <CustomSelect
+                <BranchSelect
+                  className="w-full"
                   value={watch('branchId')}
-                  onValueChange={(val) => setValue('branchId', val, { shouldDirty: true })}
-                  items={[
-                    { label: 'Select branch', value: '' },
-                    ...(branches || []).map((b: any) => ({ label: b.name, value: b.id }))
-                  ]}
+                  onChange={(val) => setValue('branchId', val, { shouldDirty: true })}
                 />
                 {errors.branchId && <p className="text-sm text-destructive">{errors.branchId.message}</p>}
               </div>

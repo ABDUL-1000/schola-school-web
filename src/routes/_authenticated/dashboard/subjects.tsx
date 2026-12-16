@@ -42,6 +42,7 @@ import { CustomSelect } from '@/components/ui/custom-select'
 import { toast } from '@/lib/toast'
 import { Pencil, Eye, BookOpen, Sparkles, Loader2 } from 'lucide-react'
 import { LEVELS, LEVEL_LABEL, useAddDefaultSubjects, type LevelKey } from '@/hooks/queries/curriculum.queries'
+import { BranchSelect } from '@/components/pickers'
 
 export const Route = createFileRoute('/_authenticated/dashboard/subjects')({
   component: SubjectsPage,
@@ -362,20 +363,14 @@ function SubjectsPage() {
       {/* Controls */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-3">
-          <CustomSelect
-            fieldClassName="w-[260px]"
+          <BranchSelect
+            allowAll
+            className="w-[260px]"
             value={filterBranchId}
-            onValueChange={(value) => {
+            onChange={(value) => {
               setFilterBranchId(value)
               setSelectedIds([])
             }}
-            items={[
-              { label: 'All branches', value: '' },
-              ...(branches || []).map((b: Branch) => ({
-                label: b.name,
-                value: b.id,
-              })),
-            ]}
           />
           <Input
             placeholder="Search subjects..."
@@ -484,23 +479,17 @@ function SubjectsPage() {
         }
       >
         <div className="space-y-2">
-          <CustomSelect
+          <BranchSelect
             label={
               <>
                 Branch <span className="text-destructive">*</span>
               </>
             }
+            className="w-full"
             value={form.branchId}
-            onValueChange={(value) =>
+            onChange={(value) =>
               setForm((prev) => ({ ...prev, branchId: value }))
             }
-            items={[
-              { label: 'Select branch', value: '' },
-              ...(branches || []).map((b: Branch) => ({
-                label: b.name,
-                value: b.id,
-              })),
-            ]}
           />
         </div>
 

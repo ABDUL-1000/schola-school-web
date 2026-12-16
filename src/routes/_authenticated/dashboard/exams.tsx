@@ -45,6 +45,7 @@ import { ExamSittingPanel } from '@/components/exams/exam-sitting-panel'
 import { CustomSelect } from '@/components/ui/custom-select'
 import { format } from 'date-fns'
 import { ExamPreview } from '@/components/exams/exam-preview'
+import { BranchSelect } from '@/components/pickers'
 
 export const Route = createFileRoute('/_authenticated/dashboard/exams')({
   component: ExamsPage,
@@ -335,18 +336,11 @@ function ExamsPage() {
       {/* Filters */}
       <Card className="bg-muted/30 border-dashed">
         <CardContent className="p-4 flex flex-wrap items-center gap-3">
-          <CustomSelect
-            fieldClassName="w-[180px] h-8"
+          <BranchSelect
+            allowAll
+            className="w-[180px]"
             value={filterBranchId}
-            onValueChange={setFilterBranchId}
-            placeholder="All Branches"
-            items={[
-              { label: 'All Branches', value: '' },
-              ...(branches || []).map((b: Branch) => ({
-                label: b.name,
-                value: b.id,
-              })),
-            ]}
+            onChange={setFilterBranchId}
           />
           <CustomSelect
             fieldClassName="w-[180px] h-8"

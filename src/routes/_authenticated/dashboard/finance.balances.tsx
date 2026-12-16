@@ -12,6 +12,7 @@ import { CustomSelect } from '@/components/ui/custom-select'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { cn } from '@/lib/utils'
+import { TermSelect } from '@/components/pickers'
 
 export const Route = createFileRoute('/_authenticated/dashboard/finance/balances')({
   component: SchoolFinancePage,
@@ -42,17 +43,7 @@ const fetchFinance = (path: string, params: Record<string, any> = {}) =>
  * recorded by staff with the Bursar role in the staff portal.
  */
 function SchoolFinancePage() {
-  const { data: sessions = [] } = useSessionsQuery()
-  const terms = useMemo(
-    () =>
-      sessions
-        .flatMap((s: any) => (s.terms || []).map((t: any) => ({ ...t, sessionName: s.name })))
-        .sort((a: any, b: any) => +new Date(b.startDate) - +new Date(a.startDate)),
-    [sessions],
-  )
   const [termId, setTermId] = useState('')
-  // Open on the current term.
-  useDefaultToCurrent(sessions, ({ term }) => term && setTermId(term.id))
   const overview = useQuery({
     queryKey: ['school-finance', 'overview', termId],
     queryFn: () => fetchFinance('/overview', { termId }),
@@ -69,12 +60,7 @@ function SchoolFinancePage() {
             Bills come from your fee schedules; the bursar can add discounts and record payments in the staff portal.
           </p>
         </div>
-        <CustomSelect
-          className="w-[240px]"
-          value={termId}
-          onValueChange={setTermId}
-          items={[{ label: 'Current term', value: '' }, ...terms.map((t: any) => ({ label: `${t.name} · ${t.sessionName}`, value: t.id }))]}
-        />
+        <TermSelect className="w-[260px]" value={termId} onChange={setTermId} />
       </div>
 
       {overview.isLoading ? (

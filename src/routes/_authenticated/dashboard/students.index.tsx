@@ -37,6 +37,7 @@ import { Pencil, Eye, ArrowRightLeft, FileSpreadsheet } from 'lucide-react'
 import { CustomSelect } from '@/components/ui/custom-select'
 import { useRequireProfileCompletion } from '@/components/profile-completion-alert'
 import { useAuth } from '@/auth'
+import { BranchSelect, ClassSelect } from '@/components/pickers'
 
 export const Route = createFileRoute('/_authenticated/dashboard/students/')({
   validateSearch: (s: Record<string, unknown>): { tab?: 'pending' } => (s.tab === 'pending' ? { tab: 'pending' } : {}),
@@ -367,37 +368,25 @@ function StudentsPage() {
 
         <TabsContent value="enrolled" className="space-y-4">
           <div className="flex flex-wrap items-center gap-3">
-            <CustomSelect
-              fieldClassName="w-[260px]"
+            <BranchSelect
+              allowAll
+              className="w-[260px]"
               value={filterBranchId}
-              onValueChange={(value) => {
+              onChange={(value) => {
                 setFilterBranchId(value)
                 setFilterClassId('')
                 setSelectedIds([])
               }}
-              items={[
-                { label: 'All branches', value: '' },
-                ...(branches || []).map((b: Branch) => ({
-                  label: b.name,
-                  value: b.id,
-                })),
-              ]}
             />
-            <CustomSelect
-              fieldClassName="w-[220px]"
+            <ClassSelect
+              allowAll
+              className="w-[220px]"
+              branchId={filterBranchId || undefined}
               value={filterClassId}
-              onValueChange={(value) => {
+              onChange={(value) => {
                 setFilterClassId(value)
                 setSelectedIds([])
               }}
-              disabled={!filterBranchId}
-              items={[
-                { label: 'All classes', value: '' },
-                ...filterClasses.map((c: ClassItem) => ({
-                  label: c.name,
-                  value: c.id,
-                })),
-              ]}
             />
             <Input
               placeholder="Search students..."

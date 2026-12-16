@@ -23,6 +23,7 @@ import { useFeeStructures, useCreateFeeStructure, useSyncFeeBills, useDeleteFeeS
 import { useSessionsQuery } from '@/hooks/queries/academic.queries'
 import { toast } from '@/lib/toast'
 import { useInstitution, useStructure } from '@/components/tertiary/api'
+import { SessionSelect, TermSelect } from '@/components/pickers'
 
 export const Route = createFileRoute('/_authenticated/dashboard/finance/structures')({
   component: FeeStructuresPage,
@@ -170,26 +171,11 @@ export function FeeStructuresPage() {
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1.5">
                     <Label className="text-xs">Academic Session *</Label>
-                    <CustomSelect
-                      placeholder="Select Session"
-                      items={sessions.map((s: any) => ({ label: s.name, value: s.id }))}
-                      value={formSessionId}
-                      onValueChange={(val: string) => setFormSessionId(val)}
-                    />
+                    <SessionSelect className="w-full" value={formSessionId} onChange={setFormSessionId} />
                   </div>
                   <div className="space-y-1.5">
                     <Label className="text-xs">Term *</Label>
-                    <CustomSelect
-                      placeholder="Select Term"
-                      items={
-                        (sessions.find((s: any) => s.id === formSessionId)?.terms || []).map((t: any) => ({
-                          label: t.name,
-                          value: t.id,
-                        }))
-                      }
-                      value={formTermId}
-                      onValueChange={(val: string) => setFormTermId(val)}
-                    />
+                    <TermSelect className="w-full" sessionId={formSessionId || undefined} value={formTermId} onChange={setFormTermId} />
                   </div>
                 </div>
 

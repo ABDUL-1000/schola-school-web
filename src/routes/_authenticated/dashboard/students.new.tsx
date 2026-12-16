@@ -25,6 +25,7 @@ import NaijaStates from 'naija-state-local-government'
 import { format } from 'date-fns'
 import { cn } from '@/lib/utils'
 import { Image } from '@unpic/react'
+import { BranchSelect, ClassSelect } from '@/components/pickers'
 
 // One parent/guardian, all optional. The server skips it if nothing is filled in.
 const guardianSchema = z.object({
@@ -252,24 +253,14 @@ function NewStudentComponent() {
               {(branches?.length ?? 0) !== 1 && (
                 <div className="space-y-2">
                   <Label>Branch <span className="text-destructive">*</span></Label>
-                  <Select value={branchId} onValueChange={(val) => { setValue('branchId', val, { shouldValidate: true }); setValue('classId', '') }}>
-                    <SelectTrigger className={cn(errors.branchId && "border-destructive focus:ring-destructive")}><SelectValue placeholder="Select branch" /></SelectTrigger>
-                    <SelectContent>
-                      {branches?.map((b: any) => <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>)}
-                    </SelectContent>
-                  </Select>
+                  <BranchSelect className="w-full" value={branchId} onChange={(val) => { if (val !== branchId) { setValue('branchId', val, { shouldValidate: true }); setValue('classId', '') } }} />
                   <NoBranchesHint branches={branches} />
                   {err(errors.branchId?.message)}
                 </div>
               )}
               <div className="space-y-2">
                 <Label>Class <span className="text-destructive">*</span></Label>
-                <Select value={classId} onValueChange={(val) => setValue('classId', val, { shouldValidate: true })} disabled={!branchId}>
-                  <SelectTrigger className={cn(errors.classId && "border-destructive focus:ring-destructive")}><SelectValue placeholder={branchId ? "Select class" : "Choose a branch first"} /></SelectTrigger>
-                  <SelectContent>
-                    {classes.map((c: any) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
-                  </SelectContent>
-                </Select>
+                <ClassSelect noDefault className="w-full" branchId={branchId || undefined} value={classId} onChange={(val) => setValue('classId', val, { shouldValidate: true })} disabled={!branchId} />
                 {branchId && classes.length === 0 && (
                   <p className="text-sm text-muted-foreground">
                     No classes yet. <Link to="/dashboard/classes" className="font-medium text-primary underline">Create a class</Link> first.

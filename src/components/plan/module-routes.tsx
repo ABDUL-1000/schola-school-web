@@ -43,7 +43,13 @@ export function ModuleLockBanner() {
     <div className="mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200">
       <Lock className="size-4 shrink-0" />
       <span className="min-w-0 flex-1">
-        <b>{info?.label ?? 'This page'}</b> {needed ? `comes with the ${needed.name} plan` : "isn't in your plan"}. You can look at anything already
+        <b>{info?.label ?? 'This page'}</b>{' '}
+        {data.removed?.includes(module)
+          ? 'is switched off for your school. Contact Schola to switch it back on'
+          : needed
+            ? `comes with the ${needed.name} plan`
+            : "isn't in your plan"}
+        . You can look at anything already
         here, but you can't make changes. Staff, students and parents don't see it.
       </span>
       <Link to="/dashboard/plan" className="rounded-md bg-amber-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-700">

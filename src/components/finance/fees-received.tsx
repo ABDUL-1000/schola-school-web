@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useSessionsQuery } from '@/hooks/queries/academic.queries'
 import { useClassesQuery } from '@/hooks/queries/class.queries'
+import { ClassSelect, SessionSelect, TermSelect } from '@/components/pickers'
 
 interface Received {
   online: { amount: number; count: number; toBank: number }
@@ -34,11 +35,6 @@ export function FeesReceived({ base = '/school/finance', paymentsLink }: { base?
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
 
-  const { data: sessionsData } = useSessionsQuery()
-  const sessions: Array<any> = Array.isArray(sessionsData) ? sessionsData : []
-  const terms: Array<any> = sessions.find((s) => s.id === sessionId)?.terms ?? []
-  const { data: classesData } = useClassesQuery()
-  const classes: Array<any> = Array.isArray(classesData?.data) ? classesData.data : []
 
   const params = { sessionId: sessionId || undefined, termId: termId || undefined, classId: classId || undefined, from: from || undefined, to: to || undefined }
   const { data, isLoading, isError } = useQuery({
@@ -93,28 +89,17 @@ export function FeesReceived({ base = '/school/finance', paymentsLink }: { base?
           ) : null}
         </div>
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-6">
-          <CustomSelect
-            placeholder="All sessions"
-            items={[{ label: 'All sessions', value: '' }, ...sessions.map((s) => ({ label: `${s.name}${s.isCurrent ? ' (current)' : ''}`, value: s.id }))]}
+          <SessionSelect
+            allowAll
+            className="w-full"
             value={sessionId}
-            onValueChange={(v) => {
+            onChange={(v) => {
               setSessionId(v)
               setTermId('')
             }}
           />
-          <CustomSelect
-            placeholder={sessionId ? 'All terms' : 'Pick a session first'}
-            items={[{ label: 'All terms', value: '' }, ...terms.map((t) => ({ label: t.name, value: t.id }))]}
-            value={termId}
-            onValueChange={setTermId}
-            disabled={!sessionId}
-          />
-          <CustomSelect
-            placeholder="All classes"
-            items={[{ label: 'All classes', value: '' }, ...classes.map((c) => ({ label: c.name, value: c.id }))]}
-            value={classId}
-            onValueChange={setClassId}
-          />
+          <TermSelect allowAll className="w-full" sessionId={sessionId || undefined} disabled={!sessionId} value={termId} onChange={setTermId} />
+          <ClassSelect allowAll className="w-full" value={classId} onChange={setClassId} />
           <Input type="date" aria-label="From" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} />
           <Input type="date" aria-label="To" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} />
           <Button variant="ghost" onClick={clear} disabled={!filtered}>
