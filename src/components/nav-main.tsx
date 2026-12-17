@@ -50,7 +50,7 @@ export function NavMain({
     return Object.entries(u.search).every(([k, v]) => (current[k] === undefined ? url === firstForPath : String(current[k]) === v))
   }
   const { state, setOpen } = useSidebar()
-  // Pages outside the school's plan get a lock (they still open, read-only).
+  // Pages outside the school's plan get a lock (they open an upgrade screen).
   const locked = useLockedModules()
   const isLocked = (url: string) => {
     const m = moduleForPath(url)
