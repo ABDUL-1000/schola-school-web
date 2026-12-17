@@ -1,5 +1,6 @@
 import type { PrintableExam } from './exam-print.types'
 import { schoolAddress, schoolContacts, typeLabel } from './exam-print.types'
+import { MathText } from '@/components/math/math-text'
 
 /**
  * The exam/test exactly as it should look on paper (A4), with the school
@@ -63,7 +64,7 @@ export function ExamPaperSheet({ data }: { data: PrintableExam }) {
 
       {paper.instructions && (
         <p className="mt-3 text-xs">
-          <b>INSTRUCTIONS:</b> <span className="whitespace-pre-wrap">{paper.instructions}</span>
+          <b>INSTRUCTIONS:</b> <MathText inline text={paper.instructions} />
         </p>
       )}
 
@@ -80,7 +81,7 @@ export function ExamPaperSheet({ data }: { data: PrintableExam }) {
         {paper.sections.map((section, si) => (
           <section key={si} className="break-inside-avoid-page">
             <h2 className="text-xs font-bold uppercase sm:text-sm print:text-sm">{section.title}</h2>
-            {section.instructions && <p className="text-xs italic">{section.instructions}</p>}
+            {section.instructions && <MathText className="text-xs italic" text={section.instructions} />}
             <ol className="mt-2 space-y-3">
               {section.questions.map((q, qi) => {
                 n += 1
@@ -89,20 +90,20 @@ export function ExamPaperSheet({ data }: { data: PrintableExam }) {
                     <span className="w-5 shrink-0 font-semibold sm:w-6 print:w-6">{n}.</span>
                     <div className="min-w-0 flex-1">
                       <div className="flex justify-between gap-3">
-                        <p className="min-w-0 whitespace-pre-wrap break-words">{q.text}</p>
+                        <MathText className="min-w-0 break-words" text={q.text} />
                         {q.marks ? <span className="shrink-0 text-xs">[{q.marks}]</span> : null}
                       </div>
                       {q.options.length > 0 && (
                         <div className="mt-1 grid grid-cols-1 gap-x-6 gap-y-0.5 min-[420px]:grid-cols-2 print:grid-cols-2">
                           {q.options.map((o, oi) => (
                             <span key={oi} className={paper.showAnswers && q.answer === o ? 'font-bold underline' : ''}>
-                              ({String.fromCharCode(97 + oi)}) {o}
+                              ({String.fromCharCode(97 + oi)}) <MathText inline text={o} />
                             </span>
                           ))}
                         </div>
                       )}
                       {paper.showAnswers && q.answer && q.options.length === 0 && (
-                        <p className="mt-1 text-xs italic"><b>Answer:</b> {q.answer}</p>
+                        <p className="mt-1 text-xs italic"><b>Answer:</b> <MathText inline text={q.answer} /></p>
                       )}
                     </div>
                   </li>

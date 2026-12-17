@@ -1,6 +1,10 @@
 // Loaded on demand (dynamic import) so @react-pdf stays out of the main bundle.
 import { Document, Image, Link, Page, StyleSheet, Text, View, pdf } from '@react-pdf/renderer'
+import type { ReactNode } from 'react'
+import type { Style } from '@react-pdf/types'
 import type { PrintableExam } from './exam-print.types'
+import { splitMath } from '@/components/math/math-text'
+import { type MathImages, mathKey } from './pdf-math'
 import { pdfFileName, schoolAddress, schoolContacts, typeLabel } from './exam-print.types'
 
 const s = StyleSheet.create({
@@ -36,7 +40,60 @@ const s = StyleSheet.create({
   footer: { position: 'absolute', bottom: 18, left: 40, right: 40, fontSize: 8, lineHeight: 1, textAlign: 'center' },
 })
 
-export function ExamPdf({ data, logo }: { data: PrintableExam; logo: string | null }) {
+/**
+ * Text with equations: words and equation pictures flow in a wrapping row, each
+ * equation sitting on the text line. Text without equations stays a plain Text.
+ */
+function Rich({ text, style, math, size = 10.5 }: { text: string; style?: Style | Array<Style>; math: MathImages; size?: number }) {
+  const parts = text.includes('$') ? splitMath(text) : []
+  if (!parts.some((p) => p.kind === 'math' && math.has(mathKey(p.value, p.display)))) return <Text style={style}>{text}</Text>
+  const ex = size * 0.45 // MathJax sizes equations in "ex"
+  const space = size * 0.27
+  const baseline = size * 0.42 // text baseline above the bottom of its line box
+  const items: Array<ReactNode> = []
+  // Whether a space came before the next piece (read inside callbacks, so kept in an object).
+  const at = { gap: false }
+  let k = 0
+  for (const p of parts) {
+    if (p.kind === 'math') {
+      const img = math.get(mathKey(p.value, p.display))
+      if (!img) {
+        items.push(<Text key={k++} style={{ marginLeft: at.gap ? space : 0 }}>{`$${p.value}$`}</Text>)
+      } else if (p.display) {
+        items.push(
+          <View key={k++} style={{ width: '100%', alignItems: 'center', marginVertical: 3 }}>
+            <Image src={img.src} style={{ width: img.widthEx * ex, height: img.heightEx * ex }} />
+          </View>,
+        )
+      } else {
+        items.push(
+          <Image
+            key={k++}
+            src={img.src}
+            style={{ width: img.widthEx * ex, height: img.heightEx * ex, marginLeft: at.gap ? space : 0, marginBottom: baseline - img.depthEx * ex }}
+          />,
+        )
+      }
+      at.gap = false
+      continue
+    }
+    p.value.split('\n').forEach((line, li) => {
+      if (li > 0) {
+        items.push(<View key={k++} style={{ width: '100%', height: 0 }} />)
+        at.gap = false
+      }
+      for (const m of line.matchAll(/(\s*)(\S+)/g)) {
+        items.push(<Text key={k++} style={{ marginLeft: at.gap || m[1] ? space : 0 }}>{m[2]}</Text>)
+        at.gap = false
+      }
+      if (/\s$/.test(line)) at.gap = true
+    })
+  }
+  const base: Array<Style> = Array.isArray(style) ? style : style ? [style] : []
+  return <View style={[...base, { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end' }]}>{items}</View>
+}
+
+export function ExamPdf({ data, logo, math = new Map() }: { data: PrintableExam; logo: string | null; math?: MathImages }) {
   const { school, paper } = data
   let n = 0
   return (
@@ -72,7 +129,10 @@ export function ExamPdf({ data, logo }: { data: PrintableExam; logo: string | nu
 
         {paper.showAnswers ? <Text style={s.guide}>MARKING GUIDE — NOT FOR STUDENTS</Text> : null}
         {paper.instructions ? (
-          <Text style={s.instructions}><Text style={s.bold}>INSTRUCTIONS: </Text>{paper.instructions}</Text>
+          <View style={[s.instructions, { flexDirection: 'row' }]}>
+            <Text style={s.bold}>INSTRUCTIONS: </Text>
+            <Rich text={paper.instructions} math={math} size={9.5} style={{ flex: 1 }} />
+          </View>
         ) : null}
         {paper.attachment ? (
           <Text style={s.instructions}>
@@ -83,7 +143,7 @@ export function ExamPdf({ data, logo }: { data: PrintableExam; logo: string | nu
         {paper.sections.map((section, si) => (
           <View key={si}>
             <Text style={s.sectionTitle} minPresenceAhead={40}>{section.title}</Text>
-            {section.instructions ? <Text style={s.sectionNote}>{section.instructions}</Text> : null}
+            {section.instructions ? <Rich style={s.sectionNote} text={section.instructions} math={math} size={9} /> : null}
             {section.questions.map((q, qi) => {
               n += 1
               return (
@@ -91,20 +151,23 @@ export function ExamPdf({ data, logo }: { data: PrintableExam; logo: string | nu
                   <Text style={s.qNum}>{n}.</Text>
                   <View style={s.qBody}>
                     <View style={s.qHead}>
-                      <Text style={s.qText}>{q.text}</Text>
+                      <Rich style={s.qText} text={q.text} math={math} />
                       {q.marks ? <Text style={s.marks}>[{q.marks}]</Text> : null}
                     </View>
                     {q.options.length > 0 ? (
                       <View style={s.options}>
                         {q.options.map((o, oi) => (
-                          <Text key={oi} style={[s.option, paper.showAnswers && q.answer === o ? s.bold : {}]}>
-                            ({String.fromCharCode(97 + oi)}) {o}{paper.showAnswers && q.answer === o ? '  (answer)' : ''}
-                          </Text>
+                          <Rich
+                            key={oi}
+                            style={[s.option, paper.showAnswers && q.answer === o ? s.bold : {}]}
+                            text={`(${String.fromCharCode(97 + oi)}) ${o}${paper.showAnswers && q.answer === o ? '  (answer)' : ''}`}
+                            math={math}
+                          />
                         ))}
                       </View>
                     ) : null}
                     {paper.showAnswers && q.answer && q.options.length === 0 ? (
-                      <Text style={s.answer}>Answer: {q.answer}</Text>
+                      <Rich style={s.answer} text={`Answer: ${q.answer}`} math={math} size={9} />
                     ) : null}
                   </View>
                 </View>
@@ -159,7 +222,12 @@ async function logoDataUrl(url?: string | null): Promise<string | null> {
 
 export async function downloadExamPdf(data: PrintableExam) {
   const logo = await logoDataUrl(data.school?.logo)
-  const blob = await pdf(<ExamPdf data={data} logo={logo} />).toBlob()
+  // Equations are drawn as pictures (the PDF font can't draw maths). If that fails, they print as typed.
+  const texts = [data.paper.instructions, ...data.paper.sections.flatMap((sec) => [sec.instructions, ...sec.questions.flatMap((q) => [q.text, q.answer, ...q.options])])]
+  const math = texts.some((t) => t?.includes('$'))
+    ? await import('./pdf-math').then((m) => m.drawEquations(texts)).catch(() => new Map())
+    : new Map()
+  const blob = await pdf(<ExamPdf data={data} logo={logo} math={math} />).toBlob()
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url

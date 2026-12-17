@@ -1,5 +1,6 @@
 import type { PrintableExam } from './exam-print.types'
 import { pdfFileName, schoolAddress, schoolContacts, typeLabel } from './exam-print.types'
+import { MATH_NS, docxRuns } from './docx-math'
 
 /**
  * The exam/test as a Word document (.docx) the teacher can edit, built in the
@@ -172,32 +173,32 @@ export async function buildExamDocx(data: PrintableExam): Promise<Blob> {
   body.push(para('', { after: 4 }))
 
   if (paper.showAnswers) body.push(para(run('MARKING GUIDE — NOT FOR STUDENTS', { bold: true, size: 10 }), { align: 'center', border: 'box', after: 6 }))
-  if (paper.instructions) body.push(para(run('INSTRUCTIONS: ', { bold: true, size: 10 }) + run(paper.instructions, { size: 10 }), { after: 6 }))
+  if (paper.instructions) body.push(para(run('INSTRUCTIONS: ', { bold: true, size: 10 }) + docxRuns(paper.instructions, (t) => run(t, { size: 10 }), 10), { after: 6 }))
 
   let n = 0
   for (const section of paper.sections) {
     body.push(para(run(section.title, { bold: true, size: 12, caps: true }), { before: 8, after: 2, keepNext: true }))
-    if (section.instructions) body.push(para(run(section.instructions, { italic: true, size: 10 }), { after: 4, keepNext: true }))
+    if (section.instructions) body.push(para(docxRuns(section.instructions, (t) => run(t, { italic: true, size: 10 }), 10), { after: 4, keepNext: true }))
     for (const q of section.questions) {
       n += 1
       const marks = q.marks ? `\t[${q.marks}]` : ''
-      body.push(para(run(`${n}.\t`, { bold: true }) + run(q.text) + (marks ? run(marks, { size: 10 }) : ''), { indent: 454, hanging: 454, after: q.options.length ? 2 : 6, keepNext: q.options.length > 0, tabs: [454, 9400] }))
+      body.push(para(run(`${n}.\t`, { bold: true }) + docxRuns(q.text, (t) => run(t)) + (marks ? run(marks, { size: 10 }) : ''), { indent: 454, hanging: 454, after: q.options.length ? 2 : 6, keepNext: q.options.length > 0, tabs: [454, 9400] }))
       // Two options per line.
       for (let i = 0; i < q.options.length; i += 2) {
         const pair = q.options.slice(i, i + 2).map((o, j) => {
           const right = paper.showAnswers && q.answer === o
-          return run(`(${String.fromCharCode(97 + i + j)}) ${o}`, { bold: right, underline: right })
+          return docxRuns(`(${String.fromCharCode(97 + i + j)}) ${o}`, (t) => run(t, { bold: right, underline: right }))
         })
         const last = i + 2 >= q.options.length
         body.push(para(pair.join(run('\t')), { indent: 454, tabs: [5200], after: last ? 6 : 0, keepNext: !last }))
       }
-      if (paper.showAnswers && q.answer && q.options.length === 0) body.push(para(run('Answer: ', { bold: true, italic: true, size: 10 }) + run(q.answer, { italic: true, size: 10 }), { indent: 454, after: 6 }))
+      if (paper.showAnswers && q.answer && q.options.length === 0) body.push(para(run('Answer: ', { bold: true, italic: true, size: 10 }) + docxRuns(q.answer, (t) => run(t, { italic: true, size: 10 }), 10), { indent: 454, after: 6 }))
     }
   }
   body.push(para(run(`${paper.subjectName} · ${paper.className} · Set by ${paper.teacherName} · ${school?.schoolName ?? ''}`, { size: 8 }), { align: 'center', before: 18 }))
 
   const document = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>${body.join('')}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1000" w:right="1000" w:bottom="1000" w:left="1000" w:header="500" w:footer="500" w:gutter="0"/></w:sectPr></w:body></w:document>`
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" ${MATH_NS}><w:body>${body.join('')}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1000" w:right="1000" w:bottom="1000" w:left="1000" w:header="500" w:footer="500" w:gutter="0"/></w:sectPr></w:body></w:document>`
 
   const enc = new TextEncoder()
   const files: Array<{ name: string; data: Uint8Array }> = [
