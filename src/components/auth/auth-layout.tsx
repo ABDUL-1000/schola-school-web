@@ -33,7 +33,10 @@ export function AuthLayout({
 
         <div className="relative z-10 flex flex-col h-full justify-center">
           <div className="mb-12">
-            <h1 className="text-4xl font-extrabold tracking-tight mb-4">
+            <h1 className="text-4xl font-extrabold tracking-tight mb-4 flex items-center gap-3">
+              <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-white shadow-sm">
+                <img src="/logo.png" alt="" className="size-10 object-contain" />
+              </span>
               Schola
             </h1>
             <p className="text-xl text-white/90 font-medium max-w-md">
@@ -66,6 +69,7 @@ export function AuthLayout({
         <div className="w-full max-w-[480px] mx-auto py-12 lg:py-16">
           {/* Mobile Header */}
           <div className="lg:hidden mb-12 text-center">
+            <img src="/logo.png" alt="Schola" className="mx-auto mb-3 size-16 object-contain" />
             <h1 className="text-4xl font-black text-primary tracking-tighter italic mb-8">
               {mobileTitle || 'Schola'}
             </h1>
