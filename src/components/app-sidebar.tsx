@@ -315,7 +315,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <div className="flex items-center gap-2 px-2 py-4 group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:justify-center">
           <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-white shrink-0">
             <Image
-              src="/logo.png"
+              src="/logo.png?v=2"
               alt="Schola Logo"
               className="size-6 object-contain"
               width={24}
