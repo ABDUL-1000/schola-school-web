@@ -12,7 +12,7 @@ import { Separator } from '@/components/ui/separator'
 import { ProfileCompletionAlert } from '@/components/profile-completion-alert'
 import { useOnboardingStatusQuery } from '@/hooks/queries/onboarding.queries'
 import { PlanBanner } from '@/components/plan/plan-banner'
-import { ModuleLockBanner } from '@/components/plan/module-routes'
+import { ModuleLockGate } from '@/components/plan/module-routes'
 import { UpgradeDialog } from '@/components/plan/upgrade-dialog'
 import { usePlanLiveUpdates } from '@/hooks/queries/plan.queries'
 
@@ -52,8 +52,9 @@ function RouteComponent() {
         </header>
         <div className="flex flex-1 flex-col gap-6 px-4 pt-6 pb-6 md:px-8 md:pt-8 md:pb-8">
           <PlanBanner />
-          <ModuleLockBanner />
-          <Outlet />
+          <ModuleLockGate>
+            <Outlet />
+          </ModuleLockGate>
         </div>
         <ProfileCompletionAlert />
         <UpgradeDialog plansHref="/dashboard/plan" />

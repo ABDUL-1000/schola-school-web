@@ -1,3 +1,4 @@
+import type React from 'react'
 import { Link, useLocation } from '@tanstack/react-router'
 import { Lock } from 'lucide-react'
 import { usePlanQuery, type ModuleKey } from '@/hooks/queries/plan.queries'
@@ -30,31 +31,41 @@ export function useLockedModules() {
   return new Set(data.catalog.map((m) => m.key).filter((k) => !data.modules.includes(k)))
 }
 
-/** On a page whose module isn't in the plan: say so, and that what's here stays viewable. */
-export function ModuleLockBanner() {
+/**
+ * On a page whose module isn't in the plan, show an upgrade screen instead of the
+ * page: viewing, printing and downloading need the plan too, not only changes.
+ */
+export function ModuleLockGate({ children }: { children: React.ReactNode }) {
   const { pathname } = useLocation()
   const { data } = usePlanQuery()
   const module = moduleForPath(pathname)
-  if (!data || !module || data.modules.includes(module)) return null
+  if (!data || !module || data.modules.includes(module)) return <>{children}</>
   const info = data.catalog.find((m) => m.key === module)
-  const needed = data.plans.filter((p) => !p.free && p.modules.includes(module)).sort((a, b) => a.pricePerStudent - b.pricePerStudent)
+  const switchedOff = data.removed?.includes(module)
+  const needed = data.plans
+    .filter((p) => !p.free && p.modules.includes(module))
+    .sort((a, b) => a.pricePerStudent - b.pricePerStudent)
     .at(0)
   return (
-    <div className="mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200">
-      <Lock className="size-4 shrink-0" />
-      <span className="min-w-0 flex-1">
-        <b>{info?.label ?? 'This page'}</b>{' '}
-        {data.removed?.includes(module)
-          ? 'is switched off for your school. Contact Schola to switch it back on'
-          : needed
-            ? `comes with the ${needed.name} plan`
-            : "isn't in your plan"}
-        . You can look at anything already
-        here, but you can't make changes. Staff, students and parents don't see it.
+    <div className="mx-auto flex w-full max-w-lg flex-col items-center rounded-xl border border-amber-300 bg-amber-50 px-6 py-10 text-center text-amber-950 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-100">
+      <span className="mb-4 flex size-12 items-center justify-center rounded-full bg-amber-100 text-amber-700 dark:bg-amber-900/60 dark:text-amber-300">
+        <Lock className="size-6" />
       </span>
-      <Link to="/dashboard/plan" className="rounded-md bg-amber-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-700">
-        See plans
-      </Link>
+      <h2 className="text-lg font-semibold">{info?.label ?? 'This page'} is locked</h2>
+      <p className="mt-2 text-sm text-amber-900/80 dark:text-amber-200/80">
+        {switchedOff
+          ? 'It is switched off for your school. Contact Schola to switch it back on.'
+          : needed
+            ? `It comes with the ${needed.name} plan. Upgrade to use it.`
+            : "It isn't in your plan. Upgrade to use it."}{' '}
+        Anything you made here before is kept and comes back when you upgrade. Staff, students and parents don't see it either.
+      </p>
+      {info?.description && <p className="mt-3 text-xs text-amber-900/70 dark:text-amber-200/70">{info.description}</p>}
+      {!switchedOff && (
+        <Link to="/dashboard/plan" className="mt-6 rounded-md bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700">
+          See plans
+        </Link>
+      )}
     </div>
   )
 }
