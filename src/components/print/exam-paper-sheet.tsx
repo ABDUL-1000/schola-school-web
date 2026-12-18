@@ -93,6 +93,13 @@ export function ExamPaperSheet({ data }: { data: PrintableExam }) {
                         <MathText className="min-w-0 break-words" text={q.text} />
                         {q.marks ? <span className="shrink-0 text-xs">[{q.marks}]</span> : null}
                       </div>
+                      {q.images && q.images.length > 0 && (
+                        <div className="my-1.5 flex flex-wrap gap-3">
+                          {q.images.map((src, ii) => (
+                            <img key={ii} src={src} alt={`Diagram for question ${n}`} className="max-h-52 max-w-[min(100%,340px)] object-contain" />
+                          ))}
+                        </div>
+                      )}
                       {q.options.length > 0 && (
                         <div className="mt-1 grid grid-cols-1 gap-x-6 gap-y-0.5 min-[420px]:grid-cols-2 print:grid-cols-2">
                           {q.options.map((o, oi) => (

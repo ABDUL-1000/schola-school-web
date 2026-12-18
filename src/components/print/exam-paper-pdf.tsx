@@ -93,7 +93,9 @@ function Rich({ text, style, math, size = 10.5 }: { text: string; style?: Style 
   return <View style={[...base, { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end' }]}>{items}</View>
 }
 
-export function ExamPdf({ data, logo, math = new Map() }: { data: PrintableExam; logo: string | null; math?: MathImages }) {
+type Pictures = Map<string, { src: string; w: number; h: number }>
+
+export function ExamPdf({ data, logo, math = new Map(), pictures = new Map() }: { data: PrintableExam; logo: string | null; math?: MathImages; pictures?: Pictures }) {
   const { school, paper } = data
   let n = 0
   return (
@@ -154,6 +156,17 @@ export function ExamPdf({ data, logo, math = new Map() }: { data: PrintableExam;
                       <Rich style={s.qText} text={q.text} math={math} />
                       {q.marks ? <Text style={s.marks}>[{q.marks}]</Text> : null}
                     </View>
+                    {(q.images ?? []).some((u) => pictures.has(u)) ? (
+                      <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: 4, marginBottom: 2 }}>
+                        {(q.images ?? []).map((u, ii) => {
+                          const p = pictures.get(u)
+                          if (!p) return null
+                          // Up to about 9 × 5.5 cm (pt), never enlarged.
+                          const k = Math.min(255 / p.w, 155 / p.h, 0.75)
+                          return <Image key={ii} src={p.src} style={{ width: p.w * k, height: p.h * k, marginRight: 10, marginBottom: 4 }} />
+                        })}
+                      </View>
+                    ) : null}
                     {q.options.length > 0 ? (
                       <View style={s.options}>
                         {q.options.map((o, oi) => (
@@ -192,6 +205,11 @@ export function ExamPdf({ data, logo, math = new Map() }: { data: PrintableExam;
  * blocks cross-origin reads; the PDF is then produced without the logo.
  */
 async function logoDataUrl(url?: string | null): Promise<string | null> {
+  return (await pictureData(url, 256))?.src ?? null
+}
+
+/** Any picture as a PNG data URL with its size (react-pdf reads only PNG/JPEG). */
+async function pictureData(url: string | null | undefined, size: number): Promise<{ src: string; w: number; h: number } | null> {
   if (!url) return null
   try {
     const res = await fetch(url, { mode: 'cors' })
@@ -205,13 +223,12 @@ async function logoDataUrl(url?: string | null): Promise<string | null> {
         el.onerror = reject
         el.src = objectUrl
       })
-      const size = 256
       const scale = Math.min(size / (img.naturalWidth || size), size / (img.naturalHeight || size), 1)
       const canvas = document.createElement('canvas')
       canvas.width = Math.max(1, Math.round((img.naturalWidth || size) * scale))
       canvas.height = Math.max(1, Math.round((img.naturalHeight || size) * scale))
       canvas.getContext('2d')?.drawImage(img, 0, 0, canvas.width, canvas.height)
-      return canvas.toDataURL('image/png')
+      return { src: canvas.toDataURL('image/png'), w: canvas.width, h: canvas.height }
     } finally {
       URL.revokeObjectURL(objectUrl)
     }
@@ -227,7 +244,12 @@ export async function downloadExamPdf(data: PrintableExam) {
   const math = texts.some((t) => t?.includes('$'))
     ? await import('./pdf-math').then((m) => m.drawEquations(texts)).catch(() => new Map())
     : new Map()
-  const blob = await pdf(<ExamPdf data={data} logo={logo} math={math} />).toBlob()
+  const pictures: Pictures = new Map()
+  for (const u of new Set(data.paper.sections.flatMap((sec) => sec.questions.flatMap((q) => q.images ?? [])))) {
+    const p = await pictureData(u, 1000)
+    if (p) pictures.set(u, p)
+  }
+  const blob = await pdf(<ExamPdf data={data} logo={logo} math={math} pictures={pictures} />).toBlob()
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url

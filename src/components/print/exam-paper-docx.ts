@@ -115,14 +115,14 @@ function para(runs: string, o: ParaOpts = {}) {
 const cell = (content: string, opts: { width: number; span?: number }) =>
   `<w:tc><w:tcPr><w:tcW w:w="${opts.width}" w:type="dxa"/>${opts.span ? `<w:gridSpan w:val="${opts.span}"/>` : ''}</w:tcPr>${content}</w:tc>`
 
-/** The school logo as PNG (Word can't show WebP), sized for the letterhead. */
-async function logoPng(url: string): Promise<{ data: Uint8Array; w: number; h: number } | null> {
+/** A picture as PNG (Word can't show WebP): the logo, or a question's diagram. */
+async function logoPng(url: string, maxPx = 300): Promise<{ data: Uint8Array; w: number; h: number } | null> {
   try {
     const img = new Image()
     img.crossOrigin = 'anonymous'
     img.src = url
     await img.decode()
-    const scale = Math.min(1, 300 / Math.max(img.naturalWidth, img.naturalHeight))
+    const scale = Math.min(1, maxPx / Math.max(img.naturalWidth, img.naturalHeight))
     const canvas = document.createElement('canvas')
     canvas.width = Math.max(1, Math.round(img.naturalWidth * scale))
     canvas.height = Math.max(1, Math.round(img.naturalHeight * scale))
@@ -133,6 +133,14 @@ async function logoPng(url: string): Promise<{ data: Uint8Array; w: number; h: n
   } catch {
     return null
   }
+}
+
+/** An inline picture fitted inside boxW × boxH (EMU; 1 cm = 360000), never enlarged past natural size at 96 dpi. */
+function pictureRun(w: number, h: number, rId: string, id: number, boxW: number, boxH: number) {
+  const s = Math.min(boxW / w, boxH / h, 9525)
+  const cx = Math.round(w * s)
+  const cy = Math.round(h * s)
+  return `<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${id}" name="Picture ${id}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${id}" name="picture${id}.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${rId}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`
 }
 
 function logoRun(w: number, h: number) {
@@ -148,6 +156,15 @@ export async function buildExamDocx(data: PrintableExam): Promise<Blob> {
   const { school, paper } = data
   const logo = school?.logo ? await logoPng(school.logo) : null
   const body: Array<string> = []
+  // Question pictures, fetched once each.
+  const pics = new Map<string, { data: Uint8Array; w: number; h: number; rId: string; file: string } | null>()
+  for (const url of paper.sections.flatMap((s) => s.questions.flatMap((q) => q.images ?? []))) {
+    if (pics.has(url)) continue
+    const png = await logoPng(url, 1200)
+    const k = pics.size + 1
+    pics.set(url, png ? { ...png, rId: `rIdPic${k}`, file: `pic${k}.png` } : null)
+  }
+  let drawingId = 10
 
   // Letterhead
   if (logo) body.push(para(logoRun(logo.w, logo.h), { align: 'center', after: 2 }))
@@ -182,7 +199,12 @@ export async function buildExamDocx(data: PrintableExam): Promise<Blob> {
     for (const q of section.questions) {
       n += 1
       const marks = q.marks ? `\t[${q.marks}]` : ''
-      body.push(para(run(`${n}.\t`, { bold: true }) + docxRuns(q.text, (t) => run(t)) + (marks ? run(marks, { size: 10 }) : ''), { indent: 454, hanging: 454, after: q.options.length ? 2 : 6, keepNext: q.options.length > 0, tabs: [454, 9400] }))
+      const qPics = (q.images ?? []).map((u) => pics.get(u)).filter((p): p is NonNullable<typeof p> => !!p)
+      body.push(para(run(`${n}.\t`, { bold: true }) + docxRuns(q.text, (t) => run(t)) + (marks ? run(marks, { size: 10 }) : ''), { indent: 454, hanging: 454, after: q.options.length || qPics.length ? 2 : 6, keepNext: q.options.length > 0 || qPics.length > 0, tabs: [454, 9400] }))
+      if (qPics.length) {
+        // Up to about 7.5 × 5.3 cm each, so two sit side by side; kept with the question.
+        body.push(para(qPics.map((p) => pictureRun(p.w, p.h, p.rId, ++drawingId, 2700000, 1900000)).join(run('    ')), { indent: 454, after: q.options.length ? 4 : 6, keepNext: q.options.length > 0 }))
+      }
       // Two options per line.
       for (let i = 0; i < q.options.length; i += 2) {
         const pair = q.options.slice(i, i + 2).map((o, j) => {
@@ -217,12 +239,16 @@ export async function buildExamDocx(data: PrintableExam): Promise<Blob> {
     {
       name: 'word/_rels/document.xml.rels',
       data: enc.encode(
-        `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${logo ? '<Relationship Id="rIdLogo" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/logo.png"/>' : ''}</Relationships>`,
+        `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${logo ? '<Relationship Id="rIdLogo" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/logo.png"/>' : ''}${[...pics.values()]
+          .filter((p) => !!p)
+          .map((p) => `<Relationship Id="${p.rId}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/${p.file}"/>`)
+          .join('')}</Relationships>`,
       ),
     },
     { name: 'word/document.xml', data: enc.encode(document) },
   ]
   if (logo) files.push({ name: 'word/media/logo.png', data: logo.data })
+  for (const p of pics.values()) if (p) files.push({ name: `word/media/${p.file}`, data: p.data })
   return zip(files)
 }
 

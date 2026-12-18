@@ -282,7 +282,14 @@ function QuestionCard({
         </div>
       </div>
       <div className="flex items-start gap-1.5">
-        <MathField multiline rows={2} value={q.text} onChange={(text) => onChange({ ...q, text })} placeholder="Type the question…" maxLength={4000} className="resize-y text-sm" />
+        <MathField multiline rows={2} value={q.text} onChange={(text) => onChange({ ...q, text })} placeholder="Type the question…" maxLength={4000} className="resize-y text-sm" onAddDiagram={async (file) => {
+            try {
+              onChange({ ...q, image: await uploadPicture(file) })
+            } catch {
+              toast.error("Couldn't add the diagram")
+              throw new Error('upload failed')
+            }
+          }} />
         <PictureButton onPicked={(image) => onChange({ ...q, image })} title={q.image ? 'Change the picture' : 'Add a diagram or picture'} />
       </div>
       {q.image && <Picture src={q.image} onRemove={() => onChange({ ...q, image: null })} big />}
@@ -340,6 +347,16 @@ function QuestionCard({
 }
 
 /** Upload a picture and hand back its web address. */
+async function uploadPicture(file: File): Promise<string> {
+  const form = new FormData()
+  form.append('file', file)
+  form.append('folder', 'recruitment')
+  const res = await api.post('/upload', form, { headers: { 'Content-Type': 'multipart/form-data' } })
+  const url = res.data?.data?.url ?? res.data?.data?.fileUrl
+  if (!url) throw new Error('no url')
+  return url
+}
+
 function PictureButton({ onPicked, title }: { onPicked: (url: string) => void; title: string }) {
   const [busy, setBusy] = useState(false)
   return (
@@ -356,13 +373,7 @@ function PictureButton({ onPicked, title }: { onPicked: (url: string) => void; t
           if (!file.type.startsWith('image/')) return void toast.error('Choose a picture (JPG or PNG)')
           setBusy(true)
           try {
-            const form = new FormData()
-            form.append('file', file)
-            form.append('folder', 'recruitment')
-            const res = await api.post('/upload', form, { headers: { 'Content-Type': 'multipart/form-data' } })
-            const url = res.data?.data?.url ?? res.data?.data?.fileUrl
-            if (!url) throw new Error('no url')
-            onPicked(url)
+            onPicked(await uploadPicture(file))
           } catch {
             toast.error("Couldn't upload the picture")
           } finally {
