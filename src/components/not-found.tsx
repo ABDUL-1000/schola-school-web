@@ -2,6 +2,8 @@ import { Link } from '@tanstack/react-router'
 import { SearchX } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
+import { tr } from '@/lib/i18n'
+
 export function NotFound() {
   return (
     <div className="flex flex-col items-center justify-center min-h-[80vh] p-4 text-center transition-colors duration-300">
@@ -19,11 +21,10 @@ export function NotFound() {
 
         <div className="space-y-3">
           <h2 className="text-3xl font-bold tracking-tight sm:text-4xl italic">
-            Lost?
+            {tr('Lost?')}
           </h2>
           <p className="text-muted-foreground text-lg max-w-[280px] mx-auto leading-relaxed">
-            Sorry, the page you are looking for doesn&apos;t exist or has been
-            moved.
+            {tr('Sorry, the page you are looking for doesn\'t exist or has been moved.')}
           </p>
         </div>
 
@@ -33,7 +34,7 @@ export function NotFound() {
             size="lg"
             className="rounded-full px-12 font-bold transition-all hover:scale-105 active:scale-95 shadow-lg shadow-primary/20"
           >
-            <Link to="/dashboard">Back to Dashboard</Link>
+            <Link to="/dashboard">{tr('Back to Dashboard')}</Link>
           </Button>
         </div>
       </div>

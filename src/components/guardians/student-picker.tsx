@@ -5,6 +5,8 @@ import { cn } from '@/lib/utils'
 import { useStudentSearch } from './guardians-api'
 import type { StudentPick } from './guardians-api'
 
+import { tr } from '@/lib/i18n'
+
 /** Search active students by name or reg number and pick one. */
 export function StudentPicker({ value, onChange, initialQuery = '' }: { value: StudentPick | null; onChange: (s: StudentPick) => void; initialQuery?: string }) {
   const [q, setQ] = useState(initialQuery)
@@ -15,13 +17,13 @@ export function StudentPicker({ value, onChange, initialQuery = '' }: { value: S
   return (
     <div className="space-y-2">
       <div className="relative">
-        <Search className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
-        <Input className="pl-8" placeholder="Type the student's name or reg number" value={q} onChange={(e) => setQ(e.target.value)} />
-        {isFetching ? <Loader2 className="absolute right-2.5 top-2.5 size-4 animate-spin text-muted-foreground" /> : null}
+        <Search className="absolute start-2.5 top-2.5 size-4 text-muted-foreground" />
+        <Input className="ps-8" placeholder={tr('Type the student\'s name or reg number')} value={q} onChange={(e) => setQ(e.target.value)} />
+        {isFetching ? <Loader2 className="absolute end-2.5 top-2.5 size-4 animate-spin text-muted-foreground" /> : null}
       </div>
       {value ? (
         <p className="text-xs text-muted-foreground">
-          Selected: <span className="font-medium text-foreground">{value.name}</span>
+          {tr('Selected:')}{' '}<span className="font-medium text-foreground">{value.name}</span>
           {value.className ? ` · ${value.className}` : ''}
         </p>
       ) : null}
@@ -33,7 +35,7 @@ export function StudentPicker({ value, onChange, initialQuery = '' }: { value: S
                 key={s.id}
                 type="button"
                 onClick={() => onChange(s)}
-                className={cn('flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm hover:bg-muted', value?.id === s.id && 'bg-primary/10')}
+                className={cn('flex w-full items-center justify-between gap-2 px-3 py-2 text-start text-sm hover:bg-muted', value?.id === s.id && 'bg-primary/10')}
               >
                 <span className="min-w-0">
                   <span className="block truncate font-medium">{s.name}</span>

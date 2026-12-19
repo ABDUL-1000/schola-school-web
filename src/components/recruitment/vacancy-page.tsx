@@ -21,6 +21,8 @@ import { CandidatesPanel } from './candidates-panel'
 import { TestPanel } from './test-panel'
 import { ResultsPanel } from './results-panel'
 
+import { tr } from '@/lib/i18n'
+
 export type VacancyTab = 'candidates' | 'setup' | 'test' | 'results'
 
 /**
@@ -51,7 +53,7 @@ export function VacancyPage({ vacancyId, tab, back, onDeleted }: { vacancyId: st
     )
   }
   if (isError || !data) {
-    return <div className="rounded-xl border border-dashed p-12 text-center text-sm text-muted-foreground">This vacancy could not be loaded.</div>
+    return <div className="rounded-xl border border-dashed p-12 text-center text-sm text-muted-foreground">{tr('This vacancy could not be loaded.')}</div>
   }
   const v = data.vacancy
   const tabs: Array<{ value: VacancyTab; label: string; icon: typeof Users; show: boolean }> = [
@@ -76,24 +78,24 @@ export function VacancyPage({ vacancyId, tab, back, onDeleted }: { vacancyId: st
           <div className="flex flex-wrap items-center gap-2">
             {v.status === 'OPEN' && (
               <>
-                <CopyLink link={v.link} label="Copy job link" />
+                <CopyLink link={v.link} label={tr('Copy job link')} />
                 <Button variant="outline" size="sm" className="gap-1.5" asChild>
                   <a href={v.link} target="_blank" rel="noreferrer">
-                    <ExternalLink className="size-3.5" /> View
+                    <ExternalLink className="size-3.5" />{' '}{tr('View')}
                   </a>
                 </Button>
               </>
             )}
             {v.status === 'OPEN' ? (
               <Button variant="outline" size="sm" className="gap-1.5" disabled={setStatus.isPending} onClick={() => setStatus.mutate({ status: 'CLOSED' })}>
-                <Pause className="size-3.5" /> Close applications
+                <Pause className="size-3.5" />{' '}{tr('Close applications')}
               </Button>
             ) : (
               <Button size="sm" className="gap-1.5" disabled={setStatus.isPending} onClick={() => setStatus.mutate({ status: 'OPEN' })}>
                 <Play className="size-3.5" /> {v.status === 'DRAFT' ? 'Open & publish link' : 'Reopen'}
               </Button>
             )}
-            <Button variant="ghost" size="sm" className="text-destructive hover:text-destructive" onClick={() => setConfirmDelete(true)} aria-label="Delete vacancy">
+            <Button variant="ghost" size="sm" className="text-destructive hover:text-destructive" onClick={() => setConfirmDelete(true)} aria-label={tr('Delete vacancy')}>
               <Trash2 className="size-4" />
             </Button>
           </div>
@@ -131,15 +133,15 @@ export function VacancyPage({ vacancyId, tab, back, onDeleted }: { vacancyId: st
       <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete this vacancy?</AlertDialogTitle>
+            <AlertDialogTitle>{tr('Delete this vacancy?')}</AlertDialogTitle>
             <AlertDialogDescription>
-              Its candidates, their CVs, test answers and interview scores are deleted too. If you only want to stop applications, close it instead.
+              {tr('Its candidates, their CVs, test answers and interview scores are deleted too. If you only want to stop applications, close it instead.')}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{tr('Cancel')}</AlertDialogCancel>
             <AlertDialogAction className="bg-destructive text-destructive-foreground hover:bg-destructive/90" onClick={() => remove.mutate({})}>
-              Delete
+              {tr('Delete')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

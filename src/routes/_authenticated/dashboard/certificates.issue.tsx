@@ -21,6 +21,8 @@ import type { CertificateContext, CertificateDesign, CertificateRecord } from '@
 import { certKeys, errorText } from '@/components/certificate/school-data'
 import type { TemplatesResponse } from '@/components/certificate/school-data'
 
+import { tr } from '@/lib/i18n'
+
 export const Route = createFileRoute('/_authenticated/dashboard/certificates/issue')({
   component: IssuePage,
   validateSearch: (s: Record<string, unknown>): { templateId?: string } => ({
@@ -126,7 +128,7 @@ function IssuePage() {
         })
       ).data.data as { issued: number; skipped: number },
     onSuccess: (r) => {
-      toast.success(`${r.issued} certificate${r.issued === 1 ? '' : 's'} given`, {
+      toast.success(tr('{{issued}} certificate{{value}} given', { issued: r.issued, value: r.issued === 1 ? '' : 's' }), {
         description: r.skipped ? `${r.skipped} already had this certificate for the session and ${r.skipped === 1 ? 'was' : 'were'} skipped.` : 'Students can see them on their portal now.',
       })
       void qc.invalidateQueries({ queryKey: ['certificates'] })
@@ -145,9 +147,9 @@ function IssuePage() {
   if (!data.templates.length) {
     return (
       <div className="rounded-xl border border-dashed p-12 text-center text-sm text-muted-foreground">
-        Set up a certificate first.{' '}
+        {tr('Set up a certificate first.')}
         <Link to="/dashboard/certificates" className="font-medium text-primary hover:underline">
-          Go to certificates
+          {tr('Go to certificates')}
         </Link>
       </div>
     )
@@ -177,20 +179,20 @@ function IssuePage() {
       <div className="flex flex-wrap items-center gap-3">
         <Button variant="ghost" size="sm" className="gap-1" asChild>
           <Link to="/dashboard/certificates">
-            <ArrowLeft className="size-4" /> Certificates
+            <ArrowLeft className="size-4" />{' '}{tr('Certificates')}
           </Link>
         </Button>
-        <h1 className="text-xl font-bold tracking-tight">Give certificates</h1>
+        <h1 className="text-xl font-bold tracking-tight">{tr('Give certificates')}</h1>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_260px]">
         <div className="space-y-4 rounded-2xl border bg-card p-4 sm:p-5">
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label className="text-xs">1. Certificate</Label>
+              <Label className="text-xs">{tr('1. Certificate')}</Label>
               <Select value={templateId} onValueChange={setTemplateId}>
                 <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Choose a certificate" />
+                  <SelectValue placeholder={tr('Choose a certificate')} />
                 </SelectTrigger>
                 <SelectContent>
                   {data.templates.map((t) => (
@@ -202,15 +204,15 @@ function IssuePage() {
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs">2. Students from</Label>
+              <Label className="text-xs">{tr('2. Students from')}</Label>
               <Select value={source} onValueChange={setSource}>
                 <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Choose a class" />
+                  <SelectValue placeholder={tr('Choose a class')} />
                 </SelectTrigger>
                 <SelectContent>
                   {usual.length > 0 && (
                     <SelectGroup>
-                      <SelectLabel>Usually for</SelectLabel>
+                      <SelectLabel>{tr('Usually for')}</SelectLabel>
                       {usual.map((c) => (
                         <SelectItem key={c.id} value={`class:${c.id}`}>
                           {c.name}
@@ -231,11 +233,11 @@ function IssuePage() {
                   )}
                   <SelectSeparator />
                   <SelectGroup>
-                    <SelectLabel>Past students</SelectLabel>
-                    <SelectItem value="grad:all">All graduates</SelectItem>
+                    <SelectLabel>{tr('Past students')}</SelectLabel>
+                    <SelectItem value="grad:all">{tr('All graduates')}</SelectItem>
                     {(cand?.graduateSessions ?? []).map((s) => (
                       <SelectItem key={s.id} value={`grad:${s.id}`}>
-                        Graduated {s.name}
+                        {tr('Graduated {{name}}', { name: s.name })}
                       </SelectItem>
                     ))}
                   </SelectGroup>
@@ -244,7 +246,7 @@ function IssuePage() {
             </div>
           </div>
           <p className="text-xs text-muted-foreground">
-            Tick one student, a few, or the whole list. To give a certificate to just one student, search for their name.
+            {tr('Tick one student, a few, or the whole list. To give a certificate to just one student, search for their name.')}
           </p>
         </div>
         {template && (
@@ -252,7 +254,7 @@ function IssuePage() {
             to="/dashboard/certificates/$templateId"
             params={{ templateId: template.id }}
             className="hidden items-center justify-center rounded-2xl border bg-gradient-to-b from-muted/50 to-muted/10 p-3 lg:flex"
-            title="Edit the design"
+            title={tr('Edit the design')}
           >
             <MiniCert design={design} cert={SAMPLE_CERT} ctx={data} width={design.orientation === 'landscape' ? 220 : 118} />
           </Link>
@@ -263,19 +265,19 @@ function IssuePage() {
         <div className="space-y-3">
           <div className="flex flex-wrap items-center gap-3">
             <div className="relative w-full max-w-xs">
-              <Search className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-              <Input value={searchText} onChange={(e) => setSearchText(e.target.value)} placeholder="Search name or reg number" className="pl-8" />
+              <Search className="absolute start-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Input value={searchText} onChange={(e) => setSearchText(e.target.value)} placeholder={tr('Search name or reg number')} className="ps-8" />
             </div>
             {isFetching && <Loader2 className="size-4 animate-spin text-muted-foreground" />}
-            <div className="ml-auto flex gap-2 text-xs">
+            <div className="ms-auto flex gap-2 text-xs">
               <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={() => setSelected(new Set(students.map((s) => s.id)))}>
-                Select all
+                {tr('Select all')}
               </Button>
               <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={() => setSelected(new Set(students.filter((s) => !s.certificate).map((s) => s.id)))}>
-                Only those without
+                {tr('Only those without')}
               </Button>
               <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={() => setSelected(new Set())}>
-                Clear
+                {tr('Clear')}
               </Button>
             </div>
           </div>
@@ -287,16 +289,16 @@ function IssuePage() {
           ) : (
             <div className="overflow-x-auto rounded-xl border">
               <table className="w-full text-sm">
-                <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
+                <thead className="bg-muted/50 text-start text-xs text-muted-foreground">
                   <tr>
                     <th className="w-10 p-2.5">
                       <Checkbox
                         checked={students.every((s) => selected.has(s.id))}
                         onCheckedChange={(v) => setSelected(v ? new Set(students.map((s) => s.id)) : new Set())}
-                        aria-label="Select all"
+                        aria-label={tr('Select all')}
                       />
                     </th>
-                    <th className="p-2.5 font-medium">Student</th>
+                    <th className="p-2.5 font-medium">{tr('Student')}</th>
                     {design.fields.map((f) => (
                       <th key={f.key} className="min-w-[160px] p-2.5 font-medium">
                         <div className="flex items-center justify-between gap-2">
@@ -305,7 +307,7 @@ function IssuePage() {
                         </div>
                       </th>
                     ))}
-                    <th className="p-2.5 font-medium">Status</th>
+                    <th className="p-2.5 font-medium">{tr('Status')}</th>
                     <th className="w-12 p-2.5" />
                   </tr>
                 </thead>
@@ -327,7 +329,7 @@ function IssuePage() {
                               return n
                             })
                           }
-                          aria-label={`Select ${s.fullname}`}
+                          aria-label={tr('Select {{fullname}}', { fullname: s.fullname })}
                         />
                       </td>
                       <td className="p-2.5">
@@ -344,14 +346,14 @@ function IssuePage() {
                       <td className="p-2.5 text-xs">
                         {s.certificate ? (
                           <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400" title={s.certificate.serial}>
-                            <CheckCircle2 className="size-3.5" /> Given {fmtLongDate(s.certificate.issuedAt)}
+                            <CheckCircle2 className="size-3.5" />{' '}{tr('Given {{value}}', { value: fmtLongDate(s.certificate.issuedAt) })}
                           </span>
                         ) : (
-                          <span className="text-muted-foreground">Not yet</span>
+                          <span className="text-muted-foreground">{tr('Not yet')}</span>
                         )}
                       </td>
                       <td className="p-2">
-                        <Button variant="ghost" size="icon" className="size-8" onClick={() => setPreview(s)} aria-label={`Preview ${s.fullname}'s certificate`}>
+                        <Button variant="ghost" size="icon" className="size-8" onClick={() => setPreview(s)} aria-label={tr('Preview {{fullname}}\'s certificate', { fullname: s.fullname })}>
                           <Eye className="size-4" />
                         </Button>
                       </td>
@@ -368,22 +370,22 @@ function IssuePage() {
       <div className="sticky bottom-0 z-20 -mx-4 border-t bg-background/95 backdrop-blur md:-mx-8">
         <div className="flex flex-wrap items-end gap-3 px-4 py-3 md:px-8">
           <div className="space-y-1">
-            <Label className="text-[11px]">Date on the certificate</Label>
+            <Label className="text-[11px]">{tr('Date on the certificate')}</Label>
             <DateField value={issuedAt} onChange={(v) => setIssuedAt(v || today())} className="h-9 w-44" />
           </div>
           <div className="space-y-1">
-            <Label className="text-[11px]">Session</Label>
+            <Label className="text-[11px]">{tr('Session')}</Label>
             <Input value={sessionName} onChange={(e) => setSessionName(e.target.value)} maxLength={50} className="h-9 w-32" placeholder="2026/2027" />
           </div>
           {repeats > 0 && (
             <label className="flex items-center gap-2 pb-2 text-xs">
               <Checkbox checked={again} onCheckedChange={(v) => setAgain(!!v)} />
-              Give again to the {repeats} who already have one
+              {tr('Give again to the {{repeats}} who already have one', { repeats: repeats })}
             </label>
           )}
-          <Button className="ml-auto gap-1.5" size="lg" disabled={!picked.length || issue.isPending || !template} onClick={() => issue.mutate()}>
+          <Button className="ms-auto gap-1.5" size="lg" disabled={!picked.length || issue.isPending || !template} onClick={() => issue.mutate()}>
             {issue.isPending ? <Loader2 className="size-4 animate-spin" /> : design.includeGraduates ? <GraduationCap className="size-4" /> : <Send className="size-4" />}
-            Give {picked.length || ''} certificate{picked.length === 1 ? '' : 's'}
+            {tr('Give {{value}} certificate{{value2}}', { value: picked.length || '', value2: picked.length === 1 ? '' : 's' })}
           </Button>
         </div>
       </div>
@@ -401,7 +403,7 @@ function FillAll({ label, onFill }: { label: string; onFill: (v: string) => void
   if (!open) {
     return (
       <button type="button" className="text-[10px] font-medium text-primary hover:underline" onClick={() => setOpen(true)}>
-        Same for all
+        {tr('Same for all')}
       </button>
     )
   }
@@ -417,7 +419,7 @@ function FillAll({ label, onFill }: { label: string; onFill: (v: string) => void
     >
       <input autoFocus value={v} onChange={(e) => setV(e.target.value)} placeholder={label} className="h-6 w-24 rounded border bg-background px-1 text-[11px] text-foreground" />
       <button type="submit" className="text-[10px] font-semibold text-primary">
-        Apply
+        {tr('Apply')}
       </button>
     </form>
   )
@@ -443,7 +445,7 @@ function PreviewDialog({
       <DialogContent className="max-h-[94vh] overflow-y-auto sm:max-w-5xl">
         <DialogHeader>
           <DialogTitle>{cert.recipientName}</DialogTitle>
-          <DialogDescription>How {name} will look. The number is added when you give it.</DialogDescription>
+          <DialogDescription>{tr('How {{name}} will look. The number is added when you give it.', { name: name })}</DialogDescription>
         </DialogHeader>
         <CertificateViewer
           front={<CertificateFront design={design} cert={cert} ctx={ctx} />}

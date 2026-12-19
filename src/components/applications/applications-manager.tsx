@@ -14,6 +14,8 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { CustomSelect } from '@/components/ui/custom-select'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 
+import { tr } from '@/lib/i18n'
+
 /**
  * Review queues for public self-registration:
  *  - EnrolmentQueue: parents' enrolment applications (pending students)
@@ -85,18 +87,18 @@ export function ApplicationLinkPill({ link, label }: { link?: string; label: str
     try {
       await navigator.clipboard.writeText(link)
       setCopied(true)
-      toast.success(`${label} copied`)
+      toast.success(tr('{{label}} copied', { label: label }))
       setTimeout(() => setCopied(false), 2000)
     } catch {
-      toast.error('Copy failed — select the link and copy it manually')
+      toast.error(tr('Copy failed — select the link and copy it manually'))
     }
   }
   return (
-    <div className="flex max-w-full items-center gap-1 rounded-md border bg-muted/50 py-1 pl-3 pr-1">
+    <div className="flex max-w-full items-center gap-1 rounded-md border bg-muted/50 py-1 ps-3 pe-1">
       <span className="max-w-[180px] truncate font-mono text-xs text-muted-foreground sm:max-w-[240px]" title={link}>
         {link.replace(/^https?:\/\//, '')}
       </span>
-      <Button variant="ghost" size="icon" className="size-7" onClick={copy} title={`Copy ${label.toLowerCase()}`}>
+      <Button variant="ghost" size="icon" className="size-7" onClick={copy} title={tr('Copy {{toLowerCase}}', { toLowerCase: label.toLowerCase() })}>
         {copied ? <Check className="size-4 text-emerald-600" /> : <Copy className="size-4 text-muted-foreground" />}
       </Button>
     </div>
@@ -136,8 +138,8 @@ export function EnrolmentQueue({ mode }: { mode: Mode }) {
     <div className="space-y-6">
       <LinkCard
         mode={mode}
-        title="Student enrolment link"
-        description="Share with parents. They fill a short enrolment form and the application appears here for you to approve."
+        title={tr('Student enrolment link')}
+        description={tr('Share with parents. They fill a short enrolment form and the application appears here for you to approve.')}
         link={overview?.links?.student}
         accepting={overview?.acceptingStudents}
         pending={overview?.pendingStudents}
@@ -150,17 +152,17 @@ export function EnrolmentQueue({ mode }: { mode: Mode }) {
       {isLoading ? (
         <Loader2 className="mx-auto size-5 animate-spin text-primary" />
       ) : rows.length === 0 ? (
-        <Empty text={status === 'PENDING' ? 'No enrolment applications waiting for review.' : 'No applications here.'} />
+        <Empty text={status === 'PENDING' ? tr('No enrolment applications waiting for review.') : tr('No applications here.')} />
       ) : (
         <div className="overflow-x-auto rounded-lg border">
           <CardTable className="w-full text-sm">
             <thead className="bg-muted/50 text-xs text-muted-foreground">
               <tr>
-                <th className="px-4 py-2 text-left font-medium">Student name</th>
-                <th className="px-4 py-2 text-left font-medium">Class</th>
-                <th className="px-4 py-2 text-left font-medium">Parent contact</th>
-                <th className="px-4 py-2 text-left font-medium">Submitted</th>
-                <th className="px-4 py-2 text-left font-medium">Status</th>
+                <th className="px-4 py-2 text-start font-medium">{tr('Student name')}</th>
+                <th className="px-4 py-2 text-start font-medium">{tr('Class')}</th>
+                <th className="px-4 py-2 text-start font-medium">{tr('Parent contact')}</th>
+                <th className="px-4 py-2 text-start font-medium">{tr('Submitted')}</th>
+                <th className="px-4 py-2 text-start font-medium">{tr('Status')}</th>
                 <th className="px-4 py-2" />
               </tr>
             </thead>
@@ -190,7 +192,7 @@ export function EnrolmentQueue({ mode }: { mode: Mode }) {
                     </td>
                     <td className="whitespace-nowrap px-4 py-2 text-xs">{format(new Date(s.createdAt), 'MMM d, yyyy')}</td>
                     <td className="px-4 py-2"><StatusPill status={s.admissionStatus} /></td>
-                    <td className="px-4 py-2 text-right"><Button size="sm" variant="ghost">View</Button></td>
+                    <td className="px-4 py-2 text-end"><Button size="sm" variant="ghost">{tr('View')}</Button></td>
                   </tr>
                 )
               })}
@@ -253,13 +255,13 @@ function EnrolmentSheet({ mode, id, onClose }: { mode: Mode; id: string | null; 
       qc.invalidateQueries({ queryKey: KEY })
       if (action === 'approve') {
         setResult({ regNumber: data?.student?.regNumber, tempPassword: data?.tempPassword, emailedTo: data?.emailedTo })
-        toast.success('Student enrolled')
+        toast.success(tr('Student enrolled'))
       } else {
-        toast.success('Application rejected', data?.emailedTo ? `The parent was notified at ${data.emailedTo}` : undefined)
+        toast.success(tr('Application rejected'), data?.emailedTo ? `The parent was notified at ${data.emailedTo}` : undefined)
         onClose()
       }
     },
-    onError: (e: any) => toast.error(e?.message || 'Action failed'),
+    onError: (e: any) => toast.error(e?.message || tr('Action failed')),
   })
 
   const guardians: Array<any> = s?.guardians || []
@@ -268,7 +270,7 @@ function EnrolmentSheet({ mode, id, onClose }: { mode: Mode; id: string | null; 
     <Sheet open={!!id} onOpenChange={(o) => !o && onClose()}>
       <SheetContent className="w-full overflow-y-auto sm:max-w-lg">
         <SheetHeader>
-          <SheetTitle>{s?.fullname || 'Enrolment application'}</SheetTitle>
+          <SheetTitle>{s?.fullname || tr('Enrolment application')}</SheetTitle>
           <SheetDescription>{s ? `Submitted ${format(new Date(s.createdAt), 'MMM d, yyyy · h:mm a')}` : ' '}</SheetDescription>
         </SheetHeader>
         {isLoading || !s ? (
@@ -278,22 +280,22 @@ function EnrolmentSheet({ mode, id, onClose }: { mode: Mode; id: string | null; 
             <div className="flex items-center gap-4">
               {s.profileImage ? (
                 <a href={s.profileImage} target="_blank" rel="noreferrer">
-                  <img src={s.profileImage} alt="Passport" className="size-24 rounded-lg object-cover ring-1 ring-border" />
+                  <img src={s.profileImage} alt={tr('Passport')} className="size-24 rounded-lg object-cover ring-1 ring-border" />
                 </a>
               ) : (
-                <div className="flex size-24 items-center justify-center rounded-lg bg-muted text-xs text-muted-foreground">No photo</div>
+                <div className="flex size-24 items-center justify-center rounded-lg bg-muted text-xs text-muted-foreground">{tr('No photo')}</div>
               )}
               <div>
                 <StatusPill status={s.admissionStatus} />
                 {s.admissionReviewedBy && (
                   <p className="mt-1 text-xs text-muted-foreground">
-                    Reviewed by {s.admissionReviewedBy}{s.admissionReviewedAt ? ` on ${format(new Date(s.admissionReviewedAt), 'MMM d, yyyy')}` : ''}
+                    {tr('Reviewed by')}{' '}{s.admissionReviewedBy}{s.admissionReviewedAt ? ` on ${format(new Date(s.admissionReviewedAt), 'MMM d, yyyy')}` : ''}
                   </p>
                 )}
               </div>
             </div>
 
-            <Group title="Child's details">
+            <Group title={tr('Child\'s details')}>
               <Field k="Full name" v={s.fullname} wide />
               <Field k="Gender" v={s.gender} />
               <Field k="Date of birth" v={s.dateOfBirth ? format(new Date(s.dateOfBirth), 'dd MMM yyyy') : null} />
@@ -302,7 +304,7 @@ function EnrolmentSheet({ mode, id, onClose }: { mode: Mode; id: string | null; 
             </Group>
 
             {guardians.map((g) => (
-              <Group key={g.id} title={g.isPrimary ? 'Primary parent / guardian' : 'Second parent / guardian'}>
+              <Group key={g.id} title={g.isPrimary ? tr('Primary parent / guardian') : tr('Second parent / guardian')}>
                 <Field k="Name" v={`${g.firstName} ${g.lastName}`} />
                 <Field k="Relationship" v={g.relationship} />
                 <Field k="Phone" v={g.phone} />
@@ -312,21 +314,21 @@ function EnrolmentSheet({ mode, id, onClose }: { mode: Mode; id: string | null; 
               </Group>
             ))}
 
-            <Group title="Emergency contact">
+            <Group title={tr('Emergency contact')}>
               <Field k="Name" v={s.emergencyContactName} />
               <Field k="Relationship" v={s.emergencyContactRelationship} />
               <Field k="Phone" v={s.emergencyContactPhone} />
             </Group>
 
             {s.admissionStatus === 'REJECTED' && s.admissionNote && (
-              <div className="rounded-lg border bg-muted/30 p-3 text-sm"><b>Note sent to parent:</b> {s.admissionNote}</div>
+              <div className="rounded-lg border bg-muted/30 p-3 text-sm"><b>{tr('Note sent to parent:')}</b> {s.admissionNote}</div>
             )}
 
             {result ? (
               <div className="space-y-1 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm dark:border-emerald-500/30 dark:bg-emerald-500/10">
-                <div className="font-medium">Student enrolled.</div>
-                <div>Reg. number: <code className="font-mono">{result.regNumber}</code></div>
-                <div>Temporary password: <code className="font-mono">{result.tempPassword}</code></div>
+                <div className="font-medium">{tr('Student enrolled.')}</div>
+                <div>{tr('Reg. number:')}{' '}<code className="font-mono">{result.regNumber}</code></div>
+                <div>{tr('Temporary password:')}{' '}<code className="font-mono">{result.tempPassword}</code></div>
                 <div className="text-xs text-muted-foreground">
                   {result.emailedTo ? `An acceptance letter with these login details was emailed to ${result.emailedTo}.` : 'No parent email on file — share these details with the parent.'}
                 </div>
@@ -335,34 +337,34 @@ function EnrolmentSheet({ mode, id, onClose }: { mode: Mode; id: string | null; 
               <div className="space-y-3 rounded-lg border p-4">
                 {!rejecting ? (
                   <>
-                    <div className="font-medium">Approve & enroll</div>
+                    <div className="font-medium">{tr('Approve & enroll')}</div>
                     <div className="space-y-1.5">
-                      <Label>Class</Label>
-                      <CustomSelect value={classId} onValueChange={setClassId} placeholder="Choose class" items={classes.map((c) => ({ label: c.name, value: c.id }))} />
+                      <Label>{tr('Class')}</Label>
+                      <CustomSelect value={classId} onValueChange={setClassId} placeholder={tr('Choose class')} items={classes.map((c) => ({ label: c.name, value: c.id }))} />
                     </div>
                     <div className="space-y-1.5">
-                      <Label>Reg. number</Label>
-                      <Input value={regNumber} onChange={(e) => setRegNumber(e.target.value)} placeholder="Auto-generate if blank" />
+                      <Label>{tr('Reg. number')}</Label>
+                      <Input value={regNumber} onChange={(e) => setRegNumber(e.target.value)} placeholder={tr('Auto-generate if blank')} />
                     </div>
-                    <p className="text-xs text-muted-foreground">The parent is emailed an acceptance letter with the student's login details.</p>
+                    <p className="text-xs text-muted-foreground">{tr('The parent is emailed an acceptance letter with the student\'s login details.')}</p>
                     <div className="grid grid-cols-2 gap-2">
                       <Button variant="outline" className="text-red-700" onClick={() => setRejecting(true)}>
-                        <X className="mr-1.5 size-4" /> Reject
+                        <X className="me-1.5 size-4" />{' '}{tr('Reject')}
                       </Button>
                       <Button className="bg-emerald-600 text-white hover:bg-emerald-700" onClick={() => decide.mutate('approve')} disabled={decide.isPending || !classId}>
-                        {decide.isPending ? <Loader2 className="mr-1.5 size-4 animate-spin" /> : <Check className="mr-1.5 size-4" />}
-                        Approve & Enroll
+                        {decide.isPending ? <Loader2 className="me-1.5 size-4 animate-spin" /> : <Check className="me-1.5 size-4" />}
+                        {tr('Approve & Enroll')}
                       </Button>
                     </div>
                   </>
                 ) : (
                   <>
-                    <div className="font-medium">Reject application</div>
-                    <Textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Optional note to the parent (e.g. class is full this term)" />
+                    <div className="font-medium">{tr('Reject application')}</div>
+                    <Textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder={tr('Optional note to the parent (e.g. class is full this term)')} />
                     <div className="grid grid-cols-2 gap-2">
-                      <Button variant="outline" onClick={() => setRejecting(false)}>Cancel</Button>
+                      <Button variant="outline" onClick={() => setRejecting(false)}>{tr('Cancel')}</Button>
                       <Button variant="destructive" onClick={() => decide.mutate('reject')} disabled={decide.isPending}>
-                        {decide.isPending && <Loader2 className="mr-1.5 size-4 animate-spin" />} Reject
+                        {decide.isPending && <Loader2 className="me-1.5 size-4 animate-spin" />}{' '}{tr('Reject')}
                       </Button>
                     </div>
                   </>
@@ -396,8 +398,8 @@ export function StaffQueue({ mode }: { mode: Mode }) {
     <div className="space-y-6">
       <LinkCard
         mode={mode}
-        title="Staff registration link"
-        description="Share with prospective staff. They choose the role they're applying for and the application lands here."
+        title={tr('Staff registration link')}
+        description={tr('Share with prospective staff. They choose the role they\'re applying for and the application lands here.')}
         link={overview?.links?.staff}
         accepting={overview?.acceptingStaff}
         pending={overview?.pendingStaff}
@@ -408,25 +410,25 @@ export function StaffQueue({ mode }: { mode: Mode }) {
         <CustomSelect fieldClassName="w-full sm:w-[200px] shrink-0" className="w-full" value={status} onValueChange={(v) => { setStatus(v); setPage(1) }}
           items={[{ label: 'Pending review', value: 'PENDING' }, { label: 'Approved', value: 'APPROVED' }, { label: 'Rejected', value: 'REJECTED' }, { label: 'All', value: '' }]} />
         <div className="relative w-full sm:max-w-sm">
-          <Search className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
-          <Input className="pl-8" placeholder="Search name, email or phone" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1) }} />
+          <Search className="absolute start-2.5 top-2.5 size-4 text-muted-foreground" />
+          <Input className="ps-8" placeholder={tr('Search name, email or phone')} value={search} onChange={(e) => { setSearch(e.target.value); setPage(1) }} />
         </div>
       </div>
 
       {isLoading ? (
         <Loader2 className="mx-auto size-5 animate-spin text-primary" />
       ) : rows.length === 0 ? (
-        <Empty text={status === 'PENDING' ? 'No staff applications waiting for review.' : 'No applications here.'} />
+        <Empty text={status === 'PENDING' ? tr('No staff applications waiting for review.') : tr('No applications here.')} />
       ) : (
         <div className="overflow-x-auto rounded-lg border">
           <CardTable className="w-full text-sm">
             <thead className="bg-muted/50 text-xs text-muted-foreground">
               <tr>
-                <th className="px-4 py-2 text-left font-medium">Applicant</th>
-                <th className="px-4 py-2 text-left font-medium">Applying as</th>
-                <th className="px-4 py-2 text-left font-medium">Specialisation</th>
-                <th className="px-4 py-2 text-left font-medium">Submitted</th>
-                <th className="px-4 py-2 text-left font-medium">Status</th>
+                <th className="px-4 py-2 text-start font-medium">{tr('Applicant')}</th>
+                <th className="px-4 py-2 text-start font-medium">{tr('Applying as')}</th>
+                <th className="px-4 py-2 text-start font-medium">{tr('Specialisation')}</th>
+                <th className="px-4 py-2 text-start font-medium">{tr('Submitted')}</th>
+                <th className="px-4 py-2 text-start font-medium">{tr('Status')}</th>
                 <th className="px-4 py-2" />
               </tr>
             </thead>
@@ -441,7 +443,7 @@ export function StaffQueue({ mode }: { mode: Mode }) {
                   <td className="max-w-[240px] truncate px-4 py-2 text-xs">{a.specialisation || a.subjects || '–'}</td>
                   <td className="whitespace-nowrap px-4 py-2 text-xs">{format(new Date(a.createdAt), 'MMM d, yyyy')}</td>
                   <td className="px-4 py-2"><StatusPill status={a.status} /></td>
-                  <td className="px-4 py-2 text-right"><Button size="sm" variant="ghost">Review</Button></td>
+                  <td className="px-4 py-2 text-end"><Button size="sm" variant="ghost">{tr('Review')}</Button></td>
                 </tr>
               ))}
             </tbody>
@@ -506,11 +508,11 @@ function StaffSheet({ mode, id, onClose }: { mode: Mode; id: string | null; onCl
           : { note },
       ),
     onSuccess: (res) => {
-      toast.success(res.data?.message || 'Done')
+      toast.success(res.data?.message || tr('Done'))
       qc.invalidateQueries({ queryKey: KEY })
       onClose()
     },
-    onError: (e: any) => toast.error(e?.message || 'Action failed'),
+    onError: (e: any) => toast.error(e?.message || tr('Action failed')),
   })
 
   const role = a && a.roleAppliedFor in STAFF_ROLES ? STAFF_ROLES[a.roleAppliedFor] : null
@@ -519,14 +521,14 @@ function StaffSheet({ mode, id, onClose }: { mode: Mode; id: string | null; onCl
     <Sheet open={!!id} onOpenChange={(o) => !o && onClose()}>
       <SheetContent className="w-full overflow-y-auto sm:max-w-lg">
         <SheetHeader>
-          <SheetTitle>{a?.fullname || 'Staff application'}</SheetTitle>
+          <SheetTitle>{a?.fullname || tr('Staff application')}</SheetTitle>
           <SheetDescription>{a ? `Applying as ${roleLabel(a.roleAppliedFor)} · submitted ${format(new Date(a.createdAt), 'MMM d, yyyy')}` : ' '}</SheetDescription>
         </SheetHeader>
         {isLoading || !a ? (
           <Loader2 className="mx-auto mt-8 size-5 animate-spin text-primary" />
         ) : (
           <div className="space-y-5 px-4 pb-8">
-            <Group title="Applicant">
+            <Group title={tr('Applicant')}>
               <Field k="Email" v={a.email} />
               <Field k="Phone" v={a.phone} />
               <Field k="Applying as" v={roleLabel(a.roleAppliedFor)} />
@@ -534,7 +536,7 @@ function StaffSheet({ mode, id, onClose }: { mode: Mode; id: string | null; onCl
             </Group>
             {(a.specialisation || a.subjects || a.coverLetter) && (
               <div>
-                <div className="text-xs text-muted-foreground">Specialisation / notes</div>
+                <div className="text-xs text-muted-foreground">{tr('Specialisation / notes')}</div>
                 <p className="mt-1 whitespace-pre-wrap rounded-md bg-muted/40 p-3 text-sm">
                   {[a.specialisation, a.subjects, a.coverLetter].filter(Boolean).join('\n\n')}
                 </p>
@@ -545,24 +547,24 @@ function StaffSheet({ mode, id, onClose }: { mode: Mode; id: string | null; onCl
               <div className="space-y-4 rounded-lg border p-4">
                 {!rejecting ? (
                   <>
-                    <div className="font-medium">Approve</div>
+                    <div className="font-medium">{tr('Approve')}</div>
                     <div className="grid gap-3">
                       <div className="space-y-1.5">
-                        <Label>Branch</Label>
+                        <Label>{tr('Branch')}</Label>
                         <CustomSelect value={branchId} onValueChange={setBranchId} items={branches.map((b) => ({ label: b.name, value: b.id }))} />
                       </div>
                       <div className="space-y-1.5">
-                        <Label>Department</Label>
+                        <Label>{tr('Department')}</Label>
                         <CustomSelect value={departmentId} onValueChange={setDepartmentId}
                           items={[{ label: 'None', value: '' }, ...departments.map((d) => ({ label: d.name, value: d.id }))]} />
                       </div>
                       <div className="space-y-1.5">
-                        <Label>Job title</Label>
+                        <Label>{tr('Job title')}</Label>
                         <Input value={jobTitle} onChange={(e) => setJobTitle(e.target.value)} />
                       </div>
                       {mode === 'school' ? (
                         <div className="space-y-1.5">
-                          <Label>Access roles</Label>
+                          <Label>{tr('Access roles')}</Label>
                           <div className="flex flex-wrap gap-3">
                             {(Object.keys(DESIGNATION_LABEL) as Array<Designation>).map((d) => (
                               <label key={d} className="flex items-center gap-2 text-sm">
@@ -574,35 +576,34 @@ function StaffSheet({ mode, id, onClose }: { mode: Mode; id: string | null; onCl
                               </label>
                             ))}
                           </div>
-                          <p className="text-xs text-muted-foreground">Pre-filled from the role they applied for. Every staff member is also a teacher.</p>
+                          <p className="text-xs text-muted-foreground">{tr('Pre-filled from the role they applied for. Every staff member is also a teacher.')}</p>
                         </div>
                       ) : role && role.designations.length > 0 ? (
                         <div className="flex gap-2 rounded-md bg-amber-50 p-3 text-xs text-amber-900 dark:bg-amber-500/10 dark:text-amber-200">
                           <ShieldAlert className="size-4 shrink-0" />
-                          They applied as {role.label}. You can approve them as staff; the school account grants the{' '}
-                          {role.designations.map((d) => DESIGNATION_LABEL[d]).join(', ')} role.
+                          {tr('They applied as {{label}}. You can approve them as staff; the school account grants the {{join}} role.', { label: role.label, join: role.designations.map((d) => DESIGNATION_LABEL[d]).join(', ') })}
                         </div>
                       ) : null}
                     </div>
-                    <p className="text-xs text-muted-foreground">An invite email with a password-setup link is sent to {a.email}.</p>
+                    <p className="text-xs text-muted-foreground">{tr('An invite email with a password-setup link is sent to')}{' '}{a.email}.</p>
                     <div className="grid grid-cols-2 gap-2">
                       <Button variant="outline" className="text-red-700" onClick={() => setRejecting(true)}>
-                        <X className="mr-1.5 size-4" /> Decline
+                        <X className="me-1.5 size-4" />{' '}{tr('Decline')}
                       </Button>
                       <Button className="bg-emerald-600 text-white hover:bg-emerald-700" onClick={() => decide.mutate('approve')} disabled={decide.isPending || !branchId}>
-                        {decide.isPending ? <Loader2 className="mr-1.5 size-4 animate-spin" /> : <Check className="mr-1.5 size-4" />}
-                        Approve
+                        {decide.isPending ? <Loader2 className="me-1.5 size-4 animate-spin" /> : <Check className="me-1.5 size-4" />}
+                        {tr('Approve')}
                       </Button>
                     </div>
                   </>
                 ) : (
                   <>
-                    <div className="font-medium">Decline application</div>
-                    <Textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Internal note (optional)" />
+                    <div className="font-medium">{tr('Decline application')}</div>
+                    <Textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder={tr('Internal note (optional)')} />
                     <div className="grid grid-cols-2 gap-2">
-                      <Button variant="outline" onClick={() => setRejecting(false)}>Cancel</Button>
+                      <Button variant="outline" onClick={() => setRejecting(false)}>{tr('Cancel')}</Button>
                       <Button variant="destructive" onClick={() => decide.mutate('reject')} disabled={decide.isPending}>
-                        {decide.isPending && <Loader2 className="mr-1.5 size-4 animate-spin" />} Decline
+                        {decide.isPending && <Loader2 className="me-1.5 size-4 animate-spin" />}{' '}{tr('Decline')}
                       </Button>
                     </div>
                   </>
@@ -611,7 +612,7 @@ function StaffSheet({ mode, id, onClose }: { mode: Mode; id: string | null; onCl
             ) : (
               <div className="rounded-lg border bg-muted/30 p-4 text-sm">
                 <StatusPill status={a.status} />
-                <span className="ml-2 text-muted-foreground">
+                <span className="ms-2 text-muted-foreground">
                   by {a.reviewedByName || '—'}{a.reviewedAt ? ` on ${format(new Date(a.reviewedAt), 'MMM d, yyyy')}` : ''}
                 </span>
                 {a.reviewNote && <p className="mt-2">{a.reviewNote}</p>}
@@ -642,7 +643,7 @@ function LinkCard({
   const toggle = useMutation({
     mutationFn: (value: boolean) => api.patch('/school/applications/settings', { [setting]: value }),
     onSuccess: () => qc.invalidateQueries({ queryKey: KEY }),
-    onError: (e: any) => toast.error(e?.message || 'Could not update'),
+    onError: (e: any) => toast.error(e?.message || tr('Could not update')),
   })
 
   const copy = async () => {
@@ -652,7 +653,7 @@ function LinkCard({
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
     } catch {
-      toast.error('Copy failed — select the link and copy it manually')
+      toast.error(tr('Copy failed — select the link and copy it manually'))
     }
   }
 
@@ -664,15 +665,15 @@ function LinkCard({
           <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>
         </div>
         {pending ? (
-          <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">{pending} pending</span>
+          <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">{tr('{{pending}} pending', { pending: pending })}</span>
         ) : null}
       </div>
       <div className="mt-4 flex gap-2">
         <Input readOnly value={link || 'Loading…'} className={cn('font-mono text-xs', accepting === false && 'opacity-50')} onFocus={(e) => e.target.select()} />
-        <Button variant="outline" size="icon" onClick={copy} disabled={!link} title="Copy link">
+        <Button variant="outline" size="icon" onClick={copy} disabled={!link} title={tr('Copy link')}>
           {copied ? <Check className="size-4 text-emerald-600" /> : <Copy className="size-4" />}
         </Button>
-        <Button variant="outline" size="icon" asChild title="Open link">
+        <Button variant="outline" size="icon" asChild title={tr('Open link')}>
           <a href={link} target="_blank" rel="noreferrer"><ExternalLink className="size-4" /></a>
         </Button>
       </div>
@@ -716,9 +717,9 @@ function Pager({ pagination, setPage }: { pagination: any; setPage: (fn: (p: num
   if (!pagination || pagination.totalPages <= 1) return null
   return (
     <div className="flex items-center justify-between">
-      <Button variant="outline" size="sm" disabled={!pagination.hasPrevPage} onClick={() => setPage((p) => p - 1)}>Previous</Button>
-      <span className="text-sm text-muted-foreground">Page {pagination.page} of {pagination.totalPages}</span>
-      <Button variant="outline" size="sm" disabled={!pagination.hasNextPage} onClick={() => setPage((p) => p + 1)}>Next</Button>
+      <Button variant="outline" size="sm" disabled={!pagination.hasPrevPage} onClick={() => setPage((p) => p - 1)}>{tr('Previous')}</Button>
+      <span className="text-sm text-muted-foreground">{tr('Page')}{' '}{pagination.page} of {pagination.totalPages}</span>
+      <Button variant="outline" size="sm" disabled={!pagination.hasNextPage} onClick={() => setPage((p) => p + 1)}>{tr('Next')}</Button>
     </div>
   )
 }

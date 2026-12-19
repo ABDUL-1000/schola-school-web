@@ -18,6 +18,8 @@ import {
   type LevelKey,
 } from '@/hooks/queries/curriculum.queries'
 
+import { tr } from '@/lib/i18n'
+
 const fieldSelect =
   'h-9 w-full min-w-0 rounded-md border border-input bg-background px-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50'
 
@@ -92,10 +94,10 @@ export function ClassSubjectsSheet({ classId, onClose }: { classId: string | nul
         alsoClassIds: [...also],
         copyTeachers,
       })
-      toast.success(res.message || 'Subjects saved')
+      toast.success(res.message || tr('Subjects saved'))
       onClose()
     } catch (e: any) {
-      toast.error(e?.message || 'Could not save the subjects')
+      toast.error(e?.message || tr('Could not save the subjects'))
     }
   }
 
@@ -104,7 +106,7 @@ export function ClassSubjectsSheet({ classId, onClose }: { classId: string | nul
       <SheetContent className="flex w-full flex-col gap-0 p-0 sm:max-w-xl">
         <SheetHeader className="border-b px-4 py-4">
           <SheetTitle>{cls ? `${cls.name} subjects` : 'Class subjects'}</SheetTitle>
-          <SheetDescription>Tick the subjects this class offers and choose who teaches each one.</SheetDescription>
+          <SheetDescription>{tr('Tick the subjects this class offers and choose who teaches each one.')}</SheetDescription>
         </SheetHeader>
 
         {isLoading || !cls ? (
@@ -114,8 +116,8 @@ export function ClassSubjectsSheet({ classId, onClose }: { classId: string | nul
             {/* Filters */}
             <div className="space-y-2">
               <div className="relative">
-                <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-                <Input className="pl-8" placeholder="Search subjects" value={search} onChange={(e) => setSearch(e.target.value)} />
+                <Search className="pointer-events-none absolute start-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                <Input className="ps-8" placeholder={tr('Search subjects')} value={search} onChange={(e) => setSearch(e.target.value)} />
               </div>
               {classLevel && hasLevelTags && (
                 <div className="flex flex-wrap gap-1.5 text-xs">
@@ -140,17 +142,17 @@ export function ClassSubjectsSheet({ classId, onClose }: { classId: string | nul
             <section className="rounded-lg border">
               <label className="flex items-center gap-3 border-b bg-muted/40 px-3 py-2.5 text-sm font-medium">
                 <Checkbox checked={allVisiblePicked} onCheckedChange={(v) => toggleAllVisible(v === true)} />
-                <span className="flex-1">Select all{q || levelFilterOn ? ' shown' : ''}</span>
+                <span className="flex-1">{tr('Select all{{value}}', { value: q || levelFilterOn ? tr('shown') : '' })}</span>
                 <span className="text-xs font-normal text-muted-foreground">
-                  {picked.size} selected
+                  {tr('{{size}} selected', { size: picked.size })}
                 </span>
               </label>
               {branchSubjects.length === 0 ? (
                 <p className="px-3 py-6 text-center text-sm text-muted-foreground">
-                  No subjects yet. Add subjects (or the default Nigerian subjects) on the Subjects page first.
+                  {tr('No subjects yet. Add subjects (or the default Nigerian subjects) on the Subjects page first.')}
                 </p>
               ) : visible.length === 0 ? (
-                <p className="px-3 py-6 text-center text-sm text-muted-foreground">No subjects match.</p>
+                <p className="px-3 py-6 text-center text-sm text-muted-foreground">{tr('No subjects match.')}</p>
               ) : (
                 <ul className="divide-y">
                   {visible.map((s) => {
@@ -163,12 +165,12 @@ export function ClassSubjectsSheet({ classId, onClose }: { classId: string | nul
                         </label>
                         {on && (
                           <select
-                            aria-label={`Teacher for ${s.name}`}
+                            aria-label={tr('Teacher for {{name}}', { name: s.name })}
                             className={cn(fieldSelect, 'sm:w-52')}
                             value={picked.get(s.id) || ''}
                             onChange={(e) => setPicked((cur) => new Map(cur).set(s.id, e.target.value))}
                           >
-                            <option value="">No teacher yet</option>
+                            <option value="">{tr('No teacher yet')}</option>
                             {staff.map((t) => (
                               <option key={t.id} value={t.id}>
                                 {t.fullname}
@@ -187,7 +189,7 @@ export function ClassSubjectsSheet({ classId, onClose }: { classId: string | nul
               <div className="flex gap-2 rounded-md bg-amber-50 p-3 text-xs text-amber-900 dark:bg-amber-500/10 dark:text-amber-200">
                 <AlertTriangle className="size-4 shrink-0" />
                 <span>
-                  Saving removes {removed.map((r) => r.name).join(', ')} from {cls.name}. Scores already entered are kept.
+                  {tr('Saving removes {{join}} from {{name}}. Scores already entered are kept.', { join: removed.map((r) => r.name).join(', '), name: cls.name })}
                 </span>
               </div>
             )}
@@ -197,8 +199,8 @@ export function ClassSubjectsSheet({ classId, onClose }: { classId: string | nul
               <section className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <div>
-                    <div className="text-sm font-medium">Also give these subjects to</div>
-                    <p className="text-xs text-muted-foreground">Their other subjects are kept.</p>
+                    <div className="text-sm font-medium">{tr('Also give these subjects to')}</div>
+                    <p className="text-xs text-muted-foreground">{tr('Their other subjects are kept.')}</p>
                   </div>
                   {sameLevel.length > 0 && (
                     <Button
@@ -238,9 +240,9 @@ export function ClassSubjectsSheet({ classId, onClose }: { classId: string | nul
                   <label className="flex items-start gap-2.5 text-sm">
                     <Checkbox checked={copyTeachers} onCheckedChange={(v) => setCopyTeachers(v === true)} className="mt-0.5" />
                     <span>
-                      Use the same teachers there
+                      {tr('Use the same teachers there')}
                       <span className="block text-xs text-muted-foreground">
-                        Untick if those classes have different teachers (e.g. a separate senior-school maths teacher).
+                        {tr('Untick if those classes have different teachers (e.g. a separate senior-school maths teacher).')}
                       </span>
                     </span>
                   </label>
@@ -252,11 +254,11 @@ export function ClassSubjectsSheet({ classId, onClose }: { classId: string | nul
 
         <SheetFooter className="flex-row gap-2 border-t px-4 py-3">
           <Button variant="outline" className="flex-1" onClick={onClose}>
-            Cancel
+            {tr('Cancel')}
           </Button>
           <Button className="flex-1" onClick={submit} disabled={save.isPending || !cls}>
-            {save.isPending && <Loader2 className="mr-2 size-4 animate-spin" />}
-            Save{also.size ? ` for ${also.size + 1} classes` : ''}
+            {save.isPending && <Loader2 className="me-2 size-4 animate-spin" />}
+            {tr('Save{{value}}', { value: also.size ? tr('for {{value}} classes', { value: also.size + 1 }) : '' })}
           </Button>
         </SheetFooter>
       </SheetContent>

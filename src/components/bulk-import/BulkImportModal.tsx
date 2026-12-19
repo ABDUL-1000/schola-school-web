@@ -44,6 +44,8 @@ import {
   Info,
 } from 'lucide-react'
 
+import { tr } from '@/lib/i18n'
+
 export type ImportType = 'student' | 'staff'
 
 interface BulkImportModalProps {
@@ -150,9 +152,9 @@ export function BulkImportModal({
     mutationFn: async (format: string) => (await api.put('/school/student/reg-format', { format })).data.data,
     onSuccess: (d) => {
       qc.setQueryData(['reg-format'], d)
-      toast.success('Registration number format saved')
+      toast.success(tr('Registration number format saved'))
     },
-    onError: (e: any) => toast.error(e?.response?.data?.message || e?.message || "Couldn't save the format"),
+    onError: (e: any) => toast.error(e?.response?.data?.message || e?.message || tr('Couldn\'t save the format')),
   })
   const classes = useMemo(
     () => (schoolClasses ?? availableClasses).map((c: any) => ({ id: c.id ?? c.name, name: c.name, level: c.level ?? null, branchId: c.branchId ?? null })),
@@ -334,7 +336,7 @@ export function BulkImportModal({
       }).filter((row) => Object.values(row).some((v) => String(v ?? '').trim() !== ''))
 
       if (rawJson.length === 0) {
-        toast.error('The uploaded sheet contains no data rows.')
+        toast.error(tr('The uploaded sheet contains no data rows.'))
         setFile(null)
         setIsParsing(false)
         return
@@ -372,10 +374,10 @@ export function BulkImportModal({
 
       setParsedRows(markRegDuplicates(normalizedRows))
       toast.success(
-        `Parsed ${normalizedRows.length} rows (${normalizedRows.filter((r) => r._valid).length} valid)`
+        tr('Parsed {{length}} rows ({{length2}} valid)', { length: normalizedRows.length, length2: normalizedRows.filter((r) => r._valid).length })
       )
     } catch (err: any) {
-      toast.error('Failed to parse spreadsheet: ' + (err?.message || 'Invalid file format'))
+      toast.error(tr('Failed to parse spreadsheet:') + (err?.message || tr('Invalid file format')))
       setFile(null)
     } finally {
       setIsParsing(false)
@@ -445,12 +447,12 @@ export function BulkImportModal({
     const validRows = parsedRows.filter((r) => r._valid)
 
     if (validRows.length === 0) {
-      toast.error('No valid rows to import. Please correct cell errors first.')
+      toast.error(tr('No valid rows to import. Please correct cell errors first.'))
       return
     }
 
     if (!effectiveBranchId && branches.length > 0) {
-      toast.error('Please select a school branch first.')
+      toast.error(tr('Please select a school branch first.'))
       return
     }
 
@@ -497,12 +499,12 @@ export function BulkImportModal({
       }
 
       toast.success(
-        `Successfully imported ${validRows.length} ${type === 'student' ? 'students' : 'staff members'}!`
+        tr('Successfully imported {{length}} {{value}}!', { length: validRows.length, value: type === 'student' ? 'students' : tr('staff members') })
       )
       handleReset()
       onOpenChange(false)
     } catch (err: any) {
-      toast.error(err?.message || 'Import failed. Please try again.')
+      toast.error(err?.message || tr('Import failed. Please try again.'))
     } finally {
       setIsSubmitting(false)
     }
@@ -518,10 +520,10 @@ export function BulkImportModal({
               <div>
                 <DialogTitle className="text-xl font-bold flex items-center gap-2">
                   <FileSpreadsheet className="w-6 h-6 text-primary" />
-                  Bulk Import {type === 'student' ? 'Students' : 'Staff Members'}
+                  {tr('Bulk Import {{value}}', { value: type === 'student' ? tr('Students') : tr('Staff Members') })}
                 </DialogTitle>
                 <DialogDescription className="text-sm mt-1">
-                  Upload an Excel (.xlsx, .xls) or CSV file. Download the structured template pre-filled with school data.
+                  {tr('Upload an Excel (.xlsx, .xls) or CSV file. Download the structured template pre-filled with school data.')}
                 </DialogDescription>
               </div>
 
@@ -537,11 +539,11 @@ export function BulkImportModal({
                   } else {
                     downloadStaffTemplate(schoolName)
                   }
-                  toast.success('Template downloaded successfully')
+                  toast.success(tr('Template downloaded successfully'))
                 }}
               >
                 <Download className="w-4 h-4" />
-                Download {type === 'student' ? 'Student' : 'Staff'} Template (.xlsx)
+                {tr('Download {{value}} Template (.xlsx)', { value: type === 'student' ? tr('Student') : tr('Staff') })}
               </Button>
             </div>
 
@@ -549,7 +551,7 @@ export function BulkImportModal({
             {branches.length > 0 && (
               <div className="flex items-center gap-3 mt-4 pt-3 border-t">
                 <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider shrink-0">
-                  Target Branch:
+                  {tr('Target Branch:')}
                 </Label>
                 <CustomSelect
                   fieldClassName="w-64 h-8 text-xs"
@@ -562,7 +564,7 @@ export function BulkImportModal({
                 />
                 {isStudent && templateClasses.length > 0 && (
                   <span className="text-xs text-muted-foreground hidden sm:inline">
-                    ({templateClasses.length} classes in this branch. "JSS 1" or "Basic 7", either name works)
+                    {tr('({{length}} classes in this branch. "JSS 1" or "Basic 7", either name works)', { length: templateClasses.length })}
                   </span>
                 )}
               </div>
@@ -619,18 +621,18 @@ export function BulkImportModal({
                   </div>
 
                   <h3 className="text-base font-semibold">
-                    Click to select file or drag & drop here
+                    {tr('Click to select file or drag & drop here')}
                   </h3>
                   <p className="text-xs text-muted-foreground max-w-md">
-                    Supported formats: <strong>.xlsx</strong>, <strong>.xls</strong>, or <strong>.csv</strong>. Ensure headers match the template for seamless mapping.
+                    {tr('Supported formats:')}{' '}<strong>.xlsx</strong>, <strong>.xls</strong>{tr(', or')}{' '}<strong>.csv</strong>{tr('. Ensure headers match the template for seamless mapping.')}
                   </p>
 
                   <div className="flex items-center gap-2 mt-2">
                     <Badge variant="secondary" className="text-[11px] font-normal">
-                      Max file size: 10MB
+                      {tr('Max file size: 10MB')}
                     </Badge>
                     <Badge variant="secondary" className="text-[11px] font-normal">
-                      Up to 1,000 rows per batch
+                      {tr('Up to 1,000 rows per batch')}
                     </Badge>
                   </div>
                 </div>
@@ -639,7 +641,7 @@ export function BulkImportModal({
                 <div className="bg-muted/30 border rounded-lg p-4 space-y-2">
                   <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
                     <Info className="w-4 h-4 text-primary" />
-                    Expected Spreadsheet Headers:
+                    {tr('Expected Spreadsheet Headers:')}
                   </div>
                   <div className="flex flex-wrap gap-1.5 pt-1">
                     {columns.map((col) => (
@@ -655,7 +657,7 @@ export function BulkImportModal({
                     ))}
                   </div>
                   <p className="text-[11px] text-muted-foreground pt-1">
-                    * Required fields must not be empty. Gender accepts <code>Male</code>, <code>Female</code>, <code>M</code>, or <code>F</code>.
+                    {tr('* Required fields must not be empty. Gender accepts')}{' '}<code>Male</code>, <code>Female</code>, <code>M</code>{tr(', or')}{' '}<code>F</code>.
                   </p>
                 </div>
               </div>
@@ -670,15 +672,15 @@ export function BulkImportModal({
                       className="cursor-pointer text-xs"
                       onClick={() => setFilterTab('all')}
                     >
-                      All: {parsedRows.length}
+                      {tr('All: {{length}}', { length: parsedRows.length })}
                     </Badge>
                     <Badge
                       variant={filterTab === 'valid' ? 'default' : 'outline'}
                       className="cursor-pointer text-xs bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-600"
                       onClick={() => setFilterTab('valid')}
                     >
-                      <CheckCircle2 className="w-3.5 h-3.5 mr-1" />
-                      Valid: {validCount}
+                      <CheckCircle2 className="w-3.5 h-3.5 me-1" />
+                      {tr('Valid: {{validCount}}', { validCount: validCount })}
                     </Badge>
                     <Badge
                       variant={filterTab === 'invalid' ? 'destructive' : 'outline'}
@@ -689,19 +691,19 @@ export function BulkImportModal({
                       }`}
                       onClick={() => setFilterTab('invalid')}
                     >
-                      <AlertCircle className="w-3.5 h-3.5 mr-1" />
-                      Errors: {errorCount}
+                      <AlertCircle className="w-3.5 h-3.5 me-1" />
+                      {tr('Errors: {{errorCount}}', { errorCount: errorCount })}
                     </Badge>
                   </div>
 
                   <div className="flex items-center gap-2">
                     <div className="relative w-48 sm:w-56">
-                      <Search className="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-muted-foreground" />
+                      <Search className="w-3.5 h-3.5 absolute start-2.5 top-2.5 text-muted-foreground" />
                       <Input
-                        placeholder="Search rows..."
+                        placeholder={tr('Search rows...')}
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="h-8 pl-8 text-xs"
+                        className="h-8 ps-8 text-xs"
                       />
                     </div>
                     <Button
@@ -711,7 +713,7 @@ export function BulkImportModal({
                       className="h-8 text-xs gap-1 text-muted-foreground hover:text-foreground"
                     >
                       <RefreshCw className="w-3.5 h-3.5" />
-                      Re-upload
+                      {tr('Re-upload')}
                     </Button>
                   </div>
                 </div>
@@ -721,22 +723,22 @@ export function BulkImportModal({
                   <div className="flex items-center gap-2 px-3 py-2 bg-amber-500/10 border border-amber-500/30 rounded-md text-xs text-amber-700 dark:text-amber-400">
                     <AlertCircle className="w-4 h-4 shrink-0" />
                     <span>
-                      <strong>Interactive Correction:</strong> Click inside any highlighted cell below to fix typos or missing values directly without re-uploading!
+                      <strong>{tr('Interactive Correction:')}</strong>{' '}{tr('Click inside any highlighted cell below to fix typos or missing values directly without re-uploading!')}
                     </span>
                   </div>
                 )}
 
                 {/* Data Preview Table */}
                 <div className="border rounded-lg overflow-x-auto max-h-[50vh]">
-                  <table className="w-full text-xs text-left border-collapse">
+                  <table className="w-full text-xs text-start border-collapse">
                     <thead className="bg-muted/60 text-muted-foreground sticky top-0 z-10 border-b shadow-xs">
                       <tr>
                         <th className="py-2.5 px-3 w-12 text-center font-semibold">#</th>
-                        <th className="py-2.5 px-2 w-14 text-center font-semibold">Status</th>
+                        <th className="py-2.5 px-2 w-14 text-center font-semibold">{tr('Status')}</th>
                         {columns.map((col) => (
                           <th key={col.key} className="py-2.5 px-3 font-semibold whitespace-nowrap">
                             {col.label}
-                            {col.required && <span className="text-destructive ml-0.5">*</span>}
+                            {col.required && <span className="text-destructive ms-0.5">*</span>}
                           </th>
                         ))}
                         <th className="py-2.5 px-2 w-10 text-center font-semibold"></th>
@@ -749,7 +751,7 @@ export function BulkImportModal({
                             colSpan={columns.length + 3}
                             className="text-center py-8 text-muted-foreground"
                           >
-                            No records match the current filter.
+                            {tr('No records match the current filter.')}
                           </td>
                         </tr>
                       ) : (
@@ -781,9 +783,9 @@ export function BulkImportModal({
                                     </TooltipTrigger>
                                     <TooltipContent side="right" className="max-w-xs space-y-1">
                                       <div className="font-semibold text-destructive">
-                                        Errors in this row:
+                                        {tr('Errors in this row:')}
                                       </div>
-                                      <ul className="list-disc pl-4 text-[11px]">
+                                      <ul className="list-disc ps-4 text-[11px]">
                                         {Object.entries(row._errors).map(([field, msg]) => (
                                           <li key={field}>{msg}</li>
                                         ))}
@@ -811,14 +813,14 @@ export function BulkImportModal({
                                         }
                                         className={`w-full px-2 py-1 rounded text-xs transition-colors bg-transparent hover:bg-background focus:bg-background focus:outline-hidden ${
                                           errorMsg
-                                            ? 'border-2 border-destructive bg-destructive/10 text-destructive focus:ring-1 focus:ring-destructive pr-7'
+                                            ? 'border-2 border-destructive bg-destructive/10 text-destructive focus:ring-1 focus:ring-destructive pe-7'
                                             : 'border border-transparent focus:border-border'
                                         }`}
                                       />
                                       {errorMsg && (
                                         <Tooltip>
                                           <TooltipTrigger asChild>
-                                            <AlertCircle className="w-3.5 h-3.5 text-destructive absolute right-1.5 top-2 pointer-events-auto cursor-help" />
+                                            <AlertCircle className="w-3.5 h-3.5 text-destructive absolute end-1.5 top-2 pointer-events-auto cursor-help" />
                                           </TooltipTrigger>
                                           <TooltipContent side="top">
                                             <span>{errorMsg}</span>
@@ -837,7 +839,7 @@ export function BulkImportModal({
                                   size="icon"
                                   className="h-6 w-6 opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive"
                                   onClick={() => handleDeleteRow(row._id)}
-                                  title="Remove row from import"
+                                  title={tr('Remove row from import')}
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
                                 </Button>
@@ -858,10 +860,10 @@ export function BulkImportModal({
             <div className="text-xs text-muted-foreground">
               {parsedRows.length > 0 && (
                 <span>
-                  Ready to import <strong>{validCount}</strong> valid record(s).
+                  {tr('Ready to import')}{' '}<strong>{validCount}</strong>{' '}{tr('valid record(s).')}
                   {errorCount > 0 && (
-                    <span className="text-destructive ml-1">
-                      ({errorCount} row(s) have errors and will be skipped if submitted)
+                    <span className="text-destructive ms-1">
+                      {tr('({{errorCount}} row(s) have errors and will be skipped if submitted)', { errorCount: errorCount })}
                     </span>
                   )}
                 </span>
@@ -875,7 +877,7 @@ export function BulkImportModal({
                 onClick={() => onOpenChange(false)}
                 disabled={isSubmitting}
               >
-                Cancel
+                {tr('Cancel')}
               </Button>
 
               {parsedRows.length > 0 && (
@@ -888,11 +890,11 @@ export function BulkImportModal({
                   {isSubmitting ? (
                     <>
                       <RefreshCw className="w-4 h-4 animate-spin" />
-                      Importing...
+                      {tr('Importing...')}
                     </>
                   ) : (
                     <>
-                      Import {validCount} {type === 'student' ? 'Students' : 'Staff'}
+                      {tr('Import {{validCount}} {{value}}', { validCount: validCount, value: type === 'student' ? tr('Students') : tr('Staff') })}
                       <ArrowRight className="w-4 h-4" />
                     </>
                   )}
@@ -924,38 +926,38 @@ function ImportSetupNeeded({
   onUseFormat: () => void
   onNavigate: () => void
 }) {
-  if (loading) return <div className="py-16 text-center text-sm text-muted-foreground">Checking your school setup…</div>
+  if (loading) return <div className="py-16 text-center text-sm text-muted-foreground">{tr('Checking your school setup…')}</div>
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground">
-        Before importing students, set these up so every row lands in the right class and gets a registration number that won't clash.
+        {tr('Before importing students, set these up so every row lands in the right class and gets a registration number that won\'t clash.')}
       </p>
       {noClasses && (
         <div className="rounded-lg border border-amber-500/40 bg-amber-500/5 p-4 space-y-2">
-          <div className="font-semibold text-sm">1. Add your classes</div>
+          <div className="font-semibold text-sm">{tr('1. Add your classes')}</div>
           <p className="text-xs text-muted-foreground">
-            The template lists your classes, and each student must go into one. Name them the way your school does: JSS 1 or Basic 7, Primary 1 or Middle Basic 1, Nursery 1 or Lower Basic 1. Imports accept either name.
+            {tr('The template lists your classes, and each student must go into one. Name them the way your school does: JSS 1 or Basic 7, Primary 1 or Middle Basic 1, Nursery 1 or Lower Basic 1. Imports accept either name.')}
           </p>
           <Button asChild size="sm" variant="outline" onClick={onNavigate}>
-            <Link to="/dashboard/classes">Go to Classes</Link>
+            <Link to="/dashboard/classes">{tr('Go to Classes')}</Link>
           </Button>
         </div>
       )}
       {noFormat && format && (
         <div className="rounded-lg border border-amber-500/40 bg-amber-500/5 p-4 space-y-2">
-          <div className="font-semibold text-sm">{noClasses ? '2.' : '1.'} Choose how registration numbers look</div>
+          <div className="font-semibold text-sm">{tr('{{value}} Choose how registration numbers look', { value: noClasses ? '2.' : '1.' })}</div>
           <p className="text-xs text-muted-foreground">
-            Students you leave without a number get the next one in this format. Numbers you type in the file are kept as they are.
+            {tr('Students you leave without a number get the next one in this format. Numbers you type in the file are kept as they are.')}
           </p>
           <div className="text-xs">
-            Current format <code className="rounded bg-muted px-1.5 py-0.5">{format.format}</code>, e.g. <strong>{format.example}</strong>
+            {tr('Current format')}{' '}<code className="rounded bg-muted px-1.5 py-0.5">{format.format}</code>, e.g. <strong>{format.example}</strong>
           </div>
           <div className="flex flex-wrap gap-2">
             <Button size="sm" onClick={onUseFormat} disabled={saving}>
               {saving ? 'Saving…' : 'Use this format'}
             </Button>
             <Button asChild size="sm" variant="outline" onClick={onNavigate}>
-              <Link to="/dashboard/settings" search={{ tab: 'student-numbers' }}>Choose a different format</Link>
+              <Link to="/dashboard/settings" search={{ tab: 'student-numbers' }}>{tr('Choose a different format')}</Link>
             </Button>
           </div>
         </div>

@@ -9,6 +9,8 @@ import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 import { useRealtime } from '@/lib/realtime'
 
+import { tr } from '@/lib/i18n'
+
 /**
  * The bell in the top bar: unread count, a dialog (drawer on phones) with the
  * notifications, and live delivery over the socket. Shared by every portal
@@ -85,11 +87,11 @@ export function NotificationBell({ base }: { base: '/school' | '/staff' | '/stud
         type="button"
         onClick={() => setOpen(true)}
         className="relative inline-flex size-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-        aria-label={unread ? `Notifications, ${unread} unread` : 'Notifications'}
+        aria-label={unread ? tr('Notifications, {{unread}} unread', { unread: unread }) : tr('Notifications')}
       >
         <Bell className="size-5" />
         {unread > 0 && (
-          <span className="absolute -right-0.5 -top-0.5 flex min-w-[18px] items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold leading-[18px] text-white">
+          <span className="absolute -end-0.5 -top-0.5 flex min-w-[18px] items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold leading-[18px] text-white">
             {unread > 99 ? '99+' : unread}
           </span>
         )}
@@ -97,12 +99,12 @@ export function NotificationBell({ base }: { base: '/school' | '/staff' | '/stud
       <ResponsiveDialog
         open={open}
         onOpenChange={setOpen}
-        title="Notifications"
-        description={unread ? `${unread} unread` : 'You’re all caught up'}
+        title={tr('Notifications')}
+        description={unread ? tr('{{unread}} unread', { unread: unread }) : tr('You’re all caught up')}
         headerAction={
           unread > 0 ? (
             <Button variant="ghost" size="sm" className="shrink-0 gap-1.5" disabled={readAll.isPending} onClick={() => readAll.mutate()}>
-              <CheckCheck className="size-4" /> Mark all read
+              <CheckCheck className="size-4" />{' '}{tr('Mark all read')}
             </Button>
           ) : undefined
         }
@@ -115,13 +117,13 @@ export function NotificationBell({ base }: { base: '/school' | '/staff' | '/stud
           </div>
         ) : !items.length ? (
           <div className="flex flex-col items-center gap-2 p-10 text-center text-sm text-muted-foreground">
-            <BellOff className="size-8" /> No notifications yet.
+            <BellOff className="size-8" />{' '}{tr('No notifications yet.')}
           </div>
         ) : (
           <ul className="divide-y">
             {items.map((n) => (
               <li key={n.id}>
-                <button type="button" onClick={() => openItem(n)} className={cn('flex w-full gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/50', !n.readAt && 'bg-primary/[0.04]')}>
+                <button type="button" onClick={() => openItem(n)} className={cn('flex w-full gap-3 px-4 py-3 text-start transition-colors hover:bg-muted/50', !n.readAt && 'bg-primary/[0.04]')}>
                   <span className={cn('mt-1.5 size-2 shrink-0 rounded-full', n.readAt ? 'bg-transparent' : 'bg-primary')} />
                   <span className="min-w-0 flex-1">
                     <span className={cn('block text-sm', !n.readAt && 'font-semibold')}>{n.title}</span>
@@ -134,7 +136,7 @@ export function NotificationBell({ base }: { base: '/school' | '/staff' | '/stud
             {list.hasNextPage && (
               <li className="p-3 text-center">
                 <Button variant="ghost" size="sm" disabled={list.isFetchingNextPage} onClick={() => void list.fetchNextPage()}>
-                  {list.isFetchingNextPage ? <Loader2 className="size-4 animate-spin" /> : 'Show older'}
+                  {list.isFetchingNextPage ? <Loader2 className="size-4 animate-spin" /> : tr('Show older')}
                 </Button>
               </li>
             )}

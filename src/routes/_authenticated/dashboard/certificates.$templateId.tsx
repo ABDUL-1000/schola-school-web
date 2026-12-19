@@ -34,6 +34,8 @@ import type { CertificateDesign, CertificateKind, CertificateStyle, Signatory } 
 import { certKeys, errorText } from '@/components/certificate/school-data'
 import type { SchoolClass, TemplateResponse } from '@/components/certificate/school-data'
 
+import { tr } from '@/lib/i18n'
+
 export const Route = createFileRoute('/_authenticated/dashboard/certificates/$templateId')({
   component: TemplateEditor,
 })
@@ -80,7 +82,7 @@ function TemplateEditor() {
   const save = useMutation({
     mutationFn: async (d: Draft) => (await api.put(`/school/certificates/templates/${templateId}`, d)).data.data,
     onSuccess: () => {
-      toast.success('Certificate saved')
+      toast.success(tr('Certificate saved'))
       void qc.invalidateQueries({ queryKey: ['certificates'] })
     },
     onError: (e) => toast.error(errorText(e, 'Could not save the certificate')),
@@ -88,7 +90,7 @@ function TemplateEditor() {
   const remove = useMutation({
     mutationFn: async () => (await api.delete(`/school/certificates/templates/${templateId}`)).data.data as { archived: boolean; issued: number },
     onSuccess: (r) => {
-      toast.success(r.archived ? `Deleted. The ${r.issued} certificate${r.issued === 1 ? '' : 's'} already given stay on students’ portals.` : 'Certificate deleted')
+      toast.success(r.archived ? tr('Deleted. The {{issued}} certificate{{value}} already given stay on students’ portals.', { issued: r.issued, value: r.issued === 1 ? '' : 's' }) : tr('Certificate deleted'))
       void qc.invalidateQueries({ queryKey: ['certificates'] })
       void navigate({ to: '/dashboard/certificates', search: { tab: 'templates' } })
     },
@@ -105,9 +107,9 @@ function TemplateEditor() {
   if (isError || !data || !draft) {
     return (
       <div className="rounded-xl border border-dashed p-12 text-center text-sm text-muted-foreground">
-        This certificate could not be found.{' '}
+        {tr('This certificate could not be found.')}
         <Link to="/dashboard/certificates" className="font-medium text-primary hover:underline">
-          Back to certificates
+          {tr('Back to certificates')}
         </Link>
       </div>
     )
@@ -122,48 +124,48 @@ function TemplateEditor() {
       <div className="flex flex-wrap items-center gap-3">
         <Button variant="ghost" size="sm" className="gap-1" asChild>
           <Link to="/dashboard/certificates" search={{ tab: 'templates' }}>
-            <ArrowLeft className="size-4" /> Certificates
+            <ArrowLeft className="size-4" />{' '}{tr('Certificates')}
           </Link>
         </Button>
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-xl font-bold tracking-tight">{draft.name || 'Certificate'}</h1>
           <p className="text-xs text-muted-foreground">
             {KIND_INFO[draft.kind].name} · {issued ? `${issued} given` : 'None given yet'}
-            {dirty && <span className="ml-2 font-medium text-amber-600">● Unsaved changes</span>}
+            {dirty && <span className="ms-2 font-medium text-amber-600">{tr('● Unsaved changes')}</span>}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
           {dirty && (
             <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setDraft(saved)}>
-              <RotateCcw className="size-4" /> Undo
+              <RotateCcw className="size-4" />{' '}{tr('Undo')}
             </Button>
           )}
           <Button size="sm" className="gap-1.5" disabled={!dirty || save.isPending || !draft.name.trim()} onClick={() => save.mutate({ ...draft, name: draft.name.trim() })}>
-            {save.isPending ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />} Save
+            {save.isPending ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}{' '}{tr('Save')}
           </Button>
           <Button
             variant="outline"
             size="sm"
             className="gap-1.5"
             disabled={dirty}
-            title={dirty ? 'Save your changes first' : undefined}
+            title={dirty ? tr('Save your changes first') : undefined}
             onClick={() => void navigate({ to: '/dashboard/certificates/issue', search: { templateId } })}
           >
-            <Send className="size-4" /> Give certificates
+            <Send className="size-4" />{' '}{tr('Give certificates')}
           </Button>
         </div>
       </div>
 
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
         <div className="min-w-0 space-y-4">
-          <Section title="Name and type">
+          <Section title={tr('Name and type')}>
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label className="text-xs">Name (for you and on the back)</Label>
+                <Label className="text-xs">{tr('Name (for you and on the back)')}</Label>
                 <Input value={draft.name} maxLength={120} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs">Type</Label>
+                <Label className="text-xs">{tr('Type')}</Label>
                 <Select value={draft.kind} onValueChange={(v) => setDraft({ ...draft, kind: v as CertificateKind })}>
                   <SelectTrigger className="w-full">
                     <SelectValue />
@@ -180,7 +182,7 @@ function TemplateEditor() {
             </div>
           </Section>
 
-          <Section title="Look">
+          <Section title={tr('Look')}>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               {(Object.keys(STYLE_INFO) as Array<CertificateStyle>).map((s) => (
                 <button
@@ -212,8 +214,8 @@ function TemplateEditor() {
                   </button>
                 ))}
               </div>
-              <ColorInput label="Main colour" value={d.primaryColor} onChange={(v) => set('primaryColor', v)} />
-              <ColorInput label="Gold / accent" value={d.accentColor} onChange={(v) => set('accentColor', v)} />
+              <ColorInput label={tr('Main colour')} value={d.primaryColor} onChange={(v) => set('primaryColor', v)} />
+              <ColorInput label={tr('Gold / accent')} value={d.accentColor} onChange={(v) => set('accentColor', v)} />
             </div>
             <div className="mt-3 flex flex-wrap gap-2">
               {[...COLOR_PRESETS, { name: 'Gold', primary: '#1f2937', accent: '#d4af37' }].map((c) => (
@@ -235,7 +237,7 @@ function TemplateEditor() {
 
           <FieldsSection design={d} set={set} />
 
-          <Section title="Signatures" hint="Up to three. Leave the name empty to sign by hand after printing.">
+          <Section title={tr('Signatures')} hint={tr('Up to three. Leave the name empty to sign by hand after printing.')}>
             <div className="space-y-3">
               {d.signatories.map((s, i) => (
                 <SignatoryRow
@@ -247,13 +249,13 @@ function TemplateEditor() {
               ))}
               {d.signatories.length < 3 && (
                 <Button variant="outline" size="sm" className="gap-1.5" onClick={() => set('signatories', [...d.signatories, { name: '', title: '', signatureUrl: null }])}>
-                  <Plus className="size-4" /> Add a signature
+                  <Plus className="size-4" />{' '}{tr('Add a signature')}
                 </Button>
               )}
             </div>
           </Section>
 
-          <Section title="Show on the certificate">
+          <Section title={tr('Show on the certificate')}>
             <div className="grid gap-2 sm:grid-cols-2">
               {(
                 [
@@ -271,19 +273,19 @@ function TemplateEditor() {
             </div>
             {d.showSeal && (
               <div className="mt-3 max-w-xs space-y-1.5">
-                <Label className="text-xs">Word on the seal</Label>
-                <Input value={d.sealText} maxLength={30} onChange={(e) => set('sealText', e.target.value)} placeholder="Excellence" />
+                <Label className="text-xs">{tr('Word on the seal')}</Label>
+                <Input value={d.sealText} maxLength={30} onChange={(e) => set('sealText', e.target.value)} placeholder={tr('Excellence')} />
               </div>
             )}
             <div className="mt-3 space-y-1.5">
-              <Label className="text-xs">Back of the certificate</Label>
+              <Label className="text-xs">{tr('Back of the certificate')}</Label>
               <Textarea rows={2} value={d.backNote} maxLength={400} onChange={(e) => set('backNote', e.target.value)} />
             </div>
           </Section>
 
           <AudienceSection design={d} kind={draft.kind} classes={data.classes} set={set} />
 
-          <Section title="Delete">
+          <Section title={tr('Delete')}>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="text-sm text-muted-foreground">
                 {issued ? `The ${issued} certificate${issued === 1 ? '' : 's'} already given stay on students’ portals.` : 'No certificates have been given from this yet.'}
@@ -291,20 +293,20 @@ function TemplateEditor() {
               <AlertDialog>
                 <AlertDialogTrigger asChild>
                   <Button variant="outline" size="sm" className="gap-1.5 text-destructive hover:text-destructive">
-                    <Trash2 className="size-4" /> Delete certificate
+                    <Trash2 className="size-4" />{' '}{tr('Delete certificate')}
                   </Button>
                 </AlertDialogTrigger>
                 <AlertDialogContent>
                   <AlertDialogHeader>
-                    <AlertDialogTitle>Delete “{data.template.name}”?</AlertDialogTitle>
+                    <AlertDialogTitle>{tr('Delete “{{name}}”?', { name: data.template.name })}</AlertDialogTitle>
                     <AlertDialogDescription>
-                      You won’t be able to give it any more.{issued ? ' Certificates already given are kept.' : ''}
+                      {tr('You won’t be able to give it any more.{{value}}', { value: issued ? tr('Certificates already given are kept.') : '' })}
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
-                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogCancel>{tr('Cancel')}</AlertDialogCancel>
                     <AlertDialogAction className="bg-destructive text-white hover:bg-destructive/90" onClick={() => remove.mutate()}>
-                      Delete
+                      {tr('Delete')}
                     </AlertDialogAction>
                   </AlertDialogFooter>
                 </AlertDialogContent>
@@ -316,8 +318,8 @@ function TemplateEditor() {
         <div className="min-w-0 xl:sticky xl:top-20">
           <div className="rounded-3xl border bg-gradient-to-b from-muted/40 to-background p-3 sm:p-4">
             <div className="mb-2 flex items-center justify-between px-1">
-              <span className="text-sm font-semibold">Live preview</span>
-              <span className="text-xs text-muted-foreground">Example student</span>
+              <span className="text-sm font-semibold">{tr('Live preview')}</span>
+              <span className="text-xs text-muted-foreground">{tr('Example student')}</span>
             </div>
             <CertificateViewer
               front={<CertificateFront design={d} cert={SAMPLE_CERT} ctx={data} />}
@@ -388,30 +390,30 @@ function WordingSection({ draft, set }: { draft: Draft; set: <TKey extends keyof
   const chips = [...PLACEHOLDERS, ...d.fields.map((f) => ({ key: f.key, label: f.label }))]
 
   return (
-    <Section title="Wording">
+    <Section title={tr('Wording')}>
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-1.5">
-          <Label className="text-xs">Heading</Label>
-          <Input value={d.title} maxLength={60} onChange={(e) => set('title', e.target.value)} placeholder="Certificate" />
+          <Label className="text-xs">{tr('Heading')}</Label>
+          <Input value={d.title} maxLength={60} onChange={(e) => set('title', e.target.value)} placeholder={tr('Certificate')} />
         </div>
         <div className="space-y-1.5">
-          <Label className="text-xs">Under the heading</Label>
-          <Input value={d.subtitle} maxLength={80} onChange={(e) => set('subtitle', e.target.value)} placeholder="of Graduation" />
+          <Label className="text-xs">{tr('Under the heading')}</Label>
+          <Input value={d.subtitle} maxLength={80} onChange={(e) => set('subtitle', e.target.value)} placeholder={tr('of Graduation')} />
         </div>
         <div className="space-y-1.5">
-          <Label className="text-xs">Before the name</Label>
-          <Input value={d.intro} maxLength={120} onChange={(e) => set('intro', e.target.value)} placeholder="This is to certify that" />
+          <Label className="text-xs">{tr('Before the name')}</Label>
+          <Input value={d.intro} maxLength={120} onChange={(e) => set('intro', e.target.value)} placeholder={tr('This is to certify that')} />
         </div>
         <div className="space-y-1.5">
-          <Label className="text-xs">Motto (under the school name)</Label>
-          <Input value={d.footer} maxLength={160} onChange={(e) => set('footer', e.target.value)} placeholder="Knowledge and Integrity" />
+          <Label className="text-xs">{tr('Motto (under the school name)')}</Label>
+          <Input value={d.footer} maxLength={160} onChange={(e) => set('footer', e.target.value)} placeholder={tr('Knowledge and Integrity')} />
         </div>
       </div>
       <div className="mt-3 space-y-1.5">
-        <Label className="text-xs">After the name</Label>
+        <Label className="text-xs">{tr('After the name')}</Label>
         <Textarea ref={bodyRef} rows={4} value={d.body} maxLength={900} onChange={(e) => set('body', e.target.value)} />
         <div className="flex flex-wrap items-center gap-1.5 pt-1">
-          <span className="text-[11px] text-muted-foreground">Insert:</span>
+          <span className="text-[11px] text-muted-foreground">{tr('Insert:')}</span>
           {chips.map((c) => (
             <button
               key={c.key}
@@ -425,7 +427,7 @@ function WordingSection({ draft, set }: { draft: Draft; set: <TKey extends keyof
           ))}
         </div>
         <p className="text-[11px] text-muted-foreground">
-          Words in {'{curly brackets}'} are filled in for each student. {'{he}'}, {'{his}'} and {'{him}'} become she / her for girls; start a sentence with {'{He}'} for a capital letter.
+          {tr('Words in {curly brackets} are filled in for each student. {he}, {his} and {him} become she / her for girls; start a sentence with {He} for a capital letter.')}
         </p>
       </div>
     </Section>
@@ -437,12 +439,12 @@ function FieldsSection({ design: d, set }: { design: CertificateDesign; set: <TK
   const add = () => {
     const l = label.trim()
     if (!l) return
-    if (d.fields.length >= 8) return toast.error('Up to 8 lines')
+    if (d.fields.length >= 8) return toast.error(tr('Up to 8 lines'))
     set('fields', [...d.fields, { key: keyFor(l, d.fields.map((f) => f.key)), label: l.slice(0, 40), value: '' }])
     setLabel('')
   }
   return (
-    <Section title="Lines filled in for each student" hint="For example Conduct, Positions held or Subject. Set what most students get; change it for a student when giving the certificate.">
+    <Section title={tr('Lines filled in for each student')} hint={tr('For example Conduct, Positions held or Subject. Set what most students get; change it for a student when giving the certificate.')}>
       <div className="space-y-2">
         {d.fields.map((f, i) => (
           <div key={f.key} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_auto] items-center gap-2">
@@ -450,29 +452,29 @@ function FieldsSection({ design: d, set }: { design: CertificateDesign; set: <TK
               value={f.label}
               maxLength={40}
               onChange={(e) => set('fields', d.fields.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)))}
-              aria-label="Line name"
+              aria-label={tr('Line name')}
             />
             <Input
               value={f.value}
               maxLength={120}
-              placeholder="Usual answer (optional)"
+              placeholder={tr('Usual answer (optional)')}
               onChange={(e) => set('fields', d.fields.map((x, j) => (j === i ? { ...x, value: e.target.value } : x)))}
-              aria-label={`${f.label}: usual answer`}
+              aria-label={tr('{{label}}: usual answer', { label: f.label })}
             />
-            <Button variant="ghost" size="icon" className="size-8" onClick={() => set('fields', d.fields.filter((_, j) => j !== i))} aria-label={`Remove ${f.label}`}>
+            <Button variant="ghost" size="icon" className="size-8" onClick={() => set('fields', d.fields.filter((_, j) => j !== i))} aria-label={tr('Remove {{label}}', { label: f.label })}>
               <X className="size-4" />
             </Button>
           </div>
         ))}
         {d.fields.length < 8 && (
           <div className="flex gap-2">
-            <Input value={label} onChange={(e) => setLabel(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} placeholder="New line, e.g. Conduct" className="max-w-xs" />
+            <Input value={label} onChange={(e) => setLabel(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} placeholder={tr('New line, e.g. Conduct')} className="max-w-xs" />
             <Button variant="outline" size="sm" className="gap-1.5" onClick={add} disabled={!label.trim()}>
-              <Plus className="size-4" /> Add
+              <Plus className="size-4" />{' '}{tr('Add')}
             </Button>
           </div>
         )}
-        <p className="text-[11px] text-muted-foreground">Lines not used in the wording are listed under it on the certificate (empty ones are left out).</p>
+        <p className="text-[11px] text-muted-foreground">{tr('Lines not used in the wording are listed under it on the certificate (empty ones are left out).')}</p>
       </div>
     </Section>
   )
@@ -483,43 +485,43 @@ function SignatoryRow({ value, onChange, onRemove }: { value: Signatory; onChang
   const inputRef = useRef<HTMLInputElement>(null)
   const pick = async (file?: File) => {
     if (!file) return
-    if (!file.type.startsWith('image/')) return toast.error('Please choose an image file')
-    if (file.size > 2 * 1024 * 1024) return toast.error('Please choose an image under 2 MB')
+    if (!file.type.startsWith('image/')) return toast.error(tr('Please choose an image file'))
+    if (file.size > 2 * 1024 * 1024) return toast.error(tr('Please choose an image under 2 MB'))
     try {
       onChange({ ...value, signatureUrl: await upload(file) })
     } catch {
-      toast.error('Upload failed, please try again')
+      toast.error(tr('Upload failed, please try again'))
     }
   }
   return (
     <div className="grid items-center gap-2 rounded-xl border bg-muted/20 p-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto_auto]">
-      <Input value={value.title} maxLength={60} placeholder="Title, e.g. Principal" onChange={(e) => onChange({ ...value, title: e.target.value })} />
-      <Input value={value.name} maxLength={60} placeholder="Name (optional)" onChange={(e) => onChange({ ...value, name: e.target.value })} />
+      <Input value={value.title} maxLength={60} placeholder={tr('Title, e.g. Principal')} onChange={(e) => onChange({ ...value, title: e.target.value })} />
+      <Input value={value.name} maxLength={60} placeholder={tr('Name (optional)')} onChange={(e) => onChange({ ...value, name: e.target.value })} />
       <div className="flex items-center gap-1.5">
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
           className="flex h-9 w-24 items-center justify-center overflow-hidden rounded-md border bg-white text-[11px] text-gray-400 hover:border-primary/50"
-          title={value.signatureUrl ? 'Replace signature' : 'Upload a signature'}
+          title={value.signatureUrl ? tr('Replace signature') : tr('Upload a signature')}
         >
           {isPending ? (
             <Loader2 className="size-4 animate-spin" />
           ) : value.signatureUrl ? (
-            <img src={value.signatureUrl} alt="Signature" className="max-h-8 max-w-[5.5rem] object-contain" />
+            <img src={value.signatureUrl} alt={tr('Signature')} className="max-h-8 max-w-[5.5rem] object-contain" />
           ) : (
             <span className="flex items-center gap-1">
-              <ImageUp className="size-3.5" /> Signature
+              <ImageUp className="size-3.5" />{' '}{tr('Signature')}
             </span>
           )}
         </button>
         {value.signatureUrl && (
-          <Button variant="ghost" size="icon" className="size-7" onClick={() => onChange({ ...value, signatureUrl: null })} aria-label="Remove signature">
+          <Button variant="ghost" size="icon" className="size-7" onClick={() => onChange({ ...value, signatureUrl: null })} aria-label={tr('Remove signature')}>
             <X className="size-3.5" />
           </Button>
         )}
         <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={(e) => void pick(e.target.files?.[0] || undefined)} />
       </div>
-      <Button variant="ghost" size="icon" className="size-8 text-muted-foreground" onClick={onRemove} aria-label="Remove this signature">
+      <Button variant="ghost" size="icon" className="size-8 text-muted-foreground" onClick={onRemove} aria-label={tr('Remove this signature')}>
         <Trash2 className="size-4" />
       </Button>
     </div>
@@ -549,9 +551,9 @@ function AudienceSection({
   const suggested = suggestClasses(kind, classes)
 
   return (
-    <Section title="Who gets it" hint="These classes come first when you give the certificate. Leave all unticked to offer every class.">
+    <Section title={tr('Who gets it')} hint={tr('These classes come first when you give the certificate. Leave all unticked to offer every class.')}>
       {classes.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Add classes first.</p>
+        <p className="text-sm text-muted-foreground">{tr('Add classes first.')}</p>
       ) : (
         <div className="space-y-3">
           {groups.map(([level, list]) => (
@@ -572,7 +574,7 @@ function AudienceSection({
                     >
                       {on && <Check className="size-3" />}
                       {c.name}
-                      {c.graduatesClass && <span className="text-[10px] text-muted-foreground">· final</span>}
+                      {c.graduatesClass && <span className="text-[10px] text-muted-foreground">{tr('· final')}</span>}
                     </button>
                   )
                 })}
@@ -582,18 +584,18 @@ function AudienceSection({
           <div className="flex flex-wrap items-center gap-3 pt-1">
             {suggested.length > 0 && (
               <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={() => set('classIds', suggested)}>
-                Pick final-year classes
+                {tr('Pick final-year classes')}
               </Button>
             )}
             {d.classIds.length > 0 && (
               <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={() => set('classIds', [])}>
-                Clear
+                {tr('Clear')}
               </Button>
             )}
           </div>
           <label className="flex items-center gap-2 border-t pt-3 text-sm">
             <Checkbox checked={d.includeGraduates} onCheckedChange={(v) => set('includeGraduates', !!v)} />
-            Also offer past students who have graduated
+            {tr('Also offer past students who have graduated')}
           </label>
         </div>
       )}

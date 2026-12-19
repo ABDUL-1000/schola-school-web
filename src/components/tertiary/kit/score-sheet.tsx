@@ -10,6 +10,8 @@ import { cn } from '@/lib/utils'
 import { SHEET_STYLE, fmtDate, useKitAction, useKitQuery } from './shared'
 import type { Base, Sheet } from './shared'
 
+import { tr } from '@/lib/i18n'
+
 type Edit = { ca: string; exam: string; absent: boolean }
 const toStr = (n: number | null) => (n === null ? '' : String(n))
 
@@ -89,7 +91,7 @@ function SheetEditor({ base, data, onBack }: { base: Base; data: Sheet; onBack: 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-start gap-3">
-        <Button variant="ghost" size="icon" onClick={onBack} aria-label="Back">
+        <Button variant="ghost" size="icon" onClick={onBack} aria-label={tr('Back')}>
           <ArrowLeft className="size-4" />
         </Button>
         <div className="min-w-0 flex-1">
@@ -100,20 +102,20 @@ function SheetEditor({ base, data, onBack }: { base: Base; data: Sheet; onBack: 
             <span className={cn('rounded-full px-2 py-0.5 text-[11px] font-semibold', style.cls)}>{style.label}</span>
           </div>
           <p className="text-xs text-muted-foreground">
-            {data.semester.name} · {data.course.creditUnits} units · {data.lecturers.map((l) => `${l.name}${l.isCoordinator ? ' (coordinator)' : ''}`).join(', ') || 'No lecturer allocated'}
+            {tr('{{name}} · {{creditUnits}} units · {{value}}', { name: data.semester.name, creditUnits: data.course.creditUnits, value: data.lecturers.map((l) => `${l.name}${l.isCoordinator ? ' (coordinator)' : ''}`).join(', ') || tr('No lecturer allocated') })}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" size="sm" className="gap-1.5" onClick={() => printA4(printRef.current, { title: `${data.course.code} ${data.semester.name} scores` })}>
-            <Printer className="size-4" /> Print
+            <Printer className="size-4" />{' '}{tr('Print')}
           </Button>
           {data.canEdit && (
             <>
               <Button variant="outline" size="sm" className="gap-1.5" onClick={() => setPaste(true)}>
-                <ClipboardPaste className="size-4" /> Paste scores
+                <ClipboardPaste className="size-4" />{' '}{tr('Paste scores')}
               </Button>
               <Button size="sm" variant="outline" className="gap-1.5" disabled={!dirty || anyInvalid || save.isPending} onClick={() => save.mutate(payload(), { onSuccess: () => undefined })}>
-                {save.isPending ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />} Save
+                {save.isPending ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}{' '}{tr('Save')}
               </Button>
             </>
           )}
@@ -130,7 +132,7 @@ function SheetEditor({ base, data, onBack }: { base: Base; data: Sheet; onBack: 
                 })
               }
             >
-              <Send className="size-4" /> Submit
+              <Send className="size-4" />{' '}{tr('Submit')}
             </Button>
           )}
           {data.canApprove && (
@@ -145,10 +147,10 @@ function SheetEditor({ base, data, onBack }: { base: Base; data: Sheet; onBack: 
                   })
                 }
               >
-                <Undo2 className="size-4" /> Return
+                <Undo2 className="size-4" />{' '}{tr('Return')}
               </Button>
               <Button size="sm" className="gap-1.5" disabled={decide.isPending} onClick={() => decide.mutate({ action: 'approve' })}>
-                <CheckCircle2 className="size-4" /> Approve
+                <CheckCircle2 className="size-4" />{' '}{tr('Approve')}
               </Button>
             </>
           )}
@@ -163,7 +165,7 @@ function SheetEditor({ base, data, onBack }: { base: Base; data: Sheet; onBack: 
                 })
               }
             >
-              <Undo2 className="size-4" /> Reopen
+              <Undo2 className="size-4" />{' '}{tr('Reopen')}
             </Button>
           )}
         </div>
@@ -171,18 +173,18 @@ function SheetEditor({ base, data, onBack }: { base: Base; data: Sheet; onBack: 
 
       {data.sheet.status === 'DRAFT' && data.sheet.returnNote && (
         <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-800 dark:text-amber-200">
-          <b>Returned by the exam officer:</b> {data.sheet.returnNote}
+          <b>{tr('Returned by the exam officer:')}</b> {data.sheet.returnNote}
         </div>
       )}
 
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border bg-card px-4 py-3 text-sm">
         <label className="flex items-center gap-2">
-          CA out of
+          {tr('CA out of')}
           <Input type="number" min={0} max={100} className="h-8 w-16" value={caMax} disabled={!data.canEdit} onChange={(e) => setCaMax(e.target.value)} />
         </label>
-        <span className="text-muted-foreground">Exam out of {examMax}</span>
-        <span className="ml-auto text-xs text-muted-foreground">
-          {entered}/{data.rows.length} entered
+        <span className="text-muted-foreground">{tr('Exam out of {{examMax}}', { examMax: examMax })}</span>
+        <span className="ms-auto text-xs text-muted-foreground">
+          {tr('{{entered}}/{{length}} entered', { entered: entered, length: data.rows.length })}
           {Object.keys(dist).length > 0 && ' · '}
           {Object.entries(dist)
             .sort()
@@ -192,7 +194,7 @@ function SheetEditor({ base, data, onBack }: { base: Base; data: Sheet; onBack: 
       </div>
 
       {!data.rows.length ? (
-        <p className="rounded-2xl border border-dashed p-10 text-center text-sm text-muted-foreground">No students yet. Students appear here once their course registration is approved.</p>
+        <p className="rounded-2xl border border-dashed p-10 text-center text-sm text-muted-foreground">{tr('No students yet. Students appear here once their course registration is approved.')}</p>
       ) : (
         <div ref={printRef} className="overflow-hidden rounded-2xl border bg-card">
           <div className="hidden border-b p-3 text-center print:block">
@@ -206,16 +208,16 @@ function SheetEditor({ base, data, onBack }: { base: Base; data: Sheet; onBack: 
           </div>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] text-sm">
-              <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
+              <thead className="bg-muted/50 text-start text-xs text-muted-foreground">
                 <tr>
                   <th className="w-10 p-2.5 font-medium">#</th>
-                  <th className="p-2.5 font-medium">Matric no.</th>
-                  <th className="p-2.5 font-medium">Name</th>
-                  <th className="w-24 p-2.5 font-medium">CA /{caMax}</th>
-                  <th className="w-24 p-2.5 font-medium">Exam /{examMax}</th>
-                  <th className="w-16 p-2.5 text-center font-medium">Absent</th>
-                  <th className="w-16 p-2.5 text-center font-medium">Total</th>
-                  <th className="w-16 p-2.5 text-center font-medium">Grade</th>
+                  <th className="p-2.5 font-medium">{tr('Matric no.')}</th>
+                  <th className="p-2.5 font-medium">{tr('Name')}</th>
+                  <th className="w-24 p-2.5 font-medium">{tr('CA /{{caMax}}', { caMax: caMax })}</th>
+                  <th className="w-24 p-2.5 font-medium">{tr('Exam /{{examMax}}', { examMax: examMax })}</th>
+                  <th className="w-16 p-2.5 text-center font-medium">{tr('Absent')}</th>
+                  <th className="w-16 p-2.5 text-center font-medium">{tr('Total')}</th>
+                  <th className="w-16 p-2.5 text-center font-medium">{tr('Grade')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -228,7 +230,7 @@ function SheetEditor({ base, data, onBack }: { base: Base; data: Sheet; onBack: 
                       <td className="whitespace-nowrap p-2.5 font-mono text-xs">{r.matricNumber}</td>
                       <td className="p-2.5">
                         {r.name}
-                        {r.isCarryover && <span className="ml-1.5 rounded bg-amber-500/15 px-1 text-[10px] font-medium text-amber-700 dark:text-amber-300">carry-over</span>}
+                        {r.isCarryover && <span className="ms-1.5 rounded bg-amber-500/15 px-1 text-[10px] font-medium text-amber-700 dark:text-amber-300">carry-over</span>}
                       </td>
                       <td className="p-1.5">
                         <Input
@@ -239,7 +241,7 @@ function SheetEditor({ base, data, onBack }: { base: Base; data: Sheet; onBack: 
                           disabled={!data.canEdit || e.absent}
                           onKeyDown={onKey}
                           onChange={(x) => set(r.studentId, { ca: x.target.value.trim() })}
-                          aria-label={`CA for ${r.name}`}
+                          aria-label={tr('CA for {{name}}', { name: r.name })}
                         />
                       </td>
                       <td className="p-1.5">
@@ -251,11 +253,11 @@ function SheetEditor({ base, data, onBack }: { base: Base; data: Sheet; onBack: 
                           disabled={!data.canEdit || e.absent}
                           onKeyDown={onKey}
                           onChange={(x) => set(r.studentId, { exam: x.target.value.trim() })}
-                          aria-label={`Exam for ${r.name}`}
+                          aria-label={tr('Exam for {{name}}', { name: r.name })}
                         />
                       </td>
                       <td className="p-2.5 text-center">
-                        <input type="checkbox" className="accent-primary" checked={e.absent} disabled={!data.canEdit} onChange={(x) => set(r.studentId, { absent: x.target.checked })} aria-label={`${r.name} absent`} />
+                        <input type="checkbox" className="accent-primary" checked={e.absent} disabled={!data.canEdit} onChange={(x) => set(r.studentId, { absent: x.target.checked })} aria-label={tr('{{name}} absent', { name: r.name })} />
                       </td>
                       <td className="p-2.5 text-center font-semibold tabular-nums">{g?.total ?? '—'}</td>
                       <td className={cn('p-2.5 text-center font-semibold', g?.fail && 'text-destructive')}>{g?.grade ?? '—'}</td>
@@ -304,22 +306,22 @@ function PasteDialog({ rows, onClose, onApply }: { rows: Sheet['rows']; onClose:
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Paste scores</DialogTitle>
-          <DialogDescription>Copy three columns from your spreadsheet (matric number, CA, exam) and paste them here.</DialogDescription>
+          <DialogTitle>{tr('Paste scores')}</DialogTitle>
+          <DialogDescription>{tr('Copy three columns from your spreadsheet (matric number, CA, exam) and paste them here.')}</DialogDescription>
         </DialogHeader>
-        <Textarea rows={8} value={text} onChange={(e) => setText(e.target.value)} placeholder={'CSC/2026/0001\t24\t51\nCSC/2026/0002\t18\t40'} className="font-mono text-xs" autoFocus />
+        <Textarea rows={8} value={text} onChange={(e) => setText(e.target.value)} placeholder={tr('CSC/2026/0001 24 51 CSC/2026/0002 18 40')} className="font-mono text-xs" autoFocus />
         {lines.length > 0 && (
           <p className="text-xs text-muted-foreground">
-            {good.length} of {lines.length} lines matched a student on this sheet.
-            {parsed.some((p) => !p.id) && ` Not found: ${parsed.filter((p) => !p.id).slice(0, 3).map((p) => p.line.split(/\s|\t|,/)[0]).join(', ')}`}
+            {tr('{{length}} of {{length2}} lines matched a student on this sheet.', { length: good.length, length2: lines.length })}
+            {parsed.some((p) => !p.id) && tr('Not found: {{join}}', { join: parsed.filter((p) => !p.id).slice(0, 3).map((p) => p.line.split(/\s|\t|,/)[0]).join(', ') })}
           </p>
         )}
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
-            Cancel
+            {tr('Cancel')}
           </Button>
           <Button disabled={!good.length} onClick={() => onApply(Object.fromEntries(good.map((g) => [g.id!, { ca: g.ca, exam: g.exam }])))}>
-            Fill {good.length || ''} scores
+            {tr('Fill {{value}} scores', { value: good.length || '' })}
           </Button>
         </DialogFooter>
       </DialogContent>

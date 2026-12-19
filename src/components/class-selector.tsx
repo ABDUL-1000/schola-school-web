@@ -1,6 +1,8 @@
 import { CustomSelect } from '@/components/ui/custom-select'
 import { useClassesQuery } from '@/hooks/queries/class.queries'
 
+import { tr } from '@/lib/i18n'
+
 interface ClassSelectorProps {
   value?: string
   onValueChange: (value: string) => void
@@ -35,7 +37,7 @@ export function ClassSelector({
       <CustomSelect
         value={value}
         onValueChange={onValueChange}
-        placeholder={isLoading ? 'Loading classes...' : classesList.length === 0 ? 'No classes found' : placeholder}
+        placeholder={isLoading ? tr('Loading classes...') : classesList.length === 0 ? tr('No classes found') : placeholder}
         items={classesList}
         disabled={isLoading || classesList.length === 0}
       />

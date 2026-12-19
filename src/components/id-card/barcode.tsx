@@ -1,3 +1,5 @@
+import { tr } from '@/lib/i18n'
+
 /**
  * Code 128 (set B) barcode as an SVG, so ID numbers can be scanned.
  * Shared by the school, staff and student portals (keep the copies in step).
@@ -57,7 +59,7 @@ export function Barcode({
       className={className}
       style={{ width: '100%', height, display: 'block' }}
       role="img"
-      aria-label={`Barcode ${value}`}
+      aria-label={tr('Barcode {{value}}', { value: value })}
     >
       <rect width={total} height={height} fill="#fff" />
       {bars.map((b, i) => (

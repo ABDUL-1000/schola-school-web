@@ -10,6 +10,8 @@ import { useAuthStore } from '@/api'
 import { routeTree } from './routeTree.gen'
 
 import './styles.css'
+// Screen language (English or Arabic) before the first paint.
+import './lib/i18n'
 import reportWebVitals from './reportWebVitals.ts'
 import { TooltipProvider } from './components/ui/tooltip.tsx'
 import { ThemeProvider } from './components/theme-provider.tsx'

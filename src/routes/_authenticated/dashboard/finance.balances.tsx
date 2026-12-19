@@ -14,6 +14,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { cn } from '@/lib/utils'
 import { TermSelect } from '@/components/pickers'
 
+import { tr } from '@/lib/i18n'
+
 export const Route = createFileRoute('/_authenticated/dashboard/finance/balances')({
   component: SchoolFinancePage,
 })
@@ -54,10 +56,9 @@ function SchoolFinancePage() {
     <div className="flex w-full flex-col gap-6">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight md:text-3xl">Fee Balances</h1>
+          <h1 className="text-2xl font-bold tracking-tight md:text-3xl">{tr('Fee Balances')}</h1>
           <p className="text-sm text-muted-foreground">
-            {data ? `${data.term.name} · ${data.term.session?.name}. ` : ''}
-            Bills come from your fee schedules; the bursar can add discounts and record payments in the staff portal.
+            {tr('{{value}}Bills come from your fee schedules; the bursar can add discounts and record payments in the staff portal.', { value: data ? `${data.term.name} · ${data.term.session?.name}. ` : '' })}
           </p>
         </div>
         <TermSelect className="w-[260px]" value={termId} onChange={setTermId} />
@@ -67,28 +68,28 @@ function SchoolFinancePage() {
         <Loader2 className="mx-auto size-6 animate-spin text-primary" />
       ) : overview.isError || !data ? (
         <p className="text-sm text-muted-foreground">
-          {(overview.error as any)?.message || 'Could not load finance data. Create an academic session first.'}
+          {(overview.error as any)?.message || tr('Could not load finance data. Create an academic session first.')}
         </p>
       ) : (
         <>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <Tile label="Expected this term" value={money(data.summary.totalDue)} hint={`${data.summary.students} students`} />
-            <Tile label="Collected" value={money(data.summary.totalPaid)} hint={`${data.summary.collectionRate}% of expected`} />
-            <Tile label="Outstanding" value={money(data.summary.outstanding)} />
-            <Tile label="Payroll (term months)" value={money(data.payroll.paid)} hint={data.payroll.pending ? `${money(data.payroll.pending)} pending` : 'paid to staff'} />
+            <Tile label={tr('Expected this term')} value={money(data.summary.totalDue)} hint={`${data.summary.students} students`} />
+            <Tile label={tr('Collected')} value={money(data.summary.totalPaid)} hint={`${data.summary.collectionRate}% of expected`} />
+            <Tile label={tr('Outstanding')} value={money(data.summary.outstanding)} />
+            <Tile label={tr('Payroll (term months)')} value={money(data.payroll.paid)} hint={data.payroll.pending ? tr('{{value}} pending', { value: money(data.payroll.pending) }) : tr('paid to staff')} />
           </div>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-            <Tile label="Fully paid" value={data.summary.paidCount} />
-            <Tile label="Part paid" value={data.summary.partialCount} />
-            <Tile label="Not paid" value={data.summary.owingCount} />
-            <Tile label="Overdue" value={data.summary.overdueCount ?? 0} hint={data.summary.noBillCount ? `${data.summary.noBillCount} with no bill` : undefined} />
+            <Tile label={tr('Fully paid')} value={data.summary.paidCount} />
+            <Tile label={tr('Part paid')} value={data.summary.partialCount} />
+            <Tile label={tr('Not paid')} value={data.summary.owingCount} />
+            <Tile label={tr('Overdue')} value={data.summary.overdueCount ?? 0} hint={data.summary.noBillCount ? `${data.summary.noBillCount} with no bill` : undefined} />
           </div>
 
           <Tabs defaultValue="classes">
             <TabsList>
-              <TabsTrigger value="classes">By class</TabsTrigger>
-              <TabsTrigger value="students">Students</TabsTrigger>
-              <TabsTrigger value="payments">Payment records</TabsTrigger>
+              <TabsTrigger value="classes">{tr('By class')}</TabsTrigger>
+              <TabsTrigger value="students">{tr('Students')}</TabsTrigger>
+              <TabsTrigger value="payments">{tr('Payment records')}</TabsTrigger>
             </TabsList>
             <TabsContent value="classes" className="pt-4">
               <Card>
@@ -96,23 +97,23 @@ function SchoolFinancePage() {
                   <table className="w-full text-sm">
                     <thead className="bg-muted/50 text-xs text-muted-foreground">
                       <tr>
-                        <th className="px-4 py-2 text-left font-medium">Class</th>
-                        <th className="px-4 py-2 text-right font-medium">Students</th>
-                        <th className="px-4 py-2 text-right font-medium">Expected</th>
-                        <th className="px-4 py-2 text-right font-medium">Collected</th>
-                        <th className="px-4 py-2 text-right font-medium">Outstanding</th>
-                        <th className="px-4 py-2 text-right font-medium">Collected %</th>
+                        <th className="px-4 py-2 text-start font-medium">{tr('Class')}</th>
+                        <th className="px-4 py-2 text-end font-medium">{tr('Students')}</th>
+                        <th className="px-4 py-2 text-end font-medium">{tr('Expected')}</th>
+                        <th className="px-4 py-2 text-end font-medium">{tr('Collected')}</th>
+                        <th className="px-4 py-2 text-end font-medium">{tr('Outstanding')}</th>
+                        <th className="px-4 py-2 text-end font-medium">{tr('Collected %')}</th>
                       </tr>
                     </thead>
                     <tbody>
                       {data.byClass.map((c: any) => (
                         <tr key={c.classId || 'none'} className="border-t">
                           <td className="px-4 py-2 font-medium">{c.className}</td>
-                          <td className="px-4 py-2 text-right tabular-nums">{c.students}</td>
-                          <td className="px-4 py-2 text-right tabular-nums">{money(c.totalDue)}</td>
-                          <td className="px-4 py-2 text-right tabular-nums">{money(c.paid)}</td>
-                          <td className="px-4 py-2 text-right tabular-nums">{money(c.outstanding)}</td>
-                          <td className="px-4 py-2 text-right tabular-nums">{c.totalDue > 0 ? `${Math.round((c.paid / c.totalDue) * 100)}%` : '–'}</td>
+                          <td className="px-4 py-2 text-end tabular-nums">{c.students}</td>
+                          <td className="px-4 py-2 text-end tabular-nums">{money(c.totalDue)}</td>
+                          <td className="px-4 py-2 text-end tabular-nums">{money(c.paid)}</td>
+                          <td className="px-4 py-2 text-end tabular-nums">{money(c.outstanding)}</td>
+                          <td className="px-4 py-2 text-end tabular-nums">{c.totalDue > 0 ? `${Math.round((c.paid / c.totalDue) * 100)}%` : '–'}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -161,8 +162,8 @@ function StudentsTab({ termId }: { termId: string }) {
           items={[{ label: 'All students', value: '' }, { label: 'Paid', value: 'PAID' }, { label: 'Part paid', value: 'PARTIAL' }, { label: 'Owing', value: 'OWING' }, { label: 'Overdue', value: 'OVERDUE' }, { label: 'No bill', value: 'NO_BILL' }]}
         />
         <div className="relative max-w-sm flex-1">
-          <Search className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
-          <Input className="pl-8" placeholder="Search name or reg. no." value={search} onChange={(e) => { setSearch(e.target.value); setPage(1) }} />
+          <Search className="absolute start-2.5 top-2.5 size-4 text-muted-foreground" />
+          <Input className="ps-8" placeholder={tr('Search name or reg. no.')} value={search} onChange={(e) => { setSearch(e.target.value); setPage(1) }} />
         </div>
       </div>
       {isLoading ? (
@@ -172,12 +173,12 @@ function StudentsTab({ termId }: { termId: string }) {
           <table className="w-full text-sm">
             <thead className="bg-muted/50 text-xs text-muted-foreground">
               <tr>
-                <th className="px-4 py-2 text-left font-medium">Student</th>
-                <th className="px-4 py-2 text-left font-medium">Class</th>
-                <th className="px-4 py-2 text-right font-medium">Total due</th>
-                <th className="px-4 py-2 text-right font-medium">Paid</th>
-                <th className="px-4 py-2 text-right font-medium">Balance</th>
-                <th className="px-4 py-2 text-left font-medium">Status</th>
+                <th className="px-4 py-2 text-start font-medium">{tr('Student')}</th>
+                <th className="px-4 py-2 text-start font-medium">{tr('Class')}</th>
+                <th className="px-4 py-2 text-end font-medium">{tr('Total due')}</th>
+                <th className="px-4 py-2 text-end font-medium">{tr('Paid')}</th>
+                <th className="px-4 py-2 text-end font-medium">{tr('Balance')}</th>
+                <th className="px-4 py-2 text-start font-medium">{tr('Status')}</th>
               </tr>
             </thead>
             <tbody>
@@ -186,18 +187,18 @@ function StudentsTab({ termId }: { termId: string }) {
                 return (
                   <tr key={r.studentId} className="border-t">
                     <td className="px-4 py-2"><div className="font-medium">{r.fullname}</div><div className="text-xs text-muted-foreground">{r.regNumber || ''}</div></td>
-                    <td className="px-4 py-2">{r.className || 'Unassigned'}</td>
-                    <td className="px-4 py-2 text-right tabular-nums">{money(r.totalDue)}</td>
-                    <td className="px-4 py-2 text-right tabular-nums">{money(r.paid)}</td>
-                    <td className="px-4 py-2 text-right font-semibold tabular-nums">{money(r.balance)}</td>
+                    <td className="px-4 py-2">{r.className || tr('Unassigned')}</td>
+                    <td className="px-4 py-2 text-end tabular-nums">{money(r.totalDue)}</td>
+                    <td className="px-4 py-2 text-end tabular-nums">{money(r.paid)}</td>
+                    <td className="px-4 py-2 text-end font-semibold tabular-nums">{money(r.balance)}</td>
                     <td className="px-4 py-2">
                       <span className={cn('rounded-full px-2 py-0.5 text-xs font-medium', st.className)}>{st.label}</span>
-                      {r.overdue && <span className="ml-1 rounded-full bg-red-600 px-2 py-0.5 text-xs font-medium text-white">Overdue</span>}
+                      {r.overdue && <span className="ms-1 rounded-full bg-red-600 px-2 py-0.5 text-xs font-medium text-white">{tr('Overdue')}</span>}
                     </td>
                   </tr>
                 )
               })}
-              {rows.length === 0 && <tr><td colSpan={6} className="px-4 py-6 text-center text-muted-foreground">No students match.</td></tr>}
+              {rows.length === 0 && <tr><td colSpan={6} className="px-4 py-6 text-center text-muted-foreground">{tr('No students match.')}</td></tr>}
             </tbody>
           </table>
         </div>
@@ -217,17 +218,17 @@ function PaymentsTab({ termId }: { termId: string }) {
   if (isLoading) return <Loader2 className="mx-auto size-5 animate-spin text-primary" />
   return (
     <div className="space-y-4">
-      <p className="text-sm text-muted-foreground">Total recorded: <b className="text-foreground">{money(data?.totalAmount)}</b></p>
+      <p className="text-sm text-muted-foreground">{tr('Total recorded:')}{' '}<b className="text-foreground">{money(data?.totalAmount)}</b></p>
       <div className="overflow-x-auto rounded-lg border">
         <table className="w-full text-sm">
           <thead className="bg-muted/50 text-xs text-muted-foreground">
             <tr>
-              <th className="px-4 py-2 text-left font-medium">Date</th>
-              <th className="px-4 py-2 text-left font-medium">Student</th>
-              <th className="px-4 py-2 text-left font-medium">Method</th>
-              <th className="px-4 py-2 text-left font-medium">Receipt / ref.</th>
-              <th className="px-4 py-2 text-left font-medium">Recorded by</th>
-              <th className="px-4 py-2 text-right font-medium">Amount</th>
+              <th className="px-4 py-2 text-start font-medium">{tr('Date')}</th>
+              <th className="px-4 py-2 text-start font-medium">{tr('Student')}</th>
+              <th className="px-4 py-2 text-start font-medium">{tr('Method')}</th>
+              <th className="px-4 py-2 text-start font-medium">{tr('Receipt / ref.')}</th>
+              <th className="px-4 py-2 text-start font-medium">{tr('Recorded by')}</th>
+              <th className="px-4 py-2 text-end font-medium">{tr('Amount')}</th>
             </tr>
           </thead>
           <tbody>
@@ -238,10 +239,10 @@ function PaymentsTab({ termId }: { termId: string }) {
                 <td className="px-4 py-2">{METHOD[p.method] || p.method}</td>
                 <td className="px-4 py-2 text-xs"><div className="font-medium">{p.receiptNumber}</div><div className="text-muted-foreground">{p.feeTitle || ''}{p.reference && p.reference !== p.transactionRef ? ` · ${p.reference}` : ''}</div></td>
                 <td className="px-4 py-2 text-xs">{p.recordedByName || '–'}</td>
-                <td className="px-4 py-2 text-right font-medium tabular-nums">{money(p.amount)}</td>
+                <td className="px-4 py-2 text-end font-medium tabular-nums">{money(p.amount)}</td>
               </tr>
             ))}
-            {payments.length === 0 && <tr><td colSpan={6} className="px-4 py-6 text-center text-muted-foreground">No payments this term.</td></tr>}
+            {payments.length === 0 && <tr><td colSpan={6} className="px-4 py-6 text-center text-muted-foreground">{tr('No payments this term.')}</td></tr>}
           </tbody>
         </table>
       </div>
@@ -254,9 +255,9 @@ function Pager({ pagination, setPage }: { pagination: any; setPage: (fn: (p: num
   if (!pagination || pagination.totalPages <= 1) return null
   return (
     <div className="flex items-center justify-between">
-      <Button variant="outline" size="sm" disabled={!pagination.hasPrevPage} onClick={() => setPage((p) => p - 1)}>Previous</Button>
-      <span className="text-sm text-muted-foreground">Page {pagination.page} of {pagination.totalPages}</span>
-      <Button variant="outline" size="sm" disabled={!pagination.hasNextPage} onClick={() => setPage((p) => p + 1)}>Next</Button>
+      <Button variant="outline" size="sm" disabled={!pagination.hasPrevPage} onClick={() => setPage((p) => p - 1)}>{tr('Previous')}</Button>
+      <span className="text-sm text-muted-foreground">{tr('Page')}{' '}{pagination.page} of {pagination.totalPages}</span>
+      <Button variant="outline" size="sm" disabled={!pagination.hasNextPage} onClick={() => setPage((p) => p + 1)}>{tr('Next')}</Button>
     </div>
   )
 }

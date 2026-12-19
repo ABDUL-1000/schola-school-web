@@ -12,6 +12,8 @@ import {
 } from '@/components/ui/sidebar'
 import { SkeletonPattern } from './patterns/p-skeleton-1'
 
+import { tr } from '@/lib/i18n'
+
 export function NavUser({
   user,
   isLoading,
@@ -27,7 +29,7 @@ export function NavUser({
 
   const handleLogout = () => {
     markSigningOut()
-    toast.success('Logging out...')
+    toast.success(tr('Logging out...'))
     // The mutation's onSettled clears the session and redirects, even on error.
     void logoutAsync().catch(() => undefined)
   }
@@ -73,11 +75,11 @@ export function NavUser({
               {user.name.charAt(0).toUpperCase()}
             </AvatarFallback>
           </Avatar>
-          <div className="grid flex-1 text-left text-sm leading-tight group-data-[collapsible=icon]:hidden">
+          <div className="grid flex-1 text-start text-sm leading-tight group-data-[collapsible=icon]:hidden">
             <span className="truncate font-medium">{user.name}</span>
             <span className="truncate text-xs">{user.email}</span>
           </div>
-          <LogOut className="ml-auto size-4 group-data-[collapsible=icon]:hidden" />
+          <LogOut className="ms-auto size-4 group-data-[collapsible=icon]:hidden" />
         </SidebarMenuButton>
       </SidebarMenuItem>
     </SidebarMenu>

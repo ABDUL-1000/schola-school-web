@@ -5,6 +5,8 @@ import { printA4 } from '@/lib/print-a4'
 import { ReportCardDocument } from '@/components/report-card/report-card'
 import type { ReportTemplate } from '@/components/report-card/template'
 
+import { tr } from '@/lib/i18n'
+
 interface NigerianReportSheetProps {
   data: any
   onClose?: () => void
@@ -32,7 +34,7 @@ export const NigerianReportSheet: React.FC<NigerianReportSheetProps> = ({ data, 
       <div className="flex items-center justify-between bg-muted/40 p-3 rounded-lg border border-border print:hidden">
         <div className="flex items-center gap-2">
           <Award className="w-5 h-5 text-primary" />
-          <span className="font-semibold text-sm">Student Report Card</span>
+          <span className="font-semibold text-sm">{tr('Student Report Card')}</span>
           {reportSheet?.status && (
             <span
               className={`text-xs px-2 py-0.5 rounded font-medium ${
@@ -46,11 +48,11 @@ export const NigerianReportSheet: React.FC<NigerianReportSheetProps> = ({ data, 
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" onClick={handlePrint} className="gap-1.5">
             <Printer className="w-4 h-4" />
-            Print / Save as PDF
+            {tr('Print / Save as PDF')}
           </Button>
           {onClose && (
             <Button variant="ghost" size="sm" onClick={onClose}>
-              Close
+              {tr('Close')}
             </Button>
           )}
         </div>

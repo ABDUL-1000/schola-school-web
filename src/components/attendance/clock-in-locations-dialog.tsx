@@ -16,6 +16,8 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { confirmDialog } from '@/components/ui/confirm-dialog'
 import { toast } from '@/lib/toast'
 
+import { tr } from '@/lib/i18n'
+
 interface Props {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -72,7 +74,7 @@ export function ClockInLocationsDialog({ open, onOpenChange, branches }: Props) 
 
   const useHere = () => {
     if (!('geolocation' in navigator)) {
-      toast.error("This browser can't share its location. Paste the coordinates from Google Maps instead.")
+      toast.error(tr('This browser can\'t share its location. Paste the coordinates from Google Maps instead.'))
       return
     }
     setLocating(true)
@@ -84,7 +86,7 @@ export function ClockInLocationsDialog({ open, onOpenChange, branches }: Props) 
       },
       (err) => {
         setLocating(false)
-        toast.error(err.code === err.PERMISSION_DENIED ? 'Location is blocked for this site. Allow it in the browser, or paste the coordinates.' : "Couldn't get your location. Try again or paste the coordinates.")
+        toast.error(err.code === err.PERMISSION_DENIED ? tr('Location is blocked for this site. Allow it in the browser, or paste the coordinates.') : tr('Couldn\'t get your location. Try again or paste the coordinates.'))
       },
       { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 },
     )
@@ -101,7 +103,7 @@ export function ClockInLocationsDialog({ open, onOpenChange, branches }: Props) 
     }
     const done = {
       onSuccess: () => {
-        toast.success(draft.id ? 'Location updated' : 'Location added. Staff must now be there to clock in.')
+        toast.success(draft.id ? tr('Location updated') : tr('Location added. Staff must now be there to clock in.'))
         setDraft(null)
       },
       onError: (e: any) => toast.error(errText(e, "Couldn't save the location")),
@@ -120,7 +122,7 @@ export function ClockInLocationsDialog({ open, onOpenChange, branches }: Props) 
     })
     if (!ok) return
     remove.mutate(l.id, {
-      onSuccess: () => toast.success('Location removed'),
+      onSuccess: () => toast.success(tr('Location removed')),
       onError: (e: any) => toast.error(errText(e, "Couldn't remove the location")),
     })
   }
@@ -137,21 +139,21 @@ export function ClockInLocationsDialog({ open, onOpenChange, branches }: Props) 
     >
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle>Clock-in locations</DialogTitle>
+          <DialogTitle>{tr('Clock-in locations')}</DialogTitle>
           <DialogDescription>
-            Staff can only clock in when their phone or browser shows they are at one of these places. With no location set, they can clock in from anywhere.
+            {tr('Staff can only clock in when their phone or browser shows they are at one of these places. With no location set, they can clock in from anywhere.')}
           </DialogDescription>
         </DialogHeader>
 
         {draft ? (
           <div className="space-y-4">
             <div className="space-y-1.5">
-              <Label htmlFor="loc-name">Name</Label>
-              <Input id="loc-name" value={draft.name} maxLength={120} placeholder="e.g. Main campus" onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
+              <Label htmlFor="loc-name">{tr('Name')}</Label>
+              <Input id="loc-name" value={draft.name} maxLength={120} placeholder={tr('e.g. Main campus')} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="loc-coords">Coordinates (latitude, longitude)</Label>
+              <Label htmlFor="loc-coords">{tr('Coordinates (latitude, longitude)')}</Label>
               <div className="flex gap-2">
                 <Input
                   id="loc-coords"
@@ -164,43 +166,43 @@ export function ClockInLocationsDialog({ open, onOpenChange, branches }: Props) 
                 />
                 <Button type="button" variant="outline" onClick={useHere} disabled={locating} className="shrink-0 gap-1.5">
                   {locating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Crosshair className="h-4 w-4" />}
-                  Use where I am
+                  {tr('Use where I am')}
                 </Button>
               </div>
               <p className="text-xs text-muted-foreground">
-                Stand at the school and press “Use where I am”, or right-click the school in Google Maps and paste the numbers it copies.
+                {tr('Stand at the school and press “Use where I am”, or right-click the school in Google Maps and paste the numbers it copies.')}
               </p>
               {accuracy !== null ? (
                 <p className={`text-xs ${accuracy > 100 ? 'text-amber-600' : 'text-muted-foreground'}`}>
-                  Accurate to about {accuracy} m.{accuracy > 100 ? ' That’s rough. A phone outdoors gives a better reading, or paste the coordinates from Google Maps.' : ''}
+                  {tr('Accurate to about {{accuracy}} m.{{value}}', { accuracy: accuracy, value: accuracy > 100 ? tr('That’s rough. A phone outdoors gives a better reading, or paste the coordinates from Google Maps.') : '' })}
                 </p>
               ) : null}
-              {draft.coords && !parsed ? <p className="text-xs text-destructive">Enter two numbers, like 6.524379, 3.379206</p> : null}
+              {draft.coords && !parsed ? <p className="text-xs text-destructive">{tr('Enter two numbers, like 6.524379, 3.379206')}</p> : null}
               {parsed ? (
                 <a href={mapUrl(parsed.latitude, parsed.longitude)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs text-primary hover:underline">
-                  Check it on the map <ExternalLink className="h-3 w-3" />
+                  {tr('Check it on the map')}{' '}<ExternalLink className="h-3 w-3" />
                 </a>
               ) : null}
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label htmlFor="loc-radius">Allowed distance (metres)</Label>
+                <Label htmlFor="loc-radius">{tr('Allowed distance (metres)')}</Label>
                 <Input id="loc-radius" type="number" min={25} max={2000} value={draft.radius} onChange={(e) => setDraft({ ...draft, radius: e.target.value })} />
-                <p className="text-xs text-muted-foreground">How far from the pin staff can be. 100–200 m suits most schools.</p>
+                <p className="text-xs text-muted-foreground">{tr('How far from the pin staff can be. 100–200 m suits most schools.')}</p>
               </div>
               <div className="space-y-1.5">
-                <Label>Applies to</Label>
+                <Label>{tr('Applies to')}</Label>
                 <CustomSelect value={draft.branchId} onValueChange={(v) => setDraft({ ...draft, branchId: v })} items={branchOptions} />
               </div>
             </div>
 
             <DialogFooter className="gap-2">
               <Button variant="ghost" onClick={() => setDraft(null)} disabled={saving}>
-                Cancel
+                {tr('Cancel')}
               </Button>
               <Button onClick={save} disabled={saving || !parsed || !draft.name.trim()}>
-                {saving ? <Loader2 className="h-4 w-4 animate-spin mr-1.5" /> : null}
+                {saving ? <Loader2 className="h-4 w-4 animate-spin me-1.5" /> : null}
                 {draft.id ? 'Save' : 'Add location'}
               </Button>
             </DialogFooter>
@@ -216,8 +218,8 @@ export function ClockInLocationsDialog({ open, onOpenChange, branches }: Props) 
             ) : !locations.length ? (
               <div className="rounded-lg border border-dashed p-5 text-center space-y-1">
                 <MapPin className="h-6 w-6 mx-auto text-muted-foreground" />
-                <p className="text-sm font-medium">No location set</p>
-                <p className="text-xs text-muted-foreground">Staff can clock in from anywhere until you add one.</p>
+                <p className="text-sm font-medium">{tr('No location set')}</p>
+                <p className="text-xs text-muted-foreground">{tr('Staff can clock in from anywhere until you add one.')}</p>
               </div>
             ) : (
               <ul className="divide-y rounded-lg border">
@@ -232,16 +234,16 @@ export function ClockInLocationsDialog({ open, onOpenChange, branches }: Props) 
                         </Badge>
                       </div>
                       <p className="text-xs text-muted-foreground">
-                        Within {l.radiusMeters} m ·{' '}
+                        {tr('Within {{radiusMeters}} m ·', { radiusMeters: l.radiusMeters })}
                         <a href={mapUrl(l.latitude, l.longitude)} target="_blank" rel="noreferrer" className="text-primary hover:underline">
                           {l.latitude.toFixed(5)}, {l.longitude.toFixed(5)}
                         </a>
                       </p>
                     </div>
-                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => edit(l)} aria-label={`Edit ${l.name}`}>
+                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => edit(l)} aria-label={tr('Edit {{name}}', { name: l.name })}>
                       <Pencil className="h-3.5 w-3.5" />
                     </Button>
-                    <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => void drop(l)} disabled={remove.isPending} aria-label={`Remove ${l.name}`}>
+                    <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => void drop(l)} disabled={remove.isPending} aria-label={tr('Remove {{name}}', { name: l.name })}>
                       <Trash2 className="h-3.5 w-3.5" />
                     </Button>
                   </li>
@@ -250,7 +252,7 @@ export function ClockInLocationsDialog({ open, onOpenChange, branches }: Props) 
             )}
             <DialogFooter>
               <Button onClick={() => edit()} className="gap-1.5">
-                <Plus className="h-4 w-4" /> Add location
+                <Plus className="h-4 w-4" />{' '}{tr('Add location')}
               </Button>
             </DialogFooter>
           </div>

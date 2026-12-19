@@ -6,6 +6,8 @@ import { cn } from '@/lib/utils'
 import { useCourses, useRules, useStructure } from './api'
 import { useKitAction, useKitQuery } from './kit/shared'
 
+import { tr } from '@/lib/i18n'
+
 const B = '/school/tertiary' as const
 const HIDE_KEY = 'tertiary-checklist-hidden'
 type Tab = 'structure' | 'courses' | 'rules' | 'students'
@@ -59,9 +61,9 @@ export function SetupChecklist() {
     <div className="rounded-2xl border border-primary/20 bg-primary/[0.03] p-4">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 className="font-semibold">Get your institution ready</h2>
+          <h2 className="font-semibold">{tr('Get your institution ready')}</h2>
           <p className="text-xs text-muted-foreground">
-            {done} of {steps.length} done
+            {tr('{{done}} of {{length}} done', { done: done, length: steps.length })}
           </p>
         </div>
         <button
@@ -75,7 +77,7 @@ export function SetupChecklist() {
             setHidden(true)
           }}
           className="rounded-md p-1 text-muted-foreground hover:bg-muted"
-          aria-label="Hide checklist"
+          aria-label={tr('Hide checklist')}
         >
           <X className="size-4" />
         </button>
@@ -92,7 +94,7 @@ export function SetupChecklist() {
               {!s.done && <div className="text-xs text-muted-foreground">{s.hint}</div>}
             </div>
             {!s.done && (
-              <div className="ml-8 flex gap-2 sm:ml-0">
+              <div className="ms-8 flex gap-2 sm:ms-0">
                 {s.action && (
                   <Button size="sm" variant="outline" disabled={s.action.busy} onClick={s.action.run}>
                     {s.action.busy && <Loader2 className="size-3.5 animate-spin" />} {s.action.label}

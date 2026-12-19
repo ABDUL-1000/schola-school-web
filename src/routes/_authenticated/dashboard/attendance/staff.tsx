@@ -55,6 +55,8 @@ import { confirmDialog } from '@/components/ui/confirm-dialog'
 import { ClockInLocationsDialog } from '@/components/attendance/clock-in-locations-dialog'
 import { BranchSelect } from '@/components/pickers'
 
+import { tr } from '@/lib/i18n'
+
 export const Route = createFileRoute(
   '/_authenticated/dashboard/attendance/staff',
 )({
@@ -182,11 +184,11 @@ function StaffAttendancePage() {
       },
       {
         onSuccess: () => {
-          toast.success('Staff attendance updated successfully!')
+          toast.success(tr('Staff attendance updated successfully!'))
           setOverrideModalOpen(false)
         },
         onError: (err: any) => {
-          toast.error(err?.response?.data?.message || 'Failed to update attendance')
+          toast.error(err?.response?.data?.message || tr('Failed to update attendance'))
         },
       },
     )
@@ -220,11 +222,11 @@ function StaffAttendancePage() {
       },
       {
         onSuccess: () => {
-          toast.success('School attendance policy updated!')
+          toast.success(tr('School attendance policy updated!'))
           setSettingsModalOpen(false)
         },
         onError: (err: any) => {
-          toast.error(err?.response?.data?.message || 'Failed to update settings')
+          toast.error(err?.response?.data?.message || tr('Failed to update settings'))
         },
       },
     )
@@ -237,7 +239,7 @@ function StaffAttendancePage() {
       .map((r: any) => r.staff.id)
 
     if (unmarkedStaffIds.length === 0) {
-      toast.info('All staff already have attendance marked for this date.')
+      toast.info(tr('All staff already have attendance marked for this date.'))
       return
     }
 
@@ -260,10 +262,10 @@ function StaffAttendancePage() {
       },
       {
         onSuccess: () => {
-          toast.success(`Marked ${unmarkedStaffIds.length} staff as absent.`)
+          toast.success(tr('Marked {{length}} staff as absent.', { length: unmarkedStaffIds.length }))
         },
         onError: (err: any) => {
-          toast.error(err?.response?.data?.message || 'Bulk mark failed')
+          toast.error(err?.response?.data?.message || tr('Bulk mark failed'))
         },
       },
     )
@@ -273,7 +275,7 @@ function StaffAttendancePage() {
     if (!attendance) {
       return (
         <Badge variant="outline" className="text-[11px] text-muted-foreground bg-muted/30">
-          Not Clocked In
+          {tr('Not Clocked In')}
         </Badge>
       )
     }
@@ -282,25 +284,25 @@ function StaffAttendancePage() {
       case 'PRESENT':
         return (
           <Badge className="bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20 border-emerald-500/20 text-[11px] gap-1 font-medium">
-            <CheckCircle2 className="h-3 w-3" /> On Time
+            <CheckCircle2 className="h-3 w-3" />{' '}{tr('On Time')}
           </Badge>
         )
       case 'LATE':
         return (
           <Badge className="bg-amber-500/10 text-amber-600 hover:bg-amber-500/20 border-amber-500/20 text-[11px] gap-1 font-medium">
-            <Clock className="h-3 w-3" /> Late ({attendance.lateMinutes}m)
+            <Clock className="h-3 w-3" />{' '}{tr('Late (')}{attendance.lateMinutes}m)
           </Badge>
         )
       case 'EXCUSED':
         return (
           <Badge className="bg-blue-500/10 text-blue-600 hover:bg-blue-500/20 border-blue-500/20 text-[11px] gap-1 font-medium">
-            <CalendarCheck className="h-3 w-3" /> Excused
+            <CalendarCheck className="h-3 w-3" />{' '}{tr('Excused')}
           </Badge>
         )
       case 'ABSENT':
         return (
           <Badge className="bg-rose-500/10 text-rose-600 hover:bg-rose-500/20 border-rose-500/20 text-[11px] gap-1 font-medium">
-            <AlertTriangle className="h-3 w-3" /> Absent
+            <AlertTriangle className="h-3 w-3" />{' '}{tr('Absent')}
           </Badge>
         )
       default:
@@ -318,10 +320,10 @@ function StaffAttendancePage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-foreground">
-            Staff & Teacher Attendance
+            {tr('Staff & Teacher Attendance')}
           </h1>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Monitor daily teacher clock-ins, punctuality metrics, late penalties, and policy enforcement.
+            {tr('Monitor daily teacher clock-ins, punctuality metrics, late penalties, and policy enforcement.')}
           </p>
         </div>
 
@@ -333,7 +335,7 @@ function StaffAttendancePage() {
             onClick={handleOpenSettings}
             className="text-xs gap-1.5 h-9"
           >
-            <Settings2 className="h-3.5 w-3.5 shrink-0" /> <span className="truncate">Attendance Policy</span>
+            <Settings2 className="h-3.5 w-3.5 shrink-0" /> <span className="truncate">{tr('Attendance Policy')}</span>
           </Button>
           <Button
             variant="outline"
@@ -341,7 +343,7 @@ function StaffAttendancePage() {
             onClick={() => setLocationsOpen(true)}
             className="text-xs gap-1.5 h-9"
           >
-            <MapPin className="h-3.5 w-3.5 shrink-0" /> <span className="truncate">Clock-in Locations</span>
+            <MapPin className="h-3.5 w-3.5 shrink-0" /> <span className="truncate">{tr('Clock-in Locations')}</span>
           </Button>
           <Button
             variant="outline"
@@ -349,7 +351,7 @@ function StaffAttendancePage() {
             onClick={() => setDevicesOpen(true)}
             className="text-xs gap-1.5 h-9"
           >
-            <Smartphone className="h-3.5 w-3.5 shrink-0" /> <span className="truncate">Staff Phones</span>
+            <Smartphone className="h-3.5 w-3.5 shrink-0" /> <span className="truncate">{tr('Staff Phones')}</span>
             {waitingPhones > 0 && (
               <span className="rounded-full bg-amber-500 px-1.5 text-[10px] font-bold text-white">{waitingPhones}</span>
             )}
@@ -361,7 +363,7 @@ function StaffAttendancePage() {
             disabled={bulkMarkMutation.isPending || overview.unmarkedCount === 0}
             className="col-span-2 text-xs gap-1.5 h-9 text-rose-600 border-rose-500/30 hover:bg-rose-500/10"
           >
-            <AlertCircle className="h-3.5 w-3.5" /> Mark Remaining Absent
+            <AlertCircle className="h-3.5 w-3.5" />{' '}{tr('Mark Remaining Absent')}
           </Button>
         </div>
       </div>
@@ -369,7 +371,7 @@ function StaffAttendancePage() {
       {/* Filter Toolbar */}
       <div className="p-4 rounded-xl border bg-card shadow-sm grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div className="space-y-1">
-          <Label className="text-xs text-muted-foreground">Attendance Date</Label>
+          <Label className="text-xs text-muted-foreground">{tr('Attendance Date')}</Label>
           <div className="relative">
             <Input
               type="date"
@@ -381,7 +383,7 @@ function StaffAttendancePage() {
         </div>
 
         <div className="space-y-1">
-          <Label className="text-xs text-muted-foreground">Campus / Branch</Label>
+          <Label className="text-xs text-muted-foreground">{tr('Campus / Branch')}</Label>
           <BranchSelect
             allowAll
             allLabel="All Branches / Campuses"
@@ -392,14 +394,14 @@ function StaffAttendancePage() {
         </div>
 
         <div className="space-y-1">
-          <Label className="text-xs text-muted-foreground">Search Teacher</Label>
+          <Label className="text-xs text-muted-foreground">{tr('Search Teacher')}</Label>
           <div className="relative">
-            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+            <Search className="absolute start-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
             <Input
-              placeholder="Search by name or email..."
+              placeholder={tr('Search by name or email...')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-8 h-9 text-xs"
+              className="ps-8 h-9 text-xs"
             />
           </div>
         </div>
@@ -409,34 +411,34 @@ function StaffAttendancePage() {
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
         <div className="p-3.5 bg-card border rounded-xl space-y-1 shadow-sm">
           <div className="flex items-center justify-between text-muted-foreground text-xs">
-            <span>Total Staff</span>
+            <span>{tr('Total Staff')}</span>
             <Users className="h-4 w-4 text-primary/70" />
           </div>
           <div className="text-xl font-bold">{overview.totalStaff}</div>
-          <p className="text-[10px] text-muted-foreground">Employed teachers</p>
+          <p className="text-[10px] text-muted-foreground">{tr('Employed teachers')}</p>
         </div>
 
         <div className="p-3.5 bg-emerald-500/10 border border-emerald-500/20 rounded-xl space-y-1 shadow-sm">
           <div className="flex items-center justify-between text-emerald-700 dark:text-emerald-400 text-xs font-medium">
-            <span>On Time</span>
+            <span>{tr('On Time')}</span>
             <CheckCircle2 className="h-4 w-4 text-emerald-600" />
           </div>
           <div className="text-xl font-bold text-emerald-600">{overview.presentCount}</div>
-          <p className="text-[10px] text-emerald-600/80">Before grace cutoff</p>
+          <p className="text-[10px] text-emerald-600/80">{tr('Before grace cutoff')}</p>
         </div>
 
         <div className="p-3.5 bg-amber-500/10 border border-amber-500/20 rounded-xl space-y-1 shadow-sm">
           <div className="flex items-center justify-between text-amber-700 dark:text-amber-400 text-xs font-medium">
-            <span>Late Arrivals</span>
+            <span>{tr('Late Arrivals')}</span>
             <Clock className="h-4 w-4 text-amber-600" />
           </div>
           <div className="text-xl font-bold text-amber-600">{overview.lateCount}</div>
-          <p className="text-[10px] text-amber-600/80">After 08:15 AM</p>
+          <p className="text-[10px] text-amber-600/80">{tr('After 08:15 AM')}</p>
         </div>
 
         <div className="p-3.5 bg-rose-500/10 border border-rose-500/20 rounded-xl space-y-1 shadow-sm">
           <div className="flex items-center justify-between text-rose-700 dark:text-rose-400 text-xs font-medium">
-            <span>Absent</span>
+            <span>{tr('Absent')}</span>
             <AlertTriangle className="h-4 w-4 text-rose-600" />
           </div>
           <div className="text-xl font-bold text-rose-600">{overview.absentCount}</div>
@@ -447,22 +449,22 @@ function StaffAttendancePage() {
 
         <div className="p-3.5 bg-blue-500/10 border border-blue-500/20 rounded-xl space-y-1 shadow-sm">
           <div className="flex items-center justify-between text-blue-700 dark:text-blue-400 text-xs font-medium">
-            <span>Excused / Leave</span>
+            <span>{tr('Excused / Leave')}</span>
             <CalendarCheck className="h-4 w-4 text-blue-600" />
           </div>
           <div className="text-xl font-bold text-blue-600">{overview.excusedCount}</div>
-          <p className="text-[10px] text-blue-600/80">Official duty or sick</p>
+          <p className="text-[10px] text-blue-600/80">{tr('Official duty or sick')}</p>
         </div>
 
         <div className="p-3.5 bg-purple-500/10 border border-purple-500/20 rounded-xl space-y-1 shadow-sm">
           <div className="flex items-center justify-between text-purple-700 dark:text-purple-400 text-xs font-medium">
-            <span>Late Fees</span>
+            <span>{tr('Late Fees')}</span>
             <Receipt className="h-4 w-4 text-purple-600" />
           </div>
           <div className="text-xl font-bold text-purple-600">
             ₦{Number(overview.totalLateFees || 0).toLocaleString()}
           </div>
-          <p className="text-[10px] text-purple-600/80">Payroll deductions</p>
+          <p className="text-[10px] text-purple-600/80">{tr('Payroll deductions')}</p>
         </div>
       </div>
 
@@ -471,14 +473,14 @@ function StaffAttendancePage() {
         <div className="p-4 border-b flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h3 className="font-semibold text-sm">
-              Daily Staff Roster &mdash; {format(new Date(selectedDate), 'EEEE, MMMM d, yyyy')}
+              {tr('Daily Staff Roster — {{value}}', { value: format(new Date(selectedDate), 'EEEE, MMMM d, yyyy') })}
             </h3>
             <p className="text-xs text-muted-foreground">
-              Review arrival times, departure times, and punctuality status for each staff member.
+              {tr('Review arrival times, departure times, and punctuality status for each staff member.')}
             </p>
           </div>
           <div className="text-xs text-muted-foreground">
-            Attendance Rate:{' '}
+            {tr('Attendance Rate:')}
             <strong className="text-foreground text-sm font-bold">
               {overview.attendanceRate}%
             </strong>
@@ -487,11 +489,11 @@ function StaffAttendancePage() {
 
         {isDailyLoading ? (
           <div className="py-16 text-center text-xs text-muted-foreground flex items-center justify-center gap-2">
-            <Loader2 className="h-4 w-4 animate-spin text-primary" /> Loading staff roster...
+            <Loader2 className="h-4 w-4 animate-spin text-primary" />{' '}{tr('Loading staff roster...')}
           </div>
         ) : roster.length === 0 ? (
           <div className="py-16 text-center text-muted-foreground text-xs">
-            No staff found matching your criteria.
+            {tr('No staff found matching your criteria.')}
           </div>
         ) : (
           <>
@@ -512,18 +514,18 @@ function StaffAttendancePage() {
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-sm font-semibold text-foreground">{staff.fullname}</div>
                       <div className="truncate text-[11px] text-muted-foreground">
-                        {staff.roles} · {staff.branch?.name || 'Main Campus'}
+                        {staff.roles} · {staff.branch?.name || tr('Main Campus')}
                       </div>
                     </div>
                     <div className="shrink-0">{renderStatusBadge(att)}</div>
                   </div>
                   <div className="grid grid-cols-3 gap-2 rounded-lg bg-muted/40 p-2.5 text-[11px]">
                     <div>
-                      <div className="text-muted-foreground">Clock in</div>
+                      <div className="text-muted-foreground">{tr('Clock in')}</div>
                       <div className="flex items-center gap-1 font-mono font-medium">
                         {att?.checkinTime ? format(new Date(att.checkinTime), 'hh:mm a') : '—'}
                         {att?.hasSelfie && (
-                          <button type="button" aria-label="See clock-in selfie" className="text-primary" onClick={() => setSelfieFor({ id: att.id, name: staff.fullname })}>
+                          <button type="button" aria-label={tr('See clock-in selfie')} className="text-primary" onClick={() => setSelfieFor({ id: att.id, name: staff.fullname })}>
                             <Camera className="h-3.5 w-3.5" />
                           </button>
                         )}
@@ -531,11 +533,11 @@ function StaffAttendancePage() {
                       {att?.device && <div className="truncate text-[10px] text-muted-foreground">{att.device.label}</div>}
                     </div>
                     <div>
-                      <div className="text-muted-foreground">Clock out</div>
+                      <div className="text-muted-foreground">{tr('Clock out')}</div>
                       <div className="font-mono font-medium">{att?.checkoutTime ? format(new Date(att.checkoutTime), 'hh:mm a') : '—'}</div>
                     </div>
                     <div>
-                      <div className="text-muted-foreground">Late fee</div>
+                      <div className="text-muted-foreground">{tr('Late fee')}</div>
                       <div className={att?.lateFee > 0 ? 'font-mono font-semibold text-rose-600' : 'font-mono text-muted-foreground'}>
                         ₦{Number(att?.lateFee || 0).toLocaleString()}
                       </div>
@@ -544,7 +546,7 @@ function StaffAttendancePage() {
                   {att?.remark && <p className="text-[11px] text-muted-foreground break-words">{att.remark}</p>}
                   <div className="grid grid-cols-2 gap-2">
                     <Button variant="outline" size="sm" onClick={() => handleOpenOverride(item)} className="h-8 text-xs gap-1">
-                      <Pencil className="h-3 w-3" /> Edit
+                      <Pencil className="h-3 w-3" />{' '}{tr('Edit')}
                     </Button>
                     <Button
                       variant="outline"
@@ -555,7 +557,7 @@ function StaffAttendancePage() {
                       }}
                       className="h-8 text-xs gap-1 text-primary"
                     >
-                      <History className="h-3 w-3" /> History
+                      <History className="h-3 w-3" />{' '}{tr('History')}
                     </Button>
                   </div>
                 </li>
@@ -563,17 +565,17 @@ function StaffAttendancePage() {
             })}
           </ul>
           <div className="hidden overflow-x-auto md:block">
-            <table className="w-full text-xs text-left">
+            <table className="w-full text-xs text-start">
               <thead className="bg-muted/50 text-muted-foreground font-semibold border-b">
                 <tr>
-                  <th className="py-3 px-4">Staff Member</th>
-                  <th className="py-3 px-4">Role & Campus</th>
-                  <th className="py-3 px-4">Status</th>
-                  <th className="py-3 px-4">Clock In</th>
-                  <th className="py-3 px-4">Clock Out</th>
-                  <th className="py-3 px-4">Late Fee</th>
-                  <th className="py-3 px-4">Remarks</th>
-                  <th className="py-3 px-4 text-right">Actions</th>
+                  <th className="py-3 px-4">{tr('Staff Member')}</th>
+                  <th className="py-3 px-4">{tr('Role & Campus')}</th>
+                  <th className="py-3 px-4">{tr('Status')}</th>
+                  <th className="py-3 px-4">{tr('Clock In')}</th>
+                  <th className="py-3 px-4">{tr('Clock Out')}</th>
+                  <th className="py-3 px-4">{tr('Late Fee')}</th>
+                  <th className="py-3 px-4">{tr('Remarks')}</th>
+                  <th className="py-3 px-4 text-end">{tr('Actions')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y">
@@ -604,7 +606,7 @@ function StaffAttendancePage() {
 
                       <td className="py-3 px-4">
                         <div className="font-medium text-foreground">{staff.roles}</div>
-                        <div className="text-[11px] text-muted-foreground">{staff.branch?.name || 'Main Campus'}</div>
+                        <div className="text-[11px] text-muted-foreground">{staff.branch?.name || tr('Main Campus')}</div>
                       </td>
 
                       <td className="py-3 px-4">{renderStatusBadge(att)}</td>
@@ -613,7 +615,7 @@ function StaffAttendancePage() {
                         <div className="flex items-center gap-1.5">
                           {att?.checkinTime ? format(new Date(att.checkinTime), 'hh:mm a') : '—'}
                           {att?.hasSelfie && (
-                            <button type="button" aria-label="See clock-in selfie" title="See clock-in selfie" className="text-primary hover:opacity-70" onClick={() => setSelfieFor({ id: att.id, name: staff.fullname })}>
+                            <button type="button" aria-label={tr('See clock-in selfie')} title={tr('See clock-in selfie')} className="text-primary hover:opacity-70" onClick={() => setSelfieFor({ id: att.id, name: staff.fullname })}>
                               <Camera className="h-3.5 w-3.5" />
                             </button>
                           )}
@@ -639,7 +641,7 @@ function StaffAttendancePage() {
                         {att?.remark || '—'}
                       </td>
 
-                      <td className="py-3 px-4 text-right">
+                      <td className="py-3 px-4 text-end">
                         <div className="flex items-center justify-end gap-1.5">
                           <Button
                             variant="ghost"
@@ -647,7 +649,7 @@ function StaffAttendancePage() {
                             onClick={() => handleOpenOverride(item)}
                             className="h-7 text-[11px] gap-1 px-2 text-foreground"
                           >
-                            <Pencil className="h-3 w-3 text-muted-foreground" /> Edit
+                            <Pencil className="h-3 w-3 text-muted-foreground" />{' '}{tr('Edit')}
                           </Button>
                           <Button
                             variant="ghost"
@@ -658,7 +660,7 @@ function StaffAttendancePage() {
                             }}
                             className="h-7 text-[11px] gap-1 px-2 text-primary"
                           >
-                            <History className="h-3 w-3" /> History
+                            <History className="h-3 w-3" />{' '}{tr('History')}
                           </Button>
                         </div>
                       </td>
@@ -676,16 +678,16 @@ function StaffAttendancePage() {
       <Dialog open={overrideModalOpen} onOpenChange={setOverrideModalOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Mark / Override Staff Attendance</DialogTitle>
+            <DialogTitle>{tr('Mark / Override Staff Attendance')}</DialogTitle>
             <DialogDescription>
-              Update punctuality status, arrival timestamps, and remarks for{' '}
+              {tr('Update punctuality status, arrival timestamps, and remarks for')}
               {selectedStaffForOverride?.staff?.fullname}.
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4 py-2 text-xs">
             <div className="space-y-1.5">
-              <Label className="text-xs">Attendance Status</Label>
+              <Label className="text-xs">{tr('Attendance Status')}</Label>
               <CustomSelect
                 value={overrideForm.status}
                 onValueChange={(val) => {
@@ -706,7 +708,7 @@ function StaffAttendancePage() {
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label className="text-xs">Check-In Time</Label>
+                <Label className="text-xs">{tr('Check-In Time')}</Label>
                 <Input
                   type="datetime-local"
                   value={overrideForm.checkinTime}
@@ -716,7 +718,7 @@ function StaffAttendancePage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-xs">Check-Out Time (Optional)</Label>
+                <Label className="text-xs">{tr('Check-Out Time (Optional)')}</Label>
                 <Input
                   type="datetime-local"
                   value={overrideForm.checkoutTime}
@@ -729,7 +731,7 @@ function StaffAttendancePage() {
             {overrideForm.status === 'LATE' && (
               <div className="grid grid-cols-2 gap-3 p-3 bg-amber-500/10 border border-amber-500/20 rounded-lg">
                 <div className="space-y-1">
-                  <Label className="text-xs text-amber-700 dark:text-amber-300">Minutes Late</Label>
+                  <Label className="text-xs text-amber-700 dark:text-amber-300">{tr('Minutes Late')}</Label>
                   <Input
                     type="number"
                     value={overrideForm.lateMinutes}
@@ -738,7 +740,7 @@ function StaffAttendancePage() {
                   />
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-xs text-amber-700 dark:text-amber-300">Late Penalty Fee (₦)</Label>
+                  <Label className="text-xs text-amber-700 dark:text-amber-300">{tr('Late Penalty Fee (₦)')}</Label>
                   <Input
                     type="number"
                     value={overrideForm.lateFee}
@@ -750,9 +752,9 @@ function StaffAttendancePage() {
             )}
 
             <div className="space-y-1.5">
-              <Label className="text-xs">Administrative Remarks / Justification</Label>
+              <Label className="text-xs">{tr('Administrative Remarks / Justification')}</Label>
               <Input
-                placeholder="e.g. Official duty representing school at state ministry"
+                placeholder={tr('e.g. Official duty representing school at state ministry')}
                 value={overrideForm.remark}
                 onChange={(e) => setOverrideForm({ ...overrideForm, remark: e.target.value })}
                 className="h-9 text-xs"
@@ -762,7 +764,7 @@ function StaffAttendancePage() {
 
           <DialogFooter>
             <Button variant="outline" size="sm" onClick={() => setOverrideModalOpen(false)}>
-              Cancel
+              {tr('Cancel')}
             </Button>
             <Button
               size="sm"
@@ -788,15 +790,15 @@ function StaffAttendancePage() {
       <Dialog open={settingsModalOpen} onOpenChange={setSettingsModalOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Staff Attendance Policy & Thresholds</DialogTitle>
+            <DialogTitle>{tr('Staff Attendance Policy & Thresholds')}</DialogTitle>
             <DialogDescription>
-              Configure the school bell times, late arrival grace period, and payroll penalty deductions.
+              {tr('Configure the school bell times, late arrival grace period, and payroll penalty deductions.')}
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4 py-2 text-xs">
             <div className="space-y-1.5">
-              <Label className="text-xs">Workday Start Time (HH:mm)</Label>
+              <Label className="text-xs">{tr('Workday Start Time (HH:mm)')}</Label>
               <Input
                 type="time"
                 value={settingsForm.workdayStartTime}
@@ -804,12 +806,12 @@ function StaffAttendancePage() {
                 className="h-9 text-xs"
               />
               <p className="text-[11px] text-muted-foreground">
-                Teachers arriving after this time + grace period will be flagged as Late.
+                {tr('Teachers arriving after this time + grace period will be flagged as Late.')}
               </p>
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs">Grace Period (Minutes)</Label>
+              <Label className="text-xs">{tr('Grace Period (Minutes)')}</Label>
               <Input
                 type="number"
                 value={settingsForm.lateArrivalThresholdMinutes}
@@ -819,12 +821,12 @@ function StaffAttendancePage() {
                 className="h-9 text-xs"
               />
               <p className="text-[11px] text-muted-foreground">
-                Allowed leeway window before late penalties apply (e.g. 15 minutes).
+                {tr('Allowed leeway window before late penalties apply (e.g. 15 minutes).')}
               </p>
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs">Workday Closing Time (HH:mm)</Label>
+              <Label className="text-xs">{tr('Workday Closing Time (HH:mm)')}</Label>
               <Input
                 type="time"
                 value={settingsForm.workdayClosingTime}
@@ -834,7 +836,7 @@ function StaffAttendancePage() {
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs">Late Arrival Penalty Fee (₦)</Label>
+              <Label className="text-xs">{tr('Late Arrival Penalty Fee (₦)')}</Label>
               <Input
                 type="number"
                 value={settingsForm.staffLateFee}
@@ -842,13 +844,13 @@ function StaffAttendancePage() {
                 className="h-9 text-xs"
               />
               <p className="text-[11px] text-muted-foreground">
-                Deducted automatically from staff payroll report upon late arrival.
+                {tr('Deducted automatically from staff payroll report upon late arrival.')}
               </p>
             </div>
 
             {/* Stop staff clocking in for each other. */}
             <div className="space-y-3 rounded-lg border p-3">
-              <div className="text-xs font-semibold">Clock-in checks</div>
+              <div className="text-xs font-semibold">{tr('Clock-in checks')}</div>
               <label className="flex cursor-pointer items-start gap-3">
                 <Checkbox
                   checked={settingsForm.clockInSelfie}
@@ -856,8 +858,8 @@ function StaffAttendancePage() {
                   className="mt-0.5"
                 />
                 <span>
-                  <span className="block text-xs font-medium">Take a selfie when clocking in</span>
-                  <span className="block text-[11px] text-muted-foreground">Free. You can see each selfie on this page; they're deleted after 60 days.</span>
+                  <span className="block text-xs font-medium">{tr('Take a selfie when clocking in')}</span>
+                  <span className="block text-[11px] text-muted-foreground">{tr('Free. You can see each selfie on this page; they\'re deleted after 60 days.')}</span>
                 </span>
               </label>
               <label className="flex cursor-pointer items-start gap-3">
@@ -867,19 +869,19 @@ function StaffAttendancePage() {
                   className="mt-0.5"
                 />
                 <span>
-                  <span className="block text-xs font-medium">Allow clocking in from the staff website</span>
-                  <span className="block text-[11px] text-muted-foreground">Turn off to make staff use the Schola Staff app on their own phone.</span>
+                  <span className="block text-xs font-medium">{tr('Allow clocking in from the staff website')}</span>
+                  <span className="block text-[11px] text-muted-foreground">{tr('Turn off to make staff use the Schola Staff app on their own phone.')}</span>
                 </span>
               </label>
               <p className="text-[11px] text-muted-foreground">
-                Always on: each person clocks in from their own phone (new phones need your approval under Staff Phones), one phone can't clock in two people on the same day, and the app asks for the phone's fingerprint or PIN.
+                {tr('Always on: each person clocks in from their own phone (new phones need your approval under Staff Phones), one phone can\'t clock in two people on the same day, and the app asks for the phone\'s fingerprint or PIN.')}
               </p>
             </div>
           </div>
 
           <DialogFooter>
             <Button variant="outline" size="sm" onClick={() => setSettingsModalOpen(false)}>
-              Cancel
+              {tr('Cancel')}
             </Button>
             <Button
               size="sm"
@@ -898,10 +900,10 @@ function StaffAttendancePage() {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <History className="h-5 w-5 text-primary" />
-              <span>Teacher Punctuality & Attendance History</span>
+              <span>{tr('Teacher Punctuality & Attendance History')}</span>
             </DialogTitle>
             <DialogDescription>
-              Complete monthly clock-in and punctuality profile for{' '}
+              {tr('Complete monthly clock-in and punctuality profile for')}
               <strong className="text-foreground">{selectedStaffForHistory?.fullname}</strong> (
               {selectedStaffForHistory?.email})
             </DialogDescription>
@@ -909,35 +911,35 @@ function StaffAttendancePage() {
 
           {isStaffHistoryLoading ? (
             <div className="py-12 text-center text-xs text-muted-foreground flex items-center justify-center gap-2">
-              <Loader2 className="h-4 w-4 animate-spin text-primary" /> Loading punctuality history...
+              <Loader2 className="h-4 w-4 animate-spin text-primary" />{' '}{tr('Loading punctuality history...')}
             </div>
           ) : (
             <div className="space-y-4 pt-1">
               {/* Profile Summary Cards */}
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 <div className="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-lg text-xs">
-                  <div className="text-emerald-700 dark:text-emerald-400 font-medium">On Time</div>
+                  <div className="text-emerald-700 dark:text-emerald-400 font-medium">{tr('On Time')}</div>
                   <div className="text-lg font-bold text-emerald-600 mt-0.5">
                     {staffHistoryData?.overview?.onTimeArrivals || 0}
                   </div>
                 </div>
 
                 <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-lg text-xs">
-                  <div className="text-amber-700 dark:text-amber-400 font-medium">Late</div>
+                  <div className="text-amber-700 dark:text-amber-400 font-medium">{tr('Late')}</div>
                   <div className="text-lg font-bold text-amber-600 mt-0.5">
                     {staffHistoryData?.overview?.lateArrivals || 0}
                   </div>
                 </div>
 
                 <div className="p-3 bg-purple-500/10 border border-purple-500/20 rounded-lg text-xs">
-                  <div className="text-purple-700 dark:text-purple-400 font-medium">Late Fees</div>
+                  <div className="text-purple-700 dark:text-purple-400 font-medium">{tr('Late Fees')}</div>
                   <div className="text-lg font-bold text-purple-600 mt-0.5">
                     ₦{Number(staffHistoryData?.overview?.totalLateFees || 0).toLocaleString()}
                   </div>
                 </div>
 
                 <div className="p-3 bg-primary/10 border border-primary/20 rounded-lg text-xs">
-                  <div className="text-primary font-medium">Punctuality</div>
+                  <div className="text-primary font-medium">{tr('Punctuality')}</div>
                   <div className="text-lg font-bold text-primary mt-0.5">
                     {staffHistoryData?.overview?.attendanceRate || 100}%
                   </div>
@@ -947,7 +949,7 @@ function StaffAttendancePage() {
               {/* Records List */}
               <div className="space-y-2">
                 <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                  Monthly Punch Log ({staffHistoryData?.records?.length || 0})
+                  {tr('Monthly Punch Log ({{value}})', { value: staffHistoryData?.records?.length || 0 })}
                 </div>
 
                 {staffHistoryData?.records && staffHistoryData.records.length > 0 ? (
@@ -963,14 +965,14 @@ function StaffAttendancePage() {
                           </div>
                           <div className="text-[11px] text-muted-foreground flex items-center gap-2 mt-0.5">
                             <span>
-                              Clock In:{' '}
+                              {tr('Clock In:')}
                               <strong>
                                 {r.checkinTime ? format(new Date(r.checkinTime), 'hh:mm a') : '—'}
                               </strong>
                             </span>
                             <span>&bull;</span>
                             <span>
-                              Clock Out:{' '}
+                              {tr('Clock Out:')}
                               <strong>
                                 {r.checkoutTime ? format(new Date(r.checkoutTime), 'hh:mm a') : '—'}
                               </strong>
@@ -990,7 +992,7 @@ function StaffAttendancePage() {
                   </div>
                 ) : (
                   <div className="p-8 text-center text-xs text-muted-foreground border border-dashed rounded-lg">
-                    No attendance records for this month.
+                    {tr('No attendance records for this month.')}
                   </div>
                 )}
               </div>
@@ -999,7 +1001,7 @@ function StaffAttendancePage() {
 
           <DialogFooter>
             <Button variant="outline" size="sm" onClick={() => setHistoryModalOpen(false)}>
-              Close
+              {tr('Close')}
             </Button>
           </DialogFooter>
         </DialogContent>

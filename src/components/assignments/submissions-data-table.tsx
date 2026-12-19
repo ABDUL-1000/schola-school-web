@@ -7,6 +7,8 @@ import { Button } from '@/components/ui/button'
 import { Link } from '@tanstack/react-router'
 import { Loader2, Eye } from 'lucide-react'
 
+import { tr } from '@/lib/i18n'
+
 interface SubmissionsDataTableProps {
   assignmentId: string
 }
@@ -64,7 +66,7 @@ export function SubmissionsDataTable({
           return score !== null && score !== undefined ? (
             <span className="font-medium">{Number(score).toFixed(1)}</span>
           ) : (
-            <span className="text-muted-foreground">Pending</span>
+            <span className="text-muted-foreground">{tr('Pending')}</span>
           )
         },
       },
@@ -75,7 +77,7 @@ export function SubmissionsDataTable({
             <div className="flex justify-end">
               <Button asChild size="sm" variant="outline">
                 <Link to={`/dashboard/assignments/attempt/${row.original.id}`}>
-                  <Eye className="size-4 mr-2" /> View
+                  <Eye className="size-4 me-2" />{' '}{tr('View')}
                 </Link>
               </Button>
             </div>
@@ -97,7 +99,7 @@ export function SubmissionsDataTable({
   if (isError) {
     return (
       <div className="text-center p-8 text-destructive">
-        Failed to load submissions.
+        {tr('Failed to load submissions.')}
       </div>
     )
   }

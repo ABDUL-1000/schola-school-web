@@ -4,6 +4,8 @@ import { AuthLayout } from '@/components/auth/auth-layout'
 import { useOnboardingStore } from '@/hooks/stores/onboarding.store'
 import { useOnboardingStatusQuery } from '@/hooks/queries/onboarding.queries'
 
+import { tr } from '@/lib/i18n'
+
 export const Route = createFileRoute('/_authenticated/onboarding')({
   component: OnboardingLayout,
 })
@@ -39,17 +41,17 @@ function OnboardingLayout() {
     <AuthLayout
       title={
         step === 1
-          ? 'Tell us about your institution'
+          ? tr('Tell us about your institution')
           : step === 2
-            ? tertiary ? 'Campuses' : 'Branch Configuration'
-            : tertiary ? 'Academic Session' : 'Academic Foundation'
+            ? tertiary ? tr('Campuses') : tr('Branch Configuration')
+            : tertiary ? tr('Academic Session') : tr('Academic Foundation')
       }
       description={
         step === 1
-          ? 'Let’s get your institution set up'
+          ? tr('Let’s get your institution set up')
           : step === 2
-            ? 'Set up your school branches'
-            : 'Configure your first academic session'
+            ? tr('Set up your school branches')
+            : tr('Configure your first academic session')
       }
       stepperSteps={STEPS}
       currentStep={step}

@@ -47,6 +47,8 @@ import {
   School,
 } from 'lucide-react'
 
+import { tr } from '@/lib/i18n'
+
 // ─── Helpers ──────────────────────────────────────────────
 
 // function formatCurrency(value: number | string | null | undefined): string {
@@ -128,18 +130,17 @@ function DiscardChangesDialog({
               </div>
               <div className="flex flex-col justify-center gap-1">
                 <AlertDialogTitle className="text-sm font-semibold">
-                  Unsaved changes
+                  {tr('Unsaved changes')}
                 </AlertDialogTitle>
                 <AlertDialogDescription className="text-muted-foreground text-sm">
-                  You have unsaved changes. If you cancel now, your progress
-                  will be lost.
+                  {tr('You have unsaved changes. If you cancel now, your progress will be lost.')}
                 </AlertDialogDescription>
               </div>
             </div>
             <AlertDialogFooter className="mt-6 flex items-center gap-2 sm:justify-end">
-              <AlertDialogCancel>Stay</AlertDialogCancel>
+              <AlertDialogCancel>{tr('Stay')}</AlertDialogCancel>
               <AlertDialogAction variant="destructive" onClick={onDiscard}>
-                Discard Changes
+                {tr('Discard Changes')}
               </AlertDialogAction>
             </AlertDialogFooter>
           </FramePanel>
@@ -235,7 +236,7 @@ export function ProfileTab() {
     const isValid = Object.keys(newErrors).length === 0
 
     if (!isValid) {
-      toast.error('Please fill in all required fields', {
+      toast.error(tr('Please fill in all required fields'), {
         description: 'Missing fields are highlighted in red.',
       })
     }
@@ -307,10 +308,10 @@ export function ProfileTab() {
         if (uploadedUrl) {
           setFormData((prev) => ({ ...prev, logo: uploadedUrl }))
           await updateProfile({ logo: uploadedUrl } as any)
-          toast.success('Logo uploaded successfully!')
+          toast.success(tr('Logo uploaded successfully!'))
         }
       } catch (err: any) {
-        toast.error('Failed to upload logo image')
+        toast.error(tr('Failed to upload logo image'))
         // Revert preview if upload fails
         setLogoPreview(formData.logo || profile?.logo || null)
         if (fileInputRef.current) fileInputRef.current.value = ''
@@ -324,7 +325,7 @@ export function ProfileTab() {
     return (
       <div className="flex min-h-[400px] flex-col items-center justify-center">
         <Loader2 className="text-primary h-8 w-8 animate-spin" />
-        <p className="text-muted-foreground mt-2">Loading profile...</p>
+        <p className="text-muted-foreground mt-2">{tr('Loading profile...')}</p>
       </div>
     )
   }
@@ -365,7 +366,7 @@ export function ProfileTab() {
               size="sm"
             >
               <Pencil className="size-4" />
-              Edit Profile
+              {tr('Edit Profile')}
             </Button>
           </div>
 
@@ -374,19 +375,19 @@ export function ProfileTab() {
             <div className="divide-border divide-y">
               <DetailRow
                 icon={Building2}
-                label="Admin Name"
+                label={tr('Admin Name')}
                 value={profile?.fullname}
               />
               <DetailRow
                 icon={Building2}
-                label="School Name"
+                label={tr('School Name')}
                 value={profile?.schoolName}
               />
-              <DetailRow icon={Mail} label="Email" value={profile?.email} />
-              <DetailRow icon={Phone} label="Phone" value={profile?.phone} />
+              <DetailRow icon={Mail} label={tr('Email')} value={profile?.email} />
+              <DetailRow icon={Phone} label={tr('Phone')} value={profile?.phone} />
               <DetailRow
                 icon={School}
-                label="School Type"
+                label={tr('School Type')}
                 value={formatSchoolType(profile?.schoolType)}
               />
               {/* <DetailRow
@@ -395,27 +396,27 @@ export function ProfileTab() {
                 value={formatCurrency((profile as any)?.lateFee)}
               /> */}
             </div>
-            <div className="divide-border divide-y md:pl-8">
+            <div className="divide-border divide-y md:ps-8">
               <DetailRow
                 icon={MapPin}
-                label="Address"
+                label={tr('Address')}
                 value={profile?.address}
               />
-              <DetailRow icon={Globe} label="Country" value={profile?.country} />
-              <DetailRow icon={Globe} label="State" value={profile?.state} />
+              <DetailRow icon={Globe} label={tr('Country')} value={profile?.country} />
+              <DetailRow icon={Globe} label={tr('State')} value={profile?.state} />
               <DetailRow
                 icon={MapPin}
-                label="LGA / City"
+                label={tr('LGA / City')}
                 value={profile?.city}
               />
               <DetailRow
                 icon={Tag}
-                label="Slug"
+                label={tr('Slug')}
                 value={profile?.slug ? `/${profile.slug}` : undefined}
               />
               <DetailRow
                 icon={Tag}
-                label="Status"
+                label={tr('Status')}
                 value={
                   <Badge
                     variant={getStatusVariant(profile?.status)}
@@ -442,7 +443,7 @@ export function ProfileTab() {
       <div className="max-w-4xl">
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="space-y-2">
-            <Label>School Logo</Label>
+            <Label>{tr('School Logo')}</Label>
             <div className="flex items-center gap-4">
               <div className="relative inline-block">
                 <SchoolProfileAvatar
@@ -454,8 +455,8 @@ export function ProfileTab() {
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
                   disabled={isUploading}
-                  className="absolute bottom-0 right-0 flex size-8 cursor-pointer items-center justify-center rounded-full bg-primary text-primary-foreground shadow-sm hover:bg-primary/90 transition-colors disabled:opacity-50"
-                  aria-label="Upload logo"
+                  className="absolute bottom-0 end-0 flex size-8 cursor-pointer items-center justify-center rounded-full bg-primary text-primary-foreground shadow-sm hover:bg-primary/90 transition-colors disabled:opacity-50"
+                  aria-label={tr('Upload logo')}
                 >
                   {isUploading ? (
                     <Loader2 className="size-4 animate-spin" />
@@ -473,7 +474,7 @@ export function ProfileTab() {
                   onChange={handleLogoChange}
                 />
                 <p className="text-muted-foreground text-xs">
-                  JPG, PNG or SVG. Max 2MB.
+                  {tr('JPG, PNG or SVG. Max 2MB.')}
                 </p>
               </div>
             </div>
@@ -481,11 +482,11 @@ export function ProfileTab() {
 
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="fullname">Admin Full Name</Label>
+              <Label htmlFor="fullname">{tr('Admin Full Name')}</Label>
               <Input
                 id="fullname"
                 name="fullname"
-                placeholder="e.g. John Doe"
+                placeholder={tr('e.g. John Doe')}
                 value={formData.fullname}
                 onChange={handleInputChange}
                 className={cn(
@@ -497,11 +498,11 @@ export function ProfileTab() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="schoolName">School Name</Label>
+              <Label htmlFor="schoolName">{tr('School Name')}</Label>
               <Input
                 id="schoolName"
                 name="schoolName"
-                placeholder="e.g. Global Academy"
+                placeholder={tr('e.g. Global Academy')}
                 value={formData.schoolName}
                 onChange={handleInputChange}
                 className={cn(
@@ -513,7 +514,7 @@ export function ProfileTab() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="phone">Phone Number</Label>
+              <Label htmlFor="phone">{tr('Phone Number')}</Label>
               <Input
                 id="phone"
                 name="phone"
@@ -528,7 +529,7 @@ export function ProfileTab() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="schoolType">School Type</Label>
+              <Label htmlFor="schoolType">{tr('School Type')}</Label>
               <Select
                 value={formData.schoolType}
                 onValueChange={(value) => {
@@ -536,11 +537,11 @@ export function ProfileTab() {
                 }}
               >
                 <SelectTrigger className="h-11! w-full text-base transition-all focus:ring-primary md:h-12!">
-                  <SelectValue placeholder="Select School Type" />
+                  <SelectValue placeholder={tr('Select School Type')} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="SINGLE_BRANCH">Single Branch</SelectItem>
-                  <SelectItem value="MULTI_BRANCH">Multi Branch</SelectItem>
+                  <SelectItem value="SINGLE_BRANCH">{tr('Single Branch')}</SelectItem>
+                  <SelectItem value="MULTI_BRANCH">{tr('Multi Branch')}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -558,11 +559,11 @@ export function ProfileTab() {
             </div> */}
 
             <div className="space-y-2 md:col-span-2">
-              <Label htmlFor="address">Address</Label>
+              <Label htmlFor="address">{tr('Address')}</Label>
               <Input
                 id="address"
                 name="address"
-                placeholder="123 School Street, City"
+                placeholder={tr('123 School Street, City')}
                 value={formData.address}
                 onChange={handleInputChange}
                 className={cn(
@@ -573,7 +574,7 @@ export function ProfileTab() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="country">Country</Label>
+              <Label htmlFor="country">{tr('Country')}</Label>
               <Select
                 key={`country-${profile?.id}-${formData.country}`}
                 value={formData.country}
@@ -598,7 +599,7 @@ export function ProfileTab() {
                       'border-red-500 ring-red-500 focus:ring-red-500',
                   )}
                 >
-                  <SelectValue placeholder="Select Country" />
+                  <SelectValue placeholder={tr('Select Country')} />
                 </SelectTrigger>
                 <SelectContent>
                   {Object.entries(countries)
@@ -617,7 +618,7 @@ export function ProfileTab() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="state">State</Label>
+              <Label htmlFor="state">{tr('State')}</Label>
               <Select
                 key={`state-${profile?.id}-${formData.state}`}
                 value={formData.state}
@@ -643,7 +644,7 @@ export function ProfileTab() {
                       'border-red-500 ring-red-500 focus:ring-red-500',
                   )}
                 >
-                  <SelectValue placeholder="Select State" />
+                  <SelectValue placeholder={tr('Select State')} />
                 </SelectTrigger>
                 <SelectContent>
                   {NaijaStates.states().map((s: string) => (
@@ -656,7 +657,7 @@ export function ProfileTab() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="city">Local Government (LGA)</Label>
+              <Label htmlFor="city">{tr('Local Government (LGA)')}</Label>
               <Select
                 key={`city-${profile?.id}-${formData.state}-${formData.city}`}
                 value={formData.city}
@@ -679,7 +680,7 @@ export function ProfileTab() {
                       'border-red-500 ring-red-500 focus:ring-red-500',
                   )}
                 >
-                  <SelectValue placeholder="Select LGA" />
+                  <SelectValue placeholder={tr('Select LGA')} />
                 </SelectTrigger>
                 <SelectContent>
                   {(formData.state
@@ -704,11 +705,11 @@ export function ProfileTab() {
             >
               {isUpdating || isUploading ? (
                 <>
-                  <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                  <Loader2 className="me-2 h-5 w-5 animate-spin" />
                   {isUploading ? 'Uploading & Saving...' : 'Saving...'}
                 </>
               ) : (
-                'Save Changes'
+                tr('Save Changes')
               )}
             </Button>
             <DiscardChangesDialog onDiscard={handleDiscard}>
@@ -718,7 +719,7 @@ export function ProfileTab() {
                 size="lg"
                 className="h-12 px-8 text-base"
               >
-                Cancel
+                {tr('Cancel')}
               </Button>
             </DiscardChangesDialog>
           </div>

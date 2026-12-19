@@ -21,6 +21,8 @@ import { Progress } from '@/components/ui/progress'
 import { Badge } from '@/components/ui/badge'
 import { SessionSelect, TermSelect } from '@/components/pickers'
 
+import { tr } from '@/lib/i18n'
+
 export const Route = createFileRoute('/_authenticated/dashboard/finance/')({
   component: SchoolFinanceOverviewPage,
 })
@@ -66,9 +68,9 @@ export function SchoolFinanceOverviewPage() {
       {/* Header & Session / Term Filter */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-          <h2 className="text-3xl font-bold tracking-tight">School Finance & Accounting</h2>
+          <h2 className="text-3xl font-bold tracking-tight">{tr('School Finance & Accounting')}</h2>
           <p className="text-muted-foreground text-sm">
-            Real-time cash flow, fee collection rate, payroll commitments, and net margin analytics.
+            {tr('Real-time cash flow, fee collection rate, payroll commitments, and net margin analytics.')}
           </p>
         </div>
 
@@ -92,7 +94,7 @@ export function SchoolFinanceOverviewPage() {
         <Card className="border-emerald-500/20 bg-emerald-500/5">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Collected Inflow
+              {tr('Collected Inflow')}
             </CardTitle>
             <div className="p-2 bg-emerald-500/10 rounded-full text-emerald-600">
               <ArrowUpRight className="h-4 w-4" />
@@ -101,7 +103,7 @@ export function SchoolFinanceOverviewPage() {
           <CardContent>
             <div className="text-2xl font-bold text-emerald-600">{formatCurrency(kpis.totalCollected)}</div>
             <p className="text-xs text-muted-foreground mt-1">
-              Online & manual fee receipts
+              {tr('Online & manual fee receipts')}
             </p>
           </CardContent>
         </Card>
@@ -110,7 +112,7 @@ export function SchoolFinanceOverviewPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Total Expected Fees
+              {tr('Total Expected Fees')}
             </CardTitle>
             <div className="p-2 bg-primary/10 rounded-full text-primary">
               <Receipt className="h-4 w-4" />
@@ -119,7 +121,7 @@ export function SchoolFinanceOverviewPage() {
           <CardContent>
             <div className="text-2xl font-bold">{formatCurrency(projections.totalExpectedInflow)}</div>
             <p className="text-xs text-muted-foreground mt-1">
-              Billed to all active students
+              {tr('Billed to all active students')}
             </p>
           </CardContent>
         </Card>
@@ -128,7 +130,7 @@ export function SchoolFinanceOverviewPage() {
         <Card className="border-amber-500/20 bg-amber-500/5">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Uncollected Debt
+              {tr('Uncollected Debt')}
             </CardTitle>
             <div className="p-2 bg-amber-500/10 rounded-full text-amber-600">
               <AlertCircle className="h-4 w-4" />
@@ -137,7 +139,7 @@ export function SchoolFinanceOverviewPage() {
           <CardContent>
             <div className="text-2xl font-bold text-amber-600">{formatCurrency(kpis.outstandingDebt)}</div>
             <p className="text-xs text-muted-foreground mt-1">
-              Pending student fee balances
+              {tr('Pending student fee balances')}
             </p>
           </CardContent>
         </Card>
@@ -146,7 +148,7 @@ export function SchoolFinanceOverviewPage() {
         <Card className="border-rose-500/20 bg-rose-500/5">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Total Outflows
+              {tr('Total Outflows')}
             </CardTitle>
             <div className="p-2 bg-rose-500/10 rounded-full text-rose-600">
               <ArrowDownRight className="h-4 w-4" />
@@ -155,8 +157,8 @@ export function SchoolFinanceOverviewPage() {
           <CardContent>
             <div className="text-2xl font-bold text-rose-600">{formatCurrency(kpis.totalExpenses)}</div>
             <div className="text-[11px] text-muted-foreground mt-1 flex justify-between">
-              <span>Payroll: {formatCurrency(kpis.payrollExpenses)}</span>
-              <span>Ops: {formatCurrency(kpis.operationalExpenses)}</span>
+              <span>{tr('Payroll: {{value}}', { value: formatCurrency(kpis.payrollExpenses) })}</span>
+              <span>{tr('Ops: {{value}}', { value: formatCurrency(kpis.operationalExpenses) })}</span>
             </div>
           </CardContent>
         </Card>
@@ -165,7 +167,7 @@ export function SchoolFinanceOverviewPage() {
         <Card className={kpis.netMargin >= 0 ? "border-emerald-500/30" : "border-rose-500/30"}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Net Margin
+              {tr('Net Margin')}
             </CardTitle>
             <div className={`p-2 rounded-full ${kpis.netMargin >= 0 ? "bg-emerald-500/10 text-emerald-600" : "bg-rose-500/10 text-rose-600"}`}>
               <TrendingUp className="h-4 w-4" />
@@ -176,7 +178,7 @@ export function SchoolFinanceOverviewPage() {
               {formatCurrency(kpis.netMargin)}
             </div>
             <p className="text-xs text-muted-foreground mt-1">
-              Net cash flow balance
+              {tr('Net cash flow balance')}
             </p>
           </CardContent>
         </Card>
@@ -189,18 +191,18 @@ export function SchoolFinanceOverviewPage() {
           <CardHeader>
             <div className="flex items-center justify-between">
               <div>
-                <CardTitle className="text-base font-semibold">Fee Collection Rate per Class</CardTitle>
-                <CardDescription>Real-time fee payment completion across enrolled classrooms</CardDescription>
+                <CardTitle className="text-base font-semibold">{tr('Fee Collection Rate per Class')}</CardTitle>
+                <CardDescription>{tr('Real-time fee payment completion across enrolled classrooms')}</CardDescription>
               </div>
               <Badge variant="outline" className="text-primary font-bold">
-                Overall: {kpis.collectionRate}%
+                {tr('Overall:')}{' '}{kpis.collectionRate}%
               </Badge>
             </div>
           </CardHeader>
           <CardContent className="space-y-4">
             {classRates.length === 0 ? (
               <p className="text-sm text-muted-foreground py-8 text-center">
-                No fee billing records found for this period. Create fee schedules to begin billing.
+                {tr('No fee billing records found for this period. Create fee schedules to begin billing.')}
               </p>
             ) : (
               classRates.map((cls: any) => (
@@ -208,7 +210,7 @@ export function SchoolFinanceOverviewPage() {
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-semibold text-foreground">{cls.className}</span>
                     <span className="text-muted-foreground">
-                      {formatCurrency(cls.totalPaid)} of {formatCurrency(cls.totalBilled)} ({cls.rate}%)
+                      {tr('{{value}} of {{value2}} (', { value: formatCurrency(cls.totalPaid), value2: formatCurrency(cls.totalBilled) })}{cls.rate}%)
                     </span>
                   </div>
                   <Progress value={cls.rate} className="h-2" />
@@ -221,15 +223,15 @@ export function SchoolFinanceOverviewPage() {
         {/* Expenses by Category Breakdown */}
         <Card className="md:col-span-3">
           <CardHeader>
-            <CardTitle className="text-base font-semibold">Operational Outflows by Category</CardTitle>
-            <CardDescription>Distribution of school expenditures</CardDescription>
+            <CardTitle className="text-base font-semibold">{tr('Operational Outflows by Category')}</CardTitle>
+            <CardDescription>{tr('Distribution of school expenditures')}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
             {/* Always include Payroll row */}
             <div className="flex items-center justify-between p-2.5 rounded-lg bg-secondary/50 border">
               <div className="flex items-center gap-2">
                 <div className="h-2.5 w-2.5 rounded-full bg-rose-500" />
-                <span className="text-xs font-semibold">Staff Payroll</span>
+                <span className="text-xs font-semibold">{tr('Staff Payroll')}</span>
               </div>
               <span className="text-xs font-bold">{formatCurrency(kpis.payrollExpenses)}</span>
             </div>
@@ -248,7 +250,7 @@ export function SchoolFinanceOverviewPage() {
 
             {Object.keys(expensesByCategory).length === 0 && (
               <p className="text-xs text-muted-foreground text-center py-4">
-                No ad-hoc operational expenses logged yet.
+                {tr('No ad-hoc operational expenses logged yet.')}
               </p>
             )}
           </CardContent>

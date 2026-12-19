@@ -5,6 +5,8 @@ import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/utils'
 
+import { tr } from '@/lib/i18n'
+
 export interface ThreadItem {
   id: string
   authorName: string
@@ -44,7 +46,7 @@ export function ReviewThread({
   return (
     <div className="space-y-4">
       {items.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No review activity yet.</p>
+        <p className="text-sm text-muted-foreground">{tr('No review activity yet.')}</p>
       ) : (
         <ol className="space-y-3">
           {items.map((item) => {
@@ -57,7 +59,7 @@ export function ReviewThread({
                   <div className="text-sm">
                     <span className="font-medium">{item.authorName}</span>{' '}
                     <span className="text-muted-foreground">{a.label}</span>
-                    <span className="ml-2 text-xs text-muted-foreground">
+                    <span className="ms-2 text-xs text-muted-foreground">
                       {format(new Date(item.createdAt), 'MMM d, yyyy · h:mm a')}
                     </span>
                   </div>
@@ -76,7 +78,7 @@ export function ReviewThread({
           <Textarea value={text} onChange={(e) => setText(e.target.value)} placeholder={placeholder} rows={3} />
           <div className="flex justify-end">
             <Button size="sm" variant="outline" onClick={send} disabled={!text.trim() || isSending}>
-              <Send className="mr-1.5 size-3.5" /> Send comment
+              <Send className="me-1.5 size-3.5" />{' '}{tr('Send comment')}
             </Button>
           </div>
         </div>

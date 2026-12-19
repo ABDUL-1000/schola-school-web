@@ -6,6 +6,8 @@ import { Calendar } from '@/components/ui/calendar'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { cn } from '@/lib/utils'
 
+import { tr } from '@/lib/i18n'
+
 /**
  * Date inputs on the shadcn Calendar. Values go in and out as plain
  * "YYYY-MM-DD" strings in local time, so the day tapped is the day saved.
@@ -35,15 +37,15 @@ function useWide() {
 }
 
 const triggerClass =
-  'flex h-9 w-full min-w-0 items-center gap-2 rounded-md border border-input bg-transparent px-3 text-left text-sm shadow-xs outline-none transition-colors hover:bg-muted/40 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50'
+  'flex h-9 w-full min-w-0 items-center gap-2 rounded-md border border-input bg-transparent px-3 text-start text-sm shadow-xs outline-none transition-colors hover:bg-muted/40 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50'
 
 function ClearButton({ onClear }: { onClear: () => void }) {
   return (
     <span
       role="button"
       tabIndex={0}
-      aria-label="Clear date"
-      className="ml-auto shrink-0 rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+      aria-label={tr('Clear date')}
+      className="ms-auto shrink-0 rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
       onClick={(e) => {
         e.stopPropagation()
         onClear()

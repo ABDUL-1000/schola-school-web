@@ -10,6 +10,8 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog'
 
+import { tr } from '@/lib/i18n'
+
 export const Route = createFileRoute('/_authenticated/dashboard/alumni')({
   component: AlumniPage,
 })
@@ -42,11 +44,11 @@ function AlumniPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Alumni</h1>
-          <p className="text-sm text-muted-foreground">Students who graduated. They can still sign in to see their past results (read-only).</p>
+          <h1 className="text-2xl font-bold tracking-tight">{tr('Alumni')}</h1>
+          <p className="text-sm text-muted-foreground">{tr('Students who graduated. They can still sign in to see their past results (read-only).')}</p>
         </div>
         <Button className="gap-1.5 self-start" onClick={() => setAdding(true)}>
-          <UserPlus className="size-4" /> Add alumni
+          <UserPlus className="size-4" />{' '}{tr('Add alumni')}
         </Button>
       </div>
       {adding && <AddAlumniDialog onClose={() => setAdding(false)} />}
@@ -56,18 +58,18 @@ function AlumniPage() {
           className="h-9 rounded-md border border-input bg-background px-2 text-sm sm:w-56"
           value={sessionId}
           onChange={(e) => setSessionId(e.target.value)}
-          aria-label="Graduation year"
+          aria-label={tr('Graduation year')}
         >
-          <option value="">All years</option>
+          <option value="">{tr('All years')}</option>
           {(data?.sessions || []).map((s) => (
             <option key={s.id} value={s.id}>
-              Class of {s.name}
+              {tr('Class of {{name}}', { name: s.name })}
             </option>
           ))}
         </select>
         <div className="relative sm:w-72">
-          <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input className="pl-8" placeholder="Search name or reg. number" value={search} onChange={(e) => setSearch(e.target.value)} />
+          <Search className="pointer-events-none absolute start-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input className="ps-8" placeholder={tr('Search name or reg. number')} value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
       </div>
 
@@ -83,11 +85,11 @@ function AlumniPage() {
           <CardTable className="w-full text-sm">
             <thead className="bg-muted/50 text-xs text-muted-foreground">
               <tr>
-                <th className="px-4 py-2 text-left font-medium">Name</th>
-                <th className="px-4 py-2 text-left font-medium">Reg. number</th>
-                <th className="px-4 py-2 text-left font-medium">Final class</th>
-                <th className="px-4 py-2 text-left font-medium">Session</th>
-                <th className="px-4 py-2 text-left font-medium">Graduated</th>
+                <th className="px-4 py-2 text-start font-medium">{tr('Name')}</th>
+                <th className="px-4 py-2 text-start font-medium">{tr('Reg. number')}</th>
+                <th className="px-4 py-2 text-start font-medium">{tr('Final class')}</th>
+                <th className="px-4 py-2 text-start font-medium">{tr('Session')}</th>
+                <th className="px-4 py-2 text-start font-medium">{tr('Graduated')}</th>
               </tr>
             </thead>
             <tbody>
@@ -128,7 +130,7 @@ function AddAlumniDialog({ onClose }: { onClose: () => void }) {
       setAdded(r.data.alumni)
       void qc.invalidateQueries({ queryKey: ['alumni'] })
     },
-    onError: (e: Error) => toast.error(e.message || 'Could not add alumni'),
+    onError: (e: Error) => toast.error(e.message || tr('Could not add alumni')),
   })
   const set = (i: number, k: keyof Row, v: string) => setRows((rs) => rs.map((r, j) => (j === i ? { ...r, [k]: v } : r)))
   const thisYear = new Date().getFullYear()
@@ -149,15 +151,15 @@ function AddAlumniDialog({ onClose }: { onClose: () => void }) {
       <ResponsiveDialog
         open
         onOpenChange={(o) => !o && onClose()}
-        title="Alumni added"
-        description="Those with an email get these details by email. Share the rest yourself; this is the only time the passwords are shown here."
+        title={tr('Alumni added')}
+        description={tr('Those with an email get these details by email. Share the rest yourself; this is the only time the passwords are shown here.')}
         className="sm:max-w-2xl"
         footer={
           <div className="flex w-full flex-col gap-2 sm:flex-row sm:justify-end">
             <Button variant="outline" className="gap-1.5" onClick={csv}>
-              <Download className="size-4" /> Download list
+              <Download className="size-4" />{' '}{tr('Download list')}
             </Button>
-            <Button onClick={onClose}>Done</Button>
+            <Button onClick={onClose}>{tr('Done')}</Button>
           </div>
         }
       >
@@ -165,10 +167,10 @@ function AddAlumniDialog({ onClose }: { onClose: () => void }) {
           <table className="w-full text-sm">
             <thead className="bg-muted/50 text-xs text-muted-foreground">
               <tr>
-                <th className="px-3 py-2 text-left font-medium">Name</th>
-                <th className="px-3 py-2 text-left font-medium">Reg. number</th>
-                <th className="px-3 py-2 text-left font-medium">Password</th>
-                <th className="px-3 py-2 text-left font-medium">Email</th>
+                <th className="px-3 py-2 text-start font-medium">{tr('Name')}</th>
+                <th className="px-3 py-2 text-start font-medium">{tr('Reg. number')}</th>
+                <th className="px-3 py-2 text-start font-medium">{tr('Password')}</th>
+                <th className="px-3 py-2 text-start font-medium">{tr('Email')}</th>
               </tr>
             </thead>
             <tbody>
@@ -180,7 +182,7 @@ function AddAlumniDialog({ onClose }: { onClose: () => void }) {
                     <button
                       type="button"
                       className="inline-flex items-center gap-1 font-mono text-xs hover:text-primary"
-                      onClick={() => void navigator.clipboard.writeText(`Reg. number: ${a.regNumber}\nPassword: ${a.password}`).then(() => toast.success('Copied'))}
+                      onClick={() => void navigator.clipboard.writeText(`Reg. number: ${a.regNumber}\nPassword: ${a.password}`).then(() => toast.success(tr('Copied')))}
                     >
                       {a.password} <Copy className="size-3" />
                     </button>
@@ -198,41 +200,41 @@ function AddAlumniDialog({ onClose }: { onClose: () => void }) {
     <ResponsiveDialog
       open
       onOpenChange={(o) => !o && !save.isPending && onClose()}
-      title="Add alumni"
-      description="For people who graduated before you used Schola. Each gets a reg number and can sign in to the student portal (read-only). Add an email and we'll send them their sign-in details."
+      title={tr('Add alumni')}
+      description={tr('For people who graduated before you used Schola. Each gets a reg number and can sign in to the student portal (read-only). Add an email and we\'ll send them their sign-in details.')}
       className="sm:max-w-3xl"
       footer={
         <div className="flex w-full flex-col gap-2 sm:flex-row sm:justify-end">
           <Button variant="outline" onClick={onClose} disabled={save.isPending}>
-            Cancel
+            {tr('Cancel')}
           </Button>
           <Button onClick={() => save.mutate()} disabled={!filled.length || save.isPending} className="gap-1.5">
-            {save.isPending && <Loader2 className="size-4 animate-spin" />} Add {filled.length || ''} {filled.length === 1 ? 'person' : 'people'}
+            {save.isPending && <Loader2 className="size-4 animate-spin" />}{' '}{tr('Add {{value}} {{value2}}', { value: filled.length || '', value2: filled.length === 1 ? 'person' : 'people' })}
           </Button>
         </div>
       }
     >
       <div className="space-y-2">
         <div className="hidden grid-cols-[1fr_1fr_1.4fr_90px_32px] gap-2 px-1 text-xs font-medium text-muted-foreground sm:grid">
-          <span>First name</span>
-          <span>Last name</span>
-          <span>Email (optional)</span>
-          <span>Year left</span>
+          <span>{tr('First name')}</span>
+          <span>{tr('Last name')}</span>
+          <span>{tr('Email (optional)')}</span>
+          <span>{tr('Year left')}</span>
           <span />
         </div>
         {rows.map((r, i) => (
           <div key={i} className="grid grid-cols-2 gap-2 rounded-lg border p-2 sm:grid-cols-[1fr_1fr_1.4fr_90px_32px] sm:border-0 sm:p-0">
-            <Input placeholder="First name" value={r.firstName} onChange={(e) => set(i, 'firstName', e.target.value)} aria-label={`Row ${i + 1} first name`} />
-            <Input placeholder="Last name" value={r.lastName} onChange={(e) => set(i, 'lastName', e.target.value)} aria-label={`Row ${i + 1} last name`} />
-            <Input className="col-span-2 sm:col-span-1" type="email" placeholder="Email (optional)" value={r.email} onChange={(e) => set(i, 'email', e.target.value)} aria-label={`Row ${i + 1} email`} />
-            <Input inputMode="numeric" maxLength={4} placeholder={String(thisYear - 5)} value={r.graduationYear} onChange={(e) => set(i, 'graduationYear', e.target.value.replace(/\D/g, ''))} aria-label={`Row ${i + 1} year they left`} />
-            <Button type="button" variant="ghost" size="icon" className="size-9" disabled={rows.length === 1} onClick={() => setRows((rs) => rs.filter((_, j) => j !== i))} aria-label="Remove row">
+            <Input placeholder={tr('First name')} value={r.firstName} onChange={(e) => set(i, 'firstName', e.target.value)} aria-label={tr('Row {{value}} first name', { value: i + 1 })} />
+            <Input placeholder={tr('Last name')} value={r.lastName} onChange={(e) => set(i, 'lastName', e.target.value)} aria-label={tr('Row {{value}} last name', { value: i + 1 })} />
+            <Input className="col-span-2 sm:col-span-1" type="email" placeholder={tr('Email (optional)')} value={r.email} onChange={(e) => set(i, 'email', e.target.value)} aria-label={tr('Row {{value}} email', { value: i + 1 })} />
+            <Input inputMode="numeric" maxLength={4} placeholder={String(thisYear - 5)} value={r.graduationYear} onChange={(e) => set(i, 'graduationYear', e.target.value.replace(/\D/g, ''))} aria-label={tr('Row {{value}} year they left', { value: i + 1 })} />
+            <Button type="button" variant="ghost" size="icon" className="size-9" disabled={rows.length === 1} onClick={() => setRows((rs) => rs.filter((_, j) => j !== i))} aria-label={tr('Remove row')}>
               <Trash2 className="size-4" />
             </Button>
           </div>
         ))}
         <Button type="button" variant="outline" size="sm" className="gap-1.5" onClick={() => setRows((rs) => [...rs, blank()])} disabled={rows.length >= 200}>
-          <Plus className="size-4" /> Add another
+          <Plus className="size-4" />{' '}{tr('Add another')}
         </Button>
       </div>
     </ResponsiveDialog>

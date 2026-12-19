@@ -46,7 +46,7 @@ export function ComingSoon({
 
         {/* Floating Elements */}
         <div
-          className="absolute -top-2 -right-4 text-primary/60 animate-bounce"
+          className="absolute -top-2 -end-4 text-primary/60 animate-bounce"
           style={{ animationDuration: '3s' }}
         >
           <svg
@@ -63,7 +63,7 @@ export function ComingSoon({
           </svg>
         </div>
         <div
-          className="absolute -bottom-2 -left-4 text-primary/60 animate-bounce"
+          className="absolute -bottom-2 -start-4 text-primary/60 animate-bounce"
           style={{ animationDuration: '4s' }}
         >
           <svg

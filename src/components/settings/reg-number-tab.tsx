@@ -6,6 +6,8 @@ import { toast } from '@/lib/toast'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 
+import { tr } from '@/lib/i18n'
+
 interface RegSettings {
   format: string
   saved: boolean
@@ -46,7 +48,7 @@ export function RegNumberTab() {
     mutationFn: async (f: string) => (await api.put('/school/student/reg-format', { format: f })).data.data as RegSettings,
     onSuccess: (d) => {
       qc.setQueryData(['reg-format'], d)
-      toast.success('Saved', { description: `New students get numbers like ${d.example}.` })
+      toast.success(tr('Saved'), { description: `New students get numbers like ${d.example}.` })
     },
     onError: (e) => toast.error(errorText(e, "Couldn't save the format")),
   })
@@ -75,26 +77,25 @@ export function RegNumberTab() {
     <div className="max-w-2xl space-y-6">
       <div className="rounded-xl border bg-card p-5">
         <div className="mb-1 flex items-center gap-2 font-semibold">
-          <Hash className="size-4 text-primary" /> Registration numbers
+          <Hash className="size-4 text-primary" />{' '}{tr('Registration numbers')}
         </div>
         <p className="text-sm text-muted-foreground">
-          Already have numbers? Type them when you add a student, or put them in the <b>regNumber</b> column of the import template. Schola keeps them
-          exactly as you write them. Only students without a number get one from the format below.
+          {tr('Already have numbers? Type them when you add a student, or put them in the')}{' '}<b>{tr('regNumber')}</b>{' '}{tr('column of the import template. Schola keeps them exactly as you write them. Only students without a number get one from the format below.')}
         </p>
-        <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
-          <li>A number only has to be unique in your school. Another school can use the same number.</li>
-          <li>Capital letters and spaces don't matter: <span className="font-mono">ghs/045</span> is the same as <span className="font-mono">GHS/045</span>.</li>
-          <li>New numbers carry on after the highest one you already have, and a number is never given out twice.</li>
-          <li>Students sign in with their number (or email). If you change a student's number, we email them and their parents.</li>
+        <ul className="mt-3 list-disc space-y-1 ps-5 text-sm text-muted-foreground">
+          <li>{tr('A number only has to be unique in your school. Another school can use the same number.')}</li>
+          <li>{tr('Capital letters and spaces don\'t matter:')}{' '}<span className="font-mono">ghs/045</span>{' '}{tr('is the same as')}{' '}<span className="font-mono">{tr('GHS/045')}</span>.</li>
+          <li>{tr('New numbers carry on after the highest one you already have, and a number is never given out twice.')}</li>
+          <li>{tr('Students sign in with their number (or email). If you change a student\'s number, we email them and their parents.')}</li>
         </ul>
       </div>
 
       <div className="space-y-4 rounded-xl border bg-card p-5">
         <div className="space-y-1.5">
           <label className="text-sm font-medium" htmlFor="reg-format">
-            Format for new numbers
+            {tr('Format for new numbers')}
           </label>
-          <Input id="reg-format" value={format} onChange={(e) => setFormat(e.target.value)} className="font-mono" maxLength={60} placeholder="{SCHOOL}/{YY}/{SEQ4}" />
+          <Input id="reg-format" value={format} onChange={(e) => setFormat(e.target.value)} className="font-mono" maxLength={60} placeholder={tr('{SCHOOL}/{YY}/{SEQ4}')} />
           <div className="flex flex-wrap gap-1.5">
             {PRESETS.map((p) => (
               <button key={p} type="button" onClick={() => setFormat(p)} className="rounded-md border px-2 py-0.5 font-mono text-xs hover:bg-muted">
@@ -104,23 +105,23 @@ export function RegNumberTab() {
           </div>
         </div>
         <div className="rounded-lg bg-muted/40 p-3 text-sm">
-          Looks like: <span className="font-mono font-semibold">{preview || '—'}</span>
-          <span className="block text-xs text-muted-foreground">Next number with the saved format: <span className="font-mono">{data.next}</span></span>
+          {tr('Looks like:')}{' '}<span className="font-mono font-semibold">{preview || '—'}</span>
+          <span className="block text-xs text-muted-foreground">{tr('Next number with the saved format:')}{' '}<span className="font-mono">{data.next}</span></span>
         </div>
         <div className="space-y-1 text-xs text-muted-foreground">
           {PARTS.map((p) => (
             <div key={p.token} className="flex gap-2">
-              <button type="button" className="w-20 shrink-0 text-left font-mono text-primary hover:underline" onClick={() => setFormat((f) => f + p.token)}>
+              <button type="button" className="w-20 shrink-0 text-start font-mono text-primary hover:underline" onClick={() => setFormat((f) => f + p.token)}>
                 {p.token}
               </button>
               <span>{p.means}</span>
             </div>
           ))}
-          <p className="pt-1">Anything else you type (letters, / or -) stays as it is.</p>
+          <p className="pt-1">{tr('Anything else you type (letters, / or -) stays as it is.')}</p>
         </div>
         <Button onClick={() => save.mutate(format)} disabled={save.isPending || format.trim() === data.format}>
-          {save.isPending ? <Loader2 className="mr-1.5 size-4 animate-spin" /> : <Save className="mr-1.5 size-4" />}
-          Save format
+          {save.isPending ? <Loader2 className="me-1.5 size-4 animate-spin" /> : <Save className="me-1.5 size-4" />}
+          {tr('Save format')}
         </Button>
       </div>
     </div>

@@ -15,6 +15,8 @@ import { format } from 'date-fns'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 
+import { tr } from '@/lib/i18n'
+
 export const Route = createFileRoute('/_authenticated/dashboard/')({
   component: DashboardPage,
 })
@@ -25,9 +27,9 @@ function DashboardPage() {
   if (isError) {
     return (
       <div className="flex h-[50vh] flex-col items-center justify-center space-y-4">
-        <p className="text-muted-foreground">Failed to load dashboard metrics.</p>
+        <p className="text-muted-foreground">{tr('Failed to load dashboard metrics.')}</p>
         <Button onClick={() => window.location.reload()} variant="outline">
-          Retry
+          {tr('Retry')}
         </Button>
       </div>
     )
@@ -40,9 +42,9 @@ function DashboardPage() {
   return (
     <div className="space-y-8 animate-in fade-in duration-500 pb-12">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">Overview</h1>
+        <h1 className="text-3xl font-bold tracking-tight">{tr('Overview')}</h1>
         <p className="text-muted-foreground mt-1">
-          Here's what's happening in your school right now.
+          {tr('Here\'s what\'s happening in your school right now.')}
         </p>
       </div>
 
@@ -50,7 +52,7 @@ function DashboardPage() {
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Branches</CardTitle>
+            <CardTitle className="text-sm font-medium">{tr('Total Branches')}</CardTitle>
             <Building2 className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -60,13 +62,13 @@ function DashboardPage() {
               <div className="text-3xl font-bold">{metrics?.totalBranches || 0}</div>
             )}
             <p className="text-xs text-muted-foreground mt-1">
-              Active school branches
+              {tr('Active school branches')}
             </p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Staff</CardTitle>
+            <CardTitle className="text-sm font-medium">{tr('Total Staff')}</CardTitle>
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -76,13 +78,13 @@ function DashboardPage() {
               <div className="text-3xl font-bold">{metrics?.totalStaff || 0}</div>
             )}
             <p className="text-xs text-muted-foreground mt-1">
-              Registered teachers and admins
+              {tr('Registered teachers and admins')}
             </p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Classes</CardTitle>
+            <CardTitle className="text-sm font-medium">{tr('Total Classes')}</CardTitle>
             <BookOpen className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -92,13 +94,13 @@ function DashboardPage() {
               <div className="text-3xl font-bold">{metrics?.totalClasses || 0}</div>
             )}
             <p className="text-xs text-muted-foreground mt-1">
-              Across all branches
+              {tr('Across all branches')}
             </p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Students</CardTitle>
+            <CardTitle className="text-sm font-medium">{tr('Total Students')}</CardTitle>
             <GraduationCap className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -108,13 +110,13 @@ function DashboardPage() {
               <div className="text-3xl font-bold">{metrics?.totalStudents || 0}</div>
             )}
             <p className="text-xs text-muted-foreground mt-1">
-              Enrolled students
+              {tr('Enrolled students')}
             </p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Subjects</CardTitle>
+            <CardTitle className="text-sm font-medium">{tr('Total Subjects')}</CardTitle>
             <BookOpen className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -124,13 +126,13 @@ function DashboardPage() {
               <div className="text-3xl font-bold">{metrics?.totalSubjects || 0}</div>
             )}
             <p className="text-xs text-muted-foreground mt-1">
-              Active curriculum subjects
+              {tr('Active curriculum subjects')}
             </p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Assignments</CardTitle>
+            <CardTitle className="text-sm font-medium">{tr('Total Assignments')}</CardTitle>
             <FileText className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -140,13 +142,13 @@ function DashboardPage() {
               <div className="text-3xl font-bold">{metrics?.totalAssignments || 0}</div>
             )}
             <p className="text-xs text-muted-foreground mt-1">
-              Given to students
+              {tr('Given to students')}
             </p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Lesson Notes</CardTitle>
+            <CardTitle className="text-sm font-medium">{tr('Total Lesson Notes')}</CardTitle>
             <FileText className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -156,13 +158,13 @@ function DashboardPage() {
               <div className="text-3xl font-bold">{metrics?.totalLessonNotes || 0}</div>
             )}
             <p className="text-xs text-muted-foreground mt-1">
-              Prepared by teachers
+              {tr('Prepared by teachers')}
             </p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Exams</CardTitle>
+            <CardTitle className="text-sm font-medium">{tr('Total Exams')}</CardTitle>
             <CalendarDays className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -172,7 +174,7 @@ function DashboardPage() {
               <div className="text-3xl font-bold">{metrics?.totalExams || 0}</div>
             )}
             <p className="text-xs text-muted-foreground mt-1">
-              Scheduled or published
+              {tr('Scheduled or published')}
             </p>
           </CardContent>
         </Card>
@@ -186,10 +188,10 @@ function DashboardPage() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Users className="h-5 w-5 text-primary" />
-              Today's Attendance Overview
+              {tr('Today\'s Attendance Overview')}
             </CardTitle>
             <CardDescription>
-              School-wide student attendance summary for today
+              {tr('School-wide student attendance summary for today')}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -202,28 +204,28 @@ function DashboardPage() {
             ) : metrics?.attendance?.totalMarked === 0 ? (
               <div className="flex flex-col items-center justify-center py-6 text-center border border-dashed rounded-lg">
                 <Users className="h-8 w-8 text-muted-foreground/50 mb-3" />
-                <p className="text-sm font-medium">No attendance marked yet today</p>
+                <p className="text-sm font-medium">{tr('No attendance marked yet today')}</p>
               </div>
             ) : (
               <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
                 <div className="p-4 bg-muted/50 rounded-lg text-center">
-                  <p className="text-xs text-muted-foreground uppercase font-bold tracking-wider mb-1">Total Marked</p>
+                  <p className="text-xs text-muted-foreground uppercase font-bold tracking-wider mb-1">{tr('Total Marked')}</p>
                   <p className="text-2xl font-black">{metrics?.attendance?.totalMarked || 0}</p>
                 </div>
                 <div className="p-4 bg-success/10 text-success rounded-lg text-center">
-                  <p className="text-xs uppercase font-bold tracking-wider mb-1">Present</p>
+                  <p className="text-xs uppercase font-bold tracking-wider mb-1">{tr('Present')}</p>
                   <p className="text-2xl font-black">{metrics?.attendance?.present || 0}</p>
                 </div>
                 <div className="p-4 bg-destructive/10 text-destructive rounded-lg text-center">
-                  <p className="text-xs uppercase font-bold tracking-wider mb-1">Absent</p>
+                  <p className="text-xs uppercase font-bold tracking-wider mb-1">{tr('Absent')}</p>
                   <p className="text-2xl font-black">{metrics?.attendance?.absent || 0}</p>
                 </div>
                 <div className="p-4 bg-amber-500/10 text-amber-600 rounded-lg text-center">
-                  <p className="text-xs uppercase font-bold tracking-wider mb-1">Late</p>
+                  <p className="text-xs uppercase font-bold tracking-wider mb-1">{tr('Late')}</p>
                   <p className="text-2xl font-black">{metrics?.attendance?.late || 0}</p>
                 </div>
                 <div className="p-4 bg-blue-500/10 text-blue-600 rounded-lg text-center">
-                  <p className="text-xs uppercase font-bold tracking-wider mb-1">Excused</p>
+                  <p className="text-xs uppercase font-bold tracking-wider mb-1">{tr('Excused')}</p>
                   <p className="text-2xl font-black">{metrics?.attendance?.excused || 0}</p>
                 </div>
               </div>
@@ -238,10 +240,10 @@ function DashboardPage() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <CalendarDays className="h-5 w-5 text-primary" />
-              Upcoming Published Exams
+              {tr('Upcoming Published Exams')}
             </CardTitle>
             <CardDescription>
-              The most recent exams scheduled for students.
+              {tr('The most recent exams scheduled for students.')}
             </CardDescription>
           </CardHeader>
           <CardContent className="flex-1">
@@ -254,9 +256,9 @@ function DashboardPage() {
             ) : upcomingExams.length === 0 ? (
               <div className="flex h-full flex-col items-center justify-center text-center p-6 border border-dashed rounded-lg">
                 <CalendarDays className="h-8 w-8 text-muted-foreground/50 mb-3" />
-                <p className="text-sm font-medium">No upcoming exams</p>
+                <p className="text-sm font-medium">{tr('No upcoming exams')}</p>
                 <p className="text-xs text-muted-foreground mt-1">
-                  Exams that are published will appear here.
+                  {tr('Exams that are published will appear here.')}
                 </p>
               </div>
             ) : (
@@ -276,7 +278,7 @@ function DashboardPage() {
                         <span>{exam.subject?.name}</span>
                       </div>
                     </div>
-                    <div className="text-right">
+                    <div className="text-end">
                       <p className="text-sm font-medium">
                         {exam.date ? format(new Date(exam.date), 'MMM d, yyyy') : 'N/A'}
                       </p>
@@ -297,15 +299,15 @@ function DashboardPage() {
             <div>
               <CardTitle className="flex items-center gap-2">
                 <FileText className="h-5 w-5 text-primary" />
-                Recent Lesson Notes
+                {tr('Recent Lesson Notes')}
               </CardTitle>
               <CardDescription className="mt-1.5">
-                Latest notes prepared by teachers.
+                {tr('Latest notes prepared by teachers.')}
               </CardDescription>
             </div>
             <Button variant="ghost" size="sm" className="hidden sm:flex" asChild>
               <Link to="/dashboard/lesson-notes">
-                View All <ArrowRight className="ml-2 h-4 w-4" />
+                {tr('View All')}{' '}<ArrowRight className="ms-2 h-4 w-4" />
               </Link>
             </Button>
           </CardHeader>
@@ -325,9 +327,9 @@ function DashboardPage() {
             ) : recentLessonNotes.length === 0 ? (
               <div className="flex h-full flex-col items-center justify-center text-center p-6 border border-dashed rounded-lg">
                 <FileText className="h-8 w-8 text-muted-foreground/50 mb-3" />
-                <p className="text-sm font-medium">No lesson notes yet</p>
+                <p className="text-sm font-medium">{tr('No lesson notes yet')}</p>
                 <p className="text-xs text-muted-foreground mt-1">
-                  When teachers submit notes, they'll show up here.
+                  {tr('When teachers submit notes, they\'ll show up here.')}
                 </p>
               </div>
             ) : (
@@ -360,7 +362,7 @@ function DashboardPage() {
             )}
             <div className="mt-6 sm:hidden">
               <Button variant="outline" className="w-full" asChild>
-                <Link to="/dashboard/lesson-notes">View All Notes</Link>
+                <Link to="/dashboard/lesson-notes">{tr('View All Notes')}</Link>
               </Button>
             </div>
           </CardContent>

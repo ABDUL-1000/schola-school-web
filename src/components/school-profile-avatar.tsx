@@ -2,6 +2,8 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { BadgeCheck } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
+import { tr } from '@/lib/i18n'
+
 interface SchoolProfileAvatarProps {
   src?: string | null
   schoolName: string
@@ -34,10 +36,10 @@ export function SchoolProfileAvatar({
         </AvatarFallback>
       </Avatar>
       {isVerified && (
-        <div className="absolute -right-1.5 -bottom-1.5 rounded-full bg-background p-0.5">
+        <div className="absolute -end-1.5 -bottom-1.5 rounded-full bg-background p-0.5">
           <BadgeCheck
             className="size-7 fill-blue-500 text-white drop-shadow-sm"
-            aria-label="Verified"
+            aria-label={tr('Verified')}
           />
         </div>
       )}

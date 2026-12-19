@@ -8,6 +8,8 @@ import { StudentPicker } from './student-picker'
 import { useDecideRequest, useInviteGuardian } from './guardians-api'
 import type { JoinRequest, StudentPick } from './guardians-api'
 
+import { tr } from '@/lib/i18n'
+
 const RELATIONSHIPS = ['Father', 'Mother', 'Guardian', 'Uncle', 'Aunt', 'Grandparent', 'Sibling', 'Other']
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -35,8 +37,8 @@ export function InviteGuardianDialog({ open, onOpenChange }: { open: boolean; on
     <ResponsiveDialog
       open={open}
       onOpenChange={close}
-      title="Invite a parent"
-      description="They'll get an email with a link to set their own password. Once they accept, they can see this child on the parent portal straight away."
+      title={tr('Invite a parent')}
+      description={tr('They\'ll get an email with a link to set their own password. Once they accept, they can see this child on the parent portal straight away.')}
       footer={
         <Button className="w-full gap-1.5 sm:w-auto" disabled={!valid || invite.isPending} onClick={submit}>
           <Send className="size-4" /> {invite.isPending ? 'Sending…' : 'Send invite'}
@@ -45,28 +47,28 @@ export function InviteGuardianDialog({ open, onOpenChange }: { open: boolean; on
     >
       <div className="space-y-4">
         <div className="space-y-1.5">
-          <Label>Child</Label>
+          <Label>{tr('Child')}</Label>
           <StudentPicker value={student} onChange={setStudent} />
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <Label htmlFor="g-first">First name</Label>
+            <Label htmlFor="g-first">{tr('First name')}</Label>
             <Input id="g-first" value={form.firstName} onChange={set('firstName')} />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="g-last">Last name</Label>
+            <Label htmlFor="g-last">{tr('Last name')}</Label>
             <Input id="g-last" value={form.lastName} onChange={set('lastName')} />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="g-email">Email</Label>
-            <Input id="g-email" type="email" value={form.email} onChange={set('email')} placeholder="parent@example.com" />
+            <Label htmlFor="g-email">{tr('Email')}</Label>
+            <Input id="g-email" type="email" value={form.email} onChange={set('email')} placeholder={tr('parent@example.com')} />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="g-phone">Phone (optional)</Label>
+            <Label htmlFor="g-phone">{tr('Phone (optional)')}</Label>
             <Input id="g-phone" value={form.phone} onChange={set('phone')} />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="g-rel">Relationship</Label>
+            <Label htmlFor="g-rel">{tr('Relationship')}</Label>
             <select id="g-rel" className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm" value={form.relationship} onChange={set('relationship')}>
               {RELATIONSHIPS.map((r) => (
                 <option key={r}>{r}</option>
@@ -94,8 +96,8 @@ export function ApproveRequestDialog({ request, onClose }: { request: JoinReques
     <ResponsiveDialog
       open={!!request}
       onOpenChange={(o) => !o && close()}
-      title={request ? `Approve ${request.parent.name}?` : ''}
-      description="Check this really is the child's parent (for example, call the number on the student's file) before you approve. They will see results, fees and attendance."
+      title={request ? tr('Approve {{name}}?', { name: request.parent.name }) : ''}
+      description={tr('Check this really is the child\'s parent (for example, call the number on the student\'s file) before you approve. They will see results, fees and attendance.')}
       footer={
         <Button
           className="w-full sm:w-auto"
@@ -114,15 +116,15 @@ export function ApproveRequestDialog({ request, onClose }: { request: JoinReques
               {request.parent.phone ? ` · ${request.parent.phone}` : ''}
             </p>
             <p className="text-muted-foreground">
-              Asked for <span className="font-medium text-foreground">{request.childName}</span>
+              {tr('Asked for')}{' '}<span className="font-medium text-foreground">{request.childName}</span>
               {request.childClass ? `, ${request.childClass}` : ''}
               {request.childRegNumber ? `, reg ${request.childRegNumber}` : ''}
             </p>
             {request.note ? <p className="mt-1 italic text-muted-foreground">“{request.note}”</p> : null}
           </div>
           <div className="space-y-1.5">
-            <Label>Which student is this?</Label>
-            {request.match && !picked ? <p className="text-xs text-muted-foreground">We found a likely match. Search to pick a different student.</p> : null}
+            <Label>{tr('Which student is this?')}</Label>
+            {request.match && !picked ? <p className="text-xs text-muted-foreground">{tr('We found a likely match. Search to pick a different student.')}</p> : null}
             <StudentPicker key={request.id} value={student} onChange={setPicked} initialQuery={request.match ? '' : request.childName} />
           </div>
         </div>

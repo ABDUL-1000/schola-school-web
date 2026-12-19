@@ -31,6 +31,8 @@ import { Avatar, StagePill } from './candidates-panel'
 import { Ring, ScoreForm } from './score-form'
 import { confirmDialog } from '@/components/ui/confirm-dialog'
 
+import { tr } from '@/lib/i18n'
+
 type Section = 'profile' | 'test' | 'interview' | 'result'
 
 /**
@@ -47,7 +49,7 @@ export function CandidateSheet({ id, onClose, onAction }: { id: string; onClose:
       <SheetContent className="w-full gap-0 overflow-y-auto p-0 sm:max-w-2xl">
         {isLoading || !data ? (
           <div className="flex flex-1 items-center justify-center p-20">
-            <SheetTitle className="sr-only">Candidate</SheetTitle>
+            <SheetTitle className="sr-only">{tr('Candidate')}</SheetTitle>
             <Loader2 className="size-7 animate-spin text-primary" />
           </div>
         ) : (
@@ -84,7 +86,7 @@ function Body({
 
   return (
     <>
-      <div className="relative border-b bg-gradient-to-br from-primary/10 via-background to-violet-500/10 p-5 pr-12">
+      <div className="relative border-b bg-gradient-to-br from-primary/10 via-background to-violet-500/10 p-5 pe-12">
         <div className="flex items-start gap-4">
           <Avatar name={c.fullname} photo={c.photoUrl} size="lg" />
           <div className="min-w-0 flex-1">
@@ -101,7 +103,7 @@ function Body({
             </SheetDescription>
             <div className="mt-2 flex items-center gap-2">
               <StagePill stage={c.stage} />
-              <span className="text-[11px] text-muted-foreground">Applied {fmtDate(c.createdAt)}</span>
+              <span className="text-[11px] text-muted-foreground">{tr('Applied {{value}}', { value: fmtDate(c.createdAt) })}</span>
             </div>
           </div>
           {c.totalPercent !== null && <Ring percent={c.totalPercent} size={60} />}
@@ -109,7 +111,7 @@ function Body({
         <div className="mt-4 flex flex-wrap gap-2">
           {c.stage === 'APPLIED' && (
             <Button size="sm" variant="outline" className="h-8 gap-1.5" disabled={shortlist.isPending} onClick={() => shortlist.mutate({ ids: [c.id], stage: 'SHORTLISTED' })}>
-              <UserCheck className="size-3.5" /> Shortlist
+              <UserCheck className="size-3.5" />{' '}{tr('Shortlist')}
             </Button>
           )}
           {!FINAL.includes(c.stage) && (
@@ -119,21 +121,21 @@ function Body({
           )}
           {c.stage !== 'HIRED' && c.stage !== 'REJECTED' && (
             <Button size="sm" variant="outline" className="h-8 gap-1.5" onClick={() => onAction('reject')}>
-              <UserX className="size-3.5" /> Turn down
+              <UserX className="size-3.5" />{' '}{tr('Turn down')}
             </Button>
           )}
           {(c.stage === 'REJECTED' || c.stage === 'FAILED') && (
             <Button size="sm" variant="outline" className="h-8 gap-1.5" disabled={moveBack.isPending} onClick={() => moveBack.mutate({ ids: [c.id], stage: 'APPLIED' })}>
-              <RotateCcw className="size-3.5" /> Reconsider
+              <RotateCcw className="size-3.5" />{' '}{tr('Reconsider')}
             </Button>
           )}
           {c.stage !== 'HIRED' ? (
             <Button size="sm" className="h-8 gap-1.5" onClick={() => onAction('hire')}>
-              <UserPlus className="size-3.5" /> Hire
+              <UserPlus className="size-3.5" />{' '}{tr('Hire')}
             </Button>
           ) : (
             <span className="inline-flex items-center gap-1 rounded-full bg-green-600/10 px-3 py-1 text-xs font-medium text-green-700 dark:text-green-400">
-              <CheckCircle2 className="size-3.5" /> Hired {fmtDate(c.hiredAt)}: approve them in pending staff applications
+              <CheckCircle2 className="size-3.5" />{' '}{tr('Hired {{value}}: approve them in pending staff applications', { value: fmtDate(c.hiredAt) })}
             </span>
           )}
         </div>
@@ -177,7 +179,7 @@ function Body({
             })
           }}
         >
-          <Trash2 className="size-3.5" /> Delete application
+          <Trash2 className="size-3.5" />{' '}{tr('Delete application')}
         </Button>
       </div>
     </>
@@ -199,7 +201,7 @@ function Profile({ data }: { data: CandidateDetail }) {
   return (
     <div className="space-y-5">
       {c.filesDeletedAt ? (
-        <p className="rounded-xl border border-dashed p-3 text-xs text-muted-foreground">This candidate's CV and documents were deleted on {fmtDate(c.filesDeletedAt)}, a month after they were turned down.</p>
+        <p className="rounded-xl border border-dashed p-3 text-xs text-muted-foreground">{tr('This candidate\'s CV and documents were deleted on {{value}}, a month after they were turned down.', { value: fmtDate(c.filesDeletedAt) })}</p>
       ) : (
         <div className="flex flex-wrap gap-2">
           {c.cvUrl && (
@@ -218,7 +220,7 @@ function Profile({ data }: { data: CandidateDetail }) {
       {c.invite && (
         <div className="rounded-xl border bg-indigo-500/5 p-3 text-sm">
           <div className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300">
-            <CalendarDays className="size-3.5" /> Invited {fmtDate(c.invite.sentAt)}
+            <CalendarDays className="size-3.5" />{' '}{tr('Invited {{value}}', { value: fmtDate(c.invite.sentAt) })}
           </div>
           <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
             <span className="inline-flex items-center gap-1">
@@ -239,12 +241,12 @@ function Profile({ data }: { data: CandidateDetail }) {
       )}
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Qualification">{c.qualification}</Field>
-        <Field label="Experience">{c.experienceYears !== null ? `${c.experienceYears} years` : null}</Field>
-        <Field label="Previous school / employer">{c.previousSchool}</Field>
-        <Field label="Subjects">{c.subjects}</Field>
-        <Field label="Gender">{c.gender}</Field>
-        <Field label="Address">{c.address}</Field>
+        <Field label={tr('Qualification')}>{c.qualification}</Field>
+        <Field label={tr('Experience')}>{c.experienceYears !== null ? tr('{{experienceYears}} years', { experienceYears: c.experienceYears }) : null}</Field>
+        <Field label={tr('Previous school / employer')}>{c.previousSchool}</Field>
+        <Field label={tr('Subjects')}>{c.subjects}</Field>
+        <Field label={tr('Gender')}>{c.gender}</Field>
+        <Field label={tr('Address')}>{c.address}</Field>
       </div>
 
       {v.questions.some((q) => c.answers[q.id]) && (
@@ -256,7 +258,7 @@ function Profile({ data }: { data: CandidateDetail }) {
           ))}
         </div>
       )}
-      <Field label="Cover letter">{c.coverLetter}</Field>
+      <Field label={tr('Cover letter')}>{c.coverLetter}</Field>
     </div>
   )
 }
@@ -279,7 +281,7 @@ function TestSection({ data }: { data: CandidateDetail }) {
             Not started yet. Their access code is <span className="font-mono font-semibold text-foreground">{c.accessCode}</span>.
           </>
         ) : (
-          'Invite this candidate to give them an access code for the test.'
+          tr('Invite this candidate to give them an access code for the test.')
         )}
       </div>
     )
@@ -294,10 +296,10 @@ function TestSection({ data }: { data: CandidateDetail }) {
             {a.status === 'SUBMITTED' ? `${a.totalScore ?? 0} / ${a.maxScore} marks` : 'Writing the test now'}
           </div>
           <div className="text-xs text-muted-foreground">
-            Objective {a.objectiveScore ?? 0} · Theory {a.theoryScore ?? 0}
-            {a.submittedAt && ` · submitted ${new Date(a.submittedAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}`}
+            {tr('Objective {{value}} · Theory {{value2}}', { value: a.objectiveScore ?? 0, value2: a.theoryScore ?? 0 })}
+            {a.submittedAt && tr('· submitted {{toLocaleString}}', { toLocaleString: new Date(a.submittedAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) })}
           </div>
-          {!a.graded && a.status === 'SUBMITTED' && <div className="mt-1 text-xs font-medium text-amber-600">Some theory answers still need marks.</div>}
+          {!a.graded && a.status === 'SUBMITTED' && <div className="mt-1 text-xs font-medium text-amber-600">{tr('Some theory answers still need marks.')}</div>}
         </div>
         <Button
           size="sm"
@@ -310,12 +312,12 @@ function TestSection({ data }: { data: CandidateDetail }) {
             })
           }}
         >
-          <RotateCcw className="size-3.5" /> Let them retake
+          <RotateCcw className="size-3.5" />{' '}{tr('Let them retake')}
         </Button>
       </div>
       {a.focusLost > 0 && (
         <p className="flex items-center gap-2 rounded-xl bg-amber-500/10 px-3 py-2 text-xs text-amber-800 dark:text-amber-300">
-          <AlertTriangle className="size-4 shrink-0" /> Left the test page {a.focusLost} time{a.focusLost > 1 ? 's' : ''} while writing.
+          <AlertTriangle className="size-4 shrink-0" />{' '}{tr('Left the test page {{focusLost}} time{{value}} while writing.', { focusLost: a.focusLost, value: a.focusLost > 1 ? 's' : '' })}
         </p>
       )}
 
@@ -342,19 +344,19 @@ function TestSection({ data }: { data: CandidateDetail }) {
                         >
                           {right ? <Check className="size-3.5 text-emerald-600" /> : chosen ? <XCircle className="size-3.5 text-rose-600" /> : <span className="size-3.5" />}
                           {o.text}
-                          {chosen && <span className="ml-auto text-[10px] text-muted-foreground">their answer</span>}
+                          {chosen && <span className="ms-auto text-[10px] text-muted-foreground">{tr('their answer')}</span>}
                         </div>
                       )
                     })}
-                    {!q.given && <span className="text-xs text-muted-foreground">Not answered</span>}
+                    {!q.given && <span className="text-xs text-muted-foreground">{tr('Not answered')}</span>}
                   </div>
                 ) : (
                   <div className="mt-2 space-y-2">
-                    <div className="whitespace-pre-line rounded-lg bg-muted/50 p-2.5 text-sm">{q.given || <span className="text-muted-foreground">Not answered</span>}</div>
-                    {q.answer && <div className="text-xs text-muted-foreground">Guide: {q.answer}</div>}
+                    <div className="whitespace-pre-line rounded-lg bg-muted/50 p-2.5 text-sm">{q.given || <span className="text-muted-foreground">{tr('Not answered')}</span>}</div>
+                    {q.answer && <div className="text-xs text-muted-foreground">{tr('Guide: {{answer}}', { answer: q.answer })}</div>}
                     {a.status === 'SUBMITTED' && (
                       <label className="flex items-center gap-2 text-xs">
-                        Mark
+                        {tr('Mark')}
                         <input
                           type="number"
                           min={0}
@@ -362,7 +364,7 @@ function TestSection({ data }: { data: CandidateDetail }) {
                           step={0.5}
                           value={marks[q.id] ?? ''}
                           onChange={(e) => setMarks((m) => ({ ...m, [q.id]: e.target.value }))}
-                          className="h-8 w-20 rounded-md border bg-background px-2 text-right outline-none focus:ring-2 focus:ring-primary/30"
+                          className="h-8 w-20 rounded-md border bg-background px-2 text-end outline-none focus:ring-2 focus:ring-primary/30"
                         />
                         <span className="text-muted-foreground">/ {q.marks}</span>
                       </label>
@@ -379,7 +381,7 @@ function TestSection({ data }: { data: CandidateDetail }) {
       </ol>
       {theory.length > 0 && a.status === 'SUBMITTED' && (
         <Button className="gap-1.5" disabled={save.isPending} onClick={() => save.mutate({ marks })}>
-          {save.isPending ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />} Save theory marks
+          {save.isPending ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}{' '}{tr('Save theory marks')}
         </Button>
       )}
     </div>
@@ -396,8 +398,8 @@ function InterviewSection({ data }: { data: CandidateDetail }) {
       {data.scores.length ? (
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <h4 className="text-sm font-semibold">Panel scores</h4>
-            <span className="text-xs text-muted-foreground">Average {pct(c.interviewPercent)}</span>
+            <h4 className="text-sm font-semibold">{tr('Panel scores')}</h4>
+            <span className="text-xs text-muted-foreground">{tr('Average {{value}}', { value: pct(c.interviewPercent) })}</span>
           </div>
           {data.scores.map((s) => (
             <div key={s.id} className="rounded-xl border p-3">
@@ -415,7 +417,7 @@ function InterviewSection({ data }: { data: CandidateDetail }) {
                         if (ok) removeScore.mutate({ scoreId: s.id })
                       })
                     }}
-                    aria-label="Remove score"
+                    aria-label={tr('Remove score')}
                   >
                     <Trash2 className="size-3.5" />
                   </button>
@@ -433,12 +435,12 @@ function InterviewSection({ data }: { data: CandidateDetail }) {
           ))}
         </div>
       ) : (
-        <p className="rounded-xl border border-dashed p-4 text-center text-sm text-muted-foreground">No interview scores yet. Panel members score from “Interviews” in the staff portal, or score here.</p>
+        <p className="rounded-xl border border-dashed p-4 text-center text-sm text-muted-foreground">{tr('No interview scores yet. Panel members score from “Interviews” in the staff portal, or score here.')}</p>
       )}
 
       {mine ? (
         <div className="rounded-xl border p-4">
-          <h4 className="mb-3 text-sm font-semibold">Your score</h4>
+          <h4 className="mb-3 text-sm font-semibold">{tr('Your score')}</h4>
           <ScoreForm
             criteria={v.interviewCriteria}
             initial={data.scores.find((s) => s.scorerKey === data.meKey) ?? null}
@@ -448,7 +450,7 @@ function InterviewSection({ data }: { data: CandidateDetail }) {
         </div>
       ) : (
         <Button variant="outline" className="w-full" onClick={() => setMine(true)}>
-          Score this interview
+          {tr('Score this interview')}
         </Button>
       )}
     </div>
@@ -464,13 +466,13 @@ function ResultSection({ data }: { data: CandidateDetail }) {
   return (
     <div className="space-y-5">
       <div className="grid gap-3 sm:grid-cols-3">
-        {v.useTest && <Stat label={`CBT${v.useInterview ? ` · ${v.testWeight}%` : ''}`} value={pct(c.testPercent)} />}
-        {v.useInterview && <Stat label={`Interview${v.useTest ? ` · ${v.interviewWeight}%` : ''}`} value={pct(c.interviewPercent)} />}
-        <Stat label={`Total · pass mark ${v.passMark}%`} value={pct(c.totalPercent)} strong tone={c.passes === true ? 'good' : c.passes === false ? 'bad' : undefined} />
+        {v.useTest && <Stat label={tr('CBT{{value}}', { value: v.useInterview ? ` · ${v.testWeight}%` : '' })} value={pct(c.testPercent)} />}
+        {v.useInterview && <Stat label={tr('Interview{{value}}', { value: v.useTest ? ` · ${v.interviewWeight}%` : '' })} value={pct(c.interviewPercent)} />}
+        <Stat label={tr('Total · pass mark {{passMark}}%', { passMark: v.passMark })} value={pct(c.totalPercent)} strong tone={c.passes === true ? 'good' : c.passes === false ? 'bad' : undefined} />
       </div>
 
       <div>
-        <div className="mb-2 text-sm font-medium">Result</div>
+        <div className="mb-2 text-sm font-medium">{tr('Result')}</div>
         <div className="inline-flex rounded-xl border bg-muted/40 p-1 text-sm">
           {[
             ['', `Follow the pass mark${c.totalPercent !== null ? ` (${c.totalPercent >= v.passMark ? 'pass' : 'fail'})` : ''}`],
@@ -494,10 +496,10 @@ function ResultSection({ data }: { data: CandidateDetail }) {
       </div>
 
       <div className="space-y-2">
-        <div className="text-sm font-medium">Private notes</div>
-        <Textarea rows={4} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Only your school can see these." maxLength={5000} />
+        <div className="text-sm font-medium">{tr('Private notes')}</div>
+        <Textarea rows={4} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={tr('Only your school can see these.')} maxLength={5000} />
         <Button size="sm" variant="outline" className="gap-1.5" disabled={update.isPending || notes === (c.notes ?? '')} onClick={() => update.mutate({ notes })}>
-          <Save className="size-3.5" /> Save notes
+          <Save className="size-3.5" />{' '}{tr('Save notes')}
         </Button>
       </div>
     </div>

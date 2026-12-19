@@ -18,6 +18,8 @@ import { useAuthStore } from '@/api'
 import { useRegistrationStore } from '@/hooks/stores/registration.store'
 import { Image } from '@unpic/react'
 
+import { tr } from '@/lib/i18n'
+
 export const Route = createFileRoute('/_auth/login')({
   component: LoginPage,
 })
@@ -42,7 +44,7 @@ function LoginPage() {
     const isValid = Object.keys(newErrors).length === 0
 
     if (!isValid) {
-      toast.error('Please fill in all required fields', {
+      toast.error(tr('Please fill in all required fields'), {
         description: 'Missing fields are highlighted in red.',
       })
     }
@@ -86,7 +88,7 @@ function LoginPage() {
         })
         useRegistrationStore.getState().setStep(2)
 
-        toast.info('Verification Required', {
+        toast.info(tr('Verification Required'), {
           description:
             'A verification code has been sent to your email. Please enter it to complete your login.',
         })
@@ -129,8 +131,8 @@ function LoginPage() {
 
   return (
     <AuthLayout
-      title={schoolData ? `Log in to ${schoolData.schoolName}` : "Login"}
-      description="Enter your credentials to continue"
+      title={schoolData ? tr('Log in to {{schoolName}}', { schoolName: schoolData.schoolName }) : tr('Login')}
+      description={tr('Enter your credentials to continue')}
       quote="Simplified management for schools that value excellence."
       mobileTitle={schoolData ? schoolData.schoolName : undefined}
     >
@@ -147,11 +149,11 @@ function LoginPage() {
         )}
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="email">Email Address</Label>
+            <Label htmlFor="email">{tr('Email Address')}</Label>
             <Input
               id="email"
               type="email"
-              placeholder="name@school.com"
+              placeholder={tr('name@school.com')}
               required
               value={email}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
@@ -173,7 +175,7 @@ function LoginPage() {
 
           <AuthPasswordField
             id="password"
-            label="Password"
+            label={tr('Password')}
             value={password}
             placeholder="••••••••"
             error={errors.password}
@@ -192,7 +194,7 @@ function LoginPage() {
                 to="/forgot-password"
                 className="text-sm font-medium text-primary hover:underline"
               >
-                Forgot password?
+                {tr('Forgot password?')}
               </Link>
             }
           />
@@ -207,12 +209,12 @@ function LoginPage() {
         </Button>
 
         <p className="text-center text-sm text-muted-foreground pt-4">
-          Don&apos;t have an account?{' '}
+          {tr('Don\'t have an account?')}
           <Link
             to="/register"
             className="text-primary font-bold hover:underline"
           >
-            Register your school
+            {tr('Register your school')}
           </Link>
         </p>
       </form>

@@ -22,6 +22,8 @@ import {
 } from '@/components/guardians/guardians-api'
 import type { InviteStatus, JoinRequest, RequestStatus } from '@/components/guardians/guardians-api'
 
+import { tr } from '@/lib/i18n'
+
 type Tab = 'requests' | 'invites' | 'parents'
 
 export const Route = createFileRoute('/_authenticated/dashboard/guardians')({
@@ -60,18 +62,18 @@ function GuardiansPage() {
   const copyLink = async () => {
     if (!overview) return
     await navigator.clipboard.writeText(overview.joinLink)
-    toast.success('Join link copied')
+    toast.success(tr('Join link copied'))
   }
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Guardians</h1>
-          <p className="text-sm text-muted-foreground">Parents who can see their children on the Schola parent portal.</p>
+          <h1 className="text-2xl font-bold tracking-tight">{tr('Guardians')}</h1>
+          <p className="text-sm text-muted-foreground">{tr('Parents who can see their children on the Schola parent portal.')}</p>
         </div>
         <Button className="gap-1.5" onClick={() => setInviting(true)}>
-          <UserPlus className="size-4" /> Invite a parent
+          <UserPlus className="size-4" />{' '}{tr('Invite a parent')}
         </Button>
       </div>
 
@@ -81,12 +83,12 @@ function GuardiansPage() {
             <Link2 className="size-5" />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="font-medium">Your join link</p>
-            <p className="text-sm text-muted-foreground">Share it with parents (WhatsApp, SMS, a letter). They sign up, ask for their child, and you approve them here.</p>
+            <p className="font-medium">{tr('Your join link')}</p>
+            <p className="text-sm text-muted-foreground">{tr('Share it with parents (WhatsApp, SMS, a letter). They sign up, ask for their child, and you approve them here.')}</p>
             <p className="mt-1 truncate font-mono text-xs text-muted-foreground">{overview?.joinLink ?? '…'}</p>
           </div>
           <Button variant="outline" className="gap-1.5" disabled={!overview} onClick={() => void copyLink()}>
-            <Copy className="size-4" /> Copy link
+            <Copy className="size-4" />{' '}{tr('Copy link')}
           </Button>
         </div>
       </div>
@@ -94,18 +96,18 @@ function GuardiansPage() {
       <Tabs value={tab} onValueChange={(v) => void navigate({ search: { tab: v as Tab }, replace: true })}>
         <TabsList>
           <TabsTrigger value="requests" className="gap-1.5">
-            Requests
+            {tr('Requests')}
             {overview?.pendingRequests ? <Badge className="h-5 min-w-5 px-1.5">{overview.pendingRequests}</Badge> : null}
           </TabsTrigger>
           <TabsTrigger value="invites" className="gap-1.5">
-            Invites
+            {tr('Invites')}
             {overview?.pendingInvites ? (
               <Badge variant="secondary" className="h-5 min-w-5 px-1.5">
                 {overview.pendingInvites}
               </Badge>
             ) : null}
           </TabsTrigger>
-          <TabsTrigger value="parents">Parents{overview ? ` (${overview.linked})` : ''}</TabsTrigger>
+          <TabsTrigger value="parents">{tr('Parents{{value}}', { value: overview ? ` (${overview.linked})` : '' })}</TabsTrigger>
         </TabsList>
         <TabsContent value="requests" className="mt-4">
           <RequestsTab />
@@ -161,8 +163,8 @@ function RequestsTab() {
       ) : !requests.length ? (
         <Empty
           icon={Users}
-          title={status === 'PENDING' ? 'No requests waiting' : 'Nothing here'}
-          text="When a parent uses your join link to ask for their child, the request shows up here for you to check and approve."
+          title={status === 'PENDING' ? tr('No requests waiting') : tr('Nothing here')}
+          text={tr('When a parent uses your join link to ask for their child, the request shows up here for you to check and approve.')}
         />
       ) : (
         <div className="divide-y rounded-xl border bg-card">
@@ -180,7 +182,7 @@ function RequestsTab() {
                   {r.parent.phone ? ` · ${r.parent.phone}` : ''}
                 </p>
                 <p className="text-sm">
-                  Asked for <span className="font-medium">{r.childName}</span>
+                  {tr('Asked for')}{' '}<span className="font-medium">{r.childName}</span>
                   {r.childClass ? `, ${r.childClass}` : ''}
                   {r.childRegNumber ? `, reg ${r.childRegNumber}` : ''} <span className="text-muted-foreground">· {ago(r.createdAt)}</span>
                 </p>
@@ -189,18 +191,18 @@ function RequestsTab() {
                     {r.match ? `Likely match: ${r.match.name}${r.match.className ? `, ${r.match.className}` : ''}` : 'No exact match found. You can search for the student when approving.'}
                   </p>
                 ) : r.match ? (
-                  <p className="text-xs text-muted-foreground">Student: {r.match.name}</p>
+                  <p className="text-xs text-muted-foreground">{tr('Student: {{name}}', { name: r.match.name })}</p>
                 ) : null}
                 {r.note ? <p className="text-xs italic text-muted-foreground">“{r.note}”</p> : null}
-                {r.decisionNote ? <p className="text-xs text-muted-foreground">Your note: {r.decisionNote}</p> : null}
+                {r.decisionNote ? <p className="text-xs text-muted-foreground">{tr('Your note: {{decisionNote}}', { decisionNote: r.decisionNote })}</p> : null}
               </div>
               {r.status === 'PENDING' ? (
                 <div className="flex shrink-0 gap-2">
                   <Button size="sm" variant="outline" className="gap-1" disabled={decide.isPending} onClick={() => void decline(r)}>
-                    <X className="size-4" /> Decline
+                    <X className="size-4" />{' '}{tr('Decline')}
                   </Button>
                   <Button size="sm" className="gap-1" onClick={() => setApproving(r)}>
-                    <Check className="size-4" /> Approve
+                    <Check className="size-4" />{' '}{tr('Approve')}
                   </Button>
                 </div>
               ) : null}
@@ -228,7 +230,7 @@ function InvitesTab({ enabled }: { enabled: boolean }) {
 
   if (isLoading) return <Spinner />
   if (!invites.length)
-    return <Empty icon={Mail} title="No invites yet" text="Use “Invite a parent” to email a parent a link. They set their own password and can see their child straight away." />
+    return <Empty icon={Mail} title={tr('No invites yet')} text={tr('Use “Invite a parent” to email a parent a link. They set their own password and can see their child straight away.')} />
 
   return (
     <div className="divide-y rounded-xl border bg-card">
@@ -242,15 +244,14 @@ function InvitesTab({ enabled }: { enabled: boolean }) {
               </Badge>
             </div>
             <p className="truncate text-sm text-muted-foreground">
-              {i.relationship} of {i.student.name}
-              {i.student.className ? ` (${i.student.className})` : ''} · {i.email}
+              {tr('{{relationship}} of {{name}}{{value}} · {{email}}', { relationship: i.relationship, name: i.student.name, value: i.student.className ? ` (${i.student.className})` : '', email: i.email })}
             </p>
             <p className="text-xs text-muted-foreground">{i.acceptedAt ? `Accepted ${ago(i.acceptedAt)}` : `Sent ${ago(i.sentAt)}`}</p>
           </div>
           {i.status === 'PENDING' || i.status === 'EXPIRED' ? (
             <div className="flex shrink-0 gap-2">
               <Button size="sm" variant="outline" className="gap-1" disabled={resend.isPending} onClick={() => resend.mutate(i.id)}>
-                <RotateCw className="size-4" /> Send again
+                <RotateCw className="size-4" />{' '}{tr('Send again')}
               </Button>
               <Button
                 size="sm"
@@ -262,7 +263,7 @@ function InvitesTab({ enabled }: { enabled: boolean }) {
                   )
                 }
               >
-                Cancel
+                {tr('Cancel')}
               </Button>
             </div>
           ) : null}
@@ -283,10 +284,10 @@ function ParentsTab() {
   return (
     <div className="space-y-3">
       <div className="relative sm:max-w-sm">
-        <Search className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
+        <Search className="absolute start-2.5 top-2.5 size-4 text-muted-foreground" />
         <Input
-          className="pl-8"
-          placeholder="Search parent, email or child"
+          className="ps-8"
+          placeholder={tr('Search parent, email or child')}
           value={q}
           onChange={(e) => {
             setQ(e.target.value)
@@ -297,7 +298,7 @@ function ParentsTab() {
       {isLoading ? (
         <Spinner />
       ) : !guardians.length ? (
-        <Empty icon={Users} title={term ? 'No parent matches that' : 'No parents linked yet'} text="Invite parents by email, or share your join link." />
+        <Empty icon={Users} title={term ? tr('No parent matches that') : tr('No parents linked yet')} text={tr('Invite parents by email, or share your join link.')} />
       ) : (
         <div className="divide-y rounded-xl border bg-card">
           {guardians.map((g) => (
@@ -305,7 +306,7 @@ function ParentsTab() {
               <div>
                 <p className="font-medium">
                   {g.name}
-                  {!g.verified ? <span className="ml-2 text-xs font-normal text-amber-700">email not confirmed</span> : null}
+                  {!g.verified ? <span className="ms-2 text-xs font-normal text-amber-700">{tr('email not confirmed')}</span> : null}
                 </p>
                 <p className="truncate text-sm text-muted-foreground">
                   {g.email}
@@ -314,7 +315,7 @@ function ParentsTab() {
               </div>
               <div className="flex flex-wrap gap-2">
                 {g.children.map((c) => (
-                  <span key={c.linkId} className="inline-flex items-center gap-1.5 rounded-full border bg-muted/40 py-1 pl-3 pr-1 text-xs">
+                  <span key={c.linkId} className="inline-flex items-center gap-1.5 rounded-full border bg-muted/40 py-1 ps-3 pe-1 text-xs">
                     <span>
                       {c.name}
                       {c.className ? ` · ${c.className}` : ''}
@@ -322,7 +323,7 @@ function ParentsTab() {
                     </span>
                     <button
                       type="button"
-                      title="Remove access"
+                      title={tr('Remove access')}
                       className="rounded-full p-1 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                       onClick={() =>
                         void confirmDialog({
@@ -345,13 +346,13 @@ function ParentsTab() {
       {data && data.pages > 1 ? (
         <div className="flex items-center justify-end gap-2 text-sm">
           <Button size="sm" variant="outline" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
-            Previous
+            {tr('Previous')}
           </Button>
           <span className="text-muted-foreground">
-            Page {data.page} of {data.pages}
+            {tr('Page {{page}} of {{pages}}', { page: data.page, pages: data.pages })}
           </span>
           <Button size="sm" variant="outline" disabled={page >= data.pages} onClick={() => setPage((p) => p + 1)}>
-            Next
+            {tr('Next')}
           </Button>
         </div>
       ) : null}

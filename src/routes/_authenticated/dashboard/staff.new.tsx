@@ -18,6 +18,8 @@ import { toast } from '@/lib/toast'
 import { StaffDesignationsField } from '@/components/staff-designations-field'
 import { BranchSelect } from '@/components/pickers'
 
+import { tr } from '@/lib/i18n'
+
 const staffSchema = z.object({
   branchId: z.string().min(1, 'Required'),
   departmentId: z.string().optional(),
@@ -79,9 +81,9 @@ function NewStaffComponent() {
       })
       setCreatedStaffName(data.fullname)
       setSuccessMode(true)
-      toast.success('Staff created successfully')
+      toast.success(tr('Staff created successfully'))
     } catch (err: any) {
-      toast.error(err?.message || 'Failed to create staff')
+      toast.error(err?.message || tr('Failed to create staff'))
     }
   }
 
@@ -92,18 +94,18 @@ function NewStaffComponent() {
           <CheckCircle2 className="size-12 text-green-600" />
         </div>
         <div className="space-y-2">
-          <h2 className="text-3xl font-bold tracking-tight text-foreground">Staff Member Added!</h2>
+          <h2 className="text-3xl font-bold tracking-tight text-foreground">{tr('Staff Member Added!')}</h2>
           <p className="text-muted-foreground text-lg max-w-md mx-auto">
-            {createdStaffName} has been successfully added to your school's staff directory.
+            {tr('{{createdStaffName}} has been successfully added to your school\'s staff directory.', { createdStaffName: createdStaffName })}
           </p>
         </div>
         
         <div className="flex flex-col sm:flex-row items-center gap-4 mt-8">
           <Link to="/dashboard/staff">
-            <Button variant="outline" size="lg" className="w-full sm:w-auto">Return to Staff List</Button>
+            <Button variant="outline" size="lg" className="w-full sm:w-auto">{tr('Return to Staff List')}</Button>
           </Link>
           <Button size="lg" className="w-full sm:w-auto" onClick={() => { setSuccessMode(false); form.reset() }}>
-            Add Another Staff
+            {tr('Add Another Staff')}
           </Button>
         </div>
       </div>
@@ -118,21 +120,21 @@ function NewStaffComponent() {
         </Link>
         <div>
           <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">
-            Add New Staff Member
+            {tr('Add New Staff Member')}
           </h1>
         </div>
       </div>
 
       <Card className="border-border/50 shadow-sm">
         <CardHeader className="border-b bg-muted/20">
-          <CardTitle>Staff Details</CardTitle>
-          <CardDescription>Enter the primary information for the new staff member.</CardDescription>
+          <CardTitle>{tr('Staff Details')}</CardTitle>
+          <CardDescription>{tr('Enter the primary information for the new staff member.')}</CardDescription>
         </CardHeader>
         <CardContent className="pt-6">
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2">
-                <Label>Branch <span className="text-destructive">*</span></Label>
+                <Label>{tr('Branch')}{' '}<span className="text-destructive">*</span></Label>
                 <BranchSelect
                   className="w-full"
                   value={watch('branchId')}
@@ -143,31 +145,31 @@ function NewStaffComponent() {
               </div>
 
               <div className="space-y-2">
-                <Label>Full Name <span className="text-destructive">*</span></Label>
-                <Input {...register('fullname')} placeholder="e.g. John Doe" />
+                <Label>{tr('Full Name')}{' '}<span className="text-destructive">*</span></Label>
+                <Input {...register('fullname')} placeholder={tr('e.g. John Doe')} />
                 {errors.fullname && <p className="text-sm text-destructive">{errors.fullname.message}</p>}
               </div>
 
               <div className="space-y-2">
-                <Label>Email <span className="text-destructive">*</span></Label>
-                <Input type="email" {...register('email')} placeholder="john@school.com" />
+                <Label>{tr('Email')}{' '}<span className="text-destructive">*</span></Label>
+                <Input type="email" {...register('email')} placeholder={tr('john@school.com')} />
                 {errors.email && <p className="text-sm text-destructive">{errors.email.message}</p>}
               </div>
 
               <div className="space-y-2">
-                <Label>Phone <span className="text-destructive">*</span></Label>
+                <Label>{tr('Phone')}{' '}<span className="text-destructive">*</span></Label>
                 <Input {...register('phone')} placeholder="080xxxxxxxx" />
                 {errors.phone && <p className="text-sm text-destructive">{errors.phone.message}</p>}
               </div>
 
 
               <div className="space-y-2">
-                <Label>Job Title</Label>
-                <Input {...register('jobTitle')} placeholder="e.g. Mathematics Teacher" />
+                <Label>{tr('Job Title')}</Label>
+                <Input {...register('jobTitle')} placeholder={tr('e.g. Mathematics Teacher')} />
               </div>
 
               <div className="space-y-2">
-                <Label>Department</Label>
+                <Label>{tr('Department')}</Label>
                 <CustomSelect
                   value={watch('departmentId') || ''}
                   onValueChange={(val) => setValue('departmentId', val)}
@@ -186,8 +188,8 @@ function NewStaffComponent() {
 
             <div className="flex justify-end pt-4 border-t">
               <Button type="submit" disabled={createMutation.isPending} size="lg">
-                {createMutation.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-                Create Staff Member
+                {createMutation.isPending && <Loader2 className="w-4 h-4 me-2 animate-spin" />}
+                {tr('Create Staff Member')}
               </Button>
 
             </div>

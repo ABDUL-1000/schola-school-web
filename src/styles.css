@@ -1,5 +1,5 @@
 /* @import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap"); */
-@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Noto+Sans+Arabic:wght@300..700&display=swap");
 @import "tailwindcss";
 @import "tw-animate-css";
 @plugin "@tailwindcss/typography";
@@ -66,7 +66,7 @@ html {
   --color-app: var(--app-bg);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: "Poppins", sans-serif; /* Poppins, Space Grotesk */
+  --font-sans: "Poppins", "Noto Sans Arabic", sans-serif; /* Poppins, Space Grotesk */
   --font-heading: "Poppins", sans-serif; /* Poppins, Space Grotesk */
   --font-mono:
     ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
@@ -156,7 +156,7 @@ html {
   --sidebar-accent-foreground: var(--primary-foreground);
   --sidebar-border: var(--primary); /* Hide borders by blending with bg */
   --sidebar-ring: var(--primary-foreground);
-  --font-sans: "Poppins", sans-serif; /* Poppins, Space Grotesk */
+  --font-sans: "Poppins", "Noto Sans Arabic", sans-serif; /* Poppins, Space Grotesk */
   --gradient-primary: oklch(57.503% 0.11596 246.499);
 }
 
@@ -570,5 +570,22 @@ html {
     border-radius: 0 !important;
     background: transparent !important;
     box-shadow: none !important;
+  }
+}
+
+/*
+ * Arabic (and other right-to-left writing) shows the right way round, even on an
+ * English page: each paragraph, cell, label and box takes its direction from its
+ * first letter. English text is unchanged. Equations always stay left-to-right.
+ */
+@layer base {
+  :where(p, li, dt, dd, blockquote, figcaption, td, th, label, h1, h2, h3, h4, h5, h6, input, textarea, [contenteditable], .whitespace-pre-wrap, .whitespace-pre-line) {
+    unicode-bidi: plaintext;
+  }
+  .katex,
+  math-field,
+  .force-ltr {
+    direction: ltr;
+    unicode-bidi: isolate;
   }
 }

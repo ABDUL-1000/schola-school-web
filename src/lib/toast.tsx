@@ -22,23 +22,23 @@ const ToastComponent = ({
 }: ToastProps) => {
   const variantStyles = {
     success: {
-      border: 'border-l-green-500',
+      border: 'border-s-green-500',
       icon: <CheckCircle2 className="size-5 text-green-500 shrink-0" />,
     },
     error: {
-      border: 'border-l-red-500',
+      border: 'border-s-red-500',
       icon: <XCircle className="size-5 text-red-500 shrink-0" />,
     },
     info: {
-      border: 'border-l-blue-500',
+      border: 'border-s-blue-500',
       icon: <Info className="size-5 text-blue-500 shrink-0" />,
     },
     warning: {
-      border: 'border-l-yellow-500',
+      border: 'border-s-yellow-500',
       icon: <AlertCircle className="size-5 text-yellow-500 shrink-0" />,
     },
     loading: {
-      border: 'border-l-blue-500',
+      border: 'border-s-blue-500',
       icon: <Loader2 className="size-5 text-blue-500 shrink-0 animate-spin" />,
     },
   }
@@ -48,7 +48,7 @@ const ToastComponent = ({
   return (
     <div
       className={cn(
-        'bg-popover text-popover-foreground border-border rounded-md flex w-[356px] items-start gap-3 border border-l-4 p-4 shadow-lg animate-in fade-in slide-in-from-top-2',
+        'bg-popover text-popover-foreground border-border rounded-md flex w-[356px] items-start gap-3 border border-s-4 p-4 shadow-lg animate-in fade-in slide-in-from-top-2',
         border,
       )}
     >

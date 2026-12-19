@@ -39,6 +39,8 @@ import { useRequireProfileCompletion } from '@/components/profile-completion-ale
 import { useAuth } from '@/auth'
 import { BranchSelect, ClassSelect } from '@/components/pickers'
 
+import { tr } from '@/lib/i18n'
+
 export const Route = createFileRoute('/_authenticated/dashboard/students/')({
   validateSearch: (s: Record<string, unknown>): { tab?: 'pending' } => (s.tab === 'pending' ? { tab: 'pending' } : {}),
   component: StudentsPage,
@@ -112,14 +114,14 @@ function StudentsPage() {
         <Checkbox
           checked={table.getIsAllPageRowsSelected()}
           onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-          aria-label="Select all"
+          aria-label={tr('Select all')}
         />
       ),
       cell: ({ row }) => (
         <Checkbox
           checked={row.getIsSelected()}
           onCheckedChange={(value) => row.toggleSelected(!!value)}
-          aria-label="Select row"
+          aria-label={tr('Select row')}
         />
       ),
       enableSorting: false,
@@ -175,7 +177,7 @@ function StudentsPage() {
     },
     {
       id: 'actions',
-      header: () => <div className="text-right">Actions</div>,
+      header: () => <div className="text-end">{tr('Actions')}</div>,
       cell: ({ row }) => (
         <div className="flex items-center justify-end gap-1">
           <Button
@@ -183,7 +185,7 @@ function StudentsPage() {
             size="icon"
             className="size-8"
             onClick={() => navigate({ to: `/dashboard/students/${row.original.id}` })}
-            title="View details"
+            title={tr('View details')}
           >
             <Eye className="size-4 text-muted-foreground hover:text-foreground" />
           </Button>
@@ -192,7 +194,7 @@ function StudentsPage() {
               variant="ghost"
               size="icon"
               className="size-8"
-              title="Edit student"
+              title={tr('Edit student')}
             >
               <Pencil className="size-4 text-muted-foreground hover:text-foreground" />
             </Button>
@@ -202,7 +204,7 @@ function StudentsPage() {
             size="icon"
             className="size-8"
             onClick={() => openReassign(row.original)}
-            title="Reassign student"
+            title={tr('Reassign student')}
           >
             <ArrowRightLeft className="size-4 text-muted-foreground hover:text-foreground" />
           </Button>
@@ -240,11 +242,11 @@ function StudentsPage() {
       },
       {
         onSuccess: () => {
-          toast.success('Student reassigned')
+          toast.success(tr('Student reassigned'))
           setReassignDrawerOpen(false)
         },
         onError: (err: any) =>
-          toast.error(err?.message || 'Failed to reassign'),
+          toast.error(err?.message || tr('Failed to reassign')),
       },
     )
   }
@@ -254,12 +256,12 @@ function StudentsPage() {
 
     deleteMutation.mutate(selectedIds, {
       onSuccess: () => {
-        toast.success(`${selectedIds.length} student(s) deleted`)
+        toast.success(tr('{{length}} student(s) deleted', { length: selectedIds.length }))
         setSelectedIds([])
         setDeleteConfirmOpen(false)
       },
       onError: (err: any) => {
-        toast.error(err?.message || 'Failed to delete')
+        toast.error(err?.message || tr('Failed to delete'))
         setDeleteConfirmOpen(false)
       },
     })
@@ -268,10 +270,10 @@ function StudentsPage() {
   const handleDeleteSingle = (studentId: string) => {
     deleteMutation.mutate([studentId], {
       onSuccess: () => {
-        toast.success('Student deleted')
+        toast.success(tr('Student deleted'))
         setSelectedIds((prev) => prev.filter((id) => id !== studentId))
       },
-      onError: (err: any) => toast.error(err?.message || 'Failed to delete'),
+      onError: (err: any) => toast.error(err?.message || tr('Failed to delete')),
     })
   }
 
@@ -295,9 +297,9 @@ function StudentsPage() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Students</h1>
+        <h1 className="text-2xl font-bold tracking-tight">{tr('Students')}</h1>
         <p className="text-muted-foreground text-sm">
-          Manage student enrolment, class assignments, and transfers
+          {tr('Manage student enrolment, class assignments, and transfers')}
         </p>
       </div>
 
@@ -309,9 +311,9 @@ function StudentsPage() {
       >
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 flex-wrap">
           <TabsList>
-            <TabsTrigger value="enrolled">Enrolled Students</TabsTrigger>
+            <TabsTrigger value="enrolled">{tr('Enrolled Students')}</TabsTrigger>
             <TabsTrigger value="pending">
-              <PendingTabLabel label="Pending applications" count={applications.pendingStudents} />
+              <PendingTabLabel label={tr('Pending applications')} count={applications.pendingStudents} />
             </TabsTrigger>
           </TabsList>
           
@@ -334,35 +336,33 @@ function StudentsPage() {
                 </AlertDialogTrigger>
                 <AlertDialogContent>
                   <AlertDialogHeader>
-                    <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                    <AlertDialogTitle>{tr('Are you absolutely sure?')}</AlertDialogTitle>
                     <AlertDialogDescription>
-                      This action cannot be undone. This will permanently delete{' '}
-                      {selectedIds.length} student(s) and remove their data from
-                      our servers.
+                      {tr('This action cannot be undone. This will permanently delete {{length}} student(s) and remove their data from our servers.', { length: selectedIds.length })}
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
-                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogCancel>{tr('Cancel')}</AlertDialogCancel>
                     <AlertDialogAction
                       onClick={handleBatchDelete}
                       className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                     >
-                      Delete Students
+                      {tr('Delete Students')}
                     </AlertDialogAction>
                   </AlertDialogFooter>
                 </AlertDialogContent>
               </AlertDialog>
             )}
-            <ApplicationLinkPill link={applications.studentLink} label="Enrolment link" />
+            <ApplicationLinkPill link={applications.studentLink} label={tr('Enrolment link')} />
             <Button
               variant="outline"
               className="gap-2"
               onClick={() => requireCompleteProfile(() => setBulkModalOpen(true))}
             >
               <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
-              Bulk Upload
+              {tr('Bulk Upload')}
             </Button>
-            <Button onClick={openCreate}>+ Add Student</Button>
+            <Button onClick={openCreate}>{tr('+ Add Student')}</Button>
           </div>
         </div>
 
@@ -389,7 +389,7 @@ function StudentsPage() {
               }}
             />
             <Input
-              placeholder="Search students..."
+              placeholder={tr('Search students...')}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="h-9 w-[200px]"
@@ -419,8 +419,8 @@ function StudentsPage() {
       <AppDrawer
         open={reassignDrawerOpen}
         onOpenChange={setReassignDrawerOpen}
-        title="Reassign Student"
-        description={`Move ${reassignStudentName} to a different class`}
+        title={tr('Reassign Student')}
+        description={tr('Move {{reassignStudentName}} to a different class', { reassignStudentName: reassignStudentName })}
         footer={
           <>
             <Button
@@ -433,14 +433,14 @@ function StudentsPage() {
               variant="outline"
               onClick={() => setReassignDrawerOpen(false)}
             >
-              Cancel
+              {tr('Cancel')}
             </Button>
           </>
         }
       >
         <div className="space-y-2">
           <CustomSelect
-            label="Target Branch"
+            label={tr('Target Branch')}
             value={reassignBranchId}
             onValueChange={(value) => {
               setReassignBranchId(value)
@@ -460,7 +460,7 @@ function StudentsPage() {
           <CustomSelect
             label={
               <>
-                New Class <span className="text-destructive">*</span>
+                {tr('New Class')}{' '}<span className="text-destructive">*</span>
               </>
             }
             value={reassignClassId}

@@ -23,14 +23,14 @@ export function CompactLayout({ m, t }: { m: ReportModel; t: ReportTemplate }) {
         <div className="flex items-center gap-3 border-b-2 pb-2" style={{ borderColor: accent }}>
           {s.logo && <SchoolLogo m={m} size={48} />}
           <div className="flex-1 min-w-0">
-            <h1 className="text-lg font-black uppercase tracking-wide text-gray-900 leading-none">{m.school?.schoolName || 'School Name'}</h1>
+            <h1 className="text-lg font-black uppercase tracking-wide text-gray-900 leading-none">{m.school?.schoolName || m.L('School Name')}</h1>
             {t.motto && <p className="text-[10px] italic text-gray-700">“{t.motto}”</p>}
             <p className="text-[10px] text-gray-600">
               {m.address}
               {m.contact && ` · ${m.contact}`}
             </p>
           </div>
-          <div className="text-right shrink-0">
+          <div className="text-end shrink-0">
             <div className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-sm" style={{ background: accent, color: onAccent }}>
               {t.labels.title}
             </div>
@@ -43,15 +43,15 @@ export function CompactLayout({ m, t }: { m: ReportModel; t: ReportTemplate }) {
 
         {/* One-line student details */}
         <div className="flex flex-wrap gap-x-4 gap-y-0.5 border border-gray-400 px-2 py-1">
-          <Pair label="Name" value={m.student.fullname} />
-          <Pair label="Reg No" value={m.student.regNumber || 'N/A'} />
-          <Pair label="Class" value={m.student.className} />
-          <Pair label="Gender" value={m.student.gender || 'N/A'} />
+          <Pair label={m.L('Name')} value={m.student.fullname} />
+          <Pair label={m.L('Reg No')} value={m.student.regNumber || m.L('N/A')} />
+          <Pair label={m.L('Class')} value={m.student.className} />
+          <Pair label={m.L('Gender')} value={m.student.gender || m.L('N/A')} />
           {s.attendance && (
             <>
-              <Pair label="Opened" value={m.reportSheet?.timesSchoolOpened ?? '-'} />
-              <Pair label="Present" value={m.reportSheet?.timesPresent ?? '-'} />
-              <Pair label="Absent" value={m.reportSheet?.timesAbsent ?? '-'} />
+              <Pair label={m.L('Opened')} value={m.reportSheet?.timesSchoolOpened ?? '-'} />
+              <Pair label={m.L('Present')} value={m.reportSheet?.timesPresent ?? '-'} />
+              <Pair label={m.L('Absent')} value={m.reportSheet?.timesAbsent ?? '-'} />
             </>
           )}
         </div>
@@ -61,34 +61,34 @@ export function CompactLayout({ m, t }: { m: ReportModel; t: ReportTemplate }) {
           <table className="w-full border-collapse border border-gray-500 text-[10.5px]">
             <thead>
               <tr className="text-center font-bold" style={{ background: tint(accent, 0.12) }}>
-                <th className="border border-gray-500 px-1 py-0.5 text-left">Subject</th>
+                <th className="border border-gray-500 px-1 py-0.5 text-start">{m.L('Subject')}</th>
                 {m.caColumns.map((c) => (
                   <th key={c.slot} className="border border-gray-500 px-0.5 py-0.5">
                     {c.name}
                     {c.maxScore > 0 ? ` (${c.maxScore})` : ''}
                   </th>
                 ))}
-                <th className="border border-gray-500 px-0.5 py-0.5">CA ({m.caMax})</th>
+                <th className="border border-gray-500 px-0.5 py-0.5">{m.L('CA')} ({m.caMax})</th>
                 <th className="border border-gray-500 px-0.5 py-0.5">
                   {m.examName} ({m.examMax})
                 </th>
-                <th className="border border-gray-500 px-0.5 py-0.5">Total</th>
-                <th className="border border-gray-500 px-0.5 py-0.5">Grd</th>
-                {m.showSubjectPosition && <th className="border border-gray-500 px-0.5 py-0.5">Pos</th>}
-                {s.classAverage && <th className="border border-gray-500 px-0.5 py-0.5">Avg</th>}
+                <th className="border border-gray-500 px-0.5 py-0.5">{m.L('Total')}</th>
+                <th className="border border-gray-500 px-0.5 py-0.5">{m.L('Grd')}</th>
+                {m.showSubjectPosition && <th className="border border-gray-500 px-0.5 py-0.5">{m.L('Pos')}</th>}
+                {s.classAverage && <th className="border border-gray-500 px-0.5 py-0.5">{m.L('Avg')}</th>}
                 {s.highestLowest && (
                   <>
-                    <th className="border border-gray-500 px-0.5 py-0.5">Hi</th>
-                    <th className="border border-gray-500 px-0.5 py-0.5">Lo</th>
+                    <th className="border border-gray-500 px-0.5 py-0.5">{m.L('Hi')}</th>
+                    <th className="border border-gray-500 px-0.5 py-0.5">{m.L('Lo')}</th>
                   </>
                 )}
-                {s.subjectRemarks && <th className="border border-gray-500 px-1 py-0.5 text-left">{t.labels.subjectRemark}</th>}
+                {s.subjectRemarks && <th className="border border-gray-500 px-1 py-0.5 text-start">{t.labels.subjectRemark}</th>}
               </tr>
             </thead>
             <tbody>
               {m.subjects.map((sub, idx) => (
                 <tr key={sub.id || idx} className="text-center">
-                  <td className="border border-gray-400 px-1 py-[1px] text-left font-medium text-gray-900 whitespace-nowrap">{sub.subjectName}</td>
+                  <td className="border border-gray-400 px-1 py-[1px] text-start font-medium text-gray-900 whitespace-nowrap">{sub.subjectName}</td>
                   {m.caColumns.map((c) => (
                     <td key={c.slot} className="border border-gray-400 px-0.5 py-[1px]">
                       {m.show(m.score(sub, c.slot))}
@@ -113,7 +113,7 @@ export function CompactLayout({ m, t }: { m: ReportModel; t: ReportTemplate }) {
                     </>
                   )}
                   {s.subjectRemarks && (
-                    <td className="border border-gray-400 px-1 py-[1px] text-left italic text-gray-700 truncate max-w-[110px]">
+                    <td className="border border-gray-400 px-1 py-[1px] text-start italic text-gray-700 truncate max-w-[110px]">
                       {sub.teacherRemark || '-'}
                     </td>
                   )}
@@ -122,7 +122,7 @@ export function CompactLayout({ m, t }: { m: ReportModel; t: ReportTemplate }) {
               {m.subjects.length === 0 && (
                 <tr>
                   <td colSpan={14} className="text-center p-2 text-gray-500">
-                    No subject records entered yet for this term.
+                    {m.L('No subject records entered yet for this term.')}
                   </td>
                 </tr>
               )}
@@ -133,12 +133,12 @@ export function CompactLayout({ m, t }: { m: ReportModel; t: ReportTemplate }) {
         {/* Summary in one row */}
         {s.summary && (
           <div className="flex flex-wrap justify-between gap-x-3 gap-y-0.5 border border-gray-400 px-2 py-1 font-semibold">
-            <Pair label="Obtainable" value={m.reportSheet?.totalScoreObtainable ?? '-'} />
-            <Pair label="Obtained" value={m.reportSheet?.totalScoreObtained ?? '-'} />
-            <Pair label="Average" value={m.reportSheet?.overallPercentage ? `${m.reportSheet.overallPercentage}%` : '-'} />
-            {m.showClassPosition && <Pair label="Position" value={m.reportSheet?.classPositionFormatted || m.blank} />}
-            <Pair label="In Class" value={m.reportSheet?.totalStudentsInClass ?? '-'} />
-            <Pair label="Grade" value={m.reportSheet?.overallGrade ?? '-'} />
+            <Pair label={m.L('Obtainable')} value={m.reportSheet?.totalScoreObtainable ?? '-'} />
+            <Pair label={m.L('Obtained')} value={m.reportSheet?.totalScoreObtained ?? '-'} />
+            <Pair label={m.L('Average')} value={m.reportSheet?.overallPercentage ? `${m.reportSheet.overallPercentage}%` : '-'} />
+            {m.showClassPosition && <Pair label={m.L('Position')} value={m.reportSheet?.classPositionFormatted || m.blank} />}
+            <Pair label={m.L('In Class')} value={m.reportSheet?.totalStudentsInClass ?? '-'} />
+            <Pair label={m.L('Grade')} value={m.reportSheet?.overallGrade ?? '-'} />
           </div>
         )}
 
@@ -155,7 +155,7 @@ export function CompactLayout({ m, t }: { m: ReportModel; t: ReportTemplate }) {
                 </div>
               ))}
             </div>
-            {s.ratingKey && <RatingKey className="mt-0.5 text-center" />}
+            {s.ratingKey && <RatingKey m={m} className="mt-0.5 text-center" />}
           </div>
         )}
 

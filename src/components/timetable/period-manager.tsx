@@ -14,6 +14,8 @@ import {
 import { BellScheduleButton } from './bell-schedule'
 import { toast } from '@/lib/toast'
 
+import { tr } from '@/lib/i18n'
+
 interface PeriodManagerProps {
   branchId: string
   periods: Array<TimetablePeriod>
@@ -94,10 +96,10 @@ export function PeriodManager({
         },
         {
           onSuccess: () => {
-            toast.success('Period updated')
+            toast.success(tr('Period updated'))
             setDrawerOpen(false)
           },
-          onError: (error: any) => toast.error(error?.response?.data?.message || error?.message || 'Failed to update period'),
+          onError: (error: any) => toast.error(error?.response?.data?.message || error?.message || tr('Failed to update period')),
         },
       )
       return
@@ -118,7 +120,7 @@ export function PeriodManager({
       },
       {
         onSuccess: () => {
-          toast.success('Period added to Bell Schedule')
+          toast.success(tr('Period added to Bell Schedule'))
           setNewPeriod({
             label: '',
             startTime: '',
@@ -131,7 +133,7 @@ export function PeriodManager({
         },
         onError: (error: any) => {
           toast.error(
-            error?.response?.data?.message || 'Failed to create period',
+            error?.response?.data?.message || tr('Failed to create period'),
           )
         },
       },
@@ -140,9 +142,9 @@ export function PeriodManager({
 
   const handleDelete = (periodId: string) => {
     deletePeriods.mutate([periodId], {
-      onSuccess: () => toast.success('Period deleted'),
+      onSuccess: () => toast.success(tr('Period deleted')),
       onError: (error: any) => {
-        toast.error(error?.response?.data?.message || 'Failed to delete period')
+        toast.error(error?.response?.data?.message || tr('Failed to delete period'))
       },
     })
   }
@@ -188,7 +190,7 @@ export function PeriodManager({
       <div className="flex flex-wrap gap-2">
         <BellScheduleButton branchId={branchId} />
         <Button variant="outline" size="sm" onClick={openAdd}>
-          + Add period (assembly, sports, free…)
+          {tr('+ Add period (assembly, sports, free…)')}
         </Button>
       </div>
 
@@ -196,8 +198,8 @@ export function PeriodManager({
       <AppDrawer
         open={drawerOpen}
         onOpenChange={setDrawerOpen}
-        title={editingId ? 'Edit period' : 'New period / time slot'}
-        description="Configure a bell schedule period for this school branch. Non-academic periods apply school-wide."
+        title={editingId ? tr('Edit period') : tr('New period / time slot')}
+        description={tr('Configure a bell schedule period for this school branch. Non-academic periods apply school-wide.')}
         footer={
           <>
             <Button
@@ -213,15 +215,15 @@ export function PeriodManager({
               {createPeriod.isPending || editPeriod.isPending ? 'Saving...' : editingId ? 'Save changes' : 'Save to Bell Schedule'}
             </Button>
             <Button variant="outline" onClick={() => setDrawerOpen(false)}>
-              Cancel
+              {tr('Cancel')}
             </Button>
           </>
         }
       >
         <div className="space-y-2">
-          <Label>Slot Label</Label>
+          <Label>{tr('Slot Label')}</Label>
           <Input
-            placeholder="e.g. Period 1, Short Break, Morning Assembly"
+            placeholder={tr('e.g. Period 1, Short Break, Morning Assembly')}
             value={newPeriod.label}
             onChange={(e) =>
               setNewPeriod({ ...newPeriod, label: e.target.value })
@@ -231,7 +233,7 @@ export function PeriodManager({
 
         <div className="space-y-2 mt-5">
           <CustomSelect
-            label="Period Type"
+            label={tr('Period Type')}
             value={newPeriod.periodType}
             onValueChange={(val) => {
               const pType = val as PeriodType
@@ -245,22 +247,22 @@ export function PeriodManager({
               label: `${opt.icon} ${opt.label}`,
               value: opt.value,
             }))}
-            description="Assembly, Breaks, Sports, Prep & Clubs automatically apply to all classes and cannot be overwritten by teacher lessons."
+            description={tr('Assembly, Breaks, Sports, Prep & Clubs automatically apply to all classes and cannot be overwritten by teacher lessons.')}
           />
         </div>
 
         {newPeriod.periodType !== 'ACADEMIC' && (
           <div className="space-y-2 mt-5">
-            <Label>Global Activity Name (Optional)</Label>
+            <Label>{tr('Global Activity Name (Optional)')}</Label>
             <Input
               placeholder={
                 newPeriod.periodType === 'ASSEMBLY'
-                  ? 'e.g. Morning Assembly & National Anthem'
+                  ? tr('e.g. Morning Assembly & National Anthem')
                   : newPeriod.periodType === 'BREAK'
-                    ? 'e.g. Long Break & Lunch'
+                    ? tr('e.g. Long Break & Lunch')
                     : newPeriod.periodType === 'SPORTS'
-                      ? 'e.g. Inter-House Sports / Games'
-                      : 'e.g. Supervised Prep'
+                      ? tr('e.g. Inter-House Sports / Games')
+                      : tr('e.g. Supervised Prep')
               }
               value={newPeriod.globalActivityName}
               onChange={(e) =>
@@ -272,7 +274,7 @@ export function PeriodManager({
 
         <div className="grid grid-cols-2 gap-4 mt-5">
           <div className="space-y-2">
-            <Label>Start Time</Label>
+            <Label>{tr('Start Time')}</Label>
             <Input
               type="time"
               value={newPeriod.startTime}
@@ -284,7 +286,7 @@ export function PeriodManager({
           </div>
 
           <div className="space-y-2">
-            <Label>End Time</Label>
+            <Label>{tr('End Time')}</Label>
             <Input
               type="time"
               value={newPeriod.endTime}
@@ -302,10 +304,9 @@ export function PeriodManager({
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="text-base flex items-center justify-between">
-              <span>Branch Bell Schedule ({periods.length} Periods)</span>
+              <span>{tr('Branch Bell Schedule ({{length}} Periods)', { length: periods.length })}</span>
               <span className="text-muted-foreground text-xs font-normal">
-                {periods.filter((p) => p.periodType === 'ACADEMIC' && !p.isBreak).length} Academic ·{' '}
-                {periods.filter((p) => p.periodType !== 'ACADEMIC' || p.isBreak).length} Global/Break
+                {tr('{{length}} Academic · {{length2}} Global/Break', { length: periods.filter((p) => p.periodType === 'ACADEMIC' && !p.isBreak).length, length2: periods.filter((p) => p.periodType !== 'ACADEMIC' || p.isBreak).length })}
               </span>
             </CardTitle>
           </CardHeader>
@@ -317,7 +318,7 @@ export function PeriodManager({
                   className={`flex items-center gap-2 rounded-md border px-3 py-1.5 text-sm ${getPeriodBadgeClass(p)}`}
                 >
                   <span className="text-base">{getPeriodIcon(p)}</span>
-                  <button type="button" onClick={() => openEdit(p)} title="Change this period" className="flex flex-col text-left">
+                  <button type="button" onClick={() => openEdit(p)} title={tr('Change this period')} className="flex flex-col text-start">
                     <span className="font-medium leading-none">{p.label}</span>
                     <span className="text-muted-foreground text-[10px] mt-0.5">
                       {p.startTime} – {p.endTime}
@@ -326,8 +327,8 @@ export function PeriodManager({
                   </button>
                   <button
                     onClick={() => handleDelete(p.id)}
-                    className="text-muted-foreground hover:text-destructive ml-2 text-xs"
-                    title="Delete period"
+                    className="text-muted-foreground hover:text-destructive ms-2 text-xs"
+                    title={tr('Delete period')}
                   >
                     ✕
                   </button>
@@ -343,8 +344,7 @@ export function PeriodManager({
         <Card>
           <CardContent className="py-12 text-center">
             <p className="text-muted-foreground">
-              No periods defined for this branch yet. Add periods to start
-              building the timetable.
+              {tr('No periods defined for this branch yet. Add periods to start building the timetable.')}
             </p>
           </CardContent>
         </Card>

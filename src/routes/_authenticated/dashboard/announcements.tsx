@@ -10,6 +10,8 @@ import { Megaphone, Trash2, Calendar, Plus } from 'lucide-react'
 import { format } from 'date-fns'
 import { confirmDialog } from '@/components/ui/confirm-dialog'
 
+import { tr } from '@/lib/i18n'
+
 export const Route = createFileRoute('/_authenticated/dashboard/announcements')({
   component: AnnouncementsPage,
 })
@@ -49,36 +51,36 @@ function AnnouncementsPage() {
         <div>
           <h1 className="text-[24px] font-bold text-foreground flex items-center gap-2">
             <Megaphone className="h-6 w-6 text-primary" />
-            School Announcements
+            {tr('School Announcements')}
           </h1>
           <p className="text-[14px] text-muted-foreground">
-            Manage and broadcast announcements across the school
+            {tr('Manage and broadcast announcements across the school')}
           </p>
         </div>
         <Button onClick={() => setShowCreate(!showCreate)} className="gap-2">
-          {showCreate ? 'Cancel' : <><Plus className="h-4 w-4" /> New Announcement</>}
+          {showCreate ? tr('Cancel') : <><Plus className="h-4 w-4" /> New Announcement</>}
         </Button>
       </div>
 
       {showCreate && (
         <Card className="border-primary/50 shadow-sm animate-in slide-in-from-top-4">
           <CardHeader>
-            <CardTitle>Create Announcement</CardTitle>
-            <CardDescription>Broadcast a message to the entire school or specific groups.</CardDescription>
+            <CardTitle>{tr('Create Announcement')}</CardTitle>
+            <CardDescription>{tr('Broadcast a message to the entire school or specific groups.')}</CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleCreate} className="space-y-4">
               <div className="grid gap-4 md:grid-cols-2">
                 <div>
-                  <label className="text-sm font-medium mb-1 block">Title</label>
+                  <label className="text-sm font-medium mb-1 block">{tr('Title')}</label>
                   <Input 
-                    placeholder="E.g. Public Holiday Notice" 
+                    placeholder={tr('E.g. Public Holiday Notice')} 
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                   />
                 </div>
                 <div>
-                  <label className="text-sm font-medium mb-1 block">Target Audience</label>
+                  <label className="text-sm font-medium mb-1 block">{tr('Target Audience')}</label>
                   <CustomSelect
                     value={target}
                     onValueChange={setTarget}
@@ -92,9 +94,9 @@ function AnnouncementsPage() {
                 </div>
               </div>
               <div>
-                <label className="text-sm font-medium mb-1 block">Message Content</label>
+                <label className="text-sm font-medium mb-1 block">{tr('Message Content')}</label>
                 <Textarea 
-                  placeholder="Write your announcement here..." 
+                  placeholder={tr('Write your announcement here...')} 
                   value={content}
                   onChange={(e) => setContent(e.target.value)}
                   rows={4}
@@ -112,12 +114,12 @@ function AnnouncementsPage() {
 
       <div className="space-y-4">
         {isLoading ? (
-          <p className="text-sm text-muted-foreground">Loading announcements...</p>
+          <p className="text-sm text-muted-foreground">{tr('Loading announcements...')}</p>
         ) : announcements.length === 0 ? (
           <div className="py-12 text-center border border-dashed rounded-lg bg-card/50">
             <Megaphone className="mx-auto h-12 w-12 text-muted-foreground/30 mb-3" />
-            <h3 className="text-lg font-medium text-foreground">No Announcements</h3>
-            <p className="text-sm text-muted-foreground">There are no announcements to show at this time.</p>
+            <h3 className="text-lg font-medium text-foreground">{tr('No Announcements')}</h3>
+            <p className="text-sm text-muted-foreground">{tr('There are no announcements to show at this time.')}</p>
           </div>
         ) : (
           announcements.map((announcement: any) => (

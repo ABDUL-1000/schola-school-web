@@ -24,6 +24,8 @@ import { cn } from '@/lib/utils'
 import { Image } from '@unpic/react'
 import { BranchSelect, ClassSelect } from '@/components/pickers'
 
+import { tr } from '@/lib/i18n'
+
 const guardianSchema = z.object({
   firstName: z.string().min(1, 'Required'),
   lastName: z.string().min(1, 'Required'),
@@ -189,7 +191,7 @@ function EditStudentComponent() {
       const newDoc = { documentType: docType, fileUrl: res || "", fileName: file.name }
       setValue('documents', [...formDocuments, newDoc], { shouldDirty: true })
     } catch (error) {
-      toast.error("File upload failed")
+      toast.error(tr('File upload failed'))
     }
   }
 
@@ -207,11 +209,11 @@ function EditStudentComponent() {
 
     editMutation.mutate({ studentId, data: payload }, {
       onSuccess: () => {
-        toast.success("Student updated successfully")
+        toast.success(tr('Student updated successfully'))
         navigate({ to: `/dashboard/students/${studentId}`, search: { tab: tab } })
       },
       onError: (err: any) => {
-        toast.error(err?.message || "Failed to update student")
+        toast.error(err?.message || tr('Failed to update student'))
       }
     })
   }
@@ -226,13 +228,13 @@ function EditStudentComponent() {
             </Link>
             <div>
               <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">
-                Edit Student Details
+                {tr('Edit Student Details')}
               </h1>
             </div>
           </div>
           <Button onClick={handleSubmit(onSubmit)} disabled={!isDirty || editMutation.isPending}>
-            {editMutation.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-            Save Changes
+            {editMutation.isPending && <Loader2 className="w-4 h-4 me-2 animate-spin" />}
+            {tr('Save Changes')}
           </Button>
         </div>
 
@@ -245,7 +247,7 @@ function EditStudentComponent() {
               WebkitMaskImage: 'linear-gradient(to right, black 85%, transparent 100%)',
             }}
           >
-            <nav className="flex items-center min-w-max pb-px" aria-label="Student Tabs">
+            <nav className="flex items-center min-w-max pb-px" aria-label={tr('Student Tabs')}>
               {STUDENT_TABS.map((t) => {
                 const isActive = tab === t.id
                 return (
@@ -262,7 +264,7 @@ function EditStudentComponent() {
                     <t.icon className="size-4" />
                     <span className="hidden sm:inline-block">{t.label}</span>
                     {isActive && (
-                      <span className="absolute -bottom-px left-0 right-0 h-0.5 bg-primary" />
+                      <span className="absolute -bottom-px start-0 end-0 h-0.5 bg-primary" />
                     )}
                   </button>
                 )
@@ -279,21 +281,21 @@ function EditStudentComponent() {
             <div className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2">
-                  <Label>First Name <span className="text-destructive">*</span></Label>
+                  <Label>{tr('First Name')}{' '}<span className="text-destructive">*</span></Label>
                   <Input {...form.register('firstName')} aria-invalid={!!errors.firstName} />
                   {errors.firstName && <p className="text-sm text-destructive">{errors.firstName.message}</p>}
                 </div>
                 <div className="space-y-2">
-                  <Label>Middle Name</Label>
+                  <Label>{tr('Middle Name')}</Label>
                   <Input {...form.register('middleName')} />
                 </div>
                 <div className="space-y-2">
-                  <Label>Last Name <span className="text-destructive">*</span></Label>
+                  <Label>{tr('Last Name')}{' '}<span className="text-destructive">*</span></Label>
                   <Input {...form.register('lastName')} aria-invalid={!!errors.lastName} />
                   {errors.lastName && <p className="text-sm text-destructive">{errors.lastName.message}</p>}
                 </div>
                 <div className="space-y-2">
-                  <Label>Date of Birth</Label>
+                  <Label>{tr('Date of Birth')}</Label>
                   <Controller
                     control={control}
                     name="dateOfBirth"
@@ -303,30 +305,30 @@ function EditStudentComponent() {
                         onChange={field.onChange}
                         max={format(new Date(), 'yyyy-MM-dd')}
                         startWithYear
-                        aria-label="Date of birth"
+                        aria-label={tr('Date of birth')}
                       />
                     )}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label>Gender</Label>
+                  <Label>{tr('Gender')}</Label>
                   <Select value={watch('gender')} onValueChange={(val) => setValue('gender', val)}>
-                    <SelectTrigger><SelectValue placeholder="Select gender" /></SelectTrigger>
+                    <SelectTrigger><SelectValue placeholder={tr('Select gender')} /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="Male">Male</SelectItem>
-                      <SelectItem value="Female">Female</SelectItem>
+                      <SelectItem value="Male">{tr('Male')}</SelectItem>
+                      <SelectItem value="Female">{tr('Female')}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label>Nationality</Label>
+                  <Label>{tr('Nationality')}</Label>
                   <Select value={watch('nationality')} onValueChange={(val) => setValue('nationality', val)}>
-                    <SelectTrigger><SelectValue placeholder="Select nationality" /></SelectTrigger>
+                    <SelectTrigger><SelectValue placeholder={tr('Select nationality')} /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="Nigeria">
                         <div className="flex items-center gap-2">
-                          <Image src={`https://flagcdn.com/w20/ng.png`} width={20} height={15} layout="fixed" alt="Nigeria" />
-                          <span>Nigeria</span>
+                          <Image src={`https://flagcdn.com/w20/ng.png`} width={20} height={15} layout="fixed" alt={tr('Nigeria')} />
+                          <span>{tr('Nigeria')}</span>
                         </div>
                       </SelectItem>
                       {Object.entries(countries)
@@ -344,18 +346,18 @@ function EditStudentComponent() {
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label>State of Origin</Label>
+                  <Label>{tr('State of Origin')}</Label>
                   <Select value={stateOfOrigin} onValueChange={(val) => { setValue('stateOfOrigin', val); setValue('lga', '') }}>
-                    <SelectTrigger><SelectValue placeholder="Select state" /></SelectTrigger>
+                    <SelectTrigger><SelectValue placeholder={tr('Select state')} /></SelectTrigger>
                     <SelectContent>
                       {NaijaStates.states().map((s: string) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label>LGA</Label>
+                  <Label>{tr('LGA')}</Label>
                   <Select value={watch('lga')} onValueChange={(val) => setValue('lga', val)} disabled={!stateOfOrigin}>
-                    <SelectTrigger><SelectValue placeholder="Select LGA" /></SelectTrigger>
+                    <SelectTrigger><SelectValue placeholder={tr('Select LGA')} /></SelectTrigger>
                     <SelectContent>
                       {stateOfOrigin && NaijaStates.lgas(stateOfOrigin)?.lgas?.map((l: string) => (
                         <SelectItem key={l} value={l}>{l}</SelectItem>
@@ -364,20 +366,20 @@ function EditStudentComponent() {
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label>Religion</Label>
+                  <Label>{tr('Religion')}</Label>
                   <Select value={watch('religion')} onValueChange={(val) => setValue('religion', val)}>
-                    <SelectTrigger><SelectValue placeholder="Select religion" /></SelectTrigger>
+                    <SelectTrigger><SelectValue placeholder={tr('Select religion')} /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="Christianity">Christianity</SelectItem>
-                      <SelectItem value="Islam">Islam</SelectItem>
-                      <SelectItem value="Others">Others</SelectItem>
+                      <SelectItem value="Christianity">{tr('Christianity')}</SelectItem>
+                      <SelectItem value="Islam">{tr('Islam')}</SelectItem>
+                      <SelectItem value="Others">{tr('Others')}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label>Blood Group</Label>
+                  <Label>{tr('Blood Group')}</Label>
                   <Select value={watch('bloodGroup')} onValueChange={(val) => setValue('bloodGroup', val)}>
-                    <SelectTrigger><SelectValue placeholder="Select blood group" /></SelectTrigger>
+                    <SelectTrigger><SelectValue placeholder={tr('Select blood group')} /></SelectTrigger>
                     <SelectContent>
                       {['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map(bg => (
                         <SelectItem key={bg} value={bg}>{bg}</SelectItem>
@@ -386,9 +388,9 @@ function EditStudentComponent() {
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label>Genotype</Label>
+                  <Label>{tr('Genotype')}</Label>
                   <Select value={watch('genotype')} onValueChange={(val) => setValue('genotype', val)}>
-                    <SelectTrigger><SelectValue placeholder="Select genotype" /></SelectTrigger>
+                    <SelectTrigger><SelectValue placeholder={tr('Select genotype')} /></SelectTrigger>
                     <SelectContent>
                       {['AA', 'AS', 'SS', 'AC', 'SC'].map(gt => (
                         <SelectItem key={gt} value={gt}>{gt}</SelectItem>
@@ -398,7 +400,7 @@ function EditStudentComponent() {
                 </div>
               </div>
               <div className="space-y-2">
-                <Label>Contact Address</Label>
+                <Label>{tr('Contact Address')}</Label>
                 <Textarea {...form.register('address')} rows={3} />
               </div>
             </div>
@@ -410,7 +412,7 @@ function EditStudentComponent() {
               {guardians.map((guardian, index) => (
                 <div key={guardian.id} className="p-4 border rounded-lg relative space-y-4">
                   <div className="flex justify-between items-center">
-                    <h3 className="font-semibold text-lg">Guardian {index + 1} {index === 0 && "(Primary)"}</h3>
+                    <h3 className="font-semibold text-lg">{tr('Guardian {{value}}', { value: index + 1 })}{' '}{index === 0 && tr('(Primary)')}</h3>
                     {index > 0 && (
                       <Button type="button" variant="ghost" size="icon" onClick={() => removeGuardian(index)}>
                         <Trash2 className="w-4 h-4 text-destructive" />
@@ -419,23 +421,23 @@ function EditStudentComponent() {
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label>First Name <span className="text-destructive">*</span></Label>
+                      <Label>{tr('First Name')}{' '}<span className="text-destructive">*</span></Label>
                       <Input {...form.register(`guardians.${index}.firstName`)} aria-invalid={!!errors?.guardians?.[index]?.firstName} />
                       {errors?.guardians?.[index]?.firstName && <p className="text-sm text-destructive">{errors.guardians[index]?.firstName?.message}</p>}
                     </div>
                     <div className="space-y-2">
-                      <Label>Last Name <span className="text-destructive">*</span></Label>
+                      <Label>{tr('Last Name')}{' '}<span className="text-destructive">*</span></Label>
                       <Input {...form.register(`guardians.${index}.lastName`)} aria-invalid={!!errors?.guardians?.[index]?.lastName} />
                       {errors?.guardians?.[index]?.lastName && <p className="text-sm text-destructive">{errors.guardians[index]?.lastName?.message}</p>}
                     </div>
                     <div className="space-y-2">
-                      <Label>Relationship <span className="text-destructive">*</span></Label>
+                      <Label>{tr('Relationship')}{' '}<span className="text-destructive">*</span></Label>
                       <Controller
                         control={control}
                         name={`guardians.${index}.relationship`}
                         render={({ field }) => (
                           <Select value={field.value} onValueChange={field.onChange}>
-                            <SelectTrigger><SelectValue placeholder="Select relationship" /></SelectTrigger>
+                            <SelectTrigger><SelectValue placeholder={tr('Select relationship')} /></SelectTrigger>
                             <SelectContent>
                               {['Father', 'Mother', 'Uncle', 'Aunt', 'Brother', 'Sister', 'Guardian', 'Other'].map(r => (
                                 <SelectItem key={r} value={r}>{r}</SelectItem>
@@ -446,26 +448,26 @@ function EditStudentComponent() {
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label>Phone <span className="text-destructive">*</span></Label>
+                      <Label>{tr('Phone')}{' '}<span className="text-destructive">*</span></Label>
                       <Input {...form.register(`guardians.${index}.phone`)} />
                     </div>
                     <div className="space-y-2">
-                      <Label>Email</Label>
+                      <Label>{tr('Email')}</Label>
                       <Input type="email" {...form.register(`guardians.${index}.email`)} />
                     </div>
                     <div className="space-y-2">
-                      <Label>Occupation</Label>
+                      <Label>{tr('Occupation')}</Label>
                       <Input {...form.register(`guardians.${index}.occupation`)} />
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <Label>Home Address</Label>
+                    <Label>{tr('Home Address')}</Label>
                     <Textarea {...form.register(`guardians.${index}.address`)} rows={2} />
                   </div>
                 </div>
               ))}
               <Button type="button" variant="outline" onClick={() => addGuardian({ firstName: '', lastName: '', relationship: '', phone: '', email: '', occupation: '', address: '', isPrimary: false })}>
-                <Plus className="w-4 h-4 mr-2" /> Add Another Guardian
+                <Plus className="w-4 h-4 me-2" />{' '}{tr('Add Another Guardian')}
               </Button>
             </div>
           )}
@@ -473,23 +475,23 @@ function EditStudentComponent() {
           {/* Health & Academics Tab */}
           {tab === 'health' && (
             <div className="space-y-6">
-              <h3 className="font-semibold text-lg border-b pb-2">Academic Information</h3>
+              <h3 className="font-semibold text-lg border-b pb-2">{tr('Academic Information')}</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label>Branch <span className="text-destructive">*</span></Label>
+                  <Label>{tr('Branch')}{' '}<span className="text-destructive">*</span></Label>
                   <BranchSelect className="w-full" value={branchId} onChange={(val) => { if (val !== branchId) { setValue('branchId', val); setValue('classId', '') } }} />
                   {errors.branchId && <p className="text-sm text-destructive">{errors.branchId.message}</p>}
                 </div>
                 <div className="space-y-2">
-                  <Label>Class <span className="text-destructive">*</span></Label>
+                  <Label>{tr('Class')}{' '}<span className="text-destructive">*</span></Label>
                   <ClassSelect noDefault className="w-full" branchId={branchId || undefined} value={classId} onChange={(val) => setValue('classId', val)} disabled={!branchId} />
                   {errors.classId && <p className="text-sm text-destructive">{errors.classId.message}</p>}
                 </div>
                 {isSSS && (
                   <div className="space-y-2">
-                    <Label>Department <span className="text-destructive">*</span></Label>
+                    <Label>{tr('Department')}{' '}<span className="text-destructive">*</span></Label>
                     <Select value={watch('departmentId')} onValueChange={(val) => setValue('departmentId', val)} aria-invalid={!!errors.departmentId}>
-                      <SelectTrigger><SelectValue placeholder="Select department" /></SelectTrigger>
+                      <SelectTrigger><SelectValue placeholder={tr('Select department')} /></SelectTrigger>
                       <SelectContent>
                         {departments.map((d: any) => <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>)}
                       </SelectContent>
@@ -498,32 +500,32 @@ function EditStudentComponent() {
                   </div>
                 )}
                 <div className="space-y-2">
-                  <Label>Registration Number</Label>
-                  <Input {...form.register('regNumber')} placeholder="Auto-generated if left blank" />
+                  <Label>{tr('Registration Number')}</Label>
+                  <Input {...form.register('regNumber')} placeholder={tr('Auto-generated if left blank')} />
                 </div>
               </div>
               
-              <h3 className="font-semibold text-lg border-b pb-2 mt-8">Previous School Details</h3>
+              <h3 className="font-semibold text-lg border-b pb-2 mt-8">{tr('Previous School Details')}</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label>Previous School Attended</Label>
+                  <Label>{tr('Previous School Attended')}</Label>
                   <Input {...form.register('previousSchool')} />
                 </div>
                 <div className="space-y-2">
-                  <Label>Reason for Transfer</Label>
+                  <Label>{tr('Reason for Transfer')}</Label>
                   <Input {...form.register('transferReason')} />
                 </div>
               </div>
 
-              <h3 className="font-semibold text-lg border-b pb-2 mt-8">Health Details</h3>
+              <h3 className="font-semibold text-lg border-b pb-2 mt-8">{tr('Health Details')}</h3>
               <div className="grid grid-cols-1 gap-4">
                 <div className="space-y-2">
-                  <Label>Known Allergies</Label>
-                  <Textarea {...form.register('knownAllergies')} rows={2} placeholder="List any food or medication allergies" />
+                  <Label>{tr('Known Allergies')}</Label>
+                  <Textarea {...form.register('knownAllergies')} rows={2} placeholder={tr('List any food or medication allergies')} />
                 </div>
                 <div className="space-y-2">
-                  <Label>Existing Medical Conditions</Label>
-                  <Textarea {...form.register('medicalConditions')} rows={2} placeholder="E.g. Asthma, Epilepsy" />
+                  <Label>{tr('Existing Medical Conditions')}</Label>
+                  <Textarea {...form.register('medicalConditions')} rows={2} placeholder={tr('E.g. Asthma, Epilepsy')} />
                 </div>
               </div>
             </div>
@@ -546,9 +548,9 @@ function EditStudentComponent() {
                         <Label className="font-medium text-base">{docType.label}</Label>
                         {existingDoc ? (
                           <div className="flex items-center justify-between bg-muted/50 p-2 rounded-md">
-                            <span className="text-sm truncate mr-2">{existingDoc.fileName}</span>
+                            <span className="text-sm truncate me-2">{existingDoc.fileName}</span>
                             <div className="flex items-center gap-2">
-                              <a href={existingDoc.fileUrl} target="_blank" rel="noreferrer" className="text-sm text-primary hover:underline">View</a>
+                              <a href={existingDoc.fileUrl} target="_blank" rel="noreferrer" className="text-sm text-primary hover:underline">{tr('View')}</a>
                               <Button type="button" variant="ghost" size="sm" onClick={() => setValue('documents', formDocuments.filter((d: any) => d.documentType !== docType.id), { shouldDirty: true })}>
                                 <Trash2 className="w-4 h-4 text-destructive" />
                               </Button>
@@ -561,7 +563,7 @@ function EditStudentComponent() {
                               className="cursor-pointer"
                               onChange={(e) => handleFileUpload(e, docType.id)}
                             />
-                            {uploadMutation.isPending && <Loader2 className="w-4 h-4 animate-spin absolute right-3 top-2.5 text-muted-foreground" />}
+                            {uploadMutation.isPending && <Loader2 className="w-4 h-4 animate-spin absolute end-3 top-2.5 text-muted-foreground" />}
                           </div>
                         )}
                       </div>

@@ -12,6 +12,8 @@ import { Button } from '@/components/ui/button'
 import { AppDrawer } from '@/components/ui/app-drawer'
 import { toast } from '@/lib/toast'
 
+import { tr } from '@/lib/i18n'
+
 const DAYS: Array<WeekDay> = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY']
 const DAY_NAME: Record<string, string> = { MONDAY: 'Mon', TUESDAY: 'Tue', WEDNESDAY: 'Wed', THURSDAY: 'Thu', FRIDAY: 'Fri' }
 const isTeaching = (p: TimetablePeriod) => !p.isBreak && (!p.periodType || p.periodType === 'ACADEMIC')
@@ -54,7 +56,7 @@ export function SwapFormButton({
     timetableApi
       .getOverview(branchId, 'class')
       .then(setOverview)
-      .catch((e) => toast.error(e?.response?.data?.message || e?.message || 'Could not load the timetable'))
+      .catch((e) => toast.error(e?.response?.data?.message || e?.message || tr('Could not load the timetable')))
   }, [open, branchId])
   useEffect(() => {
     if (overview && !rows.length) setRows([blankRow()])
@@ -74,7 +76,7 @@ export function SwapFormButton({
 
   const apply = () => {
     const bad = rows.findIndex((r) => !r.classId || !r.fromPeriod || !r.toPeriod || (r.fromDay === r.toDay && r.fromPeriod === r.toPeriod))
-    if (bad >= 0) return toast.error(`Swap ${bad + 1}: pick a class and two different slots`)
+    if (bad >= 0) return toast.error(tr('Swap {{value}}: pick a class and two different slots', { value: bad + 1 }))
     swap.mutate(
       rows.map((r) => ({ classId: r.classId, from: { day: r.fromDay, periodId: r.fromPeriod }, to: { day: r.toDay, periodId: r.toPeriod } })),
       {
@@ -83,7 +85,7 @@ export function SwapFormButton({
           setOpen(false)
           setRows([])
         },
-        onError: (e: any) => toast.error(e?.response?.data?.message || e?.message || 'Could not apply the swaps'),
+        onError: (e: any) => toast.error(e?.response?.data?.message || e?.message || tr('Could not apply the swaps')),
       },
     )
   }
@@ -94,14 +96,14 @@ export function SwapFormButton({
     return (
       <div className="space-y-1">
         <div className="grid grid-cols-2 gap-1.5">
-          <select className={selectClass} value={r[dayKey]} onChange={(e) => update(i, { [dayKey]: e.target.value as WeekDay })} aria-label={`${side} day`}>
+          <select className={selectClass} value={r[dayKey]} onChange={(e) => update(i, { [dayKey]: e.target.value as WeekDay })} aria-label={tr('{{side}} day', { side: side })}>
             {DAYS.map((d) => (
               <option key={d} value={d}>
                 {DAY_NAME[d]}
               </option>
             ))}
           </select>
-          <select className={selectClass} value={r[periodKey]} onChange={(e) => update(i, { [periodKey]: e.target.value })} aria-label={`${side} period`}>
+          <select className={selectClass} value={r[periodKey]} onChange={(e) => update(i, { [periodKey]: e.target.value })} aria-label={tr('{{side}} period', { side: side })}>
             {periods.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.label} · {p.startTime}
@@ -117,33 +119,33 @@ export function SwapFormButton({
   return (
     <>
       <Button variant="outline" className="gap-2" onClick={() => setOpen(true)}>
-        <ArrowLeftRight className="size-4" /> Swap form
+        <ArrowLeftRight className="size-4" />{' '}{tr('Swap form')}
       </Button>
       <AppDrawer
         open={open}
         onOpenChange={setOpen}
-        title="Swap lessons"
-        description="Add each swap you want, then apply them all at once. The two slots in each row trade places."
+        title={tr('Swap lessons')}
+        description={tr('Add each swap you want, then apply them all at once. The two slots in each row trade places.')}
         footer={
           <>
             <Button onClick={apply} disabled={swap.isPending || !overview || !rows.length}>
               {swap.isPending ? 'Applying...' : `Apply ${rows.length} swap${rows.length === 1 ? '' : 's'}`}
             </Button>
             <Button variant="outline" onClick={() => setOpen(false)}>
-              Cancel
+              {tr('Cancel')}
             </Button>
           </>
         }
       >
         {!overview ? (
-          <p className="text-sm text-muted-foreground">Loading timetable…</p>
+          <p className="text-sm text-muted-foreground">{tr('Loading timetable…')}</p>
         ) : (
           <div className="space-y-3">
             {rows.map((r, i) => (
               <div key={i} className="space-y-2 rounded-lg border p-3">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-semibold text-muted-foreground">Swap {i + 1}</span>
-                  <select className={`${selectClass} flex-1`} value={r.classId} onChange={(e) => update(i, { classId: e.target.value })} aria-label="Class">
+                  <span className="text-xs font-semibold text-muted-foreground">{tr('Swap {{value}}', { value: i + 1 })}</span>
+                  <select className={`${selectClass} flex-1`} value={r.classId} onChange={(e) => update(i, { classId: e.target.value })} aria-label={tr('Class')}>
                     {classes.map((c) => (
                       <option key={c.id} value={c.id}>
                         {c.name}
@@ -154,7 +156,7 @@ export function SwapFormButton({
                     size="icon"
                     variant="ghost"
                     className="size-8 shrink-0"
-                    aria-label={`Remove swap ${i + 1}`}
+                    aria-label={tr('Remove swap {{value}}', { value: i + 1 })}
                     onClick={() => setRows((rs) => rs.filter((_, j) => j !== i))}
                   >
                     <Trash2 className="size-4" />
@@ -168,7 +170,7 @@ export function SwapFormButton({
               </div>
             ))}
             <Button variant="outline" size="sm" className="gap-1.5" onClick={() => setRows((rs) => [...rs, blankRow(rs[rs.length - 1]?.classId)])}>
-              <Plus className="size-4" /> Add another swap
+              <Plus className="size-4" />{' '}{tr('Add another swap')}
             </Button>
           </div>
         )}

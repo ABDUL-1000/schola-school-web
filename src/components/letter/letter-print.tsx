@@ -7,6 +7,8 @@ import { downloadSheetsPdf } from '../id-card/card-pdf'
 import { LetterPage } from './letter-page'
 import type { LetterContent } from './letter'
 
+import { tr } from '@/lib/i18n'
+
 /**
  * Print letters (one per A4 page) or download them as one PDF.
  * Shared by the school, staff and student portals (keep the copies in step).
@@ -63,7 +65,7 @@ export function LetterPrintButton({
             { margin: 0, scale: 2 },
           )
         } catch {
-          toast.error('Could not build the PDF. Use Print and choose "Save as PDF" instead.')
+          toast.error(tr('Could not build the PDF. Use Print and choose "Save as PDF" instead.'))
         }
       }
       setProgress(null)

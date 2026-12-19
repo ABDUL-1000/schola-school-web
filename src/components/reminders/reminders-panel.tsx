@@ -11,6 +11,8 @@ import { api } from '@/lib/api'
 import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 
+import { tr } from '@/lib/i18n'
+
 /**
  * Send reminders to parents (fees or anything else): in their parent portal
  * and by email. Shared by the school portal and the staff portal (admins and
@@ -76,7 +78,7 @@ export function RemindersPanel({ base }: { base: '/school/reminders' | '/staff/r
   const send = useMutation({
     mutationFn: async () => (await api.post(base, body)).data.data as { students: number; inApp: number; emails: number },
     onSuccess: (r) => {
-      toast.success('Reminder sent', `${r.inApp} in-app notification${r.inApp === 1 ? '' : 's'} and ${r.emails} email${r.emails === 1 ? '' : 's'}.`)
+      toast.success(tr('Reminder sent'), `${r.inApp} in-app notification${r.inApp === 1 ? '' : 's'} and ${r.emails} email${r.emails === 1 ? '' : 's'}.`)
       void qc.invalidateQueries({ queryKey: ['reminders', base, 'history'] })
     },
     onError: (e) => toast.error(errorText(e)),
@@ -112,7 +114,7 @@ export function RemindersPanel({ base }: { base: '/school/reminders' | '/staff/r
               ['GENERAL', MessageSquareText, 'Message', 'Anything else: events, notices…'],
             ] as const
           ).map(([k, Icon, label, hint]) => (
-            <button key={k} type="button" onClick={() => pickKind(k)} className={cn('flex items-start gap-3 rounded-xl border p-3 text-left transition-colors hover:bg-muted/40', kind === k && 'border-primary bg-primary/5')}>
+            <button key={k} type="button" onClick={() => pickKind(k)} className={cn('flex items-start gap-3 rounded-xl border p-3 text-start transition-colors hover:bg-muted/40', kind === k && 'border-primary bg-primary/5')}>
               <Icon className={cn('mt-0.5 size-5', kind === k ? 'text-primary' : 'text-muted-foreground')} />
               <span>
                 <span className="block text-sm font-medium">{label}</span>
@@ -123,7 +125,7 @@ export function RemindersPanel({ base }: { base: '/school/reminders' | '/staff/r
         </div>
 
         <div className="space-y-2">
-          <Label>Send to</Label>
+          <Label>{tr('Send to')}</Label>
           <div className="flex flex-wrap gap-2">
             {(
               [
@@ -138,7 +140,7 @@ export function RemindersPanel({ base }: { base: '/school/reminders' | '/staff/r
           </div>
           {groupList.length > 0 && (
             <>
-              <p className="pt-1 text-xs text-muted-foreground">{options?.tertiary ? 'Only these programmes' : 'Only these classes'} (leave empty for everyone):</p>
+              <p className="pt-1 text-xs text-muted-foreground">{tr('{{value}} (leave empty for everyone):', { value: options?.tertiary ? tr('Only these programmes') : tr('Only these classes') })}</p>
               <div className="flex flex-wrap gap-1.5">
                 {groupList.map((g) => (
                   <button key={g.id} type="button" onClick={() => toggle(g.id)} className={cn('rounded-lg border px-2.5 py-1 text-xs', groups.has(g.id) ? 'border-primary bg-primary text-primary-foreground' : 'hover:bg-muted')}>
@@ -151,23 +153,23 @@ export function RemindersPanel({ base }: { base: '/school/reminders' | '/staff/r
         </div>
 
         <div className="space-y-1.5">
-          <Label>Title</Label>
-          <Input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} placeholder={kind === 'FEES' ? 'School fees reminder' : 'e.g. Inter-house sports on Friday'} />
+          <Label>{tr('Title')}</Label>
+          <Input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} placeholder={kind === 'FEES' ? tr('School fees reminder') : tr('e.g. Inter-house sports on Friday')} />
         </div>
         <div className="space-y-1.5">
-          <Label>Message</Label>
+          <Label>{tr('Message')}</Label>
           <Textarea rows={5} value={message} onChange={(e) => setMessage(e.target.value)} maxLength={3000} />
-          {kind === 'FEES' && <p className="text-xs text-muted-foreground">Each parent’s message ends with their child(ren)’s name and amount owed.</p>}
+          {kind === 'FEES' && <p className="text-xs text-muted-foreground">{tr('Each parent’s message ends with their child(ren)’s name and amount owed.')}</p>}
         </div>
         <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
           <label className="flex items-center gap-2">
-            <Checkbox checked disabled /> In the parent portal
+            <Checkbox checked disabled />{' '}{tr('In the parent portal')}
           </label>
           <label className="flex items-center gap-2">
-            <Checkbox checked={byEmail} onCheckedChange={(v) => setByEmail(!!v)} /> By email
+            <Checkbox checked={byEmail} onCheckedChange={(v) => setByEmail(!!v)} />{' '}{tr('By email')}
           </label>
           <label className="flex items-center gap-2">
-            <Checkbox checked={alsoStudents} onCheckedChange={(v) => setAlsoStudents(!!v)} /> Also notify the students
+            <Checkbox checked={alsoStudents} onCheckedChange={(v) => setAlsoStudents(!!v)} />{' '}{tr('Also notify the students')}
           </label>
         </div>
       </section>
@@ -175,31 +177,31 @@ export function RemindersPanel({ base }: { base: '/school/reminders' | '/staff/r
       <aside className="space-y-3 lg:sticky lg:top-20 lg:self-start">
         <div className="rounded-2xl border bg-card p-4">
           <h3 className="flex items-center gap-2 text-sm font-semibold">
-            <Users className="size-4 text-primary" /> Who it reaches
+            <Users className="size-4 text-primary" />{' '}{tr('Who it reaches')}
           </h3>
           {preview ? (
             <ul className="mt-2 space-y-1 text-sm">
               <li className="flex justify-between">
-                <span className="text-muted-foreground">Students</span> <b>{preview.students}</b>
+                <span className="text-muted-foreground">{tr('Students')}</span> <b>{preview.students}</b>
               </li>
               <li className="flex justify-between">
                 <span className="flex items-center gap-1.5 text-muted-foreground">
-                  <Bell className="size-3.5" /> Parents in the app
+                  <Bell className="size-3.5" />{' '}{tr('Parents in the app')}
                 </span>
                 <b>{preview.parentAccounts}</b>
               </li>
               <li className="flex justify-between">
                 <span className="flex items-center gap-1.5 text-muted-foreground">
-                  <Mail className="size-3.5" /> Email addresses
+                  <Mail className="size-3.5" />{' '}{tr('Email addresses')}
                 </span>
                 <b>{byEmail ? preview.emails : 0}</b>
               </li>
               {kind === 'FEES' && (
                 <li className="flex justify-between border-t pt-1">
-                  <span className="text-muted-foreground">Total owed</span> <b>{naira(preview.owed)}</b>
+                  <span className="text-muted-foreground">{tr('Total owed')}</span> <b>{naira(preview.owed)}</b>
                 </li>
               )}
-              {preview.noContact > 0 && <li className="pt-1 text-xs text-amber-700 dark:text-amber-300">{preview.noContact} student{preview.noContact === 1 ? ' has' : 's have'} no parent account or guardian email, so they won’t be reached.</li>}
+              {preview.noContact > 0 && <li className="pt-1 text-xs text-amber-700 dark:text-amber-300">{tr('{{noContact}} student{{value}} no parent account or guardian email, so they won’t be reached.', { noContact: preview.noContact, value: preview.noContact === 1 ? tr('has') : tr('s have') })}</li>}
             </ul>
           ) : (
             <Loader2 className="mx-auto mt-3 size-5 animate-spin text-primary" />
@@ -214,19 +216,19 @@ export function RemindersPanel({ base }: { base: '/school/reminders' | '/staff/r
             })
           }
         >
-          {send.isPending ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />} Send reminder
+          {send.isPending ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}{' '}{tr('Send reminder')}
         </Button>
 
         {history && history.reminders.length > 0 && (
           <div className="rounded-2xl border bg-card p-4">
-            <h3 className="text-sm font-semibold">Sent</h3>
+            <h3 className="text-sm font-semibold">{tr('Sent')}</h3>
             <ul className="mt-2 divide-y text-sm">
               {history.reminders.slice(0, 10).map((r) => (
                 <li key={r.id} className="py-2">
                   <div className="font-medium">{r.title}</div>
                   <div className="text-xs text-muted-foreground">{r.audience}</div>
                   <div className="text-xs text-muted-foreground">
-                    {new Date(r.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} · {r.students} students · {r.inApp} in-app · {r.emails} emails · {r.sentBy}
+                    {tr('{{toLocaleDateString}} · {{students}} students · {{inApp}} in-app · {{emails}} emails · {{sentBy}}', { toLocaleDateString: new Date(r.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }), students: r.students, inApp: r.inApp, emails: r.emails, sentBy: r.sentBy })}
                   </div>
                 </li>
               ))}

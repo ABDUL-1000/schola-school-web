@@ -5,6 +5,8 @@ import { IdCardPrintButton } from './id-card-print'
 import { fmtDate, normalizeIdTemplate, titleFor, validUntilOf } from './template'
 import type { IdCardContext, IdCardPerson } from './template'
 
+import { tr } from '@/lib/i18n'
+
 /**
  * "My ID card" for the staff and student portals: the card in 3D, its details, and print.
  * Shared by the school, staff and student portals (keep the copies in step).
@@ -25,7 +27,7 @@ export function MyIdCard({ data }: { data: IdCardContext & { person: IdCardPerso
             </span>
           </div>
         </div>
-        <h2 className="text-lg font-semibold">Your ID card isn't ready yet</h2>
+        <h2 className="text-lg font-semibold">{tr('Your ID card isn\'t ready yet')}</h2>
         <p className="text-sm text-muted-foreground">{data.message}</p>
       </div>
     )
@@ -51,8 +53,8 @@ export function MyIdCard({ data }: { data: IdCardContext & { person: IdCardPerso
           strapText={`${school.schoolName} · `.repeat(3)}
           actions={
             <>
-              <IdCardPrintButton people={[person]} template={template} ctx={data} mode="pdf" variant="default" label="Download PDF" title={`${person.fullname} - ID card`} />
-              <IdCardPrintButton people={[person]} template={template} ctx={data} label="Print" title={`${person.fullname} - ID card`} />
+              <IdCardPrintButton people={[person]} template={template} ctx={data} mode="pdf" variant="default" label={tr('Download PDF')} title={tr('{{fullname}} - ID card', { fullname: person.fullname })} />
+              <IdCardPrintButton people={[person]} template={template} ctx={data} label={tr('Print')} title={tr('{{fullname}} - ID card', { fullname: person.fullname })} />
             </>
           }
         />
@@ -70,13 +72,13 @@ export function MyIdCard({ data }: { data: IdCardContext & { person: IdCardPerso
               .map(([k, v]) => (
                 <div key={k} className="flex justify-between gap-3 border-b border-dashed pb-2 last:border-0">
                   <dt className="text-muted-foreground">{k}</dt>
-                  <dd className="text-right font-medium">{v}</dd>
+                  <dd className="text-end font-medium">{v}</dd>
                 </div>
               ))}
           </dl>
         </div>
         <p className="px-1 text-xs leading-relaxed text-muted-foreground">
-          Something wrong on your card, like your photo or name? Ask the school office to update your record and the card updates too.
+          {tr('Something wrong on your card, like your photo or name? Ask the school office to update your record and the card updates too.')}
         </p>
       </div>
     </div>

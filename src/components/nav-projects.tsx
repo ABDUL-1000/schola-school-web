@@ -9,6 +9,8 @@ import {
   SidebarMenuItem,
 } from '@/components/ui/sidebar'
 
+import { tr } from '@/lib/i18n'
+
 export function NavProjects({
   projects,
 }: {
@@ -22,7 +24,7 @@ export function NavProjects({
 
   return (
     <SidebarGroup>
-      <SidebarGroupLabel className="text-sidebar-foreground/70 tracking-wider">General</SidebarGroupLabel>
+      <SidebarGroupLabel className="text-sidebar-foreground/70 tracking-wider">{tr('General')}</SidebarGroupLabel>
       <SidebarMenu>
         {projects.map((item) => {
           const isActive = pathname === item.url
@@ -31,7 +33,7 @@ export function NavProjects({
               <SidebarMenuButton
                 asChild
                 isActive={isActive}
-                className="pl-4"
+                className="ps-4"
               >
                 <Link to={item.url}>
                   <item.icon />

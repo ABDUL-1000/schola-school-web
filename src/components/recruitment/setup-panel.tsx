@@ -12,6 +12,8 @@ import { cn } from '@/lib/utils'
 import { newId, useRecruitmentAction } from './recruitment'
 import type { Criterion, ExtraQuestion, Vacancy, VacancyDetail } from './recruitment'
 
+import { tr } from '@/lib/i18n'
+
 type Form = Pick<
   Vacancy,
   | 'title'
@@ -70,21 +72,21 @@ export function SetupPanel({ detail }: { detail: VacancyDetail }) {
 
   return (
     <div className="space-y-5 pb-20">
-      <Section title="The job" hint="What candidates see on the job page.">
+      <Section title={tr('The job')} hint={tr('What candidates see on the job page.')}>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5 sm:col-span-2">
-            <Label>Job title</Label>
+            <Label>{tr('Job title')}</Label>
             <Input value={form.title} maxLength={160} onChange={(e) => set('title', e.target.value)} />
           </div>
-          <CustomSelect label="Role" value={form.roleAppliedFor} onValueChange={(x) => set('roleAppliedFor', x)} items={detail.roles.map((r) => ({ label: r.label, value: r.value }))} />
+          <CustomSelect label={tr('Role')} value={form.roleAppliedFor} onValueChange={(x) => set('roleAppliedFor', x)} items={detail.roles.map((r) => ({ label: r.label, value: r.value }))} />
           <CustomSelect
-            label="Branch"
+            label={tr('Branch')}
             value={form.branchId ?? ''}
             onValueChange={(x) => set('branchId', x || null)}
             items={[{ label: 'Any / main campus', value: '' }, ...detail.branches.map((b) => ({ label: b.name, value: b.id }))]}
           />
           <CustomSelect
-            label="Employment type"
+            label={tr('Employment type')}
             value={form.employmentType ?? ''}
             onValueChange={(x) => set('employmentType', x || null)}
             items={[
@@ -96,36 +98,36 @@ export function SetupPanel({ detail }: { detail: VacancyDetail }) {
             ]}
           />
           <div className="space-y-1.5">
-            <Label>Closing date</Label>
-            <DateField value={form.closingDate ?? ''} onChange={(x) => set('closingDate', x || null)} placeholder="No closing date" />
+            <Label>{tr('Closing date')}</Label>
+            <DateField value={form.closingDate ?? ''} onChange={(x) => set('closingDate', x || null)} placeholder={tr('No closing date')} />
           </div>
           <div className="space-y-1.5 sm:col-span-2">
-            <Label>About the job</Label>
-            <Textarea rows={4} value={form.description ?? ''} maxLength={8000} onChange={(e) => set('description', e.target.value)} placeholder="What the person will do, the classes or subjects, who they report to…" />
+            <Label>{tr('About the job')}</Label>
+            <Textarea rows={4} value={form.description ?? ''} maxLength={8000} onChange={(e) => set('description', e.target.value)} placeholder={tr('What the person will do, the classes or subjects, who they report to…')} />
           </div>
           <div className="space-y-1.5 sm:col-span-2">
-            <Label>Requirements</Label>
-            <Textarea rows={4} value={form.requirements ?? ''} maxLength={8000} onChange={(e) => set('requirements', e.target.value)} placeholder={'One per line, e.g.\nB.Sc / B.Ed in Mathematics\nAt least 2 years teaching experience\nTRCN registration'} />
+            <Label>{tr('Requirements')}</Label>
+            <Textarea rows={4} value={form.requirements ?? ''} maxLength={8000} onChange={(e) => set('requirements', e.target.value)} placeholder={tr('One per line, e.g. B.Sc / B.Ed in Mathematics At least 2 years teaching experience TRCN registration')} />
           </div>
         </div>
       </Section>
 
-      <Section title="Application form" hint="Name, email, phone and CV are always asked. Add your own questions below.">
+      <Section title={tr('Application form')} hint={tr('Name, email, phone and CV are always asked. Add your own questions below.')}>
         <QuestionsEditor value={form.questions} onChange={(q) => set('questions', q)} />
       </Section>
 
-      <Section title="Steps" hint="Use what suits you. You can hire a candidate at any stage, even straight after they apply.">
+      <Section title={tr('Steps')} hint={tr('Use what suits you. You can hire a candidate at any stage, even straight after they apply.')}>
         <div className="grid gap-3 sm:grid-cols-2">
-          <StepToggle icon={MonitorPlay} title="CBT test" text="Candidates sit a timed computer-based test at your school, on a phone or computer. Objective answers mark themselves." on={form.useTest} onChange={(x) => set('useTest', x)} />
-          <StepToggle icon={Users} title="Interview" text="Your panel scores each candidate on the criteria below, from the school or staff portal." on={form.useInterview} onChange={(x) => set('useInterview', x)} />
+          <StepToggle icon={MonitorPlay} title={tr('CBT test')} text={tr('Candidates sit a timed computer-based test at your school, on a phone or computer. Objective answers mark themselves.')} on={form.useTest} onChange={(x) => set('useTest', x)} />
+          <StepToggle icon={Users} title={tr('Interview')} text={tr('Your panel scores each candidate on the criteria below, from the school or staff portal.')} on={form.useInterview} onChange={(x) => set('useInterview', x)} />
         </div>
         {(form.useTest || form.useInterview) && (
           <div className="mt-4 grid gap-4 rounded-xl border bg-muted/30 p-4 sm:grid-cols-2">
             {both && (
               <div className="space-y-2 sm:col-span-2">
-                <Label>How the total is worked out</Label>
+                <Label>{tr('How the total is worked out')}</Label>
                 <div className="flex items-center gap-3">
-                  <span className="w-28 text-xs text-muted-foreground">CBT {Math.round((form.testWeight / weightTotal) * 100)}%</span>
+                  <span className="w-28 text-xs text-muted-foreground">{tr('CBT {{round}}%', { round: Math.round((form.testWeight / weightTotal) * 100) })}</span>
                   <input
                     type="range"
                     min={0}
@@ -137,31 +139,31 @@ export function SetupPanel({ detail }: { detail: VacancyDetail }) {
                       setForm((f) => ({ ...f, testWeight: t, interviewWeight: 100 - t }))
                     }}
                     className="h-2 flex-1 cursor-pointer accent-primary"
-                    aria-label="CBT weight"
+                    aria-label={tr('CBT weight')}
                   />
-                  <span className="w-28 text-right text-xs text-muted-foreground">Interview {Math.round((form.interviewWeight / weightTotal) * 100)}%</span>
+                  <span className="w-28 text-end text-xs text-muted-foreground">{tr('Interview {{round}}%', { round: Math.round((form.interviewWeight / weightTotal) * 100) })}</span>
                 </div>
-                <p className="text-[11px] text-muted-foreground">If a candidate skips a step, their total is worked out from the step they did.</p>
+                <p className="text-[11px] text-muted-foreground">{tr('If a candidate skips a step, their total is worked out from the step they did.')}</p>
               </div>
             )}
             <div className="space-y-1.5">
-              <Label>Pass mark (total)</Label>
+              <Label>{tr('Pass mark (total)')}</Label>
               <div className="flex items-center gap-2">
                 <Input type="number" min={0} max={100} className="w-24" value={form.passMark} onChange={(e) => set('passMark', Math.min(100, Math.max(0, Number(e.target.value) || 0)))} />
                 <span className="text-sm text-muted-foreground">%</span>
               </div>
-              <p className="text-[11px] text-muted-foreground">You can still pass or fail anyone yourself on the Results tab.</p>
+              <p className="text-[11px] text-muted-foreground">{tr('You can still pass or fail anyone yourself on the Results tab.')}</p>
             </div>
           </div>
         )}
       </Section>
 
       {form.useInterview && (
-        <Section title="Interview" hint={`Marks for each criterion, out of ${criteriaMax} in all. Each panel member scores on their own; Schola averages them.`}>
+        <Section title={tr('Interview')} hint={tr('Marks for each criterion, out of {{criteriaMax}} in all. Each panel member scores on their own; Schola averages them.', { criteriaMax: criteriaMax })}>
           <CriteriaEditor value={form.interviewCriteria} onChange={(c) => set('interviewCriteria', c)} />
           <div className="mt-5">
-            <Label>Interview panel</Label>
-            <p className="mb-2 text-xs text-muted-foreground">Staff on the panel score candidates from “Interviews” in their staff portal. You can also score here.</p>
+            <Label>{tr('Interview panel')}</Label>
+            <p className="mb-2 text-xs text-muted-foreground">{tr('Staff on the panel score candidates from “Interviews” in their staff portal. You can also score here.')}</p>
             <PanelPicker staff={detail.staff} value={form.panelStaffIds} onChange={(ids) => set('panelStaffIds', ids)} />
           </div>
         </Section>
@@ -173,12 +175,12 @@ export function SetupPanel({ detail }: { detail: VacancyDetail }) {
           dirty ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-6 opacity-0',
         )}
       >
-        <span className="text-sm text-muted-foreground">Unsaved changes</span>
+        <span className="text-sm text-muted-foreground">{tr('Unsaved changes')}</span>
         <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setForm(pick(v))}>
-          <RotateCcw className="size-3.5" /> Undo
+          <RotateCcw className="size-3.5" />{' '}{tr('Undo')}
         </Button>
         <Button size="sm" className="gap-1.5 rounded-full" disabled={save.isPending} onClick={() => save.mutate(form)}>
-          {save.isPending ? <Loader2 className="size-3.5 animate-spin" /> : <Save className="size-3.5" />} Save
+          {save.isPending ? <Loader2 className="size-3.5 animate-spin" /> : <Save className="size-3.5" />}{' '}{tr('Save')}
         </Button>
       </div>
     </div>
@@ -201,7 +203,7 @@ function StepToggle({ icon: Icon, title, text, on, onChange }: { icon: typeof Us
       type="button"
       onClick={() => onChange(!on)}
       aria-pressed={on}
-      className={cn('flex items-start gap-3 rounded-xl border p-4 text-left transition-all', on ? 'border-primary bg-primary/5 ring-1 ring-primary' : 'hover:bg-muted/50')}
+      className={cn('flex items-start gap-3 rounded-xl border p-4 text-start transition-all', on ? 'border-primary bg-primary/5 ring-1 ring-primary' : 'hover:bg-muted/50')}
     >
       <div className={cn('flex size-9 shrink-0 items-center justify-center rounded-lg', on ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground')}>
         <Icon className="size-4" />
@@ -210,7 +212,7 @@ function StepToggle({ icon: Icon, title, text, on, onChange }: { icon: typeof Us
         <div className="flex items-center justify-between gap-2">
           <span className="font-medium">{title}</span>
           <span className={cn('relative h-5 w-9 shrink-0 rounded-full transition-colors', on ? 'bg-primary' : 'bg-muted-foreground/30')}>
-            <span className={cn('absolute top-0.5 size-4 rounded-full bg-white shadow transition-all', on ? 'left-[18px]' : 'left-0.5')} />
+            <span className={cn('absolute top-0.5 size-4 rounded-full bg-white shadow transition-all', on ? 'start-[18px]' : 'start-0.5')} />
           </span>
         </div>
         <p className="mt-1 text-xs text-muted-foreground">{text}</p>
@@ -226,18 +228,18 @@ function QuestionsEditor({ value, onChange }: { value: Array<ExtraQuestion>; onC
       {value.map((q, i) => (
         <div key={q.id} className="flex items-center gap-2 rounded-xl border bg-muted/20 p-2">
           <GripVertical className="size-4 shrink-0 text-muted-foreground/50" />
-          <Input value={q.label} maxLength={200} onChange={(e) => update(i, { label: e.target.value })} placeholder="e.g. Which subjects can you teach?" className="flex-1" />
+          <Input value={q.label} maxLength={200} onChange={(e) => update(i, { label: e.target.value })} placeholder={tr('e.g. Which subjects can you teach?')} className="flex-1" />
           <label className="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground">
-            <Checkbox checked={q.required} onCheckedChange={(c) => update(i, { required: !!c })} /> Required
+            <Checkbox checked={q.required} onCheckedChange={(c) => update(i, { required: !!c })} />{' '}{tr('Required')}
           </label>
-          <Button type="button" variant="ghost" size="icon" className="size-8 shrink-0" onClick={() => onChange(value.filter((_, j) => j !== i))} aria-label="Remove question">
+          <Button type="button" variant="ghost" size="icon" className="size-8 shrink-0" onClick={() => onChange(value.filter((_, j) => j !== i))} aria-label={tr('Remove question')}>
             <X className="size-4" />
           </Button>
         </div>
       ))}
       {value.length < 10 && (
         <Button type="button" variant="outline" size="sm" className="gap-1.5" onClick={() => onChange([...value, { id: newId(), label: '', required: false }])}>
-          <Plus className="size-3.5" /> Add a question
+          <Plus className="size-3.5" />{' '}{tr('Add a question')}
         </Button>
       )}
     </div>
@@ -250,19 +252,19 @@ function CriteriaEditor({ value, onChange }: { value: Array<Criterion>; onChange
     <div className="space-y-2">
       {value.map((c, i) => (
         <div key={c.id} className="flex items-center gap-2">
-          <Input value={c.label} maxLength={80} onChange={(e) => update(i, { label: e.target.value })} placeholder="e.g. Subject knowledge" className="flex-1" />
+          <Input value={c.label} maxLength={80} onChange={(e) => update(i, { label: e.target.value })} placeholder={tr('e.g. Subject knowledge')} className="flex-1" />
           <div className="flex items-center gap-1.5">
-            <Input type="number" min={1} max={100} value={c.max} onChange={(e) => update(i, { max: Math.min(100, Math.max(1, Number(e.target.value) || 1)) })} className="w-20" aria-label="Marks" />
+            <Input type="number" min={1} max={100} value={c.max} onChange={(e) => update(i, { max: Math.min(100, Math.max(1, Number(e.target.value) || 1)) })} className="w-20" aria-label={tr('Marks')} />
             <span className="text-xs text-muted-foreground">marks</span>
           </div>
-          <Button type="button" variant="ghost" size="icon" className="size-8" disabled={value.length <= 1} onClick={() => onChange(value.filter((_, j) => j !== i))} aria-label="Remove criterion">
+          <Button type="button" variant="ghost" size="icon" className="size-8" disabled={value.length <= 1} onClick={() => onChange(value.filter((_, j) => j !== i))} aria-label={tr('Remove criterion')}>
             <Trash2 className="size-4" />
           </Button>
         </div>
       ))}
       {value.length < 12 && (
         <Button type="button" variant="outline" size="sm" className="gap-1.5" onClick={() => onChange([...value, { id: newId(), label: '', max: 10 }])}>
-          <Plus className="size-3.5" /> Add a criterion
+          <Plus className="size-3.5" />{' '}{tr('Add a criterion')}
         </Button>
       )}
     </div>
@@ -280,18 +282,18 @@ function PanelPicker({ staff, value, onChange }: { staff: Array<{ id: string; na
     <div className="space-y-2">
       <div className="flex flex-wrap gap-1.5">
         {chosen.map((s) => (
-          <span key={s.id} className="inline-flex items-center gap-1 rounded-full bg-primary/10 py-1 pl-3 pr-1 text-xs font-medium text-primary">
+          <span key={s.id} className="inline-flex items-center gap-1 rounded-full bg-primary/10 py-1 ps-3 pe-1 text-xs font-medium text-primary">
             {s.name}
-            <button type="button" className="rounded-full p-0.5 hover:bg-primary/20" onClick={() => onChange(value.filter((x) => x !== s.id))} aria-label={`Remove ${s.name}`}>
+            <button type="button" className="rounded-full p-0.5 hover:bg-primary/20" onClick={() => onChange(value.filter((x) => x !== s.id))} aria-label={tr('Remove {{name}}', { name: s.name })}>
               <X className="size-3" />
             </button>
           </span>
         ))}
-        {!chosen.length && <span className="text-xs text-muted-foreground">No one yet.</span>}
+        {!chosen.length && <span className="text-xs text-muted-foreground">{tr('No one yet.')}</span>}
       </div>
       <div className="relative max-w-sm">
-        <Search className="pointer-events-none absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
-        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Add staff to the panel…" className="pl-8" />
+        <Search className="pointer-events-none absolute start-2.5 top-2.5 size-4 text-muted-foreground" />
+        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr('Add staff to the panel…')} className="ps-8" />
         {q.trim() && (
           <div className="absolute z-20 mt-1 w-full overflow-hidden rounded-lg border bg-popover shadow-lg">
             {matches.length ? (
@@ -299,7 +301,7 @@ function PanelPicker({ staff, value, onChange }: { staff: Array<{ id: string; na
                 <button
                   key={s.id}
                   type="button"
-                  className="block w-full px-3 py-2 text-left text-sm hover:bg-muted"
+                  className="block w-full px-3 py-2 text-start text-sm hover:bg-muted"
                   onClick={() => {
                     onChange([...value, s.id])
                     setQ('')
@@ -309,7 +311,7 @@ function PanelPicker({ staff, value, onChange }: { staff: Array<{ id: string; na
                 </button>
               ))
             ) : (
-              <div className="px-3 py-2 text-sm text-muted-foreground">No staff found</div>
+              <div className="px-3 py-2 text-sm text-muted-foreground">{tr('No staff found')}</div>
             )}
           </div>
         )}

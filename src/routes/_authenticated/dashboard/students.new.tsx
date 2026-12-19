@@ -27,6 +27,8 @@ import { cn } from '@/lib/utils'
 import { Image } from '@unpic/react'
 import { BranchSelect, ClassSelect } from '@/components/pickers'
 
+import { tr } from '@/lib/i18n'
+
 // One parent/guardian, all optional. The server skips it if nothing is filled in.
 const guardianSchema = z.object({
   firstName: z.string().optional(),
@@ -147,14 +149,14 @@ function NewStudentComponent() {
       const newDoc = { documentType: docType, fileUrl: res || "", fileName: file.name }
       setValue('documents', [...formDocuments, newDoc])
     } catch (error) {
-      toast.error("File upload failed")
+      toast.error(tr('File upload failed'))
     }
   }
 
   const onSubmit = (data: any) => {
     createMutation.mutate(data, {
       onSuccess: (res: any) => {
-        toast.success("Student enrolled successfully")
+        toast.success(tr('Student enrolled successfully'))
         const responseData = res?.data || res;
         if (responseData.tempPassword) {
           setSuccessDetails({
@@ -166,7 +168,7 @@ function NewStudentComponent() {
         }
       },
       onError: (err: any) => {
-        toast.error(err?.message || "Failed to create student")
+        toast.error(err?.message || tr('Failed to create student'))
       }
     })
   }
@@ -175,7 +177,7 @@ function NewStudentComponent() {
   const onInvalid = (errs: any) => {
     const basic = ['branchId', 'classId', 'firstName', 'lastName']
     if (Object.keys(errs).some((k) => !basic.includes(k))) setShowMore(true)
-    toast.error('Please check the highlighted fields')
+    toast.error(tr('Please check the highlighted fields'))
   }
   if (successDetails) {
     return (
@@ -185,19 +187,19 @@ function NewStudentComponent() {
             <div className="mx-auto w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mb-4">
               <CheckCircle2 className="w-6 h-6 text-green-600" />
             </div>
-            <CardTitle className="text-2xl text-green-800">Student Enrolled Successfully!</CardTitle>
+            <CardTitle className="text-2xl text-green-800">{tr('Student Enrolled Successfully!')}</CardTitle>
             <CardDescription className="text-green-700/80">
-              Please securely share these credentials with the student or guardian.
+              {tr('Please securely share these credentials with the student or guardian.')}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6 pt-6">
             <div className="p-5 border rounded-lg bg-muted/30 space-y-5">
               <div className="flex justify-between items-center pb-4 border-b">
-                <span className="font-medium text-muted-foreground">Registration Number</span>
+                <span className="font-medium text-muted-foreground">{tr('Registration Number')}</span>
                 <span className="text-lg font-bold">{successDetails.regNumber}</span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="font-medium text-muted-foreground">Initial Password</span>
+                <span className="font-medium text-muted-foreground">{tr('Initial Password')}</span>
                 <div className="flex items-center gap-2">
                   <span className="font-mono bg-background px-3 py-1.5 rounded-md border text-lg">
                     {showPassword ? successDetails.tempPassword : '********'}
@@ -208,7 +210,7 @@ function NewStudentComponent() {
                   {showPassword && (
                     <Button variant="outline" size="icon" onClick={() => {
                       navigator.clipboard.writeText(successDetails.tempPassword)
-                      toast.success("Password copied to clipboard")
+                      toast.success(tr('Password copied to clipboard'))
                     }}>
                       <Copy className="w-4 h-4" />
                     </Button>
@@ -219,7 +221,7 @@ function NewStudentComponent() {
           </CardContent>
           <CardFooter className="bg-muted/10 border-t p-6">
             <Button className="w-full" size="lg" onClick={() => navigate({ to: '/dashboard/students' })}>
-              Done
+              {tr('Done')}
             </Button>
           </CardFooter>
         </Card>
@@ -236,9 +238,9 @@ function NewStudentComponent() {
           <Button variant="ghost" size="icon"><ArrowLeft className="w-5 h-5" /></Button>
         </Link>
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Enrol a Student</h1>
+          <h1 className="text-2xl font-bold tracking-tight">{tr('Enrol a Student')}</h1>
           <p className="text-muted-foreground text-sm">
-            Only the fields marked <span className="text-destructive">*</span> are needed. Everything else can be added now or later.
+            {tr('Only the fields marked')}{' '}<span className="text-destructive">*</span>{' '}{tr('are needed. Everything else can be added now or later.')}
           </p>
         </div>
       </div>
@@ -246,33 +248,33 @@ function NewStudentComponent() {
       <form onSubmit={handleSubmit(onSubmit, onInvalid)} className="space-y-6">
         <Card className="shadow-sm">
           <CardHeader className="pb-4">
-            <CardTitle className="text-lg">Student</CardTitle>
+            <CardTitle className="text-lg">{tr('Student')}</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {(branches?.length ?? 0) !== 1 && (
                 <div className="space-y-2">
-                  <Label>Branch <span className="text-destructive">*</span></Label>
+                  <Label>{tr('Branch')}{' '}<span className="text-destructive">*</span></Label>
                   <BranchSelect className="w-full" value={branchId} onChange={(val) => { if (val !== branchId) { setValue('branchId', val, { shouldValidate: true }); setValue('classId', '') } }} />
                   <NoBranchesHint branches={branches} />
                   {err(errors.branchId?.message)}
                 </div>
               )}
               <div className="space-y-2">
-                <Label>Class <span className="text-destructive">*</span></Label>
+                <Label>{tr('Class')}{' '}<span className="text-destructive">*</span></Label>
                 <ClassSelect noDefault className="w-full" branchId={branchId || undefined} value={classId} onChange={(val) => setValue('classId', val, { shouldValidate: true })} disabled={!branchId} />
                 {branchId && classes.length === 0 && (
                   <p className="text-sm text-muted-foreground">
-                    No classes yet. <Link to="/dashboard/classes" className="font-medium text-primary underline">Create a class</Link> first.
+                    {tr('No classes yet.')}{' '}<Link to="/dashboard/classes" className="font-medium text-primary underline">{tr('Create a class')}</Link> first.
                   </p>
                 )}
                 {err(errors.classId?.message)}
               </div>
               {isSSS && (
                 <div className="space-y-2">
-                  <Label>Department</Label>
+                  <Label>{tr('Department')}</Label>
                   <Select value={watch('departmentId')} onValueChange={(val) => setValue('departmentId', val)}>
-                    <SelectTrigger><SelectValue placeholder="Select department" /></SelectTrigger>
+                    <SelectTrigger><SelectValue placeholder={tr('Select department')} /></SelectTrigger>
                     <SelectContent>
                       {departments.map((d: any) => <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>)}
                     </SelectContent>
@@ -280,28 +282,28 @@ function NewStudentComponent() {
                 </div>
               )}
               <div className="space-y-2">
-                <Label>First Name <span className="text-destructive">*</span></Label>
+                <Label>{tr('First Name')}{' '}<span className="text-destructive">*</span></Label>
                 <Input className={cn(errors.firstName && "border-destructive focus-visible:ring-destructive")} {...form.register('firstName')} />
                 {err(errors.firstName?.message)}
               </div>
               <div className="space-y-2">
-                <Label>Last Name <span className="text-destructive">*</span></Label>
+                <Label>{tr('Last Name')}{' '}<span className="text-destructive">*</span></Label>
                 <Input className={cn(errors.lastName && "border-destructive focus-visible:ring-destructive")} {...form.register('lastName')} />
                 {err(errors.lastName?.message)}
               </div>
-              <div className="space-y-2"><Label>Middle Name</Label><Input {...form.register('middleName')} /></div>
+              <div className="space-y-2"><Label>{tr('Middle Name')}</Label><Input {...form.register('middleName')} /></div>
                 <div className="space-y-2">
-                  <Label>Gender</Label>
+                  <Label>{tr('Gender')}</Label>
                   <Select value={watch('gender')} onValueChange={(val) => setValue('gender', val)}>
-                    <SelectTrigger><SelectValue placeholder="Select gender" /></SelectTrigger>
+                    <SelectTrigger><SelectValue placeholder={tr('Select gender')} /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="Male">Male</SelectItem>
-                      <SelectItem value="Female">Female</SelectItem>
+                      <SelectItem value="Male">{tr('Male')}</SelectItem>
+                      <SelectItem value="Female">{tr('Female')}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label>Date of Birth</Label>
+                  <Label>{tr('Date of Birth')}</Label>
                   <Controller
                     control={control}
                     name="dateOfBirth"
@@ -311,7 +313,7 @@ function NewStudentComponent() {
                         onChange={field.onChange}
                         max={format(new Date(), 'yyyy-MM-dd')}
                         startWithYear
-                        aria-label="Date of birth"
+                        aria-label={tr('Date of birth')}
                       />
                     )}
                   />
@@ -322,23 +324,23 @@ function NewStudentComponent() {
 
         <Card className="shadow-sm">
           <CardHeader className="pb-4">
-            <CardTitle className="text-lg">Parent / Guardian</CardTitle>
-            <CardDescription>Optional. A name and phone number is enough.</CardDescription>
+            <CardTitle className="text-lg">{tr('Parent / Guardian')}</CardTitle>
+            <CardDescription>{tr('Optional. A name and phone number is enough.')}</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-2"><Label>First Name</Label><Input {...form.register('guardians.0.firstName')} /></div>
-              <div className="space-y-2"><Label>Last Name</Label><Input {...form.register('guardians.0.lastName')} placeholder="Defaults to the student's last name" /></div>
-              <div className="space-y-2"><Label>Phone</Label><Input type="tel" {...form.register('guardians.0.phone')} placeholder="080xxxxxxxx" /></div>
+              <div className="space-y-2"><Label>{tr('First Name')}</Label><Input {...form.register('guardians.0.firstName')} /></div>
+              <div className="space-y-2"><Label>{tr('Last Name')}</Label><Input {...form.register('guardians.0.lastName')} placeholder={tr('Defaults to the student\'s last name')} /></div>
+              <div className="space-y-2"><Label>{tr('Phone')}</Label><Input type="tel" {...form.register('guardians.0.phone')} placeholder="080xxxxxxxx" /></div>
               <div className="space-y-2">
-                <Label>Relationship</Label>
+                <Label>{tr('Relationship')}</Label>
                         <Controller
                           control={control}
                           name={`guardians.0.relationship`}
                           render={({ field }) => (
                             <Select value={field.value} onValueChange={field.onChange}>
                               <SelectTrigger>
-                                <SelectValue placeholder="Select relationship" />
+                                <SelectValue placeholder={tr('Select relationship')} />
                               </SelectTrigger>
                               <SelectContent>
                                 {['Father', 'Mother', 'Uncle', 'Aunt', 'Brother', 'Sister', 'Guardian', 'Other'].map(r => (
@@ -350,7 +352,7 @@ function NewStudentComponent() {
                         />
               </div>
               <div className="space-y-2 md:col-span-2">
-                <Label>Email</Label>
+                <Label>{tr('Email')}</Label>
                 <Input type="email" {...form.register('guardians.0.email')} />
                 {err(errors.guardians?.[0]?.email?.message)}
               </div>
@@ -361,10 +363,10 @@ function NewStudentComponent() {
         <Collapsible open={showMore} onOpenChange={setShowMore}>
           <Card className="shadow-sm">
             <CollapsibleTrigger asChild>
-              <button type="button" className="flex w-full items-center justify-between gap-3 px-6 py-4 text-left">
+              <button type="button" className="flex w-full items-center justify-between gap-3 px-6 py-4 text-start">
                 <div>
-                  <div className="text-lg font-semibold">More details <span className="text-sm font-normal text-muted-foreground">(optional)</span></div>
-                  <p className="text-sm text-muted-foreground">Contact, origin, health, previous school and documents</p>
+                  <div className="text-lg font-semibold">{tr('More details')}{' '}<span className="text-sm font-normal text-muted-foreground">{tr('(optional)')}</span></div>
+                  <p className="text-sm text-muted-foreground">{tr('Contact, origin, health, previous school and documents')}</p>
                 </div>
                 <ChevronDown className={cn("size-5 shrink-0 text-muted-foreground transition-transform", showMore && "rotate-180")} />
               </button>
@@ -373,15 +375,15 @@ function NewStudentComponent() {
               <CardContent className="space-y-6 border-t pt-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label>Student Email</Label>
+                    <Label>{tr('Student Email')}</Label>
                     <Input type="email" {...form.register('email')} />
                     {err(errors.email?.message)}
                   </div>
-                  <div className="space-y-2"><Label>Student Phone</Label><Input type="tel" {...form.register('phone')} /></div>
+                  <div className="space-y-2"><Label>{tr('Student Phone')}</Label><Input type="tel" {...form.register('phone')} /></div>
                 <div className="space-y-2">
-                  <Label>Nationality</Label>
+                  <Label>{tr('Nationality')}</Label>
                   <Select value={watch('nationality')} onValueChange={(val) => setValue('nationality', val)}>
-                    <SelectTrigger><SelectValue placeholder="Select Nationality" /></SelectTrigger>
+                    <SelectTrigger><SelectValue placeholder={tr('Select Nationality')} /></SelectTrigger>
                     <SelectContent>
                       {Object.entries(countries)
                         .filter(([code, country]) => country.continent === 'AF' && code !== 'AC' && code !== 'TA')
@@ -398,9 +400,9 @@ function NewStudentComponent() {
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label>State of Origin</Label>
+                  <Label>{tr('State of Origin')}</Label>
                   <Select value={watch('stateOfOrigin')} onValueChange={(val) => { setValue('stateOfOrigin', val); setValue('lga', '') }}>
-                    <SelectTrigger><SelectValue placeholder="Select State" /></SelectTrigger>
+                    <SelectTrigger><SelectValue placeholder={tr('Select State')} /></SelectTrigger>
                     <SelectContent>
                       {NaijaStates.states().map((s: string) => (
                         <SelectItem key={s} value={s}>{s}</SelectItem>
@@ -409,9 +411,9 @@ function NewStudentComponent() {
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label>LGA</Label>
+                  <Label>{tr('LGA')}</Label>
                   <Select value={watch('lga')} onValueChange={(val) => setValue('lga', val)} disabled={!watch('stateOfOrigin')}>
-                    <SelectTrigger><SelectValue placeholder="Select LGA" /></SelectTrigger>
+                    <SelectTrigger><SelectValue placeholder={tr('Select LGA')} /></SelectTrigger>
                     <SelectContent>
                       {((watch('stateOfOrigin') ? NaijaStates.lgas(watch('stateOfOrigin') as string)?.lgas : []) || []).map((lga: string) => (
                         <SelectItem key={lga} value={lga}>{lga}</SelectItem>
@@ -420,9 +422,9 @@ function NewStudentComponent() {
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label>Blood Group</Label>
+                  <Label>{tr('Blood Group')}</Label>
                   <Select value={watch('bloodGroup')} onValueChange={(val) => setValue('bloodGroup', val)}>
-                    <SelectTrigger><SelectValue placeholder="Select Blood Group" /></SelectTrigger>
+                    <SelectTrigger><SelectValue placeholder={tr('Select Blood Group')} /></SelectTrigger>
                     <SelectContent>
                       {['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map((bg) => (
                         <SelectItem key={bg} value={bg}>{bg}</SelectItem>
@@ -431,9 +433,9 @@ function NewStudentComponent() {
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label>Genotype</Label>
+                  <Label>{tr('Genotype')}</Label>
                   <Select value={watch('genotype')} onValueChange={(val) => setValue('genotype', val)}>
-                    <SelectTrigger><SelectValue placeholder="Select Genotype" /></SelectTrigger>
+                    <SelectTrigger><SelectValue placeholder={tr('Select Genotype')} /></SelectTrigger>
                     <SelectContent>
                       {['AA', 'AS', 'AC', 'SS', 'SC'].map((geno) => (
                         <SelectItem key={geno} value={geno}>{geno}</SelectItem>
@@ -442,9 +444,9 @@ function NewStudentComponent() {
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label>Religion</Label>
+                  <Label>{tr('Religion')}</Label>
                   <Select value={watch('religion')} onValueChange={(val) => setValue('religion', val)}>
-                    <SelectTrigger><SelectValue placeholder="Select Religion" /></SelectTrigger>
+                    <SelectTrigger><SelectValue placeholder={tr('Select Religion')} /></SelectTrigger>
                     <SelectContent>
                       {['Christianity', 'Islam', 'Traditional', 'Other'].map((rel) => (
                         <SelectItem key={rel} value={rel}>{rel}</SelectItem>
@@ -452,15 +454,15 @@ function NewStudentComponent() {
                     </SelectContent>
                   </Select>
                 </div>
-                  <div className="md:col-span-2 space-y-2"><Label>Home Address</Label><Textarea {...form.register('address')} /></div>
-                  <div className="space-y-2"><Label>Parent's Occupation</Label><Input {...form.register('guardians.0.occupation')} /></div>
-                  <div className="space-y-2"><Label>Previous School</Label><Input {...form.register('previousSchool')} /></div>
-                  <div className="md:col-span-2 space-y-2"><Label>Reason for Transfer</Label><Textarea {...form.register('transferReason')} /></div>
-                  <div className="space-y-2"><Label>Known Allergies</Label><Textarea {...form.register('knownAllergies')} placeholder="e.g. Peanuts, Penicillin" /></div>
-                  <div className="space-y-2"><Label>Medical Conditions</Label><Textarea {...form.register('medicalConditions')} placeholder="e.g. Asthma" /></div>
+                  <div className="md:col-span-2 space-y-2"><Label>{tr('Home Address')}</Label><Textarea {...form.register('address')} /></div>
+                  <div className="space-y-2"><Label>{tr('Parent\'s Occupation')}</Label><Input {...form.register('guardians.0.occupation')} /></div>
+                  <div className="space-y-2"><Label>{tr('Previous School')}</Label><Input {...form.register('previousSchool')} /></div>
+                  <div className="md:col-span-2 space-y-2"><Label>{tr('Reason for Transfer')}</Label><Textarea {...form.register('transferReason')} /></div>
+                  <div className="space-y-2"><Label>{tr('Known Allergies')}</Label><Textarea {...form.register('knownAllergies')} placeholder={tr('e.g. Peanuts, Penicillin')} /></div>
+                  <div className="space-y-2"><Label>{tr('Medical Conditions')}</Label><Textarea {...form.register('medicalConditions')} placeholder={tr('e.g. Asthma')} /></div>
                 </div>
                 <div className="space-y-3">
-                  <div className="text-sm font-medium">Documents</div>
+                  <div className="text-sm font-medium">{tr('Documents')}</div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {['PASSPORT', 'BIRTH_CERTIFICATE', 'TRANSFER_CERTIFICATE', 'IMMUNIZATION_RECORD'].map(docType => {
                     const existing = formDocuments.find((d: any) => d.documentType === docType);
@@ -469,7 +471,7 @@ function NewStudentComponent() {
                         <UploadCloud className="w-8 h-8 text-muted-foreground" />
                         <span className="font-medium">{docType.replace('_', ' ')}</span>
                         {existing ? (
-                          <span className="text-xs text-green-600 font-semibold">{existing.fileName} Uploaded ✓</span>
+                          <span className="text-xs text-green-600 font-semibold">{tr('{{fileName}} Uploaded ✓', { fileName: existing.fileName })}</span>
                         ) : (
                           <div className="mt-2">
                             <Input type="file" className="text-xs max-w-[200px]" onChange={(e) => handleFileUpload(e, docType)} disabled={uploadMutation.isPending} />
@@ -486,10 +488,10 @@ function NewStudentComponent() {
         </Collapsible>
 
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <Link to="/dashboard/students"><Button type="button" variant="outline" className="w-full sm:w-auto">Cancel</Button></Link>
+          <Link to="/dashboard/students"><Button type="button" variant="outline" className="w-full sm:w-auto">{tr('Cancel')}</Button></Link>
           <Button type="submit" disabled={createMutation.isPending || uploadMutation.isPending} className="sm:min-w-40">
-            {createMutation.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
-            Enrol Student
+            {createMutation.isPending ? <Loader2 className="w-4 h-4 me-2 animate-spin" /> : null}
+            {tr('Enrol Student')}
           </Button>
         </div>
       </form>

@@ -10,6 +10,8 @@ import { format } from 'date-fns'
 import type { ColumnDef } from '@tanstack/react-table'
 import { toast } from '@/lib/toast'
 
+import { tr } from '@/lib/i18n'
+
 export const Route = createFileRoute('/_authenticated/dashboard/hr/leaves')({
   component: HRLeavesPage,
 })
@@ -24,8 +26,8 @@ function HRLeavesPage() {
     updateStatus(
       { id, payload: { status } },
       {
-        onSuccess: () => toast.success(`Leave request ${status.toLowerCase()} successfully`),
-        onError: () => toast.error(`Failed to update leave request`)
+        onSuccess: () => toast.success(tr('Leave request {{toLowerCase}} successfully', { toLowerCase: status.toLowerCase() })),
+        onError: () => toast.error(tr('Failed to update leave request'))
       }
     )
   }
@@ -77,7 +79,7 @@ function HRLeavesPage() {
     },
     {
       id: 'actions',
-      header: () => <div className="text-right">Actions</div>,
+      header: () => <div className="text-end">{tr('Actions')}</div>,
       cell: ({ row }) => {
         const status = row.original.status;
         if (status !== 'PENDING') return null;
@@ -91,14 +93,14 @@ function HRLeavesPage() {
               disabled={isPending}
               onClick={() => handleUpdateStatus(row.original.id, 'REJECTED')}
             >
-              Reject
+              {tr('Reject')}
             </Button>
             <Button 
               size="sm" 
               disabled={isPending}
               onClick={() => handleUpdateStatus(row.original.id, 'APPROVED')}
             >
-              Approve
+              {tr('Approve')}
             </Button>
           </div>
         )
@@ -109,17 +111,17 @@ function HRLeavesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Leave Requests</h1>
+        <h1 className="text-2xl font-bold tracking-tight">{tr('Leave Requests')}</h1>
         <p className="text-muted-foreground text-sm">
-          Review and approve staff leave requests.
+          {tr('Review and approve staff leave requests.')}
         </p>
       </div>
 
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
           <div>
-            <CardTitle>All Requests</CardTitle>
-            <CardDescription>Manage time-off for your staff</CardDescription>
+            <CardTitle>{tr('All Requests')}</CardTitle>
+            <CardDescription>{tr('Manage time-off for your staff')}</CardDescription>
           </div>
           <div className="w-[200px]">
             <CustomSelect

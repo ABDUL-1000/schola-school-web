@@ -1,4 +1,5 @@
 import type { PrintableExam } from './exam-print.types'
+import { startsRtl } from '@/lib/rtl'
 import { schoolAddress, schoolContacts, typeLabel } from './exam-print.types'
 import { MathText } from '@/components/math/math-text'
 
@@ -11,7 +12,8 @@ export function ExamPaperSheet({ data }: { data: PrintableExam }) {
   let n = 0
 
   return (
-    <article className="exam-sheet mx-auto w-full min-w-[330px] max-w-[210mm] bg-white p-4 text-[11.5px] leading-relaxed text-black shadow-sm ring-1 ring-black/10 sm:p-[14mm] sm:text-[13px] print:min-w-0 print:max-w-none print:p-0 print:text-[13px] print:shadow-none print:ring-0">
+    // The paper follows its own writing, not the screen language: an Arabic title makes it right to left.
+    <article dir={startsRtl(paper.title) ? 'rtl' : 'ltr'} className="exam-sheet mx-auto w-full min-w-[330px] max-w-[210mm] bg-white p-4 text-[11.5px] leading-relaxed text-black shadow-sm ring-1 ring-black/10 sm:p-[14mm] sm:text-[13px] print:min-w-0 print:max-w-none print:p-0 print:text-[13px] print:shadow-none print:ring-0">
       {/* Letterhead */}
       <header className="flex items-center gap-2 border-b-2 border-black pb-3 sm:gap-4 print:gap-4">
         {school?.logo ? (
@@ -86,7 +88,8 @@ export function ExamPaperSheet({ data }: { data: PrintableExam }) {
               {section.questions.map((q, qi) => {
                 n += 1
                 return (
-                  <li key={qi} className="flex gap-2 break-inside-avoid">
+                  // An Arabic question reads right to left: number on the right, marks and options mirrored.
+                  <li key={qi} dir={startsRtl(q.text) ? 'rtl' : 'ltr'} className="flex gap-2 break-inside-avoid">
                     <span className="w-5 shrink-0 font-semibold sm:w-6 print:w-6">{n}.</span>
                     <div className="min-w-0 flex-1">
                       <div className="flex justify-between gap-3">

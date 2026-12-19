@@ -25,6 +25,8 @@ import {
 import { confirmDialog } from '@/components/ui/confirm-dialog'
 import { SlotPicker, keyToSlot, slotKey } from './slot-picker'
 
+import { tr } from '@/lib/i18n'
+
 const dayShort = (d: string) => d.charAt(0) + d.slice(1, 3).toLowerCase()
 const lessonText = (l: LessonSlot) => `${dayShort(l.day)} ${l.startTime}`
 const errorText = (e: any, fallback: string) => e?.response?.data?.message || e?.message || fallback
@@ -64,7 +66,7 @@ export function StaffTeachingPanel({ staffId, staffName }: { staffId: string; st
       const res = await setForm.mutateAsync({ classId: classId || null, replace })
       toast.success(res.message)
     } catch (e: any) {
-      toast.error(e?.message || 'Could not change the form class')
+      toast.error(e?.message || tr('Could not change the form class'))
     }
   }
 
@@ -73,7 +75,7 @@ export function StaffTeachingPanel({ staffId, staffName }: { staffId: string; st
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h3 className="flex items-center gap-2 font-semibold">
-            <BookOpen className="size-4 text-primary" /> Subjects & classes
+            <BookOpen className="size-4 text-primary" />{' '}{tr('Subjects & classes')}
           </h3>
           <p className="text-xs text-muted-foreground">
             {data
@@ -82,12 +84,12 @@ export function StaffTeachingPanel({ staffId, staffName }: { staffId: string; st
           </p>
         </div>
         <Button size="sm" onClick={() => setAssignOpen(true)}>
-          <Plus className="mr-1.5 size-4" /> Assign subjects
+          <Plus className="me-1.5 size-4" />{' '}{tr('Assign subjects')}
         </Button>
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor={`form-class-${staffId}`}>Form master of</Label>
+        <Label htmlFor={`form-class-${staffId}`}>{tr('Form master of')}</Label>
         <select
           id={`form-class-${staffId}`}
           className={fieldSelect}
@@ -95,7 +97,7 @@ export function StaffTeachingPanel({ staffId, staffName }: { staffId: string; st
           disabled={!data || setForm.isPending}
           onChange={(e) => changeFormClass(e.target.value)}
         >
-          <option value="">Not a form master</option>
+          <option value="">{tr('Not a form master')}</option>
           {sortClasses(classes).map((c) => {
             const lead = c.classLeads?.[0]?.staff
             return (
@@ -106,13 +108,13 @@ export function StaffTeachingPanel({ staffId, staffName }: { staffId: string; st
             )
           })}
         </select>
-        <p className="text-xs text-muted-foreground">A teacher can be form master of only one class.</p>
+        <p className="text-xs text-muted-foreground">{tr('A teacher can be form master of only one class.')}</p>
       </div>
 
       {isLoading ? (
         <Loader2 className="mx-auto size-5 animate-spin text-primary" />
       ) : bySubject.length === 0 ? (
-        <p className="rounded-lg bg-muted/40 px-3 py-4 text-center text-sm text-muted-foreground">No subjects assigned yet.</p>
+        <p className="rounded-lg bg-muted/40 px-3 py-4 text-center text-sm text-muted-foreground">{tr('No subjects assigned yet.')}</p>
       ) : (
         <ul className="divide-y rounded-lg border">
           {bySubject.map(([subject, list]) => (
@@ -123,14 +125,14 @@ export function StaffTeachingPanel({ staffId, staffName }: { staffId: string; st
                   <span
                     key={a.id}
                     className={cn(
-                      'inline-flex items-center gap-1 rounded-full py-0.5 pl-2.5 pr-1 text-xs',
+                      'inline-flex items-center gap-1 rounded-full py-0.5 ps-2.5 pe-1 text-xs',
                       a.lessons.length ? 'bg-primary/10 text-primary' : 'bg-amber-100 text-amber-900 dark:bg-amber-950/50 dark:text-amber-200',
                     )}
                   >
                     <button
                       type="button"
                       className="inline-flex items-center gap-1 hover:underline"
-                      title={a.lessons.length ? a.lessons.map(lessonText).join(', ') : 'Not on the timetable yet'}
+                      title={a.lessons.length ? a.lessons.map(lessonText).join(', ') : tr('Not on the timetable yet')}
                       onClick={() => setPeriodsFor(a)}
                     >
                       {a.className}
@@ -142,12 +144,12 @@ export function StaffTeachingPanel({ staffId, staffName }: { staffId: string; st
                     <button
                       type="button"
                       className="rounded-full p-0.5 hover:bg-primary/20"
-                      aria-label={`Remove ${subject} in ${a.className}`}
+                      aria-label={tr('Remove {{subject}} in {{className}}', { subject: subject, className: a.className })}
                       disabled={unassign.isPending}
                       onClick={() =>
                         unassign.mutate(a.id, {
-                          onSuccess: () => toast.success(`${subject} in ${a.className} removed from ${staffName}`),
-                          onError: (e: any) => toast.error(e?.message || 'Could not remove'),
+                          onSuccess: () => toast.success(tr('{{subject}} in {{className}} removed from {{staffName}}', { subject: subject, className: a.className, staffName: staffName })),
+                          onError: (e: any) => toast.error(e?.message || tr('Could not remove')),
                         })
                       }
                     >
@@ -162,7 +164,7 @@ export function StaffTeachingPanel({ staffId, staffName }: { staffId: string; st
       )}
 
       {bySubject.length > 0 && (
-        <p className="text-xs text-muted-foreground">Click a class to see or change the periods it has with {staffName}.</p>
+        <p className="text-xs text-muted-foreground">{tr('Click a class to see or change the periods it has with {{staffName}}.', { staffName: staffName })}</p>
       )}
 
       <AssignTeachingDialog open={assignOpen} onClose={() => setAssignOpen(false)} staffId={staffId} staffName={staffName} />
@@ -203,8 +205,7 @@ function PeriodsDialog({ target, onClose, staffId, staffName }: { target: Period
             {target?.subjectName} in {target?.className}
           </DialogTitle>
           <DialogDescription>
-            Pick the periods {staffName} teaches it. Only periods free for both the class and {staffName} can be picked; the
-            timetable updates when you save.
+            {tr('Pick the periods {{staffName}} teaches it. Only periods free for both the class and {{staffName2}} can be picked; the timetable updates when you save.', { staffName: staffName, staffName2: staffName })}
           </DialogDescription>
         </DialogHeader>
         {target && (
@@ -212,11 +213,11 @@ function PeriodsDialog({ target, onClose, staffId, staffName }: { target: Period
         )}
         <DialogFooter className="gap-2 sm:gap-0">
           <Button variant="outline" onClick={close}>
-            Cancel
+            {tr('Cancel')}
           </Button>
           <Button onClick={submit} disabled={save.isPending}>
-            {save.isPending && <Loader2 className="mr-2 size-4 animate-spin" />}
-            Save {value.size} period{value.size === 1 ? '' : 's'}
+            {save.isPending && <Loader2 className="me-2 size-4 animate-spin" />}
+            {tr('Save {{size}} period{{value}}', { size: value.size, value: value.size === 1 ? '' : 's' })}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -305,8 +306,8 @@ function AssignTeachingDialog({ open, onClose, staffId, staffName }: { open: boo
     <Dialog open={open} onOpenChange={(o) => !o && close()}>
       <DialogContent className="flex max-h-[92vh] flex-col sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Assign subjects to {staffName}</DialogTitle>
-          <DialogDescription>Choose subjects and classes. {staffName} will teach each subject in each class.</DialogDescription>
+          <DialogTitle>{tr('Assign subjects to {{staffName}}', { staffName: staffName })}</DialogTitle>
+          <DialogDescription>{tr('Choose subjects and classes. {{staffName}} will teach each subject in each class.', { staffName: staffName })}</DialogDescription>
         </DialogHeader>
 
         <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto sm:grid-cols-2">
@@ -314,8 +315,8 @@ function AssignTeachingDialog({ open, onClose, staffId, staffName }: { open: boo
           <section className="flex min-h-0 flex-col rounded-lg border">
             <div className="space-y-2 border-b p-2">
               <div className="relative">
-                <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-                <Input className="pl-8" placeholder="Search subjects" value={search} onChange={(e) => setSearch(e.target.value)} />
+                <Search className="pointer-events-none absolute start-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                <Input className="ps-8" placeholder={tr('Search subjects')} value={search} onChange={(e) => setSearch(e.target.value)} />
               </div>
               <div className="flex flex-wrap gap-1">
                 {[{ key: '' as const, label: 'All' }, ...LEVELS].map((l) => (
@@ -333,7 +334,7 @@ function AssignTeachingDialog({ open, onClose, staffId, staffName }: { open: boo
                 ))}
               </div>
             </div>
-            <div className="text-xs font-medium text-muted-foreground px-3 pt-2">Subjects · {subjectIds.size} selected</div>
+            <div className="text-xs font-medium text-muted-foreground px-3 pt-2">{tr('Subjects · {{size}} selected', { size: subjectIds.size })}</div>
             <ul className="max-h-72 overflow-y-auto p-1 sm:max-h-none">
               {shownSubjects.map((s) => (
                 <li key={s.id}>
@@ -343,13 +344,13 @@ function AssignTeachingDialog({ open, onClose, staffId, staffName }: { open: boo
                   </label>
                 </li>
               ))}
-              {shownSubjects.length === 0 && <li className="px-2 py-4 text-center text-sm text-muted-foreground">No subjects match.</li>}
+              {shownSubjects.length === 0 && <li className="px-2 py-4 text-center text-sm text-muted-foreground">{tr('No subjects match.')}</li>}
             </ul>
           </section>
 
           {/* Classes */}
           <section className="flex min-h-0 flex-col rounded-lg border">
-            <div className="border-b px-3 py-2.5 text-xs font-medium text-muted-foreground">Classes · {classIds.size} selected</div>
+            <div className="border-b px-3 py-2.5 text-xs font-medium text-muted-foreground">{tr('Classes · {{size}} selected', { size: classIds.size })}</div>
             <div className="max-h-72 space-y-3 overflow-y-auto p-2 sm:max-h-none">
               {groups.map((g) => {
                 const all = g.items.every((c) => classIds.has(c.id))
@@ -394,11 +395,11 @@ function AssignTeachingDialog({ open, onClose, staffId, staffName }: { open: boo
           <section className="space-y-3 rounded-lg border p-3">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
               <span className="flex items-center gap-1.5 text-sm font-medium">
-                <CalendarClock className="size-4 text-primary" /> Timetable
+                <CalendarClock className="size-4 text-primary" />{' '}{tr('Timetable')}
               </span>
               {!choosing && (
                 <label className="flex items-center gap-2 text-sm">
-                  Lessons a week{pairs > 1 ? ' (each)' : ''}
+                  {tr('Lessons a week{{value}}', { value: pairs > 1 ? tr('(each)') : '' })}
                   <Input
                     type="number"
                     min={0}
@@ -412,7 +413,7 @@ function AssignTeachingDialog({ open, onClose, staffId, staffName }: { open: boo
               {single && (
                 <label className="flex items-center gap-2 text-sm">
                   <Checkbox checked={pickMyself} onCheckedChange={(v) => setPickMyself(v === true)} />
-                  Choose the periods myself
+                  {tr('Choose the periods myself')}
                 </label>
               )}
             </div>
@@ -429,10 +430,10 @@ function AssignTeachingDialog({ open, onClose, staffId, staffName }: { open: boo
         )}
         <DialogFooter className="gap-2 sm:gap-0">
           <Button variant="outline" onClick={close}>
-            Cancel
+            {tr('Cancel')}
           </Button>
           <Button onClick={submit} disabled={!pairs || assign.isPending || (choosing && slots.size === 0)}>
-            {assign.isPending && <Loader2 className="mr-2 size-4 animate-spin" />}
+            {assign.isPending && <Loader2 className="me-2 size-4 animate-spin" />}
             {choosing ? `Assign with ${slots.size} period${slots.size === 1 ? '' : 's'}` : 'Assign'}
           </Button>
         </DialogFooter>

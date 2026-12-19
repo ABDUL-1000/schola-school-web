@@ -34,7 +34,7 @@ export function ResponsiveDialog({ open, onOpenChange, title, description, heade
     return (
       <Drawer open={open} onOpenChange={onOpenChange} direction="bottom">
         <DrawerContent className="max-h-[88vh]">
-          <DrawerHeader className="flex-row items-start justify-between gap-3 pb-2 pl-14 pr-4 text-left group-data-[vaul-drawer-direction=bottom]/drawer-content:text-left">
+          <DrawerHeader className="flex-row items-start justify-between gap-3 pb-2 ps-14 pe-4 text-start group-data-[vaul-drawer-direction=bottom]/drawer-content:text-start">
             <div className="min-w-0">
               <DrawerTitle>{title}</DrawerTitle>
               {description && <DrawerDescription>{description}</DrawerDescription>}
@@ -51,7 +51,7 @@ export function ResponsiveDialog({ open, onOpenChange, title, description, heade
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className={cn('flex max-h-[85vh] flex-col gap-0 p-0 sm:max-w-md', className)}>
-        <DialogHeader className="flex-row items-start justify-between gap-3 border-b p-4 pr-12 text-left">
+        <DialogHeader className="flex-row items-start justify-between gap-3 border-b p-4 pe-12 text-start">
           <div className="min-w-0">
             <DialogTitle>{title}</DialogTitle>
             {description && <DialogDescription>{description}</DialogDescription>}

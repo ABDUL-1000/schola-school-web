@@ -8,6 +8,8 @@ import { CertificateFront } from './certificate-face'
 import { CERT_FONT_CSS } from './fonts'
 import type { CertificateContext, CertificateDesign, CertificateRecord } from './template'
 
+import { tr } from '@/lib/i18n'
+
 /**
  * Print certificates (one per A4 page) or download them as one PDF.
  * Shared by the school and student portals (keep the copies in step).
@@ -70,7 +72,7 @@ export function CertificatePrintButton({
             { landscape: 'auto', margin: 0, scale: 2, fontCss: CERT_FONT_CSS },
           )
         } catch {
-          toast.error('Could not build the PDF. Use Print and choose "Save as PDF" instead.')
+          toast.error(tr('Could not build the PDF. Use Print and choose "Save as PDF" instead.'))
         }
       }
       setProgress(null)

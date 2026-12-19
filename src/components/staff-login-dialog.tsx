@@ -8,6 +8,8 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { useUpdateStaffLoginMutation } from '@/hooks/queries/staff.queries'
 
+import { tr } from '@/lib/i18n'
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 /** Readable random password: no look-alike characters (0/O, 1/l/I). */
@@ -71,9 +73,9 @@ export function StaffLoginDialog({ staff, onClose }: { staff: StaffLoginTarget |
         emailedTo: res.data.emailedTo ?? null,
         notifyFailed: !!res.data.notifyFailed,
       })
-      toast.success('Sign-in details updated')
+      toast.success(tr('Sign-in details updated'))
     } catch (e: any) {
-      toast.error(e?.message || 'Could not update the sign-in details')
+      toast.error(e?.message || tr('Could not update the sign-in details'))
     }
   }
 
@@ -85,7 +87,7 @@ export function StaffLoginDialog({ staff, onClose }: { staff: StaffLoginTarget |
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
     } catch {
-      toast.error('Copy failed — select the details and copy them manually')
+      toast.error(tr('Copy failed — select the details and copy them manually'))
     }
   }
 
@@ -93,7 +95,7 @@ export function StaffLoginDialog({ staff, onClose }: { staff: StaffLoginTarget |
     <Dialog open={!!staff} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Sign-in details</DialogTitle>
+          <DialogTitle>{tr('Sign-in details')}</DialogTitle>
           <DialogDescription>{staff.fullname}</DialogDescription>
         </DialogHeader>
 
@@ -101,40 +103,39 @@ export function StaffLoginDialog({ staff, onClose }: { staff: StaffLoginTarget |
           <div className="space-y-4">
             <div className="space-y-2 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm dark:border-emerald-500/30 dark:bg-emerald-500/10">
               <div>
-                Email: <code className="font-mono">{done.email}</code>
+                {tr('Email:')}{' '}<code className="font-mono">{done.email}</code>
               </div>
               {done.password && (
                 <div>
-                  Password: <code className="font-mono">{done.password}</code>
+                  {tr('Password:')}{' '}<code className="font-mono">{done.password}</code>
                 </div>
               )}
               <p className="text-xs text-muted-foreground">
-                {done.emailedTo
-                  ? `These details were emailed to ${done.emailedTo}.`
+                {tr('{{value}} They have been signed out and must use the new details.', { value: done.emailedTo
+                  ? tr('These details were emailed to {{emailedTo}}.', { emailedTo: done.emailedTo })
                   : done.notifyFailed
-                    ? 'The email could not be sent. Copy these details and share them with the staff member.'
-                    : 'Share these details with the staff member.'}{' '}
-                They have been signed out and must use the new details.
+                    ? tr('The email could not be sent. Copy these details and share them with the staff member.')
+                    : tr('Share these details with the staff member.') })}
               </p>
             </div>
             <DialogFooter className="gap-2 sm:gap-0">
               <Button variant="outline" onClick={copyDetails}>
-                {copied ? <Check className="mr-2 size-4 text-emerald-600" /> : <Copy className="mr-2 size-4" />}
-                Copy details
+                {copied ? <Check className="me-2 size-4 text-emerald-600" /> : <Copy className="me-2 size-4" />}
+                {tr('Copy details')}
               </Button>
-              <Button onClick={onClose}>Done</Button>
+              <Button onClick={onClose}>{tr('Done')}</Button>
             </DialogFooter>
           </div>
         ) : (
           <div className="space-y-4">
             <div className="space-y-1.5">
-              <Label htmlFor="staff-login-email">Sign-in email</Label>
+              <Label htmlFor="staff-login-email">{tr('Sign-in email')}</Label>
               <Input id="staff-login-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="off" />
               {emailError && <p className="text-xs text-destructive">{emailError}</p>}
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="staff-login-password">New password</Label>
+              <Label htmlFor="staff-login-password">{tr('New password')}</Label>
               <div className="flex gap-2">
                 <div className="relative flex-1">
                   <Input
@@ -142,15 +143,15 @@ export function StaffLoginDialog({ staff, onClose }: { staff: StaffLoginTarget |
                     type={show ? 'text' : 'password'}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Leave blank to keep the current one"
+                    placeholder={tr('Leave blank to keep the current one')}
                     autoComplete="new-password"
-                    className="pr-9 font-mono"
+                    className="pe-9 font-mono"
                   />
                   <button
                     type="button"
                     onClick={() => setShow((s) => !s)}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:text-foreground"
-                    aria-label={show ? 'Hide password' : 'Show password'}
+                    className="absolute end-2 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:text-foreground"
+                    aria-label={show ? tr('Hide password') : tr('Show password')}
                   >
                     {show ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
                   </button>
@@ -163,31 +164,31 @@ export function StaffLoginDialog({ staff, onClose }: { staff: StaffLoginTarget |
                     setShow(true)
                   }}
                 >
-                  <RefreshCw className="mr-1.5 size-4" /> Generate
+                  <RefreshCw className="me-1.5 size-4" />{' '}{tr('Generate')}
                 </Button>
               </div>
               {passwordError ? (
                 <p className="text-xs text-destructive">{passwordError}</p>
               ) : (
-                <p className="text-xs text-muted-foreground">At least 8 characters. Setting one also activates an account whose invite was never accepted.</p>
+                <p className="text-xs text-muted-foreground">{tr('At least 8 characters. Setting one also activates an account whose invite was never accepted.')}</p>
               )}
             </div>
 
             <label className="flex items-start gap-2.5 text-sm">
               <Checkbox checked={notify} onCheckedChange={(v) => setNotify(v === true)} className="mt-0.5" />
               <span>
-                Email the new details to the staff member
-                <span className="block text-xs text-muted-foreground">Sent to {EMAIL_RE.test(cleanEmail) ? cleanEmail : 'their sign-in email'}.</span>
+                {tr('Email the new details to the staff member')}
+                <span className="block text-xs text-muted-foreground">{tr('Sent to {{value}}.', { value: EMAIL_RE.test(cleanEmail) ? cleanEmail : tr('their sign-in email') })}</span>
               </span>
             </label>
 
             <DialogFooter className="gap-2 sm:gap-0">
               <Button variant="outline" onClick={onClose}>
-                Cancel
+                {tr('Cancel')}
               </Button>
               <Button onClick={save} disabled={!canSave}>
-                {update.isPending && <Loader2 className="mr-2 size-4 animate-spin" />}
-                Save
+                {update.isPending && <Loader2 className="me-2 size-4 animate-spin" />}
+                {tr('Save')}
               </Button>
             </DialogFooter>
           </div>

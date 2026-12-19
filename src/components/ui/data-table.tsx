@@ -16,6 +16,8 @@ import { Pagination } from './pagination'
 import type { PaginationMetadata } from '@/types'
 import { Loader2 } from 'lucide-react'
 
+import { tr } from '@/lib/i18n'
+
 interface DataTableProps<TData, TValue> {
   columns: Array<ColumnDef<TData, TValue>>
   data: Array<TData>
@@ -97,7 +99,7 @@ export function DataTable<TData, TValue>({
                 >
                   <div className="flex flex-col items-center justify-center gap-2 text-muted-foreground">
                     <Loader2 className="h-8 w-8 animate-spin text-primary" />
-                    <span className="text-sm font-medium">Loading data...</span>
+                    <span className="text-sm font-medium">{tr('Loading data...')}</span>
                   </div>
                 </TableCell>
               </TableRow>
@@ -127,9 +129,9 @@ export function DataTable<TData, TValue>({
                   colSpan={columns.length}
                   className="h-64 text-center text-muted-foreground"
                 >
-                  <p className="text-sm font-medium">No results found.</p>
+                  <p className="text-sm font-medium">{tr('No results found.')}</p>
                   <p className="text-xs">
-                    Try adjusting your filters or search terms.
+                    {tr('Try adjusting your filters or search terms.')}
                   </p>
                 </TableCell>
               </TableRow>

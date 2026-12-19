@@ -5,6 +5,8 @@ import { cn } from '@/lib/utils'
 import { usePlanQuery } from '@/hooks/queries/plan.queries'
 import type { PlanResource } from '@/hooks/queries/plan.queries'
 
+import { tr } from '@/lib/i18n'
+
 const WORDS: Record<PlanResource, string> = { students: 'students', staff: 'staff', branches: 'branches', cbtExams: 'CBT exams' }
 const fmt = (d: string | null) =>
   d ? new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : ''
@@ -49,9 +51,7 @@ export function PlanBanner() {
     dismissible = !soon
     text = (
       <>
-        <strong>Free trial: {plan.daysLeft} day{plan.daysLeft === 1 ? '' : 's'} left</strong> (until {fmt(plan.endsAt)}). Every feature is
-        unlocked. After the trial you move to the free plan ({plan.freeLimits.students} students, {plan.freeLimits.staff} staff) unless you upgrade.
-        {standardCost}
+        <strong>{tr('Free trial:')}{' '}{plan.daysLeft}{' '}{tr('day{{value}} left', { value: plan.daysLeft === 1 ? '' : 's' })}</strong>{' '}{tr('(until {{value}}). Every feature is unlocked. After the trial you move to the free plan (', { value: fmt(plan.endsAt) })}{plan.freeLimits.students}{' '}{tr('students,')}{' '}{plan.freeLimits.staff}{' '}{tr('staff) unless you upgrade.{{standardCost}}', { standardCost: standardCost })}
       </>
     )
   } else if (plan.state === 'FREE') {
@@ -60,16 +60,12 @@ export function PlanBanner() {
     icon = <TriangleAlert className="size-4 shrink-0" />
     text = over.length ? (
       <>
-        <strong>You're on the free plan.</strong>{' '}
-        {over.map((r) => `${plan.usage[r]} ${WORDS[r]} (free plan: ${plan.limits[r]})`).join(' and ')}. Everyone you've added keeps working,
-        but you can't add more, and report cards carry a watermark until you upgrade.
-        {standardCost}
+        <strong>{tr('You\'re on the free plan.')}</strong>{' '}{tr('{{join}}. Everyone you\'ve added keeps working, but you can\'t add more, and report cards carry a watermark until you upgrade.{{standardCost}}', { join: over.map((r) => `${plan.usage[r]} ${WORDS[r]} (free plan: ${plan.limits[r]})`).join(' and '), standardCost: standardCost })}
       </>
     ) : (
       <>
-        <strong>You're on the free plan:</strong> {plan.usage.students} of {plan.limits.students} students, {plan.usage.staff} of{' '}
-        {plan.limits.staff} staff. Report cards carry a watermark and publishing results is locked.
-        {standardCost}
+        <strong>{tr('You\'re on the free plan:')}</strong>{' '}{tr('{{students}} of', { students: plan.usage.students })}{' '}{plan.limits.students}{' '}{tr('students, {{staff}} of', { staff: plan.usage.staff })}
+        {plan.limits.staff}{' '}{tr('staff. Report cards carry a watermark and publishing results is locked.{{standardCost}}', { standardCost: standardCost })}
       </>
     )
   } else if (plan.daysLeft !== null && plan.daysLeft <= 14) {
@@ -77,8 +73,7 @@ export function PlanBanner() {
     icon = <Clock className="size-4 shrink-0" />
     text = (
       <>
-        <strong>Your {plan.label} plan ends on {fmt(plan.endsAt)}</strong> ({plan.daysLeft} day{plan.daysLeft === 1 ? '' : 's'}). Renew to keep
-        every feature.
+        <strong>{tr('Your {{label}} plan ends on {{value}}', { label: plan.label, value: fmt(plan.endsAt) })}</strong>{' '}{tr('({{daysLeft}} day{{value}}). Renew to keep every feature.', { daysLeft: plan.daysLeft, value: plan.daysLeft === 1 ? '' : 's' })}
       </>
     )
   }
@@ -100,7 +95,7 @@ export function PlanBanner() {
         {plan.state === 'PAID' ? 'Renew' : 'See plans'}
       </Link>
       {dismissible && (
-        <button type="button" onClick={hide} aria-label="Hide" className="shrink-0 opacity-60 hover:opacity-100">
+        <button type="button" onClick={hide} aria-label={tr('Hide')} className="shrink-0 opacity-60 hover:opacity-100">
           <X className="size-4" />
         </button>
       )}

@@ -9,6 +9,8 @@ import {
 import { Eye, EyeOff } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
+import { tr } from '@/lib/i18n'
+
 interface AuthPasswordFieldProps {
   id: string
   label: string
@@ -59,7 +61,7 @@ export function AuthPasswordField({
             variant="ghost"
             size="icon-xs"
             onClick={() => setShowPassword(!showPassword)}
-            aria-label={showPassword ? 'Hide password' : 'Show password'}
+            aria-label={showPassword ? tr('Hide password') : tr('Show password')}
             type="button"
           >
             {showPassword ? (

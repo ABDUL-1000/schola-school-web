@@ -31,6 +31,8 @@ import { toast } from '@/lib/toast'
 import { Pencil, Eye, XCircle } from 'lucide-react'
 import { BranchSelect, ClassSelect } from '@/components/pickers'
 
+import { tr } from '@/lib/i18n'
+
 export const Route = createFileRoute(
   '/_authenticated/dashboard/lesson-notes/',
 )({
@@ -78,14 +80,14 @@ function LessonNotesPage() {
         <Checkbox
           checked={table.getIsAllPageRowsSelected()}
           onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-          aria-label="Select all"
+          aria-label={tr('Select all')}
         />
       ),
       cell: ({ row }) => (
         <Checkbox
           checked={row.getIsSelected()}
           onCheckedChange={(value) => row.toggleSelected(!!value)}
-          aria-label="Select row"
+          aria-label={tr('Select row')}
         />
       ),
       enableSorting: false,
@@ -129,14 +131,14 @@ function LessonNotesPage() {
     },
     {
       id: 'actions',
-      header: () => <div className="text-right">Actions</div>,
+      header: () => <div className="text-end">{tr('Actions')}</div>,
       cell: ({ row }) => (
         <div className="flex items-center justify-end gap-1">
           <Button
             variant="ghost"
             size="icon"
             className="size-8"
-            title="View note"
+            title={tr('View note')}
             asChild
           >
             <Link
@@ -150,7 +152,7 @@ function LessonNotesPage() {
             variant="ghost"
             size="icon"
             className="size-8"
-            title="Edit note"
+            title={tr('Edit note')}
             asChild
           >
             <Link
@@ -170,12 +172,12 @@ function LessonNotesPage() {
 
     deleteMutation.mutate(selectedIds, {
       onSuccess: () => {
-        toast.success(`${selectedIds.length} lesson note(s) deleted`)
+        toast.success(tr('{{length}} lesson note(s) deleted', { length: selectedIds.length }))
         setSelectedIds([])
         setDeleteConfirmOpen(false)
       },
       onError: (err: any) => {
-        toast.error(err?.message || 'Failed to delete')
+        toast.error(err?.message || tr('Failed to delete'))
         setDeleteConfirmOpen(false)
       },
     })
@@ -184,10 +186,9 @@ function LessonNotesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Lesson Notes</h1>
+        <h1 className="text-2xl font-bold tracking-tight">{tr('Lesson Notes')}</h1>
         <p className="text-muted-foreground text-sm">
-          Review and manage lesson notes written by teachers across the
-          school
+          {tr('Review and manage lesson notes written by teachers across the school')}
         </p>
       </div>
 
@@ -218,7 +219,7 @@ function LessonNotesPage() {
             ]}
           />
           <Input
-            placeholder="Search topics..."
+            placeholder={tr('Search topics...')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="h-9 w-[220px]"
@@ -235,8 +236,8 @@ function LessonNotesPage() {
                 setSearch('')
               }}
             >
-              Reset Filters
-              <XCircle className="ml-2 h-4 w-4 opacity-50" />
+              {tr('Reset Filters')}
+              <XCircle className="ms-2 h-4 w-4 opacity-50" />
             </Button>
           )}
         </div>
@@ -258,19 +259,18 @@ function LessonNotesPage() {
             </AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                <AlertDialogTitle>{tr('Are you absolutely sure?')}</AlertDialogTitle>
                 <AlertDialogDescription>
-                  This will permanently delete {selectedIds.length} lesson
-                  note(s).
+                  {tr('This will permanently delete {{length}} lesson note(s).', { length: selectedIds.length })}
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogCancel>{tr('Cancel')}</AlertDialogCancel>
                 <AlertDialogAction
                   onClick={handleBatchDelete}
                   className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                 >
-                  Delete Notes
+                  {tr('Delete Notes')}
                 </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>

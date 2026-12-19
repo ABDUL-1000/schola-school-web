@@ -10,6 +10,8 @@ import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 import { FieldError, FieldLabel, PublicShell, SchoolHero, StatusCard, fieldClass, useApplySchool } from './apply-layout'
 
+import { tr } from '@/lib/i18n'
+
 // ── Form model & per-step validation ─────────────────────────
 
 interface EnrolForm {
@@ -153,7 +155,7 @@ export function EnrolWizard({ slug }: { slug: string | null }) {
       }
       window.scrollTo({ top: 0 })
     },
-    onError: (e: any) => toast.error(e?.message || 'Could not submit the enrolment'),
+    onError: (e: any) => toast.error(e?.message || tr('Could not submit the enrolment')),
   })
 
   const onSubmit = () => {
@@ -165,13 +167,13 @@ export function EnrolWizard({ slug }: { slug: string | null }) {
 
   const uploadPhoto = async (file?: File) => {
     if (!file) return
-    if (!file.type.startsWith('image/')) return toast.error('Choose an image file')
-    if (file.size > 5 * 1024 * 1024) return toast.error('Photo is too large (max 5MB)')
+    if (!file.type.startsWith('image/')) return toast.error(tr('Choose an image file'))
+    if (file.size > 5 * 1024 * 1024) return toast.error(tr('Photo is too large (max 5MB)'))
     setUploading(true)
     try {
       set('passportPhotoUrl', await uploadApi.uploadFile(file))
     } catch (e: any) {
-      toast.error(e?.message || 'Upload failed')
+      toast.error(e?.message || tr('Upload failed'))
     } finally {
       setUploading(false)
     }
@@ -185,56 +187,56 @@ export function EnrolWizard({ slug }: { slug: string | null }) {
       {submittedParent ? (
         <StatusCard
           tone="success"
-          title="Application Submitted!"
-          text={`Thank you, ${submittedParent}. Your child's enrolment application has been received and is pending review by the school administration.`}
+          title={tr('Application Submitted!')}
+          text={tr('Thank you, {{submittedParent}}. Your child\'s enrolment application has been received and is pending review by the school administration.', { submittedParent: submittedParent })}
         />
       ) : (
         <div className="mx-auto max-w-[480px]">
-          <SchoolHero school={info?.school} title="Student Enrolment">
+          <SchoolHero school={info?.school} title={tr('Student Enrolment')}>
             <p className="mt-1 text-xs text-gray-500">
-              Two short steps. Only the fields marked <span className="text-red-500">*</span> are required.
+              {tr('Two short steps. Only the fields marked')}{' '}<span className="text-red-500">*</span>{' '}{tr('are required.')}
             </p>
           </SchoolHero>
 
-          <div className="mt-5 grid grid-cols-2 gap-1.5" aria-label={`Step ${step + 1} of ${STEPS.length}`}>
+          <div className="mt-5 grid grid-cols-2 gap-1.5" aria-label={tr('Step {{value}} of {{length}}', { value: step + 1, length: STEPS.length })}>
             {STEPS.map((s, i) => (
               <div key={s} className={cn('h-1 rounded-full', i <= step ? 'bg-[#1a56ff]' : 'bg-black/10')} />
             ))}
           </div>
 
           <div className="mt-6 rounded-2xl border border-black/5 bg-white p-6 shadow-sm">
-            <div className="text-[10px] font-semibold uppercase tracking-wider text-[#1a56ff]">Step {step + 1} of {STEPS.length}</div>
+            <div className="text-[10px] font-semibold uppercase tracking-wider text-[#1a56ff]">{tr('Step {{value}} of {{length}}', { value: step + 1, length: STEPS.length })}</div>
             <h2 className="mb-5 mt-1 text-base font-bold">{STEPS[step]}</h2>
 
             {step === 0 && (
               <div className="grid gap-4 sm:grid-cols-2">
-                <Text label="First Name" required value={form.firstName} onChange={(v) => set('firstName', v)} error={errors.firstName} />
-                <Text label="Surname" required value={form.surname} onChange={(v) => set('surname', v)} error={errors.surname} />
-                <Text label="Other Name" value={form.otherName} onChange={(v) => set('otherName', v)} />
-                <Select label="Gender" value={form.gender} onChange={(v) => set('gender', v)} error={errors.gender}
-                  options={['Male', 'Female', 'Other']} placeholder="Select gender" />
+                <Text label={tr('First Name')} required value={form.firstName} onChange={(v) => set('firstName', v)} error={errors.firstName} />
+                <Text label={tr('Surname')} required value={form.surname} onChange={(v) => set('surname', v)} error={errors.surname} />
+                <Text label={tr('Other Name')} value={form.otherName} onChange={(v) => set('otherName', v)} />
+                <Select label={tr('Gender')} value={form.gender} onChange={(v) => set('gender', v)} error={errors.gender}
+                  options={['Male', 'Female', 'Other']} placeholder={tr('Select gender')} />
                 <div>
-                  <FieldLabel htmlFor="en-dob">Date of Birth</FieldLabel>
-                  <DateField id="en-dob" value={form.dateOfBirth} onChange={(v) => set('dateOfBirth', v)} max={format(new Date(), 'yyyy-MM-dd')} startWithYear aria-label="Date of birth" />
+                  <FieldLabel htmlFor="en-dob">{tr('Date of Birth')}</FieldLabel>
+                  <DateField id="en-dob" value={form.dateOfBirth} onChange={(v) => set('dateOfBirth', v)} max={format(new Date(), 'yyyy-MM-dd')} startWithYear aria-label={tr('Date of birth')} />
                   <FieldError message={errors.dateOfBirth} />
                 </div>
                 <div>
-                  <FieldLabel required htmlFor="en-class">Class Applying For</FieldLabel>
+                  <FieldLabel required htmlFor="en-class">{tr('Class Applying For')}</FieldLabel>
                   <select id="en-class" className={fieldClass} value={form.classId} onChange={(e) => set('classId', e.target.value)}>
-                    <option value="">Select class</option>
+                    <option value="">{tr('Select class')}</option>
                     {classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                   </select>
                   <FieldError message={errors.classId} />
                 </div>
                 <div className="sm:col-span-2">
-                  <FieldLabel htmlFor="en-medical">Medical / Health Notes</FieldLabel>
+                  <FieldLabel htmlFor="en-medical">{tr('Medical / Health Notes')}</FieldLabel>
                   <textarea id="en-medical" rows={3} className={cn(fieldClass, 'h-auto py-2.5')} value={form.medicalNotes} onChange={(e) => set('medicalNotes', e.target.value)} />
                 </div>
                 <div className="sm:col-span-2">
-                  <FieldLabel hint="optional but recommended">Passport Photograph</FieldLabel>
+                  <FieldLabel hint={tr('optional but recommended')}>{tr('Passport Photograph')}</FieldLabel>
                   <label className="flex cursor-pointer flex-col items-center rounded-xl border border-dashed border-black/15 px-4 py-5 text-center hover:bg-[#f7f9ff]">
                     {form.passportPhotoUrl ? (
-                      <img src={form.passportPhotoUrl} alt="Passport" className="size-14 rounded-full object-cover ring-2 ring-white" />
+                      <img src={form.passportPhotoUrl} alt={tr('Passport')} className="size-14 rounded-full object-cover ring-2 ring-white" />
                     ) : (
                       <div className="flex size-14 items-center justify-center rounded-full bg-[#eef3ff]">
                         {uploading ? <Loader2 className="size-5 animate-spin text-[#1a56ff]" /> : <Camera className="size-5 text-[#1a56ff]" />}
@@ -253,24 +255,24 @@ export function EnrolWizard({ slug }: { slug: string | null }) {
 
             {step === 1 && (
               <div className="grid gap-4 sm:grid-cols-2">
-                <Text label="Full Name" required value={form.pFullName} onChange={(v) => set('pFullName', v)} error={errors.pFullName} placeholder="e.g. Mrs. Ngozi Okafor" />
-                <Select label="Relationship" value={form.pRelationship} onChange={(v) => set('pRelationship', v)}
+                <Text label={tr('Full Name')} required value={form.pFullName} onChange={(v) => set('pFullName', v)} error={errors.pFullName} placeholder={tr('e.g. Mrs. Ngozi Okafor')} />
+                <Select label={tr('Relationship')} value={form.pRelationship} onChange={(v) => set('pRelationship', v)}
                   options={['Mother', 'Father', 'Guardian']} />
-                <Text label="Email Address" type="email" value={form.pEmail} onChange={(v) => set('pEmail', v)} error={errors.pEmail} placeholder="e.g. ngozi@email.com" />
-                <Text label="Phone Number" type="tel" required value={form.pPhone} onChange={(v) => set('pPhone', v)} error={errors.pPhone} placeholder="e.g. 08012345678" />
+                <Text label={tr('Email Address')} type="email" value={form.pEmail} onChange={(v) => set('pEmail', v)} error={errors.pEmail} placeholder={tr('e.g. ngozi@email.com')} />
+                <Text label={tr('Phone Number')} type="tel" required value={form.pPhone} onChange={(v) => set('pPhone', v)} error={errors.pPhone} placeholder="e.g. 08012345678" />
                 <div className="sm:col-span-2">
-                  <FieldLabel htmlFor="en-address">Home Address</FieldLabel>
-                  <textarea id="en-address" rows={3} className={cn(fieldClass, 'h-auto py-2.5')} value={form.pAddress} onChange={(e) => set('pAddress', e.target.value)} placeholder="Full home address" />
+                  <FieldLabel htmlFor="en-address">{tr('Home Address')}</FieldLabel>
+                  <textarea id="en-address" rows={3} className={cn(fieldClass, 'h-auto py-2.5')} value={form.pAddress} onChange={(e) => set('pAddress', e.target.value)} placeholder={tr('Full home address')} />
                 </div>
                 <div className="sm:col-span-2">
-                  <Text label="Occupation" value={form.pOccupation} onChange={(v) => set('pOccupation', v)} placeholder="e.g. Nurse, Engineer" />
+                  <Text label={tr('Occupation')} value={form.pOccupation} onChange={(v) => set('pOccupation', v)} placeholder={tr('e.g. Nurse, Engineer')} />
                 </div>
               </div>
             )}
 
             {step === LAST && (
               <p className="mt-5 text-[11px] leading-relaxed text-gray-500">
-                By submitting this form you confirm that the information provided is accurate. The school will review it and contact you within 1–2 business days.
+                {tr('By submitting this form you confirm that the information provided is accurate. The school will review it and contact you within 1–2 business days.')}
               </p>
             )}
           </div>
@@ -278,19 +280,19 @@ export function EnrolWizard({ slug }: { slug: string | null }) {
           <div className="mt-5 flex gap-2.5">
             {step > 0 && (
               <button type="button" onClick={() => go(step - 1)} className="h-10 rounded-lg border border-black/10 bg-white px-4 text-sm font-medium hover:bg-gray-50">
-                ← Back
+                {tr('← Back')}
               </button>
             )}
             {step < LAST ? (
               <button type="button" onClick={next} disabled={uploading}
                 className="h-10 flex-1 rounded-lg bg-[#1a56ff] text-sm font-semibold text-white hover:bg-[#1546d6] disabled:opacity-60">
-                Continue →
+                {tr('Continue →')}
               </button>
             ) : (
               <button type="button" onClick={onSubmit} disabled={submit.isPending}
                 className="flex h-10 flex-1 items-center justify-center rounded-lg bg-[#1a56ff] text-sm font-semibold text-white hover:bg-[#1546d6] disabled:opacity-60">
-                {submit.isPending && <Loader2 className="mr-2 size-4 animate-spin" />}
-                Submit Enrolment
+                {submit.isPending && <Loader2 className="me-2 size-4 animate-spin" />}
+                {tr('Submit Enrolment')}
               </button>
             )}
           </div>

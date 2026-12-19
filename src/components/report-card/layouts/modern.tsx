@@ -24,7 +24,7 @@ export function ModernLayout({ m, t }: { m: ReportModel; t: ReportTemplate }) {
             </div>
           )}
           <div className="flex-1 min-w-0">
-            <h1 className="text-2xl font-extrabold tracking-wide uppercase leading-tight">{m.school?.schoolName || 'School Name'}</h1>
+            <h1 className="text-2xl font-extrabold tracking-wide uppercase leading-tight">{m.school?.schoolName || m.L('School Name')}</h1>
             {t.motto && <p className="text-xs italic opacity-90">“{t.motto}”</p>}
             <p className="text-xs opacity-85">{m.address}</p>
             {m.contact && <p className="text-[11px] opacity-75">{m.contact}</p>}
@@ -46,16 +46,16 @@ export function ModernLayout({ m, t }: { m: ReportModel; t: ReportTemplate }) {
 
         {/* Student details */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 rounded-xl p-4 text-xs" style={{ background: soft }}>
-          <Field label="Student" value={m.student.fullname} big />
-          <Field label="Reg No" value={m.student.regNumber || 'N/A'} />
-          <Field label="Class" value={m.student.className} />
-          <Field label="Gender" value={m.student.gender || 'N/A'} />
-          <Field label="Session" value={m.term.sessionName || 'N/A'} />
-          <Field label="Term" value={m.term.name} />
+          <Field label={m.L('Student')} value={m.student.fullname} big />
+          <Field label={m.L('Reg No')} value={m.student.regNumber || m.L('N/A')} />
+          <Field label={m.L('Class')} value={m.student.className} />
+          <Field label={m.L('Gender')} value={m.student.gender || m.L('N/A')} />
+          <Field label={m.L('Session')} value={m.term.sessionName || m.L('N/A')} />
+          <Field label={m.L('Term')} value={m.term.name} />
           {s.attendance && (
             <>
-              <Field label="School Opened" value={m.reportSheet?.timesSchoolOpened ?? '-'} />
-              <Field label="Present / Absent" value={`${m.reportSheet?.timesPresent ?? '-'} / ${m.reportSheet?.timesAbsent ?? '-'}`} />
+              <Field label={m.L('School Opened')} value={m.reportSheet?.timesSchoolOpened ?? '-'} />
+              <Field label={m.L('Present / Absent')} value={`${m.reportSheet?.timesPresent ?? '-'} / ${m.reportSheet?.timesAbsent ?? '-'}`} />
             </>
           )}
         </div>
@@ -65,7 +65,7 @@ export function ModernLayout({ m, t }: { m: ReportModel; t: ReportTemplate }) {
           <table className="w-full text-xs border-collapse">
             <thead>
               <tr className="text-center font-semibold" style={{ background: accent, color: onAccent }}>
-                <th className="px-3 py-2 text-left">Subject</th>
+                <th className="px-3 py-2 text-start">{m.L('Subject')}</th>
                 {m.caColumns.map((c) => (
                   <th key={c.slot} className="px-1.5 py-2">
                     {c.name}
@@ -73,25 +73,25 @@ export function ModernLayout({ m, t }: { m: ReportModel; t: ReportTemplate }) {
                   </th>
                 ))}
                 <th className="px-1.5 py-2">
-                  CA<span className="block text-[9px] font-normal opacity-80">/{m.caMax}</span>
+                  {m.L('CA')}<span className="block text-[9px] font-normal opacity-80">/{m.caMax}</span>
                 </th>
                 <th className="px-1.5 py-2">
                   {m.examName}
                   <span className="block text-[9px] font-normal opacity-80">/{m.examMax}</span>
                 </th>
                 <th className="px-1.5 py-2">
-                  Total<span className="block text-[9px] font-normal opacity-80">/100</span>
+                  {m.L('Total')}<span className="block text-[9px] font-normal opacity-80">/100</span>
                 </th>
-                <th className="px-1.5 py-2">Grade</th>
-                {m.showSubjectPosition && <th className="px-1.5 py-2">Pos.</th>}
-                {s.classAverage && <th className="px-1.5 py-2">Avg</th>}
+                <th className="px-1.5 py-2">{m.L('Grade')}</th>
+                {m.showSubjectPosition && <th className="px-1.5 py-2">{m.L('Pos.')}</th>}
+                {s.classAverage && <th className="px-1.5 py-2">{m.L('Avg')}</th>}
                 {s.highestLowest && (
                   <>
-                    <th className="px-1.5 py-2">High</th>
-                    <th className="px-1.5 py-2">Low</th>
+                    <th className="px-1.5 py-2">{m.L('High')}</th>
+                    <th className="px-1.5 py-2">{m.L('Low')}</th>
                   </>
                 )}
-                {s.subjectRemarks && <th className="px-3 py-2 text-left">{t.labels.subjectRemark}</th>}
+                {s.subjectRemarks && <th className="px-3 py-2 text-start">{t.labels.subjectRemark}</th>}
               </tr>
             </thead>
             <tbody>
@@ -101,7 +101,7 @@ export function ModernLayout({ m, t }: { m: ReportModel; t: ReportTemplate }) {
                   className="text-center border-t"
                   style={{ borderColor: line, background: idx % 2 ? soft : undefined }}
                 >
-                  <td className="px-3 py-1.5 text-left font-semibold text-gray-900">{sub.subjectName}</td>
+                  <td className="px-3 py-1.5 text-start font-semibold text-gray-900">{sub.subjectName}</td>
                   {m.caColumns.map((c) => (
                     <td key={c.slot} className="px-1.5 py-1.5 text-gray-700">
                       {m.show(m.score(sub, c.slot))}
@@ -124,14 +124,14 @@ export function ModernLayout({ m, t }: { m: ReportModel; t: ReportTemplate }) {
                     </>
                   )}
                   {s.subjectRemarks && (
-                    <td className="px-3 py-1.5 text-left italic text-gray-600 truncate max-w-[140px]">{sub.teacherRemark || '-'}</td>
+                    <td className="px-3 py-1.5 text-start italic text-gray-600 truncate max-w-[140px]">{sub.teacherRemark || '-'}</td>
                   )}
                 </tr>
               ))}
               {m.subjects.length === 0 && (
                 <tr>
                   <td colSpan={14} className="text-center p-4 text-gray-500">
-                    No subject records entered yet for this term.
+                    {m.L('No subject records entered yet for this term.')}
                   </td>
                 </tr>
               )}
@@ -142,18 +142,18 @@ export function ModernLayout({ m, t }: { m: ReportModel; t: ReportTemplate }) {
         {/* Summary tiles */}
         {s.summary && (
           <div className={`grid grid-cols-3 ${m.showClassPosition ? 'sm:grid-cols-6' : 'sm:grid-cols-5'} gap-2`}>
-            <Tile label="Obtainable" value={m.reportSheet?.totalScoreObtainable ?? '-'} soft={soft} />
-            <Tile label="Obtained" value={m.reportSheet?.totalScoreObtained ?? '-'} soft={soft} />
+            <Tile label={m.L('Obtainable')} value={m.reportSheet?.totalScoreObtainable ?? '-'} soft={soft} />
+            <Tile label={m.L('Obtained')} value={m.reportSheet?.totalScoreObtained ?? '-'} soft={soft} />
             <Tile
-              label="Average"
+              label={m.L('Average')}
               value={m.reportSheet?.overallPercentage ? `${m.reportSheet.overallPercentage}%` : '-'}
               soft={soft}
             />
             {m.showClassPosition && (
-              <Tile label="Position" value={m.reportSheet?.classPositionFormatted || m.blank} accent={accent} onAccent={onAccent} />
+              <Tile label={m.L('Position')} value={m.reportSheet?.classPositionFormatted || m.blank} accent={accent} onAccent={onAccent} />
             )}
-            <Tile label="In Class" value={m.reportSheet?.totalStudentsInClass ?? '-'} soft={soft} />
-            <Tile label="Grade" value={m.reportSheet?.overallGrade ?? '-'} accent={accent} onAccent={onAccent} />
+            <Tile label={m.L('In Class')} value={m.reportSheet?.totalStudentsInClass ?? '-'} soft={soft} />
+            <Tile label={m.L('Grade')} value={m.reportSheet?.overallGrade ?? '-'} accent={accent} onAccent={onAccent} />
           </div>
         )}
 
@@ -167,13 +167,13 @@ export function ModernLayout({ m, t }: { m: ReportModel; t: ReportTemplate }) {
             )}
           </div>
         )}
-        {m.hasDomains && s.ratingKey && <RatingKey className="text-center" />}
+        {m.hasDomains && s.ratingKey && <RatingKey m={m} className="text-center" />}
 
         {/* Remarks */}
         {(s.formTeacherRemark || s.principalRemark || s.nextTerm || s.signatures) && (
           <div className="rounded-xl border p-4 text-xs space-y-3" style={{ borderColor: line }}>
-            {s.formTeacherRemark && <Remark label={`${t.labels.formTeacher}'s Remark`} text={m.reportSheet?.formTeacherRemark} accent={accent} />}
-            {s.principalRemark && <Remark label={`${t.labels.principal}'s Remark`} text={m.reportSheet?.principalRemark} accent={accent} />}
+            {s.formTeacherRemark && <Remark label={m.remarkOf(t.labels.formTeacher)} text={m.reportSheet?.formTeacherRemark} accent={accent} />}
+            {s.principalRemark && <Remark label={m.remarkOf(t.labels.principal)} text={m.reportSheet?.principalRemark} accent={accent} />}
             {(s.nextTerm || s.signatures) && (
               <div className="grid grid-cols-2 pt-2 border-t" style={{ borderColor: line }}>
                 <div>
@@ -259,7 +259,7 @@ function Ratings({ title, rows, accent, soft }: { title: string; rows: Array<[st
                 />
               ))}
             </span>
-            <span className="w-3 text-right font-bold text-gray-900">{rating}</span>
+            <span className="w-3 text-end font-bold text-gray-900">{rating}</span>
           </div>
         ))}
       </div>
@@ -269,7 +269,7 @@ function Ratings({ title, rows, accent, soft }: { title: string; rows: Array<[st
 
 function Remark({ label, text, accent }: { label: string; text?: string | null; accent: string }) {
   return (
-    <div className="border-l-4 pl-3" style={{ borderColor: accent }}>
+    <div className="border-s-4 ps-3" style={{ borderColor: accent }}>
       <span className="font-bold text-gray-700 block">{label}:</span>
       <p className="italic text-gray-900 mt-0.5 min-h-[1.25rem]">{text || ' '}</p>
     </div>

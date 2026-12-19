@@ -8,6 +8,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from '@/components/ui/collapsible'
+import { useTranslation } from 'react-i18next'
 import {
   SidebarGroup,
   SidebarGroupLabel,
@@ -19,6 +20,8 @@ import {
   SidebarMenuSubItem,
   useSidebar,
 } from '@/components/ui/sidebar'
+
+import { tr } from '@/lib/i18n'
 
 /** A sub-item url may carry a query string (e.g. /dashboard/tertiary?tab=rules). */
 const splitUrl = (url: string) => {
@@ -40,6 +43,7 @@ export function NavMain({
     }>
   }>
 }) {
+  const { t } = useTranslation()
   const { pathname, search } = useLocation()
   const matches = (url: string) => {
     const u = splitUrl(url)
@@ -72,7 +76,7 @@ export function NavMain({
 
   return (
     <SidebarGroup>
-      <SidebarGroupLabel className="text-sidebar-foreground/70 tracking-wider">Platform</SidebarGroupLabel>
+      <SidebarGroupLabel className="text-sidebar-foreground/70 tracking-wider">{t('Platform')}</SidebarGroupLabel>
       <SidebarMenu>
         {items.map((item) => {
           const hasItems = item.items && item.items.length > 0
@@ -83,13 +87,13 @@ export function NavMain({
               <SidebarMenuItem key={item.title}>
                 <SidebarMenuButton
                   asChild
-                  tooltip={item.title}
+                  tooltip={t(item.title)}
                   isActive={isActive}
-                  className="pl-4"
+                  className="ps-4"
                 >
                   <Link to={item.url}>
                     {item.icon && <item.icon />}
-                    <span className="group-data-[collapsible=icon]:hidden">{item.title}</span>
+                    <span className="group-data-[collapsible=icon]:hidden">{t(item.title)}</span>
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
@@ -110,9 +114,9 @@ export function NavMain({
               <SidebarMenuItem>
                 <CollapsibleTrigger asChild>
                   <SidebarMenuButton
-                    tooltip={item.title}
+                    tooltip={t(item.title)}
                     closeOnMobileClick={false}
-                    className="pl-4"
+                    className="ps-4"
                     isActive={isSectionActive && state === 'collapsed'}
                     onClick={() => {
                       if (state === 'collapsed') {
@@ -121,8 +125,8 @@ export function NavMain({
                     }}
                   >
                     {item.icon && <item.icon />}
-                    <span className="group-data-[collapsible=icon]:hidden">{item.title}</span>
-                    <ChevronRight className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90 group-data-[collapsible=icon]:hidden" />
+                    <span className="group-data-[collapsible=icon]:hidden">{t(item.title)}</span>
+                    <ChevronRight className="ms-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90 group-data-[collapsible=icon]:hidden" />
                   </SidebarMenuButton>
                 </CollapsibleTrigger>
                 <CollapsibleContent>
@@ -134,8 +138,8 @@ export function NavMain({
                           isActive={matches(subItem.url)}
                         >
                           <Link to={splitUrl(subItem.url).path} search={splitUrl(subItem.url).search}>
-                            <span>{subItem.title}</span>
-                            {isLocked(subItem.url) && <Lock className="ml-auto size-3 opacity-60" aria-label="Not in your plan" />}
+                            <span>{t(subItem.title)}</span>
+                            {isLocked(subItem.url) && <Lock className="ms-auto size-3 opacity-60" aria-label={tr('Not in your plan')} />}
                           </Link>
                         </SidebarMenuSubButton>
                       </SidebarMenuSubItem>

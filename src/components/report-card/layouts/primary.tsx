@@ -23,7 +23,7 @@ export function PrimaryLayout({ m, t }: { m: ReportModel; t: ReportTemplate }) {
             {s.logo && <SchoolLogo m={m} size={72} />}
             <div>
               <h1 className="text-2xl font-black uppercase tracking-wide" style={{ color: accent }}>
-                {m.school?.schoolName || 'School Name'}
+                {m.school?.schoolName || m.L('School Name')}
               </h1>
               {t.motto && <p className="text-sm italic text-gray-700">“{t.motto}”</p>}
               <p className="text-xs text-gray-600">{m.address}</p>
@@ -38,15 +38,15 @@ export function PrimaryLayout({ m, t }: { m: ReportModel; t: ReportTemplate }) {
 
         {/* About the pupil */}
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-1.5 rounded-2xl border-2 p-4" style={{ borderColor: line }}>
-          <Line label="Name" value={m.student.fullname} />
-          <Line label="Class" value={m.student.className} />
-          <Line label="Term" value={`${m.term.name} · ${m.term.sessionName || ''}`} />
-          <Line label="Reg No" value={m.student.regNumber || 'N/A'} />
-          <Line label="Gender" value={m.student.gender || 'N/A'} />
+          <Line label={m.L('Name')} value={m.student.fullname} />
+          <Line label={m.L('Class')} value={m.student.className} />
+          <Line label={m.L('Term')} value={`${m.term.name} · ${m.term.sessionName || ''}`} />
+          <Line label={m.L('Reg No')} value={m.student.regNumber || m.L('N/A')} />
+          <Line label={m.L('Gender')} value={m.student.gender || m.L('N/A')} />
           {s.attendance && (
             <Line
-              label="Attendance"
-              value={`${m.reportSheet?.timesPresent ?? '-'} of ${m.reportSheet?.timesSchoolOpened ?? '-'} days`}
+              label={m.L('Attendance')}
+              value={m.days(m.reportSheet?.timesPresent ?? '-', m.reportSheet?.timesSchoolOpened ?? '-')}
             />
           )}
         </div>
@@ -56,28 +56,28 @@ export function PrimaryLayout({ m, t }: { m: ReportModel; t: ReportTemplate }) {
           <table className="w-full border-collapse">
             <thead>
               <tr className="text-center text-xs font-bold" style={{ background: accent, color: onAccent }}>
-                <th className="px-3 py-2 text-left">Subject</th>
-                <th className="px-2 py-2">CA ({m.caMax})</th>
+                <th className="px-3 py-2 text-start">{m.L('Subject')}</th>
+                <th className="px-2 py-2">{m.L('CA')} ({m.caMax})</th>
                 <th className="px-2 py-2">
                   {m.examName} ({m.examMax})
                 </th>
-                <th className="px-2 py-2">Total</th>
-                <th className="px-2 py-2">Grade</th>
-                {m.showSubjectPosition && <th className="px-2 py-2">Position</th>}
-                {s.classAverage && <th className="px-2 py-2">Class Avg</th>}
+                <th className="px-2 py-2">{m.L('Total')}</th>
+                <th className="px-2 py-2">{m.L('Grade')}</th>
+                {m.showSubjectPosition && <th className="px-2 py-2">{m.L('Position')}</th>}
+                {s.classAverage && <th className="px-2 py-2">{m.L('Class Avg')}</th>}
                 {s.highestLowest && (
                   <>
-                    <th className="px-2 py-2">High</th>
-                    <th className="px-2 py-2">Low</th>
+                    <th className="px-2 py-2">{m.L('High')}</th>
+                    <th className="px-2 py-2">{m.L('Low')}</th>
                   </>
                 )}
-                {s.subjectRemarks && <th className="px-3 py-2 text-left">{t.labels.subjectRemark}</th>}
+                {s.subjectRemarks && <th className="px-3 py-2 text-start">{t.labels.subjectRemark}</th>}
               </tr>
             </thead>
             <tbody>
               {m.subjects.map((sub, idx) => (
                 <tr key={sub.id || idx} className="text-center border-t" style={{ borderColor: line }}>
-                  <td className="px-3 py-2 text-left font-semibold text-gray-900">{sub.subjectName}</td>
+                  <td className="px-3 py-2 text-start font-semibold text-gray-900">{sub.subjectName}</td>
                   <td className="px-2 py-2">{m.show(sub.caTotal)}</td>
                   <td className="px-2 py-2">{m.show(sub.examTotal)}</td>
                   <td className="px-2 py-2 text-base font-black">{m.show(sub.totalScore)}</td>
@@ -93,14 +93,14 @@ export function PrimaryLayout({ m, t }: { m: ReportModel; t: ReportTemplate }) {
                     </>
                   )}
                   {s.subjectRemarks && (
-                    <td className="px-3 py-2 text-left italic text-gray-700">{sub.teacherRemark || sub.gradeRemark || '-'}</td>
+                    <td className="px-3 py-2 text-start italic text-gray-700">{sub.teacherRemark || sub.gradeRemark || '-'}</td>
                   )}
                 </tr>
               ))}
               {m.subjects.length === 0 && (
                 <tr>
                   <td colSpan={12} className="text-center p-4 text-gray-500">
-                    No subject records entered yet for this term.
+                    {m.L('No subject records entered yet for this term.')}
                   </td>
                 </tr>
               )}
@@ -110,17 +110,21 @@ export function PrimaryLayout({ m, t }: { m: ReportModel; t: ReportTemplate }) {
 
         {s.summary && (
           <div className="flex flex-wrap justify-center gap-3">
-            <Bubble label="Total Score" value={`${m.reportSheet?.totalScoreObtained ?? '-'} / ${m.reportSheet?.totalScoreObtainable ?? '-'}`} soft={soft} accent={accent} />
-            <Bubble label="Average" value={m.reportSheet?.overallPercentage ? `${m.reportSheet.overallPercentage}%` : '-'} soft={soft} accent={accent} />
+            <Bubble label={m.L('Total Score')} value={`${m.reportSheet?.totalScoreObtained ?? '-'} / ${m.reportSheet?.totalScoreObtainable ?? '-'}`} soft={soft} accent={accent} />
+            <Bubble label={m.L('Average')} value={m.reportSheet?.overallPercentage ? `${m.reportSheet.overallPercentage}%` : '-'} soft={soft} accent={accent} />
             {m.showClassPosition && (
               <Bubble
-                label="Position"
-                value={`${m.reportSheet?.classPositionFormatted || m.blank}${m.reportSheet?.totalStudentsInClass ? ` of ${m.reportSheet.totalStudentsInClass}` : ''}`}
+                label={m.L('Position')}
+                value={
+                  m.reportSheet?.totalStudentsInClass
+                    ? m.of(m.reportSheet.classPositionFormatted || m.blank, m.reportSheet.totalStudentsInClass)
+                    : m.reportSheet?.classPositionFormatted || m.blank
+                }
                 soft={soft}
                 accent={accent}
               />
             )}
-            <Bubble label="Grade" value={m.reportSheet?.overallGrade ?? '-'} soft={soft} accent={accent} />
+            <Bubble label={m.L('Grade')} value={m.reportSheet?.overallGrade ?? '-'} soft={soft} accent={accent} />
           </div>
         )}
 
@@ -133,13 +137,13 @@ export function PrimaryLayout({ m, t }: { m: ReportModel; t: ReportTemplate }) {
           </div>
         )}
         {m.hasDomains && s.ratingKey && (
-          <p className="text-center text-[11px] text-gray-500">★★★★★ Excellent · ★★★★ Good · ★★★ Fair · ★★ Poor · ★ Very Poor</p>
+          <p className="text-center text-[11px] text-gray-500">{m.L('★★★★★ Excellent · ★★★★ Good · ★★★ Fair · ★★ Poor · ★ Very Poor')}</p>
         )}
 
         {(s.formTeacherRemark || s.principalRemark || s.nextTerm || s.signatures) && (
           <div className="rounded-2xl border-2 p-4 space-y-3" style={{ borderColor: line }}>
-            {s.formTeacherRemark && <Said label={`${t.labels.formTeacher}'s Comment`} text={m.reportSheet?.formTeacherRemark} />}
-            {s.principalRemark && <Said label={`${t.labels.principal}'s Comment`} text={m.reportSheet?.principalRemark} />}
+            {s.formTeacherRemark && <Said label={m.commentOf(t.labels.formTeacher)} text={m.reportSheet?.formTeacherRemark} />}
+            {s.principalRemark && <Said label={m.commentOf(t.labels.principal)} text={m.reportSheet?.principalRemark} />}
             {(s.nextTerm || s.signatures) && (
               <div className="grid grid-cols-2 items-end pt-2 text-xs">
                 <div>

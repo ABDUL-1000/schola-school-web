@@ -5,6 +5,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { SubmissionsDataTable } from '@/components/assignments/submissions-data-table'
 import { Button } from '@/components/ui/button'
 
+import { tr } from '@/lib/i18n'
+
 // Note: Ensure AssignmentBuilder is adapted for read-only or we can just render the details.
 // Since School UI might not have AssignmentBuilder, we can just display simple details or copy it.
 // Assuming we have some AssignmentDetails view, for now we will just show the tabs.
@@ -30,7 +32,7 @@ function AssignmentDetailsPage() {
   if (isError || !assignment) {
     return (
       <div className="flex h-[400px] items-center justify-center text-destructive">
-        Failed to load assignment. Please try again or go back.
+        {tr('Failed to load assignment. Please try again or go back.')}
       </div>
     )
   }
@@ -52,15 +54,15 @@ function AssignmentDetailsPage() {
       <Tabs defaultValue="submissions" className="w-full">
         <div className="flex items-center justify-between mb-4">
           <TabsList>
-            <TabsTrigger value="details">Assignment Details</TabsTrigger>
-            <TabsTrigger value="submissions">Submissions</TabsTrigger>
+            <TabsTrigger value="details">{tr('Assignment Details')}</TabsTrigger>
+            <TabsTrigger value="submissions">{tr('Submissions')}</TabsTrigger>
           </TabsList>
         </div>
 
         <TabsContent value="details" className="mt-0">
           <div className="bg-background border rounded-lg p-6 space-y-4">
-            <h3 className="text-lg font-semibold">Details</h3>
-            <p className="text-sm text-muted-foreground">{assignment.description || 'No description'}</p>
+            <h3 className="text-lg font-semibold">{tr('Details')}</h3>
+            <p className="text-sm text-muted-foreground">{assignment.description || tr('No description')}</p>
             {/* Can expand this to show questions if needed, but Submissions is the focus */}
           </div>
         </TabsContent>

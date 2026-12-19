@@ -13,6 +13,8 @@ import { GraduationPanel } from '@/components/tertiary/graduation-panel'
 import { RegistrationsReview } from '@/components/tertiary/kit/registrations-review'
 import { ResultsBoard } from '@/components/tertiary/kit/results-board'
 
+import { tr } from '@/lib/i18n'
+
 const TABS = [
   { key: 'structure', label: 'Faculties & programmes', icon: Landmark },
   { key: 'courses', label: 'Courses & curriculum', icon: BookOpen },
@@ -46,8 +48,8 @@ function TertiaryPage() {
     return (
       <div className="mx-auto max-w-lg p-10 text-center">
         <Landmark className="mx-auto size-10 text-muted-foreground" />
-        <h1 className="mt-3 text-lg font-semibold">For universities, polytechnics and colleges</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Faculties, courses, credit units and GPA/CGPA are for tertiary institutions. Contact Schola support to set your school up as one.</p>
+        <h1 className="mt-3 text-lg font-semibold">{tr('For universities, polytechnics and colleges')}</h1>
+        <p className="mt-1 text-sm text-muted-foreground">{tr('Faculties, courses, credit units and GPA/CGPA are for tertiary institutions. Contact Schola support to set your school up as one.')}</p>
       </div>
     )
 

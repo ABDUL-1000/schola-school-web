@@ -20,6 +20,8 @@ import { LetterPrintButton } from '@/components/letter/letter-print'
 import { LETTER_INFO, PLACEHOLDERS, fmtLetterDate, sampleLetter } from '@/components/letter/letter'
 import type { LetterContent, LetterKind, LetterSchool, LetterTemplate } from '@/components/letter/letter'
 
+import { tr } from '@/lib/i18n'
+
 export const Route = createFileRoute('/_authenticated/dashboard/letters')({
   component: LettersPage,
 })
@@ -57,7 +59,7 @@ function LettersPage() {
   const save = useMutation({
     mutationFn: async (t: Templates) => (await api.put('/school/letters/settings', t)).data.data,
     onSuccess: () => {
-      toast.success('Letters saved')
+      toast.success(tr('Letters saved'))
       void qc.invalidateQueries({ queryKey: ['letters'] })
     },
     onError: (e) => toast.error(errorText(e, 'Could not save the letters')),
@@ -80,45 +82,44 @@ function LettersPage() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight">
-            <Mail className="size-6 text-primary" /> Letters
+            <Mail className="size-6 text-primary" />{' '}{tr('Letters')}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Write your admission and appointment letters, then send them from the list below when you are ready. Each one is emailed as a PDF and saved on the student’s or staff member’s portal to view and download.
+            {tr('Write your admission and appointment letters, then send them from the list below when you are ready. Each one is emailed as a PDF and saved on the student’s or staff member’s portal to view and download.')}
           </p>
         </div>
         <div className="flex gap-2">
           {dirty && (
             <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setDraft(data.templates)}>
-              <RotateCcw className="size-4" /> Undo
+              <RotateCcw className="size-4" />{' '}{tr('Undo')}
             </Button>
           )}
           <Button size="sm" className="gap-1.5" disabled={!dirty || save.isPending} onClick={() => save.mutate(draft)}>
-            {save.isPending ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />} Save
+            {save.isPending ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}{' '}{tr('Save')}
           </Button>
         </div>
       </div>
 
       <Tabs value={kind} onValueChange={(v) => setKind(v as LetterKind)}>
         <TabsList>
-          <TabsTrigger value="admission">Admission letter (students)</TabsTrigger>
-          <TabsTrigger value="appointment">Appointment letter (staff)</TabsTrigger>
+          <TabsTrigger value="admission">{tr('Admission letter (students)')}</TabsTrigger>
+          <TabsTrigger value="appointment">{tr('Appointment letter (staff)')}</TabsTrigger>
         </TabsList>
       </Tabs>
 
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="min-w-0 space-y-4">
-          <Section title="Sending">
+          <Section title={tr('Sending')}>
             <p className="rounded-xl border bg-muted/30 p-3 text-xs text-muted-foreground">
-              Nothing is sent when you approve {kind === 'admission' ? 'an enrolment' : 'a staff application'}. Choose people in the list below and press <span className="font-medium text-foreground">Send</span>: the letter goes to{' '}
-              {kind === 'admission' ? 'the parent' : 'the staff member'} by email as a PDF attachment, and appears on their portal.
+              {tr('Nothing is sent when you approve {{value}}. Choose people in the list below and press', { value: kind === 'admission' ? tr('an enrolment') : tr('a staff application') })}{' '}<span className="font-medium text-foreground">{tr('Send')}</span>{tr(': the letter goes to {{value}} by email as a PDF attachment, and appears on their portal.', { value: kind === 'admission' ? tr('the parent') : tr('the staff member') })}
             </p>
             <div className="mt-3 space-y-1.5">
-              <Label className="text-xs">Email subject</Label>
+              <Label className="text-xs">{tr('Email subject')}</Label>
               <Input value={t.subject} maxLength={160} onChange={(e) => set('subject', e.target.value)} />
             </div>
           </Section>
 
-          <Section title="Look">
+          <Section title={tr('Look')}>
             <div className="flex flex-wrap items-center gap-4">
               <div className="inline-flex rounded-lg border bg-muted/40 p-0.5 text-xs font-medium">
                 {(['classic', 'modern'] as const).map((s) => (
@@ -135,45 +136,45 @@ function LettersPage() {
                     onClick={() => set('accentColor', c)}
                     className={cn('size-7 rounded-full ring-2 ring-offset-2 transition-transform hover:scale-110', t.accentColor === c ? 'ring-primary' : 'ring-transparent')}
                     style={{ background: c }}
-                    aria-label={`Colour ${c}`}
+                    aria-label={tr('Colour {{c}}', { c: c })}
                   />
                 ))}
-                <input type="color" value={t.accentColor} onChange={(e) => set('accentColor', e.target.value)} className="size-7 cursor-pointer rounded-md border bg-transparent p-0.5" aria-label="Custom colour" />
+                <input type="color" value={t.accentColor} onChange={(e) => set('accentColor', e.target.value)} className="size-7 cursor-pointer rounded-md border bg-transparent p-0.5" aria-label={tr('Custom colour')} />
               </div>
               <label className="flex items-center gap-2 text-sm">
-                <Checkbox checked={t.showLogo} onCheckedChange={(v) => set('showLogo', !!v)} /> School logo
+                <Checkbox checked={t.showLogo} onCheckedChange={(v) => set('showLogo', !!v)} />{' '}{tr('School logo')}
               </label>
             </div>
             <div className="mt-3 space-y-1.5">
-              <Label className="text-xs">Motto (under the school name)</Label>
-              <Input value={t.motto} maxLength={160} onChange={(e) => set('motto', e.target.value)} placeholder="Knowledge and Integrity" />
+              <Label className="text-xs">{tr('Motto (under the school name)')}</Label>
+              <Input value={t.motto} maxLength={160} onChange={(e) => set('motto', e.target.value)} placeholder={tr('Knowledge and Integrity')} />
             </div>
           </Section>
 
           <WordingSection kind={kind} t={t} set={set} onReset={() => setDraft((d) => (d ? { ...d, [kind]: { ...d[kind], ...pickWording(data.defaults[kind]) } } : d))} />
 
-          <Section title="Signature and stamp">
+          <Section title={tr('Signature and stamp')}>
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label className="text-xs">Closing</Label>
-                <Input value={t.closing} maxLength={60} onChange={(e) => set('closing', e.target.value)} placeholder="Yours faithfully," />
+                <Label className="text-xs">{tr('Closing')}</Label>
+                <Input value={t.closing} maxLength={60} onChange={(e) => set('closing', e.target.value)} placeholder={tr('Yours faithfully,')} />
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs">Signed by (name)</Label>
-                <Input value={t.signatoryName} maxLength={80} onChange={(e) => set('signatoryName', e.target.value)} placeholder="Dr. F. Okafor" />
+                <Label className="text-xs">{tr('Signed by (name)')}</Label>
+                <Input value={t.signatoryName} maxLength={80} onChange={(e) => set('signatoryName', e.target.value)} placeholder={tr('Dr. F. Okafor')} />
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs">Their title</Label>
-                <Input value={t.signatoryTitle} maxLength={80} onChange={(e) => set('signatoryTitle', e.target.value)} placeholder="Principal" />
+                <Label className="text-xs">{tr('Their title')}</Label>
+                <Input value={t.signatoryTitle} maxLength={80} onChange={(e) => set('signatoryTitle', e.target.value)} placeholder={tr('Principal')} />
               </div>
             </div>
             <div className="mt-3 flex flex-wrap gap-6">
-              <ImageField label="Signature" value={t.signatureUrl} onChange={(v) => set('signatureUrl', v)} />
-              <ImageField label="School stamp" value={t.stampUrl} onChange={(v) => set('stampUrl', v)} round />
+              <ImageField label={tr('Signature')} value={t.signatureUrl} onChange={(v) => set('signatureUrl', v)} />
+              <ImageField label={tr('School stamp')} value={t.stampUrl} onChange={(v) => set('stampUrl', v)} round />
             </div>
             <div className="mt-3 space-y-1.5">
-              <Label className="text-xs">Note at the bottom of the page</Label>
-              <Input value={t.footerNote} maxLength={300} onChange={(e) => set('footerNote', e.target.value)} placeholder="This letter is valid only with the school's stamp and signature." />
+              <Label className="text-xs">{tr('Note at the bottom of the page')}</Label>
+              <Input value={t.footerNote} maxLength={300} onChange={(e) => set('footerNote', e.target.value)} placeholder={tr('This letter is valid only with the school\'s stamp and signature.')} />
             </div>
           </Section>
         </div>
@@ -181,8 +182,8 @@ function LettersPage() {
         <div className="min-w-0 xl:sticky xl:top-20">
           <div className="rounded-3xl border bg-gradient-to-b from-muted/40 to-background p-3 sm:p-5">
             <div className="mb-3 flex items-center justify-between px-1">
-              <span className="text-sm font-semibold">Live preview</span>
-              <span className="text-xs text-muted-foreground">Example {kind === 'admission' ? 'student' : 'staff member'}</span>
+              <span className="text-sm font-semibold">{tr('Live preview')}</span>
+              <span className="text-xs text-muted-foreground">{tr('Example {{value}}', { value: kind === 'admission' ? 'student' : tr('staff member') })}</span>
             </div>
             <LetterViewer content={preview} envelope={false} />
           </div>
@@ -235,34 +236,34 @@ function WordingSection({
   }
   return (
     <Section
-      title="Wording"
+      title={tr('Wording')}
       action={
         <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={onReset}>
-          Use the standard wording
+          {tr('Use the standard wording')}
         </Button>
       }
     >
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-1.5">
-          <Label className="text-xs">Heading</Label>
+          <Label className="text-xs">{tr('Heading')}</Label>
           <Input value={t.title} maxLength={80} onChange={(e) => set('title', e.target.value)} />
         </div>
         <div className="space-y-1.5">
-          <Label className="text-xs">Greeting</Label>
+          <Label className="text-xs">{tr('Greeting')}</Label>
           <Input value={t.salutation} maxLength={120} onChange={(e) => set('salutation', e.target.value)} />
         </div>
         {kind === 'admission' && (
           <div className="space-y-1.5 sm:col-span-2">
-            <Label className="text-xs">Resumption date (used as {'{resumptionDate}'})</Label>
-            <Input value={t.resumptionDate} maxLength={80} onChange={(e) => set('resumptionDate', e.target.value)} placeholder="Monday, 12 January 2027" />
+            <Label className="text-xs">{tr('Resumption date (used as {resumptionDate})')}</Label>
+            <Input value={t.resumptionDate} maxLength={80} onChange={(e) => set('resumptionDate', e.target.value)} placeholder={tr('Monday, 12 January 2027')} />
           </div>
         )}
       </div>
       <div className="mt-3 space-y-1.5">
-        <Label className="text-xs">Letter (leave an empty line between paragraphs)</Label>
+        <Label className="text-xs">{tr('Letter (leave an empty line between paragraphs)')}</Label>
         <Textarea ref={bodyRef} rows={12} value={t.body} maxLength={5000} onChange={(e) => set('body', e.target.value)} className="font-serif leading-relaxed" />
         <div className="flex flex-wrap items-center gap-1.5 pt-1">
-          <span className="text-[11px] text-muted-foreground">Insert:</span>
+          <span className="text-[11px] text-muted-foreground">{tr('Insert:')}</span>
           {PLACEHOLDERS[kind].map((c) => (
             <button
               key={c.key}
@@ -276,7 +277,7 @@ function WordingSection({
           ))}
         </div>
         <p className="text-[11px] text-muted-foreground">
-          Words in {'{curly brackets}'} are filled in for each {kind === 'admission' ? 'student' : 'staff member'}. Start a sentence with {'{He}'} or {'{His}'} for a capital letter.
+          {tr('Words in {curly brackets} are filled in for each {{value}}. Start a sentence with {He} or {His} for a capital letter.', { value: kind === 'admission' ? 'student' : tr('staff member') })}
         </p>
       </div>
     </Section>
@@ -288,12 +289,12 @@ function ImageField({ label, value, onChange, round }: { label: string; value: s
   const inputRef = useRef<HTMLInputElement>(null)
   const pick = async (file?: File) => {
     if (!file) return
-    if (!file.type.startsWith('image/')) return toast.error('Please choose an image file')
-    if (file.size > 2 * 1024 * 1024) return toast.error('Please choose an image under 2 MB')
+    if (!file.type.startsWith('image/')) return toast.error(tr('Please choose an image file'))
+    if (file.size > 2 * 1024 * 1024) return toast.error(tr('Please choose an image under 2 MB'))
     try {
       onChange(await upload(file))
     } catch {
-      toast.error('Upload failed, please try again')
+      toast.error(tr('Upload failed, please try again'))
     }
   }
   return (
@@ -308,7 +309,7 @@ function ImageField({ label, value, onChange, round }: { label: string; value: s
           {isPending ? <Loader2 className="size-4 animate-spin" /> : value ? <img src={value} alt={label} className="max-h-14 max-w-[6.5rem] object-contain" /> : <ImageUp className="size-4" />}
         </button>
         {value && (
-          <Button variant="ghost" size="icon" className="size-7" onClick={() => onChange(null)} aria-label={`Remove ${label}`}>
+          <Button variant="ghost" size="icon" className="size-7" onClick={() => onChange(null)} aria-label={tr('Remove {{label}}', { label: label })}>
             <X className="size-3.5" />
           </Button>
         )}
@@ -352,8 +353,8 @@ function Recipients({ kind, classes, dirty }: { kind: LetterKind; classes: Array
         r.savedOnly ? `${r.savedOnly} saved to the portal only (no email on file)` : '',
         r.failed ? `${r.failed} could not be emailed` : '',
       ].filter(Boolean)
-      if (r.failed) toast.error('Some letters were not emailed', { description: parts.join(', ') })
-      else toast.success('Letters sent', { description: parts.join(', ') })
+      if (r.failed) toast.error(tr('Some letters were not emailed'), { description: parts.join(', ') })
+      else toast.success(tr('Letters sent'), { description: parts.join(', ') })
       setSelected(new Set())
       void qc.invalidateQueries({ queryKey: ['letters', 'recipients', kind] })
     },
@@ -365,16 +366,16 @@ function Recipients({ kind, classes, dirty }: { kind: LetterKind; classes: Array
     <section className="space-y-3 rounded-2xl border bg-card p-4 sm:p-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="font-semibold">Send {info.name.toLowerCase()}s</h2>
+          <h2 className="font-semibold">{tr('Send {{toLowerCase}}s', { toLowerCase: info.name.toLowerCase() })}</h2>
           <p className="text-xs text-muted-foreground">
-            Tick the {info.who} to send it to, or open one to check it first. Each letter is emailed to {info.sentTo} as a PDF and saved on their portal, where they can view and download it.
+            {tr('Tick the {{who}} to send it to, or open one to check it first. Each letter is emailed to {{sentTo}} as a PDF and saved on their portal, where they can view and download it.', { who: info.who, sentTo: info.sentTo })}
           </p>
         </div>
-        <Button className="gap-1.5" disabled={!selected.size || send.isPending || dirty} onClick={() => send.mutate([...selected])} title={dirty ? 'Save your changes first' : undefined}>
-          {send.isPending ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />} Send to {selected.size || ''} selected
+        <Button className="gap-1.5" disabled={!selected.size || send.isPending || dirty} onClick={() => send.mutate([...selected])} title={dirty ? tr('Save your changes first') : undefined}>
+          {send.isPending ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}{' '}{tr('Send to {{value}} selected', { value: selected.size || '' })}
         </Button>
       </div>
-      {dirty && <p className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-900 dark:text-amber-200">Save your changes first: letters are sent with the saved wording.</p>}
+      {dirty && <p className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-900 dark:text-amber-200">{tr('Save your changes first: letters are sent with the saved wording.')}</p>}
 
       <div className="flex flex-wrap items-center gap-3">
         {kind === 'admission' && (
@@ -383,7 +384,7 @@ function Recipients({ kind, classes, dirty }: { kind: LetterKind; classes: Array
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All classes</SelectItem>
+              <SelectItem value="all">{tr('All classes')}</SelectItem>
               {classes.map((c) => (
                 <SelectItem key={c.id} value={c.id}>
                   {c.name}
@@ -393,16 +394,16 @@ function Recipients({ kind, classes, dirty }: { kind: LetterKind; classes: Array
           </Select>
         )}
         <div className="relative w-full max-w-xs">
-          <Search className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input value={searchText} onChange={(e) => setSearchText(e.target.value)} placeholder={kind === 'admission' ? 'Search name or reg number' : 'Search name or email'} className="pl-8" />
+          <Search className="absolute start-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input value={searchText} onChange={(e) => setSearchText(e.target.value)} placeholder={kind === 'admission' ? tr('Search name or reg number') : tr('Search name or email')} className="ps-8" />
         </div>
         {isFetching && <Loader2 className="size-4 animate-spin text-muted-foreground" />}
-        <div className="ml-auto flex gap-1">
+        <div className="ms-auto flex gap-1">
           <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={() => setSelected(new Set(people.filter((p) => !p.lastLetter).map((p) => p.id)))}>
-            Select those not sent
+            {tr('Select those not sent')}
           </Button>
           <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={() => setSelected(new Set())}>
-            Clear
+            {tr('Clear')}
           </Button>
         </div>
       </div>
@@ -412,14 +413,14 @@ function Recipients({ kind, classes, dirty }: { kind: LetterKind; classes: Array
       ) : (
         <div className="max-h-[520px] overflow-auto rounded-xl border">
           <table className="w-full text-sm">
-            <thead className="sticky top-0 z-10 bg-muted text-left text-xs text-muted-foreground">
+            <thead className="sticky top-0 z-10 bg-muted text-start text-xs text-muted-foreground">
               <tr>
                 <th className="w-10 p-2.5">
-                  <Checkbox checked={people.every((p) => selected.has(p.id))} onCheckedChange={(v) => setSelected(v ? new Set(people.map((p) => p.id)) : new Set())} aria-label="Select all" />
+                  <Checkbox checked={people.every((p) => selected.has(p.id))} onCheckedChange={(v) => setSelected(v ? new Set(people.map((p) => p.id)) : new Set())} aria-label={tr('Select all')} />
                 </th>
                 <th className="p-2.5 font-medium">{kind === 'admission' ? 'Student' : 'Staff member'}</th>
-                <th className="p-2.5 font-medium">Sends to</th>
-                <th className="p-2.5 font-medium">Letter</th>
+                <th className="p-2.5 font-medium">{tr('Sends to')}</th>
+                <th className="p-2.5 font-medium">{tr('Letter')}</th>
                 <th className="w-12 p-2.5" />
               </tr>
             </thead>
@@ -437,7 +438,7 @@ function Recipients({ kind, classes, dirty }: { kind: LetterKind; classes: Array
                           return n
                         })
                       }
-                      aria-label={`Select ${p.name}`}
+                      aria-label={tr('Select {{name}}', { name: p.name })}
                     />
                   </td>
                   <td className="p-2.5">
@@ -447,7 +448,7 @@ function Recipients({ kind, classes, dirty }: { kind: LetterKind; classes: Array
                   <td className="p-2.5 text-xs">
                     {p.email ?? (
                       <span className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-400">
-                        <MailWarning className="size-3.5" /> No email: portal only
+                        <MailWarning className="size-3.5" />{' '}{tr('No email: portal only')}
                       </span>
                     )}
                   </td>
@@ -457,11 +458,11 @@ function Recipients({ kind, classes, dirty }: { kind: LetterKind; classes: Array
                         <CheckCircle2 className="size-3.5" /> {p.lastLetter.sentTo ? 'Sent' : 'Saved'} {fmtLetterDate(p.lastLetter.sentAt)}
                       </span>
                     ) : (
-                      <span className="text-muted-foreground">Not sent</span>
+                      <span className="text-muted-foreground">{tr('Not sent')}</span>
                     )}
                   </td>
                   <td className="p-2">
-                    <Button variant="ghost" size="icon" className="size-8" onClick={() => setView(p)} aria-label={`View ${p.name}'s letter`}>
+                    <Button variant="ghost" size="icon" className="size-8" onClick={() => setView(p)} aria-label={tr('View {{name}}\'s letter', { name: p.name })}>
                       <Eye className="size-4" />
                     </Button>
                   </td>
@@ -508,9 +509,9 @@ function LetterDialog({ kind, person, onClose, onSend, sending, dirty }: { kind:
             replayKey={person.id}
             actions={
               <>
-                <LetterPrintButton letters={[data.content]} mode="pdf" label="Download PDF" title={title} />
-                <LetterPrintButton letters={[data.content]} label="Print" title={title} />
-                <Button size="sm" className="gap-1.5" onClick={onSend} disabled={sending || dirty} title={dirty ? 'Save your changes first' : undefined}>
+                <LetterPrintButton letters={[data.content]} mode="pdf" label={tr('Download PDF')} title={title} />
+                <LetterPrintButton letters={[data.content]} label={tr('Print')} title={title} />
+                <Button size="sm" className="gap-1.5" onClick={onSend} disabled={sending || dirty} title={dirty ? tr('Save your changes first') : undefined}>
                   {sending ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />} {person.lastLetter ? 'Send again' : 'Send now'}
                 </Button>
               </>

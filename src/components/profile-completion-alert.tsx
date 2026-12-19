@@ -13,6 +13,8 @@ import { Button } from '@/components/ui/button'
 import { useProfileQuery } from '@/hooks/queries/profile.queries'
 import { create } from 'zustand'
 
+import { tr } from '@/lib/i18n'
+
 interface ProfileCompletionStore {
   isOpen: boolean
   setIsOpen: (isOpen: boolean) => void
@@ -103,20 +105,18 @@ export function ProfileCompletionAlert() {
     <AlertDialog open={isOpen} onOpenChange={setIsOpen}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Profile Incomplete</AlertDialogTitle>
+          <AlertDialogTitle>{tr('Profile Incomplete')}</AlertDialogTitle>
           <AlertDialogDescription asChild>
             <div className="space-y-4">
               <p>
-                Your school profile is missing important information. Please
-                complete your profile to continue performing this action and
-                fully utilize Schola.
+                {tr('Your school profile is missing important information. Please complete your profile to continue performing this action and fully utilize Schola.')}
               </p>
               {missingFields.length > 0 && (
                 <div className="bg-muted p-3 rounded-md">
                   <p className="font-semibold text-foreground mb-1">
-                    Missing required fields:
+                    {tr('Missing required fields:')}
                   </p>
-                  <ul className="list-disc pl-5 space-y-1 ml-2">
+                  <ul className="list-disc ps-5 space-y-1 ms-2">
                     {missingFields.map((field) => (
                       <li key={field} className="text-sm">
                         {field}
@@ -130,11 +130,11 @@ export function ProfileCompletionAlert() {
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel onClick={() => setIsOpen(false)}>
-            Cancel
+            {tr('Cancel')}
           </AlertDialogCancel>
           <Button asChild onClick={() => setIsOpen(false)}>
             <Link to="/dashboard/settings" search={{ tab: 'profile' }}>
-              Complete Profile
+              {tr('Complete Profile')}
             </Link>
           </Button>
         </AlertDialogFooter>

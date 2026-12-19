@@ -11,6 +11,8 @@ import { CustomSelect } from '@/components/ui/custom-select'
 import { DateField } from '@/components/ui/date-field'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 
+import { tr } from '@/lib/i18n'
+
 interface Handover {
   staff: { id: string; fullname: string; status: string | null }
   moves: Array<{ key: string; label: string; count: number }>
@@ -62,10 +64,9 @@ export function StaffLeavingDialog({ staffId, open, onClose }: { staffId: string
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{name} is leaving</DialogTitle>
+          <DialogTitle>{tr('{{name}} is leaving', { name: name })}</DialogTitle>
           <DialogDescription>
-            Hand their current work to a colleague. They'll be signed out and can't sign in again. Their records stay, and you can bring them back
-            later.
+            {tr('Hand their current work to a colleague. They\'ll be signed out and can\'t sign in again. Their records stay, and you can bring them back later.')}
           </DialogDescription>
         </DialogHeader>
 
@@ -76,11 +77,11 @@ export function StaffLeavingDialog({ staffId, open, onClose }: { staffId: string
         ) : (
           <div className="space-y-5">
             <div className="space-y-1.5">
-              <Label>Who takes over their work?</Label>
+              <Label>{tr('Who takes over their work?')}</Label>
               <CustomSelect
                 value={toStaffId}
                 onValueChange={(v) => setToStaffId(v === '_none_' || !v ? null : v)}
-                placeholder="Choose a staff member"
+                placeholder={tr('Choose a staff member')}
                 items={[
                   { label: 'Nobody yet (I will assign teachers later)', value: null },
                   ...data.others.map((o) => ({ label: o.title ? `${o.title} ${o.fullname}` : o.fullname, value: o.id })),
@@ -95,7 +96,7 @@ export function StaffLeavingDialog({ staffId, open, onClose }: { staffId: string
                     Moves to <span className="text-primary">{toName}</span>
                   </>
                 ) : (
-                  'Current work'
+                  tr('Current work')
                 )}
               </p>
               {work.length ? (
@@ -110,12 +111,11 @@ export function StaffLeavingDialog({ staffId, open, onClose }: { staffId: string
                   ))}
                 </ul>
               ) : (
-                <p className="text-sm text-muted-foreground">Nothing to hand over.</p>
+                <p className="text-sm text-muted-foreground">{tr('Nothing to hand over.')}</p>
               )}
               {!toStaffId && work.length > 0 && (
                 <p className="mt-2 text-xs text-amber-700">
-                  Without someone to take over, their subjects, form class and timetable periods are left without a teacher. Exams and papers stay
-                  under {name.split(' ')[0]}'s name for you to manage.
+                  {tr('Without someone to take over, their subjects, form class and timetable periods are left without a teacher. Exams and papers stay under {{value}}\'s name for you to manage.', { value: name.split(' ')[0] })}
                 </p>
               )}
             </div>
@@ -123,7 +123,7 @@ export function StaffLeavingDialog({ staffId, open, onClose }: { staffId: string
             {data.keeps.length > 0 && (
               <div className="rounded-lg bg-muted/40 p-3">
                 <p className="mb-2 flex items-center gap-1.5 text-sm font-medium">
-                  <Archive className="size-4" /> Kept under their name
+                  <Archive className="size-4" />{' '}{tr('Kept under their name')}
                 </p>
                 <p className="text-sm text-muted-foreground">{data.keeps.map((k) => `${k.count} ${k.label.toLowerCase()}`).join(' · ')}</p>
               </div>
@@ -131,24 +131,24 @@ export function StaffLeavingDialog({ staffId, open, onClose }: { staffId: string
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label>Last day</Label>
+                <Label>{tr('Last day')}</Label>
                 <DateField value={leftAt} onChange={setLeftAt} />
               </div>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="leave-reason">Reason (optional)</Label>
-              <Textarea id="leave-reason" value={reason} onChange={(e) => setReason(e.target.value)} maxLength={300} rows={2} placeholder="e.g. Resigned, relocated, contract ended" />
+              <Label htmlFor="leave-reason">{tr('Reason (optional)')}</Label>
+              <Textarea id="leave-reason" value={reason} onChange={(e) => setReason(e.target.value)} maxLength={300} rows={2} placeholder={tr('e.g. Resigned, relocated, contract ended')} />
             </div>
           </div>
         )}
 
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
-            Cancel
+            {tr('Cancel')}
           </Button>
           <Button variant="destructive" onClick={() => leave.mutate()} disabled={!data || leave.isPending}>
-            {leave.isPending && <Loader2 className="mr-1.5 size-4 animate-spin" />}
-            Mark as left{toStaffId ? ' and hand over' : ''}
+            {leave.isPending && <Loader2 className="me-1.5 size-4 animate-spin" />}
+            {tr('Mark as left{{value}}', { value: toStaffId ? tr('and hand over') : '' })}
           </Button>
         </DialogFooter>
       </DialogContent>

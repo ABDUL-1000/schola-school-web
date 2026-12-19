@@ -10,6 +10,8 @@ import { cn } from '@/lib/utils'
 import { levelName, useStructure, useTertiaryAction } from './api'
 import type { Department, Faculty, Programme, Structure } from './api'
 
+import { tr } from '@/lib/i18n'
+
 type Editing =
   | { kind: 'faculty'; item: Faculty | null }
   | { kind: 'department'; item: Department | null; facultyId: string }
@@ -36,19 +38,19 @@ export function StructurePanel() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted-foreground">Set up your faculties, the departments in each, and the programmes each department runs.</p>
+        <p className="text-sm text-muted-foreground">{tr('Set up your faculties, the departments in each, and the programmes each department runs.')}</p>
         <Button className="gap-1.5" onClick={() => setEditing({ kind: 'faculty', item: null })}>
-          <Plus className="size-4" /> Add faculty
+          <Plus className="size-4" />{' '}{tr('Add faculty')}
         </Button>
       </div>
 
       {!data.faculties.length ? (
         <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed p-12 text-center">
           <Landmark className="size-10 text-muted-foreground" />
-          <h3 className="font-semibold">No faculties yet</h3>
-          <p className="max-w-sm text-sm text-muted-foreground">Start with a faculty (or school), e.g. “Faculty of Science” or “School of Engineering”, then add its departments and programmes.</p>
+          <h3 className="font-semibold">{tr('No faculties yet')}</h3>
+          <p className="max-w-sm text-sm text-muted-foreground">{tr('Start with a faculty (or school), e.g. “Faculty of Science” or “School of Engineering”, then add its departments and programmes.')}</p>
           <Button className="gap-1.5" onClick={() => setEditing({ kind: 'faculty', item: null })}>
-            <Plus className="size-4" /> Add faculty
+            <Plus className="size-4" />{' '}{tr('Add faculty')}
           </Button>
         </div>
       ) : (
@@ -63,17 +65,17 @@ export function StructurePanel() {
                   {f.name} {f.code && <span className="text-xs font-normal text-muted-foreground">· {f.code}</span>}
                 </h3>
                 <p className="flex items-center gap-1 text-xs text-muted-foreground">
-                  <UserRound className="size-3" /> Dean: {f.dean ?? 'not set'}
+                  <UserRound className="size-3" />{' '}{tr('Dean: {{value}}', { value: f.dean ?? tr('not set') })}
                 </p>
               </div>
               <Button size="sm" variant="outline" className="h-8 gap-1.5" onClick={() => setEditing({ kind: 'department', item: null, facultyId: f.id })}>
-                <Plus className="size-3.5" /> Department
+                <Plus className="size-3.5" />{' '}{tr('Department')}
               </Button>
-              <IconBtn label="Edit faculty" icon={Pencil} onClick={() => setEditing({ kind: 'faculty', item: f })} />
-              <IconBtn label="Delete faculty" icon={Trash2} danger onClick={() => void remove(`/faculties/${f.id}`, `Delete ${f.name}?`)} />
+              <IconBtn label={tr('Edit faculty')} icon={Pencil} onClick={() => setEditing({ kind: 'faculty', item: f })} />
+              <IconBtn label={tr('Delete faculty')} icon={Trash2} danger onClick={() => void remove(`/faculties/${f.id}`, `Delete ${f.name}?`)} />
             </header>
             {!f.departments.length ? (
-              <p className="p-4 text-sm text-muted-foreground">No departments yet.</p>
+              <p className="p-4 text-sm text-muted-foreground">{tr('No departments yet.')}</p>
             ) : (
               <div className="divide-y">
                 {f.departments.map((d) => (
@@ -83,23 +85,23 @@ export function StructurePanel() {
                       <span className="font-medium">{d.name}</span>
                       {d.code && <span className="text-xs text-muted-foreground">{d.code}</span>}
                       <span className="text-xs text-muted-foreground">
-                        · HOD: {d.hod ?? 'not set'} · {d.courses} course{d.courses === 1 ? '' : 's'}
+                        {tr('· HOD: {{value}} · {{courses}} course{{value2}}', { value: d.hod ?? tr('not set'), courses: d.courses, value2: d.courses === 1 ? '' : 's' })}
                       </span>
-                      <div className="ml-auto flex items-center gap-1">
+                      <div className="ms-auto flex items-center gap-1">
                         <Button size="sm" variant="ghost" className="h-8 gap-1.5" onClick={() => setEditing({ kind: 'programme', item: null, departmentId: d.id })}>
-                          <Plus className="size-3.5" /> Programme
+                          <Plus className="size-3.5" />{' '}{tr('Programme')}
                         </Button>
-                        <IconBtn label="Edit department" icon={Pencil} onClick={() => setEditing({ kind: 'department', item: d, facultyId: f.id })} />
-                        <IconBtn label="Delete department" icon={Trash2} danger onClick={() => void remove(`/departments/${d.id}`, `Delete ${d.name}?`)} />
+                        <IconBtn label={tr('Edit department')} icon={Pencil} onClick={() => setEditing({ kind: 'department', item: d, facultyId: f.id })} />
+                        <IconBtn label={tr('Delete department')} icon={Trash2} danger onClick={() => void remove(`/departments/${d.id}`, `Delete ${d.name}?`)} />
                       </div>
                     </div>
-                    <div className="mt-2 flex flex-wrap gap-2 pl-6">
+                    <div className="mt-2 flex flex-wrap gap-2 ps-6">
                       {d.programmes.map((p) => (
                         <button
                           key={p.id}
                           type="button"
                           onClick={() => setEditing({ kind: 'programme', item: p, departmentId: d.id })}
-                          className={cn('group inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 text-left text-sm transition-colors hover:border-primary/50 hover:bg-primary/5', !p.active && 'opacity-60')}
+                          className={cn('group inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 text-start text-sm transition-colors hover:border-primary/50 hover:bg-primary/5', !p.active && 'opacity-60')}
                         >
                           <GraduationCap className="size-4 text-primary" />
                           <span>
@@ -107,12 +109,12 @@ export function StructurePanel() {
                               {p.award} {p.name}
                             </span>
                             <span className="block text-[11px] text-muted-foreground">
-                              {levelName(p.levels[0], p.levelNames)} – {levelName(p.levels[p.levels.length - 1], p.levelNames)} · <BookOpen className="inline size-3" /> {p.curriculumCourses} courses
+                              {levelName(p.levels[0], p.levelNames)} – {levelName(p.levels[p.levels.length - 1], p.levelNames)} · <BookOpen className="inline size-3" />{' '}{tr('{{curriculumCourses}} courses', { curriculumCourses: p.curriculumCourses })}
                             </span>
                           </span>
                         </button>
                       ))}
-                      {!d.programmes.length && <span className="text-xs text-muted-foreground">No programmes yet.</span>}
+                      {!d.programmes.length && <span className="text-xs text-muted-foreground">{tr('No programmes yet.')}</span>}
                     </div>
                   </div>
                 ))}
@@ -168,9 +170,9 @@ function EditDialog({ editing, structure, onClose, onDelete }: { editing: NonNul
         <DialogHeader>
           <DialogTitle className="capitalize">{title}</DialogTitle>
           <DialogDescription>
-            {editing.kind === 'faculty' && 'e.g. Faculty of Science, School of Engineering.'}
-            {editing.kind === 'department' && 'e.g. Computer Science, Accountancy.'}
-            {editing.kind === 'programme' && 'A course of study a student is admitted into, e.g. B.Sc Computer Science or ND Accountancy.'}
+            {editing.kind === 'faculty' && tr('e.g. Faculty of Science, School of Engineering.')}
+            {editing.kind === 'department' && tr('e.g. Computer Science, Accountancy.')}
+            {editing.kind === 'programme' && tr('A course of study a student is admitted into, e.g. B.Sc Computer Science or ND Accountancy.')}
           </DialogDescription>
         </DialogHeader>
         <form
@@ -185,8 +187,8 @@ function EditDialog({ editing, structure, onClose, onDelete }: { editing: NonNul
           {editing.kind === 'programme' && (
             <div className="grid grid-cols-[110px_1fr] gap-3">
               <div className="space-y-1.5">
-                <Label>Award</Label>
-                <Input value={award} onChange={(e) => setAward(e.target.value)} placeholder="B.Sc" maxLength={40} list="tertiary-awards" />
+                <Label>{tr('Award')}</Label>
+                <Input value={award} onChange={(e) => setAward(e.target.value)} placeholder={tr('B.Sc')} maxLength={40} list="tertiary-awards" />
                 <datalist id="tertiary-awards">
                   {['B.Sc', 'B.A', 'B.Ed', 'B.Eng', 'B.Tech', 'LL.B', 'MBBS', 'ND', 'HND', 'NCE', 'PGD', 'M.Sc', 'Ph.D'].map((a) => (
                     <option key={a} value={a} />
@@ -194,33 +196,33 @@ function EditDialog({ editing, structure, onClose, onDelete }: { editing: NonNul
                 </datalist>
               </div>
               <div className="space-y-1.5">
-                <Label>Programme name</Label>
-                <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Computer Science" maxLength={160} autoFocus />
+                <Label>{tr('Programme name')}</Label>
+                <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={tr('Computer Science')} maxLength={160} autoFocus />
               </div>
             </div>
           )}
           {editing.kind !== 'programme' && (
             <div className="space-y-1.5">
-              <Label>Name</Label>
+              <Label>{tr('Name')}</Label>
               <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={160} autoFocus />
             </div>
           )}
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label>Code (optional)</Label>
-              <Input value={code} onChange={(e) => setCode(e.target.value)} placeholder={editing.kind === 'faculty' ? 'SCI' : 'CSC'} maxLength={20} />
+              <Label>{tr('Code (optional)')}</Label>
+              <Input value={code} onChange={(e) => setCode(e.target.value)} placeholder={editing.kind === 'faculty' ? tr('SCI') : tr('CSC')} maxLength={20} />
             </div>
-            {editing.kind === 'faculty' && <CustomSelect label="Dean" value={person} onValueChange={setPerson} items={staffItems} />}
-            {editing.kind === 'department' && <CustomSelect label="Head of department" value={person} onValueChange={setPerson} items={staffItems} />}
+            {editing.kind === 'faculty' && <CustomSelect label={tr('Dean')} value={person} onValueChange={setPerson} items={staffItems} />}
+            {editing.kind === 'department' && <CustomSelect label={tr('Head of department')} value={person} onValueChange={setPerson} items={staffItems} />}
           </div>
           {editing.kind === 'department' && (
-            <CustomSelect label="Faculty" value={facultyId} onValueChange={setFacultyId} items={structure.faculties.map((f) => ({ label: f.name, value: f.id }))} />
+            <CustomSelect label={tr('Faculty')} value={facultyId} onValueChange={setFacultyId} items={structure.faculties.map((f) => ({ label: f.name, value: f.id }))} />
           )}
           {editing.kind === 'programme' && (
             <>
-              <CustomSelect label="Department" value={departmentId} onValueChange={setDepartmentId} items={departments} />
+              <CustomSelect label={tr('Department')} value={departmentId} onValueChange={setDepartmentId} items={departments} />
               <div className="space-y-1.5">
-                <Label>Levels</Label>
+                <Label>{tr('Levels')}</Label>
                 <div className="flex flex-wrap gap-1.5">
                   {LEVELS.map((l) => {
                     const on = levels.includes(l)
@@ -236,7 +238,7 @@ function EditDialog({ editing, structure, onClose, onDelete }: { editing: NonNul
                     )
                   })}
                 </div>
-                <p className="text-[11px] text-muted-foreground">Polytechnic levels like ND 1 / ND 2 are stored as 100 / 200; name them below.</p>
+                <p className="text-[11px] text-muted-foreground">{tr('Polytechnic levels like ND 1 / ND 2 are stored as 100 / 200; name them below.')}</p>
               </div>
               {levels.length > 0 && (
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -245,16 +247,16 @@ function EditDialog({ editing, structure, onClose, onDelete }: { editing: NonNul
                       key={l}
                       value={levelNames[String(l)] ?? ''}
                       onChange={(e) => setLevelNames({ ...levelNames, [String(l)]: e.target.value })}
-                      placeholder={`${l} Level`}
+                      placeholder={tr('{{l}} Level', { l: l })}
                       maxLength={30}
-                      aria-label={`Name for level ${l}`}
+                      aria-label={tr('Name for level {{l}}', { l: l })}
                       className="h-8 text-xs"
                     />
                   ))}
                 </div>
               )}
               <label className="flex items-center gap-2 text-sm">
-                <input type="checkbox" className="accent-primary" checked={active} onChange={(e) => setActive(e.target.checked)} /> Taking students
+                <input type="checkbox" className="accent-primary" checked={active} onChange={(e) => setActive(e.target.checked)} />{' '}{tr('Taking students')}
               </label>
             </>
           )}
@@ -263,20 +265,20 @@ function EditDialog({ editing, structure, onClose, onDelete }: { editing: NonNul
               <Button
                 type="button"
                 variant="ghost"
-                className="mr-auto text-destructive hover:text-destructive"
+                className="me-auto text-destructive hover:text-destructive"
                 onClick={() => {
                   onClose()
                   void onDelete(`/${path}/${item.id}`, `Delete ${'award' in item ? `${item.award} ` : ''}${item.name}?`)
                 }}
               >
-                Delete
+                {tr('Delete')}
               </Button>
             )}
             <Button type="button" variant="outline" onClick={onClose}>
-              Cancel
+              {tr('Cancel')}
             </Button>
             <Button type="submit" disabled={save.isPending} className="gap-1.5">
-              {save.isPending && <Loader2 className="size-4 animate-spin" />} Save
+              {save.isPending && <Loader2 className="size-4 animate-spin" />}{' '}{tr('Save')}
             </Button>
           </DialogFooter>
         </form>

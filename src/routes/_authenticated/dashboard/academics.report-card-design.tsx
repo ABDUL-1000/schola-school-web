@@ -22,6 +22,7 @@ import { usePlanAllows } from '@/hooks/queries/plan.queries'
 import { requestUpgrade } from '@/components/plan/upgrade-dialog'
 import { useUploadFileMutation } from '@/hooks/queries/upload.queries'
 import { ReportCardDocument } from '@/components/report-card/report-card'
+import { useLanguage, tr } from '@/lib/i18n'
 import { buildSampleReportCard } from '@/components/report-card/sample'
 import {
   DEFAULT_LABELS,
@@ -85,6 +86,8 @@ function ReportCardDesignRoute() {
   const dirty = JSON.stringify(draft) !== JSON.stringify(baseline) || (!!scope && !hasOwn)
 
   const sample = useMemo(() => buildSampleReportCard({ school, config, level: scope || undefined }), [school, config, scope])
+  // The preview prints in the school's language, like real report cards.
+  const schoolLanguage = useLanguage('/school').data?.school
   const previewRef = useRef<HTMLDivElement>(null)
 
   const set = <TKey extends keyof ReportTemplate>(key: TKey, value: ReportTemplate[TKey]) => setDraft((d) => ({ ...d, [key]: value }))
@@ -107,9 +110,9 @@ function ReportCardDesignRoute() {
     }
     try {
       await saveMutation.mutateAsync({ level: scope || null, template: draft })
-      toast.success(scope ? `Report card design saved for ${scope}` : 'Report card design saved')
+      toast.success(scope ? tr('Report card design saved for {{scope}}', { scope: scope }) : tr('Report card design saved'))
     } catch (e: any) {
-      toast.error(e?.message || 'Could not save the design')
+      toast.error(e?.message || tr('Could not save the design'))
     }
   }
 
@@ -117,9 +120,9 @@ function ReportCardDesignRoute() {
     if (!ownKey) return
     try {
       await deleteMutation.mutateAsync(ownKey)
-      toast.success(`${scope} now uses the school's default design`)
+      toast.success(tr('{{scope}} now uses the school\'s default design', { scope: scope }))
     } catch (e: any) {
-      toast.error(e?.message || 'Could not remove this design')
+      toast.error(e?.message || tr('Could not remove this design'))
     }
   }
 
@@ -140,38 +143,37 @@ function ReportCardDesignRoute() {
     <div className="mx-auto w-full max-w-[1500px] space-y-6 pb-16 animate-in fade-in duration-500">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Report Card Design</h1>
+          <h1 className="text-2xl font-bold tracking-tight">{tr('Report Card Design')}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Choose how your report cards look. Changes apply to every portal and to printing, including printing a whole class.
+            {tr('Choose how your report cards look. Changes apply to every portal and to printing, including printing a whole class.')}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Button variant="outline" size="sm" onClick={printSample} className="gap-1.5">
-            <Printer className="size-4" /> Print sample
+            <Printer className="size-4" />{' '}{tr('Print sample')}
           </Button>
           <Button variant="outline" size="sm" onClick={() => setDraft(baseline)} disabled={!dirty || (!!scope && !hasOwn)} className="gap-1.5">
-            <RotateCcw className="size-4" /> Undo changes
+            <RotateCcw className="size-4" />{' '}{tr('Undo changes')}
           </Button>
           <Button size="sm" onClick={save} disabled={!dirty || saveMutation.isPending} className="gap-1.5">
             {saveMutation.isPending ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
-            Save design
+            {tr('Save design')}
           </Button>
         </div>
       </div>
 
       {!canDesign && (
         <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-900 dark:text-amber-200">
-          <strong>Preview only on the free plan.</strong> Try any layout and setting below; saving a design is part of the paid plans.
-          Until then, report cards use the Classic design.
+          <strong>{tr('Preview only on the free plan.')}</strong>{' '}{tr('Try any layout and setting below; saving a design is part of the paid plans. Until then, report cards use the Classic design.')}
         </div>
       )}
 
       {/* Which design is being edited */}
       <Card>
         <CardContent className="space-y-3 pt-6">
-          <div className="text-sm font-semibold">Design for</div>
+          <div className="text-sm font-semibold">{tr('Design for')}</div>
           <div className="flex flex-wrap gap-2">
-            <ScopeChip active={!scope} onClick={() => setScope('')} label="Whole school (default)" />
+            <ScopeChip active={!scope} onClick={() => setScope('')} label={tr('Whole school (default)')} />
             {levels.map((l) => {
               const own = Object.keys(levelTemplates).some((k) => sameLevel(k, l))
               return (
@@ -187,22 +189,21 @@ function ReportCardDesignRoute() {
           </div>
           {!levels.length && (
             <p className="text-xs text-muted-foreground">
-              To give a section (e.g. Nursery, Primary, JSS) its own design, set a level on your classes in Classes.
+              {tr('To give a section (e.g. Nursery, Primary, JSS) its own design, set a level on your classes in Classes.')}
             </p>
           )}
           {scope && !hasOwn && (
             <p className="rounded-md bg-muted/60 px-3 py-2 text-xs text-muted-foreground">
-              <strong className="text-foreground">{scope}</strong> classes currently use the school's default design. Change anything below
-              and save to give {scope} its own design.
+              <strong className="text-foreground">{scope}</strong>{' '}{tr('classes currently use the school\'s default design. Change anything below and save to give {{scope}} its own design.', { scope: scope })}
             </p>
           )}
           {scope && hasOwn && (
             <div className="flex flex-wrap items-center gap-3 rounded-md bg-muted/60 px-3 py-2 text-xs text-muted-foreground">
               <span>
-                <strong className="text-foreground">{scope}</strong> classes have their own design.
+                <strong className="text-foreground">{scope}</strong>{' '}{tr('classes have their own design.')}
               </span>
               <Button variant="ghost" size="sm" className="h-7 gap-1 text-xs text-destructive" onClick={switchToDefault} disabled={deleteMutation.isPending}>
-                <Trash2 className="size-3.5" /> Use the school default instead
+                <Trash2 className="size-3.5" />{' '}{tr('Use the school default instead')}
               </Button>
             </div>
           )}
@@ -213,17 +214,17 @@ function ReportCardDesignRoute() {
         {/* Settings */}
         <Card className="h-fit">
           <CardHeader className="pb-2">
-            <CardTitle className="text-base">Settings</CardTitle>
-            <CardDescription>The preview updates as you go. Nothing changes for students until you save.</CardDescription>
+            <CardTitle className="text-base">{tr('Settings')}</CardTitle>
+            <CardDescription>{tr('The preview updates as you go. Nothing changes for students until you save.')}</CardDescription>
           </CardHeader>
           <CardContent>
             <Tabs defaultValue="layout">
               <TabsList className="mb-4 grid w-full grid-cols-5">
-                <TabsTrigger value="layout" className="px-1 text-xs">Layout</TabsTrigger>
-                <TabsTrigger value="branding" className="px-1 text-xs">Branding</TabsTrigger>
-                <TabsTrigger value="sections" className="px-1 text-xs">Sections</TabsTrigger>
-                <TabsTrigger value="wording" className="px-1 text-xs">Wording</TabsTrigger>
-                <TabsTrigger value="signatures" className="px-1 text-xs">Signatures</TabsTrigger>
+                <TabsTrigger value="layout" className="px-1 text-xs">{tr('Layout')}</TabsTrigger>
+                <TabsTrigger value="branding" className="px-1 text-xs">{tr('Branding')}</TabsTrigger>
+                <TabsTrigger value="sections" className="px-1 text-xs">{tr('Sections')}</TabsTrigger>
+                <TabsTrigger value="wording" className="px-1 text-xs">{tr('Wording')}</TabsTrigger>
+                <TabsTrigger value="signatures" className="px-1 text-xs">{tr('Signatures')}</TabsTrigger>
               </TabsList>
 
               <TabsContent value="layout" className="space-y-2">
@@ -233,7 +234,7 @@ function ReportCardDesignRoute() {
                     type="button"
                     onClick={() => pickLayout(l)}
                     className={cn(
-                      'flex w-full items-start gap-3 rounded-lg border p-3 text-left transition-colors hover:bg-muted/50',
+                      'flex w-full items-start gap-3 rounded-lg border p-3 text-start transition-colors hover:bg-muted/50',
                       draft.layout === l && 'border-primary ring-1 ring-primary bg-primary/5',
                     )}
                   >
@@ -251,13 +252,13 @@ function ReportCardDesignRoute() {
 
               <TabsContent value="branding" className="space-y-5">
                 <div className="space-y-2">
-                  <Label className="text-xs font-semibold">Accent colour</Label>
+                  <Label className="text-xs font-semibold">{tr('Accent colour')}</Label>
                   <div className="flex flex-wrap items-center gap-2">
                     {SWATCHES.map((c) => (
                       <button
                         key={c}
                         type="button"
-                        aria-label={`Use colour ${c}`}
+                        aria-label={tr('Use colour {{c}}', { c: c })}
                         onClick={() => set('accentColor', c)}
                         className={cn('size-7 rounded-full border-2 border-background ring-1 ring-border', draft.accentColor === c && 'ring-2 ring-primary')}
                         style={{ background: c }}
@@ -270,28 +271,28 @@ function ReportCardDesignRoute() {
                         onChange={(e) => set('accentColor', e.target.value)}
                         className="h-7 w-10 cursor-pointer rounded border bg-transparent"
                       />
-                      Custom
+                      {tr('Custom')}
                     </label>
                   </div>
                   <p className="text-[11px] text-muted-foreground">
-                    Used for headings and highlights. Dark colours print best on black-and-white printers.
+                    {tr('Used for headings and highlights. Dark colours print best on black-and-white printers.')}
                   </p>
                 </div>
                 <div className="space-y-1.5">
-                  <Label className="text-xs font-semibold">School motto</Label>
-                  <Input value={draft.motto} maxLength={200} placeholder="e.g. Knowledge and Character" onChange={(e) => set('motto', e.target.value)} />
+                  <Label className="text-xs font-semibold">{tr('School motto')}</Label>
+                  <Input value={draft.motto} maxLength={200} placeholder={tr('e.g. Knowledge and Character')} onChange={(e) => set('motto', e.target.value)} />
                 </div>
                 <div className="space-y-1.5">
-                  <Label className="text-xs font-semibold">Footer note</Label>
+                  <Label className="text-xs font-semibold">{tr('Footer note')}</Label>
                   <Input
                     value={draft.footerNote}
                     maxLength={300}
-                    placeholder="e.g. This report is not valid without the school stamp."
+                    placeholder={tr('e.g. This report is not valid without the school stamp.')}
                     onChange={(e) => set('footerNote', e.target.value)}
                   />
                 </div>
                 <p className="text-[11px] text-muted-foreground">
-                  School name, logo, address and phone come from your school profile in Settings.
+                  {tr('School name, logo, address and phone come from your school profile in Settings.')}
                 </p>
               </TabsContent>
 
@@ -315,7 +316,7 @@ function ReportCardDesignRoute() {
                   </div>
                 ))}
                 <p className="text-[11px] text-muted-foreground">
-                  Character and skills ratings only appear once teachers have rated the student.
+                  {tr('Character and skills ratings only appear once teachers have rated the student.')}
                 </p>
               </TabsContent>
 
@@ -331,27 +332,27 @@ function ReportCardDesignRoute() {
                     />
                   </div>
                 ))}
-                <p className="text-[11px] text-muted-foreground">Leave a box empty to use the wording shown in grey.</p>
+                <p className="text-[11px] text-muted-foreground">{tr('Leave a box empty to use the wording shown in grey.')}</p>
               </TabsContent>
 
               <TabsContent value="signatures" className="space-y-5">
                 <ImageField
-                  label={`${draft.labels.principal}'s signature`}
-                  hint="A clear photo or scan on a white background works best (PNG with a transparent background is ideal)."
+                  label={tr('{{principal}}\'s signature', { principal: draft.labels.principal })}
+                  hint={tr('A clear photo or scan on a white background works best (PNG with a transparent background is ideal).')}
                   value={draft.principalSignatureUrl}
                   fallback={config?.principalSignatureUrl}
                   onChange={(url) => set('principalSignatureUrl', url)}
                 />
                 <ImageField
-                  label="School stamp"
-                  hint="Printed next to the signature."
+                  label={tr('School stamp')}
+                  hint={tr('Printed next to the signature.')}
                   value={draft.stampUrl}
                   fallback={config?.schoolStampUrl}
                   onChange={(url) => set('stampUrl', url)}
                 />
                 {!draft.sections.signatures && (
                   <p className="rounded-md bg-amber-500/10 px-3 py-2 text-xs text-amber-700">
-                    "Signature and stamp" is switched off in Sections, so these won't print.
+                    {tr('"Signature and stamp" is switched off in Sections, so these won\'t print.')}
                   </p>
                 )}
               </TabsContent>
@@ -362,11 +363,11 @@ function ReportCardDesignRoute() {
         {/* Live preview */}
         <div className="min-w-0 space-y-2 lg:sticky lg:top-4 lg:self-start">
           <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span>Preview with sample scores{scope ? ` · ${scope}` : ''}</span>
-            {dirty && <span className="font-medium text-amber-600">Unsaved changes</span>}
+            <span>{tr('Preview with sample scores{{value}}', { value: scope ? ` · ${scope}` : '' })}</span>
+            {dirty && <span className="font-medium text-amber-600">{tr('Unsaved changes')}</span>}
           </div>
           <div ref={previewRef} className="max-h-[calc(100vh-7rem)] overflow-auto rounded-xl border bg-muted/30 p-3">
-            <ReportCardDocument data={sample} template={draft} />
+            <ReportCardDocument data={sample} template={draft} language={schoolLanguage} />
           </div>
         </div>
       </div>
@@ -385,7 +386,7 @@ function ScopeChip({ active, onClick, label, note }: { active: boolean; onClick:
       )}
     >
       {label}
-      {note && <span className={cn('ml-1.5 text-[11px]', active ? 'opacity-80' : 'text-muted-foreground')}>· {note}</span>}
+      {note && <span className={cn('ms-1.5 text-[11px]', active ? 'opacity-80' : 'text-muted-foreground')}>· {note}</span>}
     </button>
   )
 }
@@ -433,12 +434,12 @@ function ImageField({
 
   const pick = async (file?: File) => {
     if (!file) return
-    if (!file.type.startsWith('image/')) return toast.error('Please choose an image file')
-    if (file.size > 2 * 1024 * 1024) return toast.error('Please choose an image under 2 MB')
+    if (!file.type.startsWith('image/')) return toast.error(tr('Please choose an image file'))
+    if (file.size > 2 * 1024 * 1024) return toast.error(tr('Please choose an image under 2 MB'))
     try {
       onChange(await upload(file))
     } catch {
-      toast.error('Upload failed, please try again')
+      toast.error(tr('Upload failed, please try again'))
     }
   }
 
@@ -447,7 +448,7 @@ function ImageField({
       <Label className="text-xs font-semibold">{label}</Label>
       <div className="flex items-center gap-3">
         <div className="flex h-16 w-32 items-center justify-center rounded-md border bg-white">
-          {shown ? <img src={shown} alt={label} className="max-h-14 max-w-[7.5rem] object-contain" /> : <span className="text-[11px] text-gray-400">None</span>}
+          {shown ? <img src={shown} alt={label} className="max-h-14 max-w-[7.5rem] object-contain" /> : <span className="text-[11px] text-gray-400">{tr('None')}</span>}
         </div>
         <div className="flex flex-col gap-1.5">
           <Button variant="outline" size="sm" className="gap-1.5" onClick={() => inputRef.current?.click()} disabled={isPending}>
@@ -456,7 +457,7 @@ function ImageField({
           </Button>
           {value && (
             <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={() => onChange(null)}>
-              Remove
+              {tr('Remove')}
             </Button>
           )}
         </div>

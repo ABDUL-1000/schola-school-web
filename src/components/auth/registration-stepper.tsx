@@ -109,7 +109,7 @@ export function RegistrationStepper({
                   'flex-1',
                   isHorizontal
                     ? 'mx-4 h-[2px] min-w-[20px]'
-                    : 'absolute left-5 top-10 w-[2px] h-full -ml-px',
+                    : 'absolute start-5 top-10 w-[2px] h-full -ms-px',
                   isCompleted
                     ? variant === 'white'
                       ? 'bg-blue-300'
@@ -117,7 +117,7 @@ export function RegistrationStepper({
                     : variant === 'white'
                       ? 'bg-white/20'
                       : 'bg-border',
-                  isHorizontal ? '' : 'border-dashed border-l-2',
+                  isHorizontal ? '' : 'border-dashed border-s-2',
                 )}
               />
             )}

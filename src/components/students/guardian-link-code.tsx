@@ -5,6 +5,8 @@ import { confirmDialog } from '@/components/ui/confirm-dialog'
 import { api } from '@/lib/api'
 import { toast } from '@/lib/toast'
 
+import { tr } from '@/lib/i18n'
+
 /**
  * The code a parent enters in the Schola parent portal to link this child.
  * Parents whose email is on the child's guardian record are linked automatically.
@@ -14,17 +16,17 @@ export function GuardianLinkCode({ studentId, code }: { studentId: string; code:
   const regenerate = useMutation({
     mutationFn: async () => (await api.post(`/school/student/${studentId}/regenerate-link-code`)).data,
     onSuccess: () => {
-      toast.success('New link code created. The old one no longer works.')
+      toast.success(tr('New link code created. The old one no longer works.'))
       void qc.invalidateQueries()
     },
-    onError: () => toast.error('Could not create a new code'),
+    onError: () => toast.error(tr('Could not create a new code')),
   })
   return (
     <div className="flex flex-wrap items-center gap-3 rounded-xl border bg-muted/30 p-4">
       <KeyRound className="size-5 text-primary" />
       <div className="min-w-0 flex-1">
-        <div className="text-sm font-medium">Parent portal link code</div>
-        <div className="text-xs text-muted-foreground">Give this to the child’s parent or guardian to see fees, results and report cards in the parent portal. Guardians whose email is listed below are linked automatically.</div>
+        <div className="text-sm font-medium">{tr('Parent portal link code')}</div>
+        <div className="text-xs text-muted-foreground">{tr('Give this to the child’s parent or guardian to see fees, results and report cards in the parent portal. Guardians whose email is listed below are linked automatically.')}</div>
       </div>
       <span className="rounded-md bg-background px-3 py-1.5 font-mono text-lg font-semibold tracking-widest">{code ?? '—'}</span>
       {code && (
@@ -32,9 +34,9 @@ export function GuardianLinkCode({ studentId, code }: { studentId: string; code:
           variant="outline"
           size="sm"
           className="gap-1.5"
-          onClick={() => void navigator.clipboard.writeText(code).then(() => toast.success('Copied'))}
+          onClick={() => void navigator.clipboard.writeText(code).then(() => toast.success(tr('Copied')))}
         >
-          <Copy className="size-3.5" /> Copy
+          <Copy className="size-3.5" />{' '}{tr('Copy')}
         </Button>
       )}
       <Button
@@ -48,7 +50,7 @@ export function GuardianLinkCode({ studentId, code }: { studentId: string; code:
           })
         }
       >
-        <RefreshCw className="size-3.5" /> New code
+        <RefreshCw className="size-3.5" />{' '}{tr('New code')}
       </Button>
     </div>
   )

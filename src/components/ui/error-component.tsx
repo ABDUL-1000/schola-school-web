@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n'
 
 
 interface GlobalErrorComponentProps {
@@ -29,10 +30,10 @@ export function GlobalErrorComponent({ error, reset }: GlobalErrorComponentProps
         </div>
         <div className="space-y-2">
           <h2 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-gray-100">
-            Something went wrong!
+            {tr('Something went wrong!')}
           </h2>
           <p className="text-sm text-gray-500 dark:text-gray-400 whitespace-pre-wrap break-words">
-            {error?.message || 'An unexpected error occurred while loading this page.'}
+            {error?.message || tr('An unexpected error occurred while loading this page.')}
           </p>
         </div>
         <div className="pt-4 flex flex-col sm:flex-row gap-3 justify-center">
@@ -40,7 +41,7 @@ export function GlobalErrorComponent({ error, reset }: GlobalErrorComponentProps
             onClick={() => window.location.href = '/'} 
             className="w-full sm:w-auto px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-md shadow-sm text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-black hover:bg-gray-50 dark:hover:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
           >
-            Go to Home
+            {tr('Go to Home')}
           </button>
           {reset && (
             <button 
@@ -61,7 +62,7 @@ export function GlobalErrorComponent({ error, reset }: GlobalErrorComponentProps
                 <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
                 <path d="M3 3v5h5"/>
               </svg>
-              Try again
+              {tr('Try again')}
             </button>
           )}
         </div>

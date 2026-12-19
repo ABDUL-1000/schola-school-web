@@ -8,6 +8,8 @@ import { cn } from '@/lib/utils'
 import { GROUPS, H, TEMPLATES, W, drawLabelledPicture, svgDoc, svgToPng } from '@/components/math/diagrams'
 import type { PictureLabel, Vals } from '@/components/math/diagrams'
 
+import { tr } from '@/lib/i18n'
+
 /**
  * "Diagram" maker: pick a ready-made diagram (triangle, cylinder, graph, circuit,
  * apparatus, Punnett square…), type its labels, and it's added to the question
@@ -84,9 +86,9 @@ export function DiagramDialog({ onClose, onAdd }: { onClose: () => void; onAdd: 
       <DialogContent className="max-w-[min(56rem,calc(100vw-1rem))] gap-3 p-3 sm:max-w-4xl sm:p-6">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Shapes className="size-5 text-primary" /> Add a diagram
+            <Shapes className="size-5 text-primary" />{' '}{tr('Add a diagram')}
           </DialogTitle>
-          <DialogDescription>Pick a diagram, type its labels, and add it to the question as a picture.</DialogDescription>
+          <DialogDescription>{tr('Pick a diagram, type its labels, and add it to the question as a picture.')}</DialogDescription>
         </DialogHeader>
 
         {/* Subjects */}
@@ -125,10 +127,10 @@ export function DiagramDialog({ onClose, onAdd }: { onClose: () => void; onAdd: 
               // The drawing is built from our own templates; text is escaped.
               dangerouslySetInnerHTML={{ __html: svg.replace(`width="${W}" height="${H}"`, 'width="100%" height="auto" style="display:block"') }}
             />
-            {isPicture && picture && <p className="text-xs text-muted-foreground">Click on a part of the picture to point a label at it.</p>}
+            {isPicture && picture && <p className="text-xs text-muted-foreground">{tr('Click on a part of the picture to point a label at it.')}</p>}
           </div>
 
-          <div className="max-h-[42dvh] space-y-3 overflow-y-auto pr-1 md:max-h-[60dvh]">
+          <div className="max-h-[42dvh] space-y-3 overflow-y-auto pe-1 md:max-h-[60dvh]">
             {isPicture ? (
               <>
                 <label className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border-2 border-dashed px-3 py-4 text-sm font-medium hover:border-primary hover:bg-primary/5">
@@ -146,11 +148,11 @@ export function DiagramDialog({ onClose, onAdd }: { onClose: () => void; onAdd: 
                     }}
                   />
                 </label>
-                <p className="text-xs text-muted-foreground">Good for biology (cells, organs, plants), agriculture tools, maps and apparatus photos: ask "What is the part labelled B?"</p>
+                <p className="text-xs text-muted-foreground">{tr('Good for biology (cells, organs, plants), agriculture tools, maps and apparatus photos: ask "What is the part labelled B?"')}</p>
                 {labels.map((l, i) => (
                   <div key={i} className="flex items-center gap-2">
                     <Input value={l.text} onChange={(e) => setLabels((all) => all.map((x, j) => (j === i ? { ...x, text: e.target.value } : x)))} className="h-8" />
-                    <Button type="button" size="icon" variant="ghost" className="size-8" onClick={() => setLabels((all) => all.filter((_, j) => j !== i))} title="Remove label">
+                    <Button type="button" size="icon" variant="ghost" className="size-8" onClick={() => setLabels((all) => all.filter((_, j) => j !== i))} title={tr('Remove label')}>
                       <Trash2 className="size-4" />
                     </Button>
                   </div>
@@ -187,11 +189,11 @@ export function DiagramDialog({ onClose, onAdd }: { onClose: () => void; onAdd: 
 
         <DialogFooter className="gap-2">
           <Button type="button" variant="outline" onClick={onClose} disabled={busy}>
-            <X className="mr-1.5 size-4" /> Cancel
+            <X className="me-1.5 size-4" />{' '}{tr('Cancel')}
           </Button>
           <Button type="button" onClick={() => void save()} disabled={busy || (isPicture && !picture)}>
-            {busy ? <Loader2 className="mr-1.5 size-4 animate-spin" /> : <ImagePlus className="mr-1.5 size-4" />}
-            Add to question
+            {busy ? <Loader2 className="me-1.5 size-4 animate-spin" /> : <ImagePlus className="me-1.5 size-4" />}
+            {tr('Add to question')}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -210,10 +212,10 @@ export function DiagramButton({ onAdd, size = 'sm', className }: { onAdd: (file:
         size={size === 'icon' ? 'icon' : 'sm'}
         className={cn(size === 'icon' ? 'h-8 w-8 shrink-0' : 'h-7 gap-1 px-2 text-xs', className)}
         onClick={() => setOpen(true)}
-        title="Add a diagram (shapes, graphs, circuits, apparatus…)"
+        title={tr('Add a diagram (shapes, graphs, circuits, apparatus…)')}
       >
         <Shapes className="h-3.5 w-3.5" />
-        {size !== 'icon' && 'Diagram'}
+        {size !== 'icon' && tr('Diagram')}
       </Button>
       {open && <DiagramDialog onClose={() => setOpen(false)} onAdd={onAdd} />}
     </>

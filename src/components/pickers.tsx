@@ -7,6 +7,8 @@ import { currentSessionOf, currentTermOf } from '@/lib/current-term'
 import { parseClassName } from '@/lib/class-names'
 import { } from '@/components/pickers'
 
+import { tr } from '@/lib/i18n'
+
 /**
  * The same pickers on every page, each opening on a sensible choice:
  *  - SessionSelect: the current session.
@@ -62,7 +64,7 @@ export function SessionSelect({ value, onChange, allowAll, allLabel = 'All sessi
       value={value}
       onValueChange={onChange}
       disabled={disabled}
-      placeholder="Select session"
+      placeholder={tr('Select session')}
       items={[
         ...(allowAll ? [{ label: allLabel, value: '' }] : []),
         ...sessions.map((s) => ({ label: `${s.name}${s.isCurrent ? ' (current)' : ''}`, value: s.id })),
@@ -101,7 +103,7 @@ export function TermSelect({ value, onChange, allowAll, allLabel = 'All terms', 
       value={value}
       onValueChange={onChange}
       disabled={disabled}
-      placeholder="Select term"
+      placeholder={tr('Select term')}
       items={[
         ...(allowAll ? [{ label: allLabel, value: '' }] : []),
         ...terms.map((t) => ({ label: `${t.name}${t.session ? ` · ${t.session}` : ''}${t.id === current?.id ? ' (current)' : ''}`, value: t.id })),
@@ -122,7 +124,7 @@ export function BranchSelect({ value, onChange, allowAll, allLabel = 'All branch
       value={value}
       onValueChange={onChange}
       disabled={disabled}
-      placeholder="Select branch"
+      placeholder={tr('Select branch')}
       items={[...(allowAll ? [{ label: allLabel, value: '' }] : []), ...branches.map((b) => ({ label: b.name, value: b.id }))]}
     />
   )
@@ -157,7 +159,7 @@ export function ClassSelect({ value, onChange, allowAll, allLabel = 'All classes
       value={value}
       onValueChange={onChange}
       disabled={disabled}
-      placeholder={data && !classes.length ? 'No classes yet' : 'Select class'}
+      placeholder={data && !classes.length ? tr('No classes yet') : tr('Select class')}
       items={[
         ...(allowAll ? [{ label: allLabel, value: '' }] : []),
         // Several branches listed together: say which branch each class is in.

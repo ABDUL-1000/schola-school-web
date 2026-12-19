@@ -3,6 +3,8 @@ import { Barcode } from './barcode'
 import { cardSize, fmtDate, initialsOf, shade, textOn, titleFor, validUntilOf } from './template'
 import type { IdCardContext, IdCardPerson, IdCardTemplate } from './template'
 
+import { tr } from '@/lib/i18n'
+
 /**
  * The two sides of an ID card, drawn at real card size (CR80) in CSS px.
  * Shared by the school, staff and student portals (keep the copies in step).
@@ -224,7 +226,7 @@ function ValidUntil({ props, color, align = 'center' }: { props: IdCardFaceProps
   if (!props.template.fields.validUntil || !until) return null
   return (
     <div style={{ fontSize: 6.3, fontWeight: 600, color, textAlign: align, letterSpacing: '0.04em' }}>
-      VALID UNTIL <span style={{ fontWeight: 800 }}>{fmtDate(until).toUpperCase()}</span>
+      {tr('VALID UNTIL')}{' '}<span style={{ fontWeight: 800 }}>{fmtDate(until).toUpperCase()}</span>
     </div>
   )
 }
@@ -619,7 +621,7 @@ export function IdCardBack(props: IdCardFaceProps) {
 
   const emergency = f.emergency && (person.emergencyPhone || person.emergencyName) && (
     <div style={{ border: `1px solid ${dark ? 'rgba(255,255,255,.25)' : shade(p, 0.75)}`, background: dark ? 'rgba(255,255,255,.06)' : shade(p, 0.94), borderRadius: 7, padding: '5px 7px' }}>
-      <div style={{ fontSize: 5.6, fontWeight: 800, letterSpacing: '0.12em', textTransform: 'uppercase', color: dark ? a : p }}>In case of emergency</div>
+      <div style={{ fontSize: 5.6, fontWeight: 800, letterSpacing: '0.12em', textTransform: 'uppercase', color: dark ? a : p }}>{tr('In case of emergency')}</div>
       {person.emergencyName && <div style={{ fontSize: 7.6, fontWeight: 700, color: ink, marginTop: 1.5, ...clamp(1) }}>{person.emergencyName}</div>}
       {person.emergencyPhone && <div style={{ fontSize: 7.6, fontWeight: 600, color: ink }}>{person.emergencyPhone}</div>}
     </div>

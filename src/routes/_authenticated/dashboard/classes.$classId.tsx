@@ -23,6 +23,8 @@ import {
 } from '@/hooks/queries/grading.queries'
 import { TermSelect } from '@/components/pickers'
 
+import { tr } from '@/lib/i18n'
+
 export const Route = createFileRoute('/_authenticated/dashboard/classes/$classId')({
   validateSearch: (s: Record<string, unknown>): { tab?: 'students' | 'subjects' | 'report' } =>
     s.tab === 'subjects' || s.tab === 'report' ? { tab: s.tab } : {},
@@ -82,7 +84,7 @@ function ClassPage() {
     <div className="min-w-0 max-w-full space-y-6">
       <div>
         <Link to="/dashboard/classes" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-          <ArrowLeft className="size-4" /> Classes
+          <ArrowLeft className="size-4" />{' '}{tr('Classes')}
         </Link>
         <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
@@ -98,21 +100,21 @@ function ClassPage() {
 
       {/* At a glance */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <Stat icon={<Users className="size-4" />} label="Students" value={String(cls.students.length)} />
-        <Stat icon={<BookOpen className="size-4" />} label="Subjects" value={String(subjects.length)} hint={`${subjects.filter((s) => !s.teacher).length || 'No'} without a teacher`} />
+        <Stat icon={<Users className="size-4" />} label={tr('Students')} value={String(cls.students.length)} />
+        <Stat icon={<BookOpen className="size-4" />} label={tr('Subjects')} value={String(subjects.length)} hint={tr('{{value}} without a teacher', { value: subjects.filter((s) => !s.teacher).length || tr('No') })} />
         <Stat
           icon={<UserRound className="size-4" />}
-          label="Form master"
+          label={tr('Form master')}
           value={formMaster?.fullname || 'Not assigned'}
-          hint={formMaster ? formMaster.phone || formMaster.email || undefined : 'Assign one from the Classes list'}
+          hint={formMaster ? formMaster.phone || formMaster.email || undefined : tr('Assign one from the Classes list')}
         />
       </div>
 
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList>
-          <TabsTrigger value="students">Students & report cards</TabsTrigger>
-          <TabsTrigger value="subjects">Subjects & teachers</TabsTrigger>
-          <TabsTrigger value="report">Class report sheet</TabsTrigger>
+          <TabsTrigger value="students">{tr('Students & report cards')}</TabsTrigger>
+          <TabsTrigger value="subjects">{tr('Subjects & teachers')}</TabsTrigger>
+          <TabsTrigger value="report">{tr('Class report sheet')}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="students" className="pt-4">
@@ -122,11 +124,11 @@ function ClassPage() {
         <TabsContent value="subjects" className="space-y-3 pt-4">
           <div className="flex justify-end">
             <Button onClick={() => setSubjectsOpen(true)} className="gap-2">
-              <BookOpen className="size-4" /> Edit subjects & teachers
+              <BookOpen className="size-4" />{' '}{tr('Edit subjects & teachers')}
             </Button>
           </div>
           {subjects.length === 0 ? (
-            <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">No subjects yet. Use “Edit subjects & teachers”.</p>
+            <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">{tr('No subjects yet. Use “Edit subjects & teachers”.')}</p>
           ) : (
             <ul className="divide-y rounded-xl border">
               {subjects.map((sa) => (
@@ -140,7 +142,7 @@ function ClassPage() {
         </TabsContent>
 
         <TabsContent value="report" className="pt-4">
-          {termId ? <ReportSheetTab classId={classId} termId={termId} onCard={setCardFor} /> : <p className="text-sm text-muted-foreground">Create an academic session first.</p>}
+          {termId ? <ReportSheetTab classId={classId} termId={termId} onCard={setCardFor} /> : <p className="text-sm text-muted-foreground">{tr('Create an academic session first.')}</p>}
         </TabsContent>
       </Tabs>
 
@@ -175,19 +177,19 @@ function StudentsTab({ cls, onCard }: { cls: ClassDetail; onCard: (id: string) =
   return (
     <div className="space-y-3">
       <div className="relative max-w-sm">
-        <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-        <Input className="pl-8" placeholder="Search students" value={q} onChange={(e) => setQ(e.target.value)} />
+        <Search className="pointer-events-none absolute start-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Input className="ps-8" placeholder={tr('Search students')} value={q} onChange={(e) => setQ(e.target.value)} />
       </div>
       {cls.students.length === 0 ? (
-        <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">No students in this class yet.</p>
+        <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">{tr('No students in this class yet.')}</p>
       ) : (
         <div className="overflow-x-auto rounded-lg border">
           <CardTable className="w-full text-sm">
             <thead className="bg-muted/50 text-xs text-muted-foreground">
               <tr>
-                <th className="px-4 py-2 text-left font-medium">#</th>
-                <th className="px-4 py-2 text-left font-medium">Student</th>
-                <th className="px-4 py-2 text-left font-medium">Gender</th>
+                <th className="px-4 py-2 text-start font-medium">#</th>
+                <th className="px-4 py-2 text-start font-medium">{tr('Student')}</th>
+                <th className="px-4 py-2 text-start font-medium">{tr('Gender')}</th>
                 <th className="px-4 py-2" />
               </tr>
             </thead>
@@ -200,14 +202,14 @@ function StudentsTab({ cls, onCard }: { cls: ClassDetail; onCard: (id: string) =
                     <div className="text-xs text-muted-foreground">{s.regNumber || ''}</div>
                   </td>
                   <td className="px-4 py-2">{s.gender || '–'}</td>
-                  <td className="whitespace-nowrap px-4 py-2 text-right">
+                  <td className="whitespace-nowrap px-4 py-2 text-end">
                     <Button asChild size="sm" variant="ghost">
                       <Link to="/dashboard/students/$studentId" params={{ studentId: s.id }}>
-                        Profile
+                        {tr('Profile')}
                       </Link>
                     </Button>
                     <Button size="sm" variant="ghost" className="gap-1.5" onClick={() => onCard(s.id)}>
-                      <FileText className="size-4" /> Report card
+                      <FileText className="size-4" />{' '}{tr('Report card')}
                     </Button>
                   </td>
                 </tr>
@@ -242,11 +244,10 @@ function ReportSheetTab({ classId, termId, onCard }: { classId: string; termId: 
               {sheet.totalStudents} students
               {classAverage !== null && (
                 <>
-                  {' '}
-                  · class average <b className="text-foreground">{classAverage}%</b>
+                  {tr('· class average')}{' '}<b className="text-foreground">{classAverage}%</b>
                 </>
               )}
-              {hidden > 0 && ` · ${hidden} subject${hidden === 1 ? '' : 's'} without scores not shown`}
+              {hidden > 0 && tr('· {{hidden}} subject{{value}} without scores not shown', { hidden: hidden, value: hidden === 1 ? '' : 's' })}
             </>
           ) : (
             ' '
@@ -260,11 +261,11 @@ function ReportSheetTab({ classId, termId, onCard }: { classId: string; termId: 
             onClick={() =>
               generate.mutate(
                 { termId, classId },
-                { onSuccess: (r: any) => toast.success(r?.message || 'Report sheets prepared'), onError: (e: any) => toast.error(e?.message || 'Could not prepare report sheets') },
+                { onSuccess: (r: any) => toast.success(r?.message || tr('Report sheets prepared')), onError: (e: any) => toast.error(e?.message || tr('Could not prepare report sheets')) },
               )
             }
           >
-            {generate.isPending ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />} Prepare report cards
+            {generate.isPending ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}{' '}{tr('Prepare report cards')}
           </Button>
           <Button
             className="gap-2"
@@ -273,13 +274,13 @@ function ReportSheetTab({ classId, termId, onCard }: { classId: string; termId: 
               publish.mutate(
                 { termId, classId },
                 {
-                  onSuccess: (r: any) => toast.success(r?.message || 'Published to students and parents'),
-                  onError: (e: any) => toast.error(e?.message || 'Could not publish'),
+                  onSuccess: (r: any) => toast.success(r?.message || tr('Published to students and parents')),
+                  onError: (e: any) => toast.error(e?.message || tr('Could not publish')),
                 },
               )
             }
           >
-            {publish.isPending ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />} Publish to students & parents
+            {publish.isPending ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}{' '}{tr('Publish to students & parents')}
           </Button>
           <Button
             variant="ghost"
@@ -292,7 +293,7 @@ function ReportSheetTab({ classId, termId, onCard }: { classId: string; termId: 
               })
             }
           >
-            <Printer className="size-4" /> Download / print
+            <Printer className="size-4" />{' '}{tr('Download / print')}
           </Button>
         </div>
       </div>
@@ -302,28 +303,28 @@ function ReportSheetTab({ classId, termId, onCard }: { classId: string; termId: 
       {isLoading ? (
         <Loader2 className="mx-auto size-5 animate-spin text-primary" />
       ) : !rows.length || !subjects.length ? (
-        <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">No scores for this term yet.</p>
+        <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">{tr('No scores for this term yet.')}</p>
       ) : (
         <div ref={printRef} className="bg-background">
         <div className="mb-2 hidden text-center [#a4-print-root_&]:block">
           <h2 className="text-lg font-bold">{sheet?.class?.school?.schoolName}</h2>
           <p className="text-sm">
-            {sheet?.class?.name} — Report sheet, {sheet?.term?.name} {sheet?.term?.session?.name}
+            {sheet?.class?.name}{' '}{tr('— Report sheet,')}{' '}{sheet?.term?.name} {sheet?.term?.session?.name}
           </p>
         </div>
         <div className="overflow-x-auto rounded-lg border">
           <CardTable className="w-full text-sm">
             <thead className="bg-muted/50 text-xs text-muted-foreground">
               <tr>
-                <th className="px-3 py-2 text-left font-medium">Pos.</th>
-                <th className="px-3 py-2 text-left font-medium">Student</th>
+                <th className="px-3 py-2 text-start font-medium">{tr('Pos.')}</th>
+                <th className="px-3 py-2 text-start font-medium">{tr('Student')}</th>
                 {subjects.map((s) => (
                   <th key={s.id} className="px-2 py-2 text-center font-medium" title={s.name}>
                     {s.name}
                   </th>
                 ))}
-                <th className="px-3 py-2 text-center font-medium">Total</th>
-                <th className="px-3 py-2 text-center font-medium">Average</th>
+                <th className="px-3 py-2 text-center font-medium">{tr('Total')}</th>
+                <th className="px-3 py-2 text-center font-medium">{tr('Average')}</th>
                 <th className="px-3 py-2 [#a4-print-root_&]:hidden" />
               </tr>
             </thead>
@@ -342,7 +343,7 @@ function ReportSheetTab({ classId, termId, onCard }: { classId: string; termId: 
                         {bd && bd.totalScore ? (
                           <>
                             {bd.totalScore}
-                            {bd.grade && bd.grade !== '-' && <span className="ml-1 text-[10px] text-muted-foreground">{bd.grade}</span>}
+                            {bd.grade && bd.grade !== '-' && <span className="ms-1 text-[10px] text-muted-foreground">{bd.grade}</span>}
                           </>
                         ) : (
                           '–'
@@ -352,9 +353,9 @@ function ReportSheetTab({ classId, termId, onCard }: { classId: string; termId: 
                   })}
                   <td className="px-3 py-2 text-center font-semibold">{row.cumulativeTotal}</td>
                   <td className="px-3 py-2 text-center font-semibold text-primary">{row.averageScore}%</td>
-                  <td className="px-3 py-2 text-right [#a4-print-root_&]:hidden">
+                  <td className="px-3 py-2 text-end [#a4-print-root_&]:hidden">
                     <Button size="sm" variant="ghost" className="gap-1.5" onClick={() => onCard(row.student.id)}>
-                      <FileText className="size-4" /> Report card
+                      <FileText className="size-4" />{' '}{tr('Report card')}
                     </Button>
                   </td>
                 </tr>
@@ -374,14 +375,14 @@ function ReportCardDialog({ termId, studentId, onClose }: { termId: string; stud
     <Dialog open={!!studentId} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-h-[92vh] w-full max-w-[95vw] overflow-y-auto p-4 sm:max-w-6xl sm:p-6">
         <DialogHeader className="sr-only">
-          <DialogTitle>Report card</DialogTitle>
+          <DialogTitle>{tr('Report card')}</DialogTitle>
         </DialogHeader>
         {isLoading ? (
           <Loader2 className="mx-auto my-16 size-6 animate-spin text-primary" />
         ) : data ? (
           <NigerianReportSheet data={data} onClose={onClose} />
         ) : (
-          <p className="p-8 text-center text-muted-foreground">Unable to load this report card.</p>
+          <p className="p-8 text-center text-muted-foreground">{tr('Unable to load this report card.')}</p>
         )}
       </DialogContent>
     </Dialog>

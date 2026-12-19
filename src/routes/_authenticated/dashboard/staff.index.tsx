@@ -46,6 +46,8 @@ import { ApplicationLinkPill, PendingTabLabel, StaffQueue, useApplicationsOvervi
 import { RecruitmentHome } from '@/components/recruitment/vacancy-list'
 import { BranchSelect } from '@/components/pickers'
 
+import { tr } from '@/lib/i18n'
+
 export const Route = createFileRoute('/_authenticated/dashboard/staff/')({
   validateSearch: (s: Record<string, unknown>): { tab?: 'pending' | 'recruitment' } =>
     s.tab === 'pending' || s.tab === 'recruitment' ? { tab: s.tab } : {},
@@ -114,14 +116,14 @@ function StaffPage() {
         <Checkbox
           checked={table.getIsAllPageRowsSelected()}
           onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-          aria-label="Select all"
+          aria-label={tr('Select all')}
         />
       ),
       cell: ({ row }) => (
         <Checkbox
           checked={row.getIsSelected()}
           onCheckedChange={(value) => row.toggleSelected(!!value)}
-          aria-label="Select row"
+          aria-label={tr('Select row')}
         />
       ),
       enableSorting: false,
@@ -149,8 +151,8 @@ function StaffPage() {
                 {designationLabel(d)}
               </Badge>
             ))}
-            {formClass && <Badge variant="outline">Form master</Badge>}
-            {!roles.length && !formClass && <span className="text-sm text-muted-foreground">Staff</span>}
+            {formClass && <Badge variant="outline">{tr('Form master')}</Badge>}
+            {!roles.length && !formClass && <span className="text-sm text-muted-foreground">{tr('Staff')}</span>}
           </div>
         )
       },
@@ -171,18 +173,18 @@ function StaffPage() {
         return (
           <button
             type="button"
-            className="text-left text-sm hover:underline"
+            className="text-start text-sm hover:underline"
             onClick={() => navigate({ to: `/dashboard/staff/${row.original.id}` })}
-            title="See subjects and classes"
+            title={tr('See subjects and classes')}
           >
             {t.subjects || t.classes ? (
               <span>
-                {t.subjects} subject{t.subjects === 1 ? '' : 's'} · {t.classes} class{t.classes === 1 ? '' : 'es'}
+                {tr('{{subjects}} subject{{value}} · {{classes}} class{{value2}}', { subjects: t.subjects, value: t.subjects === 1 ? '' : 's', classes: t.classes, value2: t.classes === 1 ? '' : 'es' })}
               </span>
             ) : (
-              <span className="text-muted-foreground">Nothing yet</span>
+              <span className="text-muted-foreground">{tr('Nothing yet')}</span>
             )}
-            {t.formClass && <span className="block text-xs text-muted-foreground">Form master: {t.formClass.name}</span>}
+            {t.formClass && <span className="block text-xs text-muted-foreground">{tr('Form master: {{name}}', { name: t.formClass.name })}</span>}
           </button>
         )
       },
@@ -194,7 +196,7 @@ function StaffPage() {
         const staff = row.original as any;
         return (
           <span className="text-muted-foreground text-sm">
-            {staff.contract?.employmentType ? staff.contract.employmentType.replace('_', ' ') : 'Not Set'}
+            {staff.contract?.employmentType ? staff.contract.employmentType.replace('_', ' ') : tr('Not Set')}
           </span>
         )
       },
@@ -222,7 +224,7 @@ function StaffPage() {
             </Badge>
             {isIncomplete && (
               <Badge variant="outline" className="text-amber-600 border-amber-600/30 bg-amber-50 whitespace-nowrap">
-                Contract Incomplete
+                {tr('Contract Incomplete')}
               </Badge>
             )}
           </div>
@@ -231,7 +233,7 @@ function StaffPage() {
     },
     {
       id: 'actions',
-      header: () => <div className="text-right">Actions</div>,
+      header: () => <div className="text-end">{tr('Actions')}</div>,
       cell: ({ row }) => {
         const staff = row.original as any;
         return (
@@ -242,7 +244,7 @@ function StaffPage() {
                 size="icon"
                 className="size-8"
                 onClick={() => handleResendInvite(staff.id)}
-                title="Send Invitation"
+                title={tr('Send Invitation')}
                 disabled={resendMutation.isPending}
               >
                 <Mail className="size-4 text-muted-foreground hover:text-foreground" />
@@ -253,7 +255,7 @@ function StaffPage() {
               size="icon"
               className="size-8"
               onClick={() => openView(row.original)}
-              title="View details"
+              title={tr('View details')}
             >
             <Eye className="size-4 text-muted-foreground hover:text-foreground" />
           </Button>
@@ -262,8 +264,8 @@ function StaffPage() {
             size="icon"
             className="size-8"
             onClick={() => setLoginFor({ id: staff.id, fullname: staff.fullname, email: staff.email })}
-            title="Sign-in details (email / password)"
-            aria-label="Sign-in details"
+            title={tr('Sign-in details (email / password)')}
+            aria-label={tr('Sign-in details')}
           >
             <KeyRound className="size-4 text-muted-foreground hover:text-foreground" />
           </Button>
@@ -272,7 +274,7 @@ function StaffPage() {
             size="icon"
             className="size-8"
             onClick={() => openEdit(row.original)}
-            title="Edit staff"
+            title={tr('Edit staff')}
           >
             <Pencil className="size-4 text-muted-foreground hover:text-foreground" />
           </Button>
@@ -301,12 +303,12 @@ function StaffPage() {
 
     deleteMutation.mutate(selectedIds, {
       onSuccess: () => {
-        toast.success(`${selectedIds.length} staff member(s) deleted`)
+        toast.success(tr('{{length}} staff member(s) deleted', { length: selectedIds.length }))
         setSelectedIds([])
         setDeleteConfirmOpen(false)
       },
       onError: (err: any) => {
-        toast.error(err?.message || 'Failed to delete')
+        toast.error(err?.message || tr('Failed to delete'))
         setDeleteConfirmOpen(false)
       },
     })
@@ -315,10 +317,10 @@ function StaffPage() {
   const handleResendInvite = (staffId: string) => {
     resendMutation.mutate(staffId, {
       onSuccess: () => {
-        toast.success('Invitation sent successfully')
+        toast.success(tr('Invitation sent successfully'))
       },
       onError: (err: any) => {
-        toast.error(err.response?.data?.message || 'Failed to send invitation')
+        toast.error(err.response?.data?.message || tr('Failed to send invitation'))
       },
     })
   }
@@ -329,9 +331,9 @@ function StaffPage() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Staff / Teachers</h1>
+        <h1 className="text-2xl font-bold tracking-tight">{tr('Staff / Teachers')}</h1>
         <p className="text-muted-foreground text-sm">
-          Manage staff members across your school branches
+          {tr('Manage staff members across your school branches')}
         </p>
       </div>
 
@@ -342,13 +344,13 @@ function StaffPage() {
       >
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <TabsList>
-            <TabsTrigger value="staff">All staff</TabsTrigger>
+            <TabsTrigger value="staff">{tr('All staff')}</TabsTrigger>
             <TabsTrigger value="pending">
-              <PendingTabLabel label="Pending applications" count={applications.pendingStaff} />
+              <PendingTabLabel label={tr('Pending applications')} count={applications.pendingStaff} />
             </TabsTrigger>
-            <TabsTrigger value="recruitment">Recruitment</TabsTrigger>
+            <TabsTrigger value="recruitment">{tr('Recruitment')}</TabsTrigger>
           </TabsList>
-          {tab !== 'recruitment' && <ApplicationLinkPill link={applications.staffLink} label="Staff registration link" />}
+          {tab !== 'recruitment' && <ApplicationLinkPill link={applications.staffLink} label={tr('Staff registration link')} />}
         </div>
 
       <TabsContent value="staff" className="space-y-6">
@@ -365,7 +367,7 @@ function StaffPage() {
             }}
           />
           <Input
-            placeholder="Search staff..."
+            placeholder={tr('Search staff...')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="h-9 w-[220px]"
@@ -390,20 +392,18 @@ function StaffPage() {
               </AlertDialogTrigger>
               <AlertDialogContent>
                 <AlertDialogHeader>
-                  <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                  <AlertDialogTitle>{tr('Are you absolutely sure?')}</AlertDialogTitle>
                   <AlertDialogDescription>
-                    This action cannot be undone. This will permanently delete{' '}
-                    {selectedIds.length} staff member(s) and remove their data
-                    from our servers.
+                    {tr('This action cannot be undone. This will permanently delete {{length}} staff member(s) and remove their data from our servers.', { length: selectedIds.length })}
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
-                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogCancel>{tr('Cancel')}</AlertDialogCancel>
                   <AlertDialogAction
                     onClick={handleBatchDelete}
                     className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                   >
-                    Delete Staff
+                    {tr('Delete Staff')}
                   </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>
@@ -415,9 +415,9 @@ function StaffPage() {
             onClick={() => requireCompleteProfile(() => setBulkUploadOpen(true))}
           >
             <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
-            Bulk Upload Staff
+            {tr('Bulk Upload Staff')}
           </Button>
-          <Button onClick={openCreate}>+ Add Staff</Button>
+          <Button onClick={openCreate}>{tr('+ Add Staff')}</Button>
         </div>
       </div>
 

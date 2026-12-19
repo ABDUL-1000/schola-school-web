@@ -16,6 +16,8 @@ import { Calendar } from '@/components/ui/calendar'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { cn } from '@/lib/utils'
 
+import { tr } from '@/lib/i18n'
+
 export const Route = createFileRoute(
   '/_authenticated/dashboard/lesson-notes/$id/edit',
 )({
@@ -63,22 +65,22 @@ function EditLessonNotePage() {
       },
       {
         onSuccess: () => {
-          toast.success('Lesson note updated successfully')
+          toast.success(tr('Lesson note updated successfully'))
           navigate({ to: '/dashboard/lesson-notes' })
         },
-        onError: (err: any) => toast.error(err?.message || 'Failed to update lesson note'),
+        onError: (err: any) => toast.error(err?.message || tr('Failed to update lesson note')),
       },
     )
   }
 
   if (isLoadingNote) {
-    return <div className="p-8 text-center animate-pulse">Loading lesson note...</div>
+    return <div className="p-8 text-center animate-pulse">{tr('Loading lesson note...')}</div>
   }
 
   if (!note) {
     return (
       <div className="p-8 text-center text-muted-foreground">
-        Lesson note not found.
+        {tr('Lesson note not found.')}
       </div>
     )
   }
@@ -96,27 +98,27 @@ function EditLessonNotePage() {
         </Button>
         <div>
           <h1 className="text-2xl font-black tracking-tight text-foreground">
-            Edit Lesson Note
+            {tr('Edit Lesson Note')}
           </h1>
           <p className="text-sm text-muted-foreground">
-            Make corrections to the lesson note below
+            {tr('Make corrections to the lesson note below')}
           </p>
         </div>
       </div>
 
       <Card className="shadow-sm">
         <CardHeader>
-          <CardTitle>Lesson Details</CardTitle>
-          <CardDescription>Update the required information for the note.</CardDescription>
+          <CardTitle>{tr('Lesson Details')}</CardTitle>
+          <CardDescription>{tr('Update the required information for the note.')}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2">
               <Label>
-                Topic <span className="text-destructive">*</span>
+                {tr('Topic')}{' '}<span className="text-destructive">*</span>
               </Label>
               <Input
-                placeholder="e.g. Introduction to Fractions"
+                placeholder={tr('e.g. Introduction to Fractions')}
                 value={form.topic}
                 onChange={(e) =>
                   setForm((prev) => ({ ...prev, topic: e.target.value }))
@@ -126,19 +128,19 @@ function EditLessonNotePage() {
 
             <div className="space-y-2">
               <Label>
-                Date <span className="text-destructive">*</span>
+                {tr('Date')}{' '}<span className="text-destructive">*</span>
               </Label>
               <Popover>
                 <PopoverTrigger asChild>
                   <Button
                     variant="outline"
                     className={cn(
-                      "w-full justify-start text-left font-normal",
+                      "w-full justify-start text-start font-normal",
                       !form.date && "text-muted-foreground"
                     )}
                   >
-                    <CalendarIcon className="mr-2 h-4 w-4" />
-                    {form.date ? format(new Date(form.date), "PPP") : <span>Pick a date</span>}
+                    <CalendarIcon className="me-2 h-4 w-4" />
+                    {form.date ? format(new Date(form.date), "PPP") : <span>{tr('Pick a date')}</span>}
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-auto p-0" align="start">
@@ -154,11 +156,11 @@ function EditLessonNotePage() {
 
           <div className="space-y-2 pt-2">
             <Label>
-              Content <span className="text-destructive">*</span>
+              {tr('Content')}{' '}<span className="text-destructive">*</span>
             </Label>
             <RichTextEditor
               value={form.content}
-              placeholder="Write the lesson note content..."
+              placeholder={tr('Write the lesson note content...')}
               onChange={(markdown) =>
                 setForm((prev) => ({ ...prev, content: markdown }))
               }
@@ -171,7 +173,7 @@ function EditLessonNotePage() {
               variant="outline"
               onClick={() => navigate({ to: '/dashboard/lesson-notes' })}
             >
-              Cancel
+              {tr('Cancel')}
             </Button>
             <Button
               onClick={handleSave}

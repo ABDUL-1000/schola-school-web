@@ -9,6 +9,8 @@ import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
 
+import { tr } from '@/lib/i18n'
+
 type Status = 'ABSENT' | 'WRITING' | 'WROTE'
 interface SittingRow {
   studentId: string
@@ -58,7 +60,7 @@ export function ExamSittingPanel({ base }: { base: string }) {
       qc.setQueryData(key, next)
       setPicked(new Set())
       setReason('')
-      toast.success(body.kind === 'RETAKE' ? 'Retake allowed' : 'Make-up allowed', {
+      toast.success(body.kind === 'RETAKE' ? tr('Retake allowed') : tr('Make-up allowed'), {
         description: 'They can now write it online or at the Exam Centre (download the exams again there).',
       })
     },
@@ -68,7 +70,7 @@ export function ExamSittingPanel({ base }: { base: string }) {
     mutationFn: async (studentId: string) => (await api.delete(`${base}/makeups/${studentId}`)).data.data as Sitting,
     onSuccess: (next) => {
       qc.setQueryData(key, next)
-      toast.success('Make-up cancelled')
+      toast.success(tr('Make-up cancelled'))
     },
     onError: (e) => toast.error(errMsg(e)),
   })
@@ -106,7 +108,7 @@ export function ExamSittingPanel({ base }: { base: string }) {
     <button
       type="button"
       onClick={() => setFilter(f)}
-      className={cn('rounded-lg border p-3 text-left transition-colors', filter === f ? 'border-primary bg-primary/5' : 'hover:bg-muted/50')}
+      className={cn('rounded-lg border p-3 text-start transition-colors', filter === f ? 'border-primary bg-primary/5' : 'hover:bg-muted/50')}
     >
       <p className="text-xs text-muted-foreground">{label}</p>
       <p className={cn('text-2xl font-bold', tone)}>{value}</p>
@@ -123,12 +125,12 @@ export function ExamSittingPanel({ base }: { base: string }) {
       </div>
 
       {notLive ? (
-        <p className="rounded-lg border bg-muted/40 p-3 text-sm text-muted-foreground">Publish the exam to give make-ups or retakes.</p>
+        <p className="rounded-lg border bg-muted/40 p-3 text-sm text-muted-foreground">{tr('Publish the exam to give make-ups or retakes.')}</p>
       ) : (
         <div className="space-y-2 rounded-lg border p-3">
           <p className="text-sm text-muted-foreground">
-            Tick students below. <b>Make-up</b>: for students who missed the exam. It works even after the exam is closed.{' '}
-            <b>Retake</b>: for students who wrote it. Their score is set aside (kept on record) and they write it again.
+            {tr('Tick students below.')}{' '}<b>{tr('Make-up')}</b>{tr(': for students who missed the exam. It works even after the exam is closed.')}
+            <b>{tr('Retake')}</b>{tr(': for students who wrote it. Their score is set aside (kept on record) and they write it again.')}
           </p>
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             <Button
@@ -136,12 +138,12 @@ export function ExamSittingPanel({ base }: { base: string }) {
               disabled={!pickedAbsent.length || allow.isPending}
               onClick={() => allow.mutate({ kind: 'MAKEUP', studentIds: pickedAbsent.map((r) => r.studentId) })}
             >
-              <CalendarClock className="mr-1.5 h-4 w-4" />
-              Allow make-up ({pickedAbsent.length})
+              <CalendarClock className="me-1.5 h-4 w-4" />
+              {tr('Allow make-up ({{length}})', { length: pickedAbsent.length })}
             </Button>
             <Input
               className="h-9 sm:max-w-xs"
-              placeholder="Reason for retake (required)"
+              placeholder={tr('Reason for retake (required)')}
               value={reason}
               onChange={(e) => setReason(e.target.value)}
             />
@@ -154,18 +156,18 @@ export function ExamSittingPanel({ base }: { base: string }) {
                 allow.mutate({ kind: 'RETAKE', studentIds: pickedWrote.map((r) => r.studentId), reason: reason.trim() })
               }}
             >
-              <RotateCcw className="mr-1.5 h-4 w-4" />
-              Allow retake ({pickedWrote.length})
+              <RotateCcw className="me-1.5 h-4 w-4" />
+              {tr('Allow retake ({{length}})', { length: pickedWrote.length })}
             </Button>
             {allow.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
           </div>
         </div>
       )}
 
-      <Input className="h-9 max-w-xs" placeholder="Search name or reg number" value={search} onChange={(e) => setSearch(e.target.value)} />
+      <Input className="h-9 max-w-xs" placeholder={tr('Search name or reg number')} value={search} onChange={(e) => setSearch(e.target.value)} />
 
       <div className="divide-y rounded-lg border">
-        {rows.length === 0 && <p className="p-6 text-center text-sm text-muted-foreground">No students here.</p>}
+        {rows.length === 0 && <p className="p-6 text-center text-sm text-muted-foreground">{tr('No students here.')}</p>}
         {rows.map((r) => {
           const canPick = !notLive && ((r.status === 'ABSENT' && !r.makeup) || r.status === 'WROTE')
           return (
@@ -175,9 +177,9 @@ export function ExamSittingPanel({ base }: { base: string }) {
                 <p className="font-medium">{r.fullname}</p>
                 <p className="text-xs text-muted-foreground">
                   {r.regNumber || '—'}
-                  {r.makeup?.kind === 'RETAKE' && r.makeup.previousScore != null && ` · Earlier score ${r.makeup.previousScore}`}
+                  {r.makeup?.kind === 'RETAKE' && r.makeup.previousScore != null && tr('· Earlier score {{previousScore}}', { previousScore: r.makeup.previousScore })}
                   {r.makeup?.reason && ` · ${r.makeup.reason}`}
-                  {r.makeup?.grantedBy && ` · by ${r.makeup.grantedBy}`}
+                  {r.makeup?.grantedBy && tr('· by {{grantedBy}}', { grantedBy: r.makeup.grantedBy })}
                 </p>
               </div>
               {r.makeup && r.status !== 'WROTE' && (
@@ -187,15 +189,14 @@ export function ExamSittingPanel({ base }: { base: string }) {
               )}
               {r.status === 'WROTE' && (
                 <Badge variant="outline" className="border-emerald-500/50 text-emerald-700">
-                  Wrote{r.score != null ? ` · ${r.score}${data.exam.totalScore ? `/${data.exam.totalScore}` : ''}` : ''}
-                  {r.offline ? ' · Centre' : ''}
+                  {tr('Wrote{{value}}{{value2}}', { value: r.score != null ? ` · ${r.score}${data.exam.totalScore ? `/${data.exam.totalScore}` : ''}` : '', value2: r.offline ? tr('· Centre') : '' })}
                 </Badge>
               )}
-              {r.status === 'WRITING' && <Badge variant="outline" className="border-amber-500/50 text-amber-700">Writing now</Badge>}
+              {r.status === 'WRITING' && <Badge variant="outline" className="border-amber-500/50 text-amber-700">{tr('Writing now')}</Badge>}
               {r.status === 'ABSENT' && !r.makeup && (
                 <Badge variant="outline" className="border-destructive/50 text-destructive">
-                  <UserX className="mr-1 h-3 w-3" />
-                  Absent
+                  <UserX className="me-1 h-3 w-3" />
+                  {tr('Absent')}
                 </Badge>
               )}
               {r.makeup?.kind === 'MAKEUP' && r.status === 'ABSENT' && !notLive && (
@@ -206,8 +207,8 @@ export function ExamSittingPanel({ base }: { base: string }) {
                   disabled={cancel.isPending}
                   onClick={() => cancel.mutate(r.studentId)}
                 >
-                  <X className="mr-1 h-3 w-3" />
-                  Cancel
+                  <X className="me-1 h-3 w-3" />
+                  {tr('Cancel')}
                 </Button>
               )}
             </div>

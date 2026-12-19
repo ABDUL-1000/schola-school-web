@@ -19,6 +19,8 @@ import { StaffDesignationsField, initialDesignations } from '@/components/staff-
 import { StaffTeachingPanel } from '@/components/curriculum/staff-teaching-panel'
 import { BranchSelect } from '@/components/pickers'
 
+import { tr } from '@/lib/i18n'
+
 const staffSchema = z.object({
   branchId: z.string().min(1, 'Required'),
   departmentId: z.string().optional(),
@@ -97,9 +99,9 @@ function EditStaffComponent() {
     try {
       const res = await uploadMutation.mutateAsync(file)
       setValue('profileImage', res, { shouldDirty: true })
-      toast.success('Profile picture uploaded')
+      toast.success(tr('Profile picture uploaded'))
     } catch (error) {
-      toast.error('Failed to upload image')
+      toast.error(tr('Failed to upload image'))
     }
   }
 
@@ -109,10 +111,10 @@ function EditStaffComponent() {
       if (payload.departmentId === '') payload.departmentId = null as any;
       
       await editMutation.mutateAsync({ staffId, data: payload as any })
-      toast.success('Staff updated successfully')
+      toast.success(tr('Staff updated successfully'))
       navigate({ to: `/dashboard/staff/${staffId}` })
     } catch (err: any) {
-      toast.error(err?.message || 'Failed to update staff')
+      toast.error(err?.message || tr('Failed to update staff'))
     }
   }
 
@@ -127,20 +129,20 @@ function EditStaffComponent() {
           </Link>
           <div>
             <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">
-              Edit Staff Details
+              {tr('Edit Staff Details')}
             </h1>
           </div>
         </div>
         <Button onClick={handleSubmit(onSubmit)} disabled={!isDirty || editMutation.isPending}>
-          {editMutation.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-          Save Changes
+          {editMutation.isPending && <Loader2 className="w-4 h-4 me-2 animate-spin" />}
+          {tr('Save Changes')}
         </Button>
       </div>
 
       <Card className="border-border/50 shadow-sm">
         <CardHeader className="border-b bg-muted/20">
-          <CardTitle>Staff Information</CardTitle>
-          <CardDescription>Update the staff member's profile and details.</CardDescription>
+          <CardTitle>{tr('Staff Information')}</CardTitle>
+          <CardDescription>{tr('Update the staff member\'s profile and details.')}</CardDescription>
         </CardHeader>
         <CardContent className="pt-6">
           <form className="space-y-8">
@@ -149,7 +151,7 @@ function EditStaffComponent() {
               <div className="relative group">
                 <div className="size-32 rounded-full overflow-hidden bg-muted flex items-center justify-center border-4 border-background shadow-sm">
                   {profileImage ? (
-                    <img src={profileImage} alt="Profile" className="w-full h-full object-cover" />
+                    <img src={profileImage} alt={tr('Profile')} className="w-full h-full object-cover" />
                   ) : (
                     <UserPlaceholder />
                   )}
@@ -159,12 +161,12 @@ function EditStaffComponent() {
                   <input type="file" className="hidden" accept="image/*" onChange={handleImageUpload} disabled={uploadMutation.isPending} />
                 </label>
               </div>
-              <p className="text-sm text-muted-foreground">Click to upload a new profile picture</p>
+              <p className="text-sm text-muted-foreground">{tr('Click to upload a new profile picture')}</p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2">
-                <Label>Branch <span className="text-destructive">*</span></Label>
+                <Label>{tr('Branch')}{' '}<span className="text-destructive">*</span></Label>
                 <BranchSelect
                   className="w-full"
                   value={watch('branchId')}
@@ -174,31 +176,31 @@ function EditStaffComponent() {
               </div>
 
               <div className="space-y-2">
-                <Label>Full Name <span className="text-destructive">*</span></Label>
-                <Input {...register('fullname')} placeholder="e.g. John Doe" />
+                <Label>{tr('Full Name')}{' '}<span className="text-destructive">*</span></Label>
+                <Input {...register('fullname')} placeholder={tr('e.g. John Doe')} />
                 {errors.fullname && <p className="text-sm text-destructive">{errors.fullname.message}</p>}
               </div>
 
               <div className="space-y-2">
-                <Label>Email <span className="text-destructive">*</span></Label>
-                <Input type="email" {...register('email')} placeholder="john@school.com" />
+                <Label>{tr('Email')}{' '}<span className="text-destructive">*</span></Label>
+                <Input type="email" {...register('email')} placeholder={tr('john@school.com')} />
                 {errors.email && <p className="text-sm text-destructive">{errors.email.message}</p>}
               </div>
 
               <div className="space-y-2">
-                <Label>Phone <span className="text-destructive">*</span></Label>
+                <Label>{tr('Phone')}{' '}<span className="text-destructive">*</span></Label>
                 <Input {...register('phone')} placeholder="080xxxxxxxx" />
                 {errors.phone && <p className="text-sm text-destructive">{errors.phone.message}</p>}
               </div>
 
 
               <div className="space-y-2">
-                <Label>Job Title</Label>
-                <Input {...register('jobTitle')} placeholder="e.g. Mathematics Teacher" />
+                <Label>{tr('Job Title')}</Label>
+                <Input {...register('jobTitle')} placeholder={tr('e.g. Mathematics Teacher')} />
               </div>
 
               <div className="space-y-2">
-                <Label>Department</Label>
+                <Label>{tr('Department')}</Label>
                 <CustomSelect
                   value={watch('departmentId') || ''}
                   onValueChange={(val) => setValue('departmentId', val, { shouldDirty: true })}

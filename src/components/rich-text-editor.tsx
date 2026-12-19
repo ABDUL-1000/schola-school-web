@@ -41,6 +41,8 @@ import {
 } from 'lucide-react'
 import { promptDialog } from '@/components/ui/confirm-dialog'
 
+import { tr } from '@/lib/i18n'
+
 const CustomShortcuts = Extension.create({
   name: 'customShortcuts',
   priority: 1000,
@@ -221,7 +223,7 @@ function TableDropdown({ editor }: { editor: Editor }) {
           size="icon"
           className={cn('size-7 shrink-0', editor.isActive('table') && 'bg-accent text-accent-foreground')}
           onMouseDown={(e) => e.preventDefault()}
-          title="Table Actions"
+          title={tr('Table Actions')}
         >
           <TableIcon className="size-4" />
         </Button>
@@ -241,15 +243,15 @@ function TableDropdown({ editor }: { editor: Editor }) {
               if (v) editor.chain().focus().insertTable({ rows, cols, withHeaderRow: true }).run()
             })
         }}>
-          Insert Table...
+          {tr('Insert Table...')}
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => editor.chain().focus().addColumnBefore().run()}>Add Column Before</DropdownMenuItem>
-        <DropdownMenuItem onClick={() => editor.chain().focus().addColumnAfter().run()}>Add Column After</DropdownMenuItem>
-        <DropdownMenuItem onClick={() => editor.chain().focus().deleteColumn().run()}>Delete Column</DropdownMenuItem>
-        <DropdownMenuItem onClick={() => editor.chain().focus().addRowBefore().run()}>Add Row Before</DropdownMenuItem>
-        <DropdownMenuItem onClick={() => editor.chain().focus().addRowAfter().run()}>Add Row After</DropdownMenuItem>
-        <DropdownMenuItem onClick={() => editor.chain().focus().deleteRow().run()}>Delete Row</DropdownMenuItem>
-        <DropdownMenuItem onClick={() => editor.chain().focus().deleteTable().run()}>Delete Table</DropdownMenuItem>
+        <DropdownMenuItem onClick={() => editor.chain().focus().addColumnBefore().run()}>{tr('Add Column Before')}</DropdownMenuItem>
+        <DropdownMenuItem onClick={() => editor.chain().focus().addColumnAfter().run()}>{tr('Add Column After')}</DropdownMenuItem>
+        <DropdownMenuItem onClick={() => editor.chain().focus().deleteColumn().run()}>{tr('Delete Column')}</DropdownMenuItem>
+        <DropdownMenuItem onClick={() => editor.chain().focus().addRowBefore().run()}>{tr('Add Row Before')}</DropdownMenuItem>
+        <DropdownMenuItem onClick={() => editor.chain().focus().addRowAfter().run()}>{tr('Add Row After')}</DropdownMenuItem>
+        <DropdownMenuItem onClick={() => editor.chain().focus().deleteRow().run()}>{tr('Delete Row')}</DropdownMenuItem>
+        <DropdownMenuItem onClick={() => editor.chain().focus().deleteTable().run()}>{tr('Delete Table')}</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   )
@@ -303,10 +305,10 @@ function Toolbar({ editor }: { editor: Editor }) {
       if (publicUrl) {
         editor.chain().focus().setImage({ src: publicUrl }).run()
       } else {
-        toast.error('Failed to get public URL from server')
+        toast.error(tr('Failed to get public URL from server'))
       }
     } catch (error: any) {
-      toast.error('Image upload failed', {
+      toast.error(tr('Image upload failed'), {
         description: error?.response?.data?.message || error?.message,
       })
     } finally {
@@ -334,25 +336,25 @@ function Toolbar({ editor }: { editor: Editor }) {
       
       <div className="mx-1 h-5 w-px bg-border hidden sm:block" />
       
-      <ToolbarButton title="Bold" active={editor.isActive('bold')} onClick={() => editor.chain().focus().toggleBold().run()}>
+      <ToolbarButton title={tr('Bold')} active={editor.isActive('bold')} onClick={() => editor.chain().focus().toggleBold().run()}>
         <Bold className="size-4" />
       </ToolbarButton>
-      <ToolbarButton title="Italic" active={editor.isActive('italic')} onClick={() => editor.chain().focus().toggleItalic().run()}>
+      <ToolbarButton title={tr('Italic')} active={editor.isActive('italic')} onClick={() => editor.chain().focus().toggleItalic().run()}>
         <Italic className="size-4" />
       </ToolbarButton>
-      <ToolbarButton title="Underline" active={editor.isActive('underline')} onClick={() => editor.chain().focus().toggleUnderline().run()}>
+      <ToolbarButton title={tr('Underline')} active={editor.isActive('underline')} onClick={() => editor.chain().focus().toggleUnderline().run()}>
         <UnderlineIcon className="size-4" />
       </ToolbarButton>
-      <ToolbarButton title="Strikethrough" active={editor.isActive('strike')} onClick={() => editor.chain().focus().toggleStrike().run()}>
+      <ToolbarButton title={tr('Strikethrough')} active={editor.isActive('strike')} onClick={() => editor.chain().focus().toggleStrike().run()}>
         <Strikethrough className="size-4" />
       </ToolbarButton>
 
       <div className="mx-1 flex items-center h-7 px-1 gap-1">
-        <label className="cursor-pointer" title="Text Color">
+        <label className="cursor-pointer" title={tr('Text Color')}>
           <Baseline className="size-4" style={{ color: editor.getAttributes('textStyle').color || 'currentColor' }} />
           <input type="color" className="sr-only" onChange={handleColorChange} value={editor.getAttributes('textStyle').color || '#000000'} />
         </label>
-        <label className="cursor-pointer" title="Highlight">
+        <label className="cursor-pointer" title={tr('Highlight')}>
           <Highlighter className="size-4" style={{ color: editor.getAttributes('highlight').color || 'currentColor' }} />
           <input type="color" className="sr-only" onChange={handleHighlightChange} value={editor.getAttributes('highlight').color || '#ffff00'} />
         </label>
@@ -360,68 +362,68 @@ function Toolbar({ editor }: { editor: Editor }) {
 
       <div className="mx-1 h-5 w-px bg-border hidden sm:block" />
 
-      <ToolbarButton title="Align Left" active={editor.isActive({ textAlign: 'left' })} onClick={() => editor.chain().focus().setTextAlign('left').run()}>
+      <ToolbarButton title={tr('Align Left')} active={editor.isActive({ textAlign: 'left' })} onClick={() => editor.chain().focus().setTextAlign('left').run()}>
         <AlignLeft className="size-4" />
       </ToolbarButton>
-      <ToolbarButton title="Align Center" active={editor.isActive({ textAlign: 'center' })} onClick={() => editor.chain().focus().setTextAlign('center').run()}>
+      <ToolbarButton title={tr('Align Center')} active={editor.isActive({ textAlign: 'center' })} onClick={() => editor.chain().focus().setTextAlign('center').run()}>
         <AlignCenter className="size-4" />
       </ToolbarButton>
-      <ToolbarButton title="Align Right" active={editor.isActive({ textAlign: 'right' })} onClick={() => editor.chain().focus().setTextAlign('right').run()}>
+      <ToolbarButton title={tr('Align Right')} active={editor.isActive({ textAlign: 'right' })} onClick={() => editor.chain().focus().setTextAlign('right').run()}>
         <AlignRight className="size-4" />
       </ToolbarButton>
-      <ToolbarButton title="Justify" active={editor.isActive({ textAlign: 'justify' })} onClick={() => editor.chain().focus().setTextAlign('justify').run()}>
+      <ToolbarButton title={tr('Justify')} active={editor.isActive({ textAlign: 'justify' })} onClick={() => editor.chain().focus().setTextAlign('justify').run()}>
         <AlignJustify className="size-4" />
       </ToolbarButton>
 
       <div className="mx-1 h-5 w-px bg-border hidden sm:block" />
 
-      <ToolbarButton title="Subscript" active={editor.isActive('subscript')} onClick={() => editor.chain().focus().toggleSubscript().run()}>
+      <ToolbarButton title={tr('Subscript')} active={editor.isActive('subscript')} onClick={() => editor.chain().focus().toggleSubscript().run()}>
         <SubscriptIcon className="size-4" />
       </ToolbarButton>
-      <ToolbarButton title="Superscript" active={editor.isActive('superscript')} onClick={() => editor.chain().focus().toggleSuperscript().run()}>
+      <ToolbarButton title={tr('Superscript')} active={editor.isActive('superscript')} onClick={() => editor.chain().focus().toggleSuperscript().run()}>
         <SuperscriptIcon className="size-4" />
       </ToolbarButton>
-      <ToolbarButton title="Inline code" active={editor.isActive('code')} onClick={() => editor.chain().focus().toggleCode().run()}>
+      <ToolbarButton title={tr('Inline code')} active={editor.isActive('code')} onClick={() => editor.chain().focus().toggleCode().run()}>
         <Code className="size-4" />
       </ToolbarButton>
-      <ToolbarButton title="Link" active={editor.isActive('link')} onClick={setLink}>
+      <ToolbarButton title={tr('Link')} active={editor.isActive('link')} onClick={setLink}>
         <LinkIcon className="size-4" />
       </ToolbarButton>
       
-      <ToolbarButton title="Image" active={editor.isActive('image')} onClick={handleImageClick} disabled={isUploading}>
+      <ToolbarButton title={tr('Image')} active={editor.isActive('image')} onClick={handleImageClick} disabled={isUploading}>
         {isUploading ? <Loader2 className="size-4 animate-spin" /> : <ImageIcon className="size-4" />}
       </ToolbarButton>
 
       <div className="mx-1 h-5 w-px bg-border hidden md:block" />
 
-      <ToolbarButton title="Bullet list" active={editor.isActive('bulletList')} onClick={() => editor.chain().focus().toggleBulletList().run()}>
+      <ToolbarButton title={tr('Bullet list')} active={editor.isActive('bulletList')} onClick={() => editor.chain().focus().toggleBulletList().run()}>
         <List className="size-4" />
       </ToolbarButton>
-      <ToolbarButton title="Numbered list" active={editor.isActive('orderedList')} onClick={() => editor.chain().focus().toggleOrderedList().run()}>
+      <ToolbarButton title={tr('Numbered list')} active={editor.isActive('orderedList')} onClick={() => editor.chain().focus().toggleOrderedList().run()}>
         <ListOrdered className="size-4" />
       </ToolbarButton>
-      <ToolbarButton title="Checklist" active={editor.isActive('taskList')} onClick={() => editor.chain().focus().toggleTaskList().run()}>
+      <ToolbarButton title={tr('Checklist')} active={editor.isActive('taskList')} onClick={() => editor.chain().focus().toggleTaskList().run()}>
         <CheckSquare className="size-4" />
       </ToolbarButton>
-      <ToolbarButton title="Quote" active={editor.isActive('blockquote')} onClick={() => editor.chain().focus().toggleBlockquote().run()}>
+      <ToolbarButton title={tr('Quote')} active={editor.isActive('blockquote')} onClick={() => editor.chain().focus().toggleBlockquote().run()}>
         <Quote className="size-4" />
       </ToolbarButton>
-      <ToolbarButton title="Code block" active={editor.isActive('codeBlock')} onClick={() => editor.chain().focus().toggleCodeBlock().run()}>
+      <ToolbarButton title={tr('Code block')} active={editor.isActive('codeBlock')} onClick={() => editor.chain().focus().toggleCodeBlock().run()}>
         <Code2 className="size-4" />
       </ToolbarButton>
       
       <TableDropdown editor={editor} />
 
-      <ToolbarButton title="Horizontal rule" onClick={() => editor.chain().focus().setHorizontalRule().run()}>
+      <ToolbarButton title={tr('Horizontal rule')} onClick={() => editor.chain().focus().setHorizontalRule().run()}>
         <Minus className="size-4" />
       </ToolbarButton>
 
       <div className="mx-1 h-5 w-px bg-border hidden sm:block" />
 
-      <ToolbarButton title="Undo" disabled={!editor.can().undo()} onClick={() => editor.chain().focus().undo().run()}>
+      <ToolbarButton title={tr('Undo')} disabled={!editor.can().undo()} onClick={() => editor.chain().focus().undo().run()}>
         <Undo2 className="size-4" />
       </ToolbarButton>
-      <ToolbarButton title="Redo" disabled={!editor.can().redo()} onClick={() => editor.chain().focus().redo().run()}>
+      <ToolbarButton title={tr('Redo')} disabled={!editor.can().redo()} onClick={() => editor.chain().focus().redo().run()}>
         <Redo2 className="size-4" />
       </ToolbarButton>
     </div>
