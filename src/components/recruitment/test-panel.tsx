@@ -38,6 +38,8 @@ import { errorText, newId, useMonitor, useRecruitmentAction, useRecruitmentBase,
 import type { TestQuestion, TestSettings, Vacancy } from './recruitment'
 import { CopyLink } from './vacancy-list'
 
+import { tr } from '@/lib/i18n'
+
 type Draft = Pick<TestSettings, 'title' | 'instructions' | 'durationMinutes' | 'shuffle' | 'shuffleOptions' | 'supervised' | 'questions'>
 const LETTERS = 'ABCDEF'
 
@@ -125,8 +127,8 @@ function Editor({ vacancy, test }: { vacancy: Vacancy; test: TestSettings | null
             <div className="flex size-14 items-center justify-center rounded-2xl bg-violet-500/10 text-violet-600">
               <MonitorPlay className="size-7" />
             </div>
-            <h3 className="font-semibold">No questions yet</h3>
-            <p className="max-w-sm text-sm text-muted-foreground">Write objective questions (marked automatically) and theory questions (you mark them), or bring questions in from your question bank.</p>
+            <h3 className="font-semibold">{tr('No questions yet')}</h3>
+            <p className="max-w-sm text-sm text-muted-foreground">{tr('Write objective questions (marked automatically) and theory questions (you mark them), or bring questions in from your question bank.')}</p>
           </div>
         ) : (
           qs.map((q, i) => (
@@ -144,13 +146,13 @@ function Editor({ vacancy, test }: { vacancy: Vacancy; test: TestSettings | null
         )}
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" className="gap-1.5" onClick={() => add(newObjective())}>
-            <Plus className="size-4" /> Objective question
+            <Plus className="size-4" />{' '}{tr('Objective question')}
           </Button>
           <Button variant="outline" className="gap-1.5" onClick={() => add(newTheory())}>
-            <PenLine className="size-4" /> Theory question
+            <PenLine className="size-4" />{' '}{tr('Theory question')}
           </Button>
           <Button variant="outline" className="gap-1.5" onClick={() => setImporting(true)}>
-            <Library className="size-4" /> From question bank
+            <Library className="size-4" />{' '}{tr('From question bank')}
           </Button>
         </div>
       </div>
@@ -158,50 +160,50 @@ function Editor({ vacancy, test }: { vacancy: Vacancy; test: TestSettings | null
       <aside className="space-y-4 lg:sticky lg:top-4">
         <div className="rounded-2xl border bg-card p-4">
           <div className="grid grid-cols-3 gap-2 text-center">
-            <Mini label="Questions" value={qs.length} />
-            <Mini label="Marks" value={totalMarks} />
-            <Mini label="Minutes" value={draft.durationMinutes} />
+            <Mini label={tr('Questions')} value={qs.length} />
+            <Mini label={tr('Marks')} value={totalMarks} />
+            <Mini label={tr('Minutes')} value={draft.durationMinutes} />
           </div>
-          {problems > 0 && <p className="mt-3 text-xs text-amber-600">{problems} question{problems > 1 ? 's are' : ' is'} incomplete and won't be saved.</p>}
+          {problems > 0 && <p className="mt-3 text-xs text-amber-600">{tr('{{problems}} question{{value}} incomplete and won\'t be saved.', { problems: problems, value: problems > 1 ? tr('s are') : tr('is') })}</p>}
         </div>
         <div className="space-y-3 rounded-2xl border bg-card p-4">
           <div className="space-y-1.5">
-            <Label>Test title</Label>
+            <Label>{tr('Test title')}</Label>
             <Input value={draft.title} maxLength={160} onChange={(e) => setDraft((d) => ({ ...d, title: e.target.value }))} />
           </div>
           <div className="space-y-1.5">
-            <Label>Time allowed (minutes)</Label>
+            <Label>{tr('Time allowed (minutes)')}</Label>
             <Input type="number" min={1} max={300} value={draft.durationMinutes} onChange={(e) => setDraft((d) => ({ ...d, durationMinutes: Math.min(300, Math.max(1, Number(e.target.value) || 1)) }))} />
           </div>
           <div className="space-y-1.5">
-            <Label>Instructions</Label>
-            <Textarea rows={3} value={draft.instructions ?? ''} maxLength={4000} onChange={(e) => setDraft((d) => ({ ...d, instructions: e.target.value }))} placeholder="e.g. Answer all questions. No calculators." />
+            <Label>{tr('Instructions')}</Label>
+            <Textarea rows={3} value={draft.instructions ?? ''} maxLength={4000} onChange={(e) => setDraft((d) => ({ ...d, instructions: e.target.value }))} placeholder={tr('e.g. Answer all questions. No calculators.')} />
           </div>
           <label className="flex items-start gap-2 text-sm">
             <Checkbox checked={draft.shuffle} onCheckedChange={(c) => setDraft((d) => ({ ...d, shuffle: !!c }))} className="mt-0.5" />
             <span>
               <span className="inline-flex items-center gap-1 font-medium">
-                <Shuffle className="size-3.5" /> Shuffle the questions
+                <Shuffle className="size-3.5" />{' '}{tr('Shuffle the questions')}
               </span>
-              <span className="block text-xs text-muted-foreground">Each candidate gets the questions in a different order.</span>
+              <span className="block text-xs text-muted-foreground">{tr('Each candidate gets the questions in a different order.')}</span>
             </span>
           </label>
           <label className="flex items-start gap-2 text-sm">
             <Checkbox checked={draft.shuffleOptions ?? true} onCheckedChange={(c) => setDraft((d) => ({ ...d, shuffleOptions: !!c }))} className="mt-0.5" />
             <span>
               <span className="inline-flex items-center gap-1 font-medium">
-                <Shuffle className="size-3.5" /> Shuffle the options (A–D)
+                <Shuffle className="size-3.5" />{' '}{tr('Shuffle the options (A–D)')}
               </span>
-              <span className="block text-xs text-muted-foreground">Each candidate gets the options in a different order. Online and at the Exam Centre.</span>
+              <span className="block text-xs text-muted-foreground">{tr('Each candidate gets the options in a different order. Online and at the Exam Centre.')}</span>
             </span>
           </label>
           <label className="flex items-start gap-2 text-sm">
             <Checkbox checked={draft.supervised} onCheckedChange={(c) => setDraft((d) => ({ ...d, supervised: !!c }))} className="mt-0.5" />
             <span>
               <span className="inline-flex items-center gap-1 font-medium">
-                <ShieldCheck className="size-3.5" /> Supervised
+                <ShieldCheck className="size-3.5" />{' '}{tr('Supervised')}
               </span>
-              <span className="block text-xs text-muted-foreground">Candidates can only start when you open the session and give them its code in the room.</span>
+              <span className="block text-xs text-muted-foreground">{tr('Candidates can only start when you open the session and give them its code in the room.')}</span>
             </span>
           </label>
         </div>
@@ -213,12 +215,12 @@ function Editor({ vacancy, test }: { vacancy: Vacancy; test: TestSettings | null
           dirty ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-6 opacity-0',
         )}
       >
-        <span className="text-sm text-muted-foreground">Unsaved changes</span>
+        <span className="text-sm text-muted-foreground">{tr('Unsaved changes')}</span>
         <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setDraft(JSON.parse(saved) as Draft)}>
-          <RotateCcw className="size-3.5" /> Undo
+          <RotateCcw className="size-3.5" />{' '}{tr('Undo')}
         </Button>
         <Button size="sm" className="gap-1.5 rounded-full" disabled={save.isPending} onClick={() => save.mutate(draft)}>
-          {save.isPending ? <Loader2 className="size-3.5 animate-spin" /> : <Save className="size-3.5" />} Save test
+          {save.isPending ? <Loader2 className="size-3.5 animate-spin" /> : <Save className="size-3.5" />}{' '}{tr('Save test')}
         </Button>
       </div>
 
@@ -227,7 +229,7 @@ function Editor({ vacancy, test }: { vacancy: Vacancy; test: TestSettings | null
           onClose={() => setImporting(false)}
           onImport={(list) => {
             setDraft((d) => ({ ...d, questions: [...d.questions, ...list] }))
-            toast.success(`${list.length} questions added. Check them, then save.`)
+            toast.success(tr('{{length}} questions added. Check them, then save.', { length: list.length }))
             setImporting(false)
           }}
         />
@@ -270,20 +272,27 @@ function QuestionCard({
         <span className={cn('rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide', q.type === 'objective' ? 'bg-sky-500/10 text-sky-700 dark:text-sky-300' : 'bg-amber-500/10 text-amber-700 dark:text-amber-300')}>
           {q.type === 'objective' ? 'Objective · auto-marked' : 'Theory · you mark'}
         </span>
-        <div className="ml-auto flex items-center gap-1">
-          <label className="mr-1 flex items-center gap-1 text-xs text-muted-foreground">
-            <Input type="number" min={0.5} max={100} step={0.5} value={q.marks} onChange={(e) => onChange({ ...q, marks: Number(e.target.value) || 1 })} className="h-7 w-16 text-xs" aria-label="Marks" />
+        <div className="ms-auto flex items-center gap-1">
+          <label className="me-1 flex items-center gap-1 text-xs text-muted-foreground">
+            <Input type="number" min={0.5} max={100} step={0.5} value={q.marks} onChange={(e) => onChange({ ...q, marks: Number(e.target.value) || 1 })} className="h-7 w-16 text-xs" aria-label={tr('Marks')} />
             marks
           </label>
-          <IconBtn label="Move up" onClick={onUp} icon={ArrowUp} />
-          <IconBtn label="Move down" onClick={onDown} icon={ArrowDown} />
-          <IconBtn label="Duplicate" onClick={onCopy} icon={Copy} />
-          <IconBtn label="Delete" onClick={onDelete} icon={Trash2} danger />
+          <IconBtn label={tr('Move up')} onClick={onUp} icon={ArrowUp} />
+          <IconBtn label={tr('Move down')} onClick={onDown} icon={ArrowDown} />
+          <IconBtn label={tr('Duplicate')} onClick={onCopy} icon={Copy} />
+          <IconBtn label={tr('Delete')} onClick={onDelete} icon={Trash2} danger />
         </div>
       </div>
       <div className="flex items-start gap-1.5">
-        <MathField multiline rows={2} value={q.text} onChange={(text) => onChange({ ...q, text })} placeholder="Type the question…" maxLength={4000} className="resize-y text-sm" />
-        <PictureButton onPicked={(image) => onChange({ ...q, image })} title={q.image ? 'Change the picture' : 'Add a diagram or picture'} />
+        <MathField multiline rows={2} value={q.text} onChange={(text) => onChange({ ...q, text })} placeholder={tr('Type the question…')} maxLength={4000} className="resize-y text-sm" onAddDiagram={async (file) => {
+            try {
+              onChange({ ...q, image: await uploadPicture(file) })
+            } catch {
+              toast.error(tr('Couldn\'t add the diagram'))
+              throw new Error('upload failed')
+            }
+          }} />
+        <PictureButton onPicked={(image) => onChange({ ...q, image })} title={q.image ? tr('Change the picture') : tr('Add a diagram or picture')} />
       </div>
       {q.image && <Picture src={q.image} onRemove={() => onChange({ ...q, image: null })} big />}
 
@@ -292,8 +301,8 @@ function QuestionCard({
           {q.options.map((o, i) => {
             const right = q.answer === o.id
             return (
-              <div key={o.id} className={cn('flex items-center gap-2 rounded-xl border p-1.5 pl-2 transition-colors', right && 'border-emerald-500/60 bg-emerald-500/5')}>
-                <button type="button" onClick={() => onChange({ ...q, answer: o.id })} className="shrink-0" title="Mark as the right answer" aria-label={`Option ${LETTERS[i]} is the right answer`}>
+              <div key={o.id} className={cn('flex items-center gap-2 rounded-xl border p-1.5 ps-2 transition-colors', right && 'border-emerald-500/60 bg-emerald-500/5')}>
+                <button type="button" onClick={() => onChange({ ...q, answer: o.id })} className="shrink-0" title={tr('Mark as the right answer')} aria-label={tr('Option {{value}} is the right answer', { value: LETTERS[i] })}>
                   {right ? <CheckCircle2 className="size-5 text-emerald-600" /> : <Circle className="size-5 text-muted-foreground/50 hover:text-emerald-600" />}
                 </button>
                 <span className="w-4 text-xs font-semibold text-muted-foreground">{LETTERS[i]}</span>
@@ -302,19 +311,19 @@ function QuestionCard({
                     compact
                     value={o.text}
                     onChange={(text) => setOption(o.id, { text })}
-                    placeholder={`Option ${LETTERS[i]}`}
+                    placeholder={tr('Option {{value}}', { value: LETTERS[i] })}
                     maxLength={1000}
                     className="h-8 border-0 bg-transparent px-1 text-sm shadow-none focus-visible:ring-0"
                   />
                   {o.image && <Picture src={o.image} onRemove={() => setOption(o.id, { image: null })} />}
                 </div>
-                <PictureButton onPicked={(image) => setOption(o.id, { image })} title={o.image ? 'Change the picture' : 'Use a picture for this option'} />
+                <PictureButton onPicked={(image) => setOption(o.id, { image })} title={o.image ? tr('Change the picture') : tr('Use a picture for this option')} />
                 {q.options.length > 2 && (
                   <button
                     type="button"
                     onClick={() => onChange({ ...q, options: q.options.filter((x) => x.id !== o.id), answer: right ? q.options.find((x) => x.id !== o.id)!.id : q.answer })}
                     className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-destructive"
-                    aria-label="Remove option"
+                    aria-label={tr('Remove option')}
                   >
                     <X className="size-3.5" />
                   </button>
@@ -324,15 +333,15 @@ function QuestionCard({
           })}
           {q.options.length < 6 && (
             <button type="button" onClick={() => onChange({ ...q, options: [...q.options, { id: newId(), text: '' }] })} className="text-xs font-medium text-primary hover:underline">
-              + Add option
+              {tr('+ Add option')}
             </button>
           )}
-          {!q.answer && <p className="text-xs text-amber-600">Tick the right answer.</p>}
+          {!q.answer && <p className="text-xs text-amber-600">{tr('Tick the right answer.')}</p>}
         </div>
       ) : (
         <div className="mt-3 space-y-1.5">
-          <Label className="text-xs text-muted-foreground">Marking guide (only you see this)</Label>
-          <Textarea rows={2} value={q.answer ?? ''} onChange={(e) => onChange({ ...q, answer: e.target.value })} placeholder="What a good answer includes…" maxLength={4000} className="text-sm" />
+          <Label className="text-xs text-muted-foreground">{tr('Marking guide (only you see this)')}</Label>
+          <Textarea rows={2} value={q.answer ?? ''} onChange={(e) => onChange({ ...q, answer: e.target.value })} placeholder={tr('What a good answer includes…')} maxLength={4000} className="text-sm" />
         </div>
       )}
     </div>
@@ -340,6 +349,16 @@ function QuestionCard({
 }
 
 /** Upload a picture and hand back its web address. */
+async function uploadPicture(file: File): Promise<string> {
+  const form = new FormData()
+  form.append('file', file)
+  form.append('folder', 'recruitment')
+  const res = await api.post('/upload', form, { headers: { 'Content-Type': 'multipart/form-data' } })
+  const url = res.data?.data?.url ?? res.data?.data?.fileUrl
+  if (!url) throw new Error('no url')
+  return url
+}
+
 function PictureButton({ onPicked, title }: { onPicked: (url: string) => void; title: string }) {
   const [busy, setBusy] = useState(false)
   return (
@@ -353,18 +372,12 @@ function PictureButton({ onPicked, title }: { onPicked: (url: string) => void; t
           const file = e.target.files?.[0]
           e.target.value = ''
           if (!file) return
-          if (!file.type.startsWith('image/')) return void toast.error('Choose a picture (JPG or PNG)')
+          if (!file.type.startsWith('image/')) return void toast.error(tr('Choose a picture (JPG or PNG)'))
           setBusy(true)
           try {
-            const form = new FormData()
-            form.append('file', file)
-            form.append('folder', 'recruitment')
-            const res = await api.post('/upload', form, { headers: { 'Content-Type': 'multipart/form-data' } })
-            const url = res.data?.data?.url ?? res.data?.data?.fileUrl
-            if (!url) throw new Error('no url')
-            onPicked(url)
+            onPicked(await uploadPicture(file))
           } catch {
-            toast.error("Couldn't upload the picture")
+            toast.error(tr('Couldn\'t upload the picture'))
           } finally {
             setBusy(false)
           }
@@ -379,7 +392,7 @@ function Picture({ src, onRemove, big }: { src: string; onRemove: () => void; bi
     <div className="mt-1.5 flex items-start gap-2">
       <img src={src} alt="" className={cn('rounded-md border bg-white object-contain', big ? 'max-h-56' : 'max-h-28')} />
       <button type="button" onClick={onRemove} className="rounded p-1 text-xs text-muted-foreground hover:bg-muted hover:text-destructive">
-        Remove
+        {tr('Remove')}
       </button>
     </div>
   )
@@ -429,7 +442,7 @@ function ImportDialog({ onClose, onImport }: { onClose: () => void; onImport: (q
     setLoadingId(it.id)
     try {
       const r = (await api.get(`${base}/import/${it.kind}/${it.id}`)).data.data as { questions: Array<TestQuestion> }
-      if (!r.questions.length) toast.error('No questions could be brought in from this one')
+      if (!r.questions.length) toast.error(tr('No questions could be brought in from this one'))
       else onImport(r.questions)
     } catch (e) {
       toast.error(errorText(e, 'Could not load the questions'))
@@ -441,12 +454,12 @@ function ImportDialog({ onClose, onImport }: { onClose: () => void; onImport: (q
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>From the question bank</DialogTitle>
-          <DialogDescription>Pick a CBT exam or written paper. Its questions are added to this test, with the right answers where they were set.</DialogDescription>
+          <DialogTitle>{tr('From the question bank')}</DialogTitle>
+          <DialogDescription>{tr('Pick a CBT exam or written paper. Its questions are added to this test, with the right answers where they were set.')}</DialogDescription>
         </DialogHeader>
         <div className="relative">
-          <Search className="pointer-events-none absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
-          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by title or subject…" className="pl-8" autoFocus />
+          <Search className="pointer-events-none absolute start-2.5 top-2.5 size-4 text-muted-foreground" />
+          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={tr('Search by title or subject…')} className="ps-8" autoFocus />
         </div>
         <div className="max-h-80 space-y-1.5 overflow-y-auto">
           {isLoading ? (
@@ -454,7 +467,7 @@ function ImportDialog({ onClose, onImport }: { onClose: () => void; onImport: (q
               <Loader2 className="size-6 animate-spin text-primary" />
             </div>
           ) : !items.length ? (
-            <p className="p-6 text-center text-sm text-muted-foreground">Nothing found.</p>
+            <p className="p-6 text-center text-sm text-muted-foreground">{tr('Nothing found.')}</p>
           ) : (
             items.map((it) => (
               <button
@@ -462,7 +475,7 @@ function ImportDialog({ onClose, onImport }: { onClose: () => void; onImport: (q
                 type="button"
                 disabled={!!loadingId}
                 onClick={() => void pick(it)}
-                className="flex w-full items-center gap-3 rounded-xl border p-3 text-left transition-colors hover:border-primary hover:bg-primary/5 disabled:opacity-60"
+                className="flex w-full items-center gap-3 rounded-xl border p-3 text-start transition-colors hover:border-primary hover:bg-primary/5 disabled:opacity-60"
               >
                 <div className={cn('flex size-9 shrink-0 items-center justify-center rounded-lg', it.kind === 'cbt' ? 'bg-violet-500/10 text-violet-600' : 'bg-sky-500/10 text-sky-600')}>
                   {it.kind === 'cbt' ? <MonitorPlay className="size-4" /> : <ListChecks className="size-4" />}
@@ -498,7 +511,7 @@ function Session({ vacancy, test, testLink }: { vacancy: Vacancy; test: TestSett
     error: 'Could not change the session',
   })
   if (!test || !test.questions.length) {
-    return <div className="rounded-2xl border border-dashed p-10 text-center text-sm text-muted-foreground">Add questions to the test and save it first.</div>
+    return <div className="rounded-2xl border border-dashed p-10 text-center text-sm text-muted-foreground">{tr('Add questions to the test and save it first.')}</div>
   }
   const people = data?.candidates ?? []
   const writing = people.filter((p) => p.status === 'IN_PROGRESS').length
@@ -522,17 +535,17 @@ function Session({ vacancy, test, testLink }: { vacancy: Vacancy; test: TestSett
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <span className="max-w-full truncate rounded-lg bg-muted px-2.5 py-1 font-mono text-xs">{testLink}</span>
-              <CopyLink link={testLink} label="Copy" className="h-7" />
+              <CopyLink link={testLink} label={tr('Copy')} className="h-7" />
               <Button variant="outline" size="sm" className="h-7 gap-1.5" asChild>
                 <a href={testLink} target="_blank" rel="noreferrer">
-                  <Eye className="size-3.5" /> Open
+                  <Eye className="size-3.5" />{' '}{tr('Open')}
                 </a>
               </Button>
             </div>
           </div>
           {test.supervised && open && test.sessionCode && (
             <div className="rounded-2xl border-2 border-dashed border-emerald-500/50 bg-background px-6 py-3 text-center">
-              <div className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">Session code</div>
+              <div className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">{tr('Session code')}</div>
               <div className="font-mono text-4xl font-bold tracking-[0.3em] text-emerald-600 sm:text-5xl">{test.sessionCode}</div>
             </div>
           )}
@@ -546,33 +559,33 @@ function Session({ vacancy, test, testLink }: { vacancy: Vacancy; test: TestSett
       </div>
 
       <div className="grid grid-cols-3 gap-3">
-        <Mini label="Invited with a code" value={people.length} />
-        <Mini label="Writing now" value={writing} />
-        <Mini label="Submitted" value={done} />
+        <Mini label={tr('Invited with a code')} value={people.length} />
+        <Mini label={tr('Writing now')} value={writing} />
+        <Mini label={tr('Submitted')} value={done} />
       </div>
 
       <div className="overflow-hidden rounded-2xl border bg-card">
         <div className="flex items-center justify-between border-b px-4 py-2.5">
-          <h3 className="text-sm font-semibold">Candidates</h3>
-          <span className="text-[11px] text-muted-foreground">Updates every few seconds</span>
+          <h3 className="text-sm font-semibold">{tr('Candidates')}</h3>
+          <span className="text-[11px] text-muted-foreground">{tr('Updates every few seconds')}</span>
         </div>
         {isLoading ? (
           <div className="flex justify-center p-10">
             <Loader2 className="size-6 animate-spin text-primary" />
           </div>
         ) : !people.length ? (
-          <p className="p-8 text-center text-sm text-muted-foreground">Invite candidates from the Candidates tab to give them access codes.</p>
+          <p className="p-8 text-center text-sm text-muted-foreground">{tr('Invite candidates from the Candidates tab to give them access codes.')}</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="bg-muted/40 text-left text-xs text-muted-foreground">
+              <thead className="bg-muted/40 text-start text-xs text-muted-foreground">
                 <tr>
-                  <th className="p-3 font-medium">Candidate</th>
-                  <th className="p-3 font-medium">Code</th>
-                  <th className="p-3 font-medium">Status</th>
-                  <th className="p-3 font-medium">Progress</th>
-                  <th className="p-3 text-right font-medium">Time left</th>
-                  <th className="p-3 text-right font-medium">Score</th>
+                  <th className="p-3 font-medium">{tr('Candidate')}</th>
+                  <th className="p-3 font-medium">{tr('Code')}</th>
+                  <th className="p-3 font-medium">{tr('Status')}</th>
+                  <th className="p-3 font-medium">{tr('Progress')}</th>
+                  <th className="p-3 text-end font-medium">{tr('Time left')}</th>
+                  <th className="p-3 text-end font-medium">{tr('Score')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -580,7 +593,7 @@ function Session({ vacancy, test, testLink }: { vacancy: Vacancy; test: TestSett
                   <tr key={p.id} className="border-t">
                     <td className="p-3 font-medium">
                       {p.fullname}
-                      {p.focusLost > 0 && <div className="text-[10px] font-normal text-amber-600">left the page {p.focusLost}×</div>}
+                      {p.focusLost > 0 && <div className="text-[10px] font-normal text-amber-600">{tr('left the page {{focusLost}}×', { focusLost: p.focusLost })}</div>}
                     </td>
                     <td className="p-3 font-mono text-xs">{p.accessCode}</td>
                     <td className="p-3">
@@ -604,12 +617,12 @@ function Session({ vacancy, test, testLink }: { vacancy: Vacancy; test: TestSett
                         </span>
                       </div>
                     </td>
-                    <td className={cn('p-3 text-right font-mono text-xs tabular-nums', p.secondsLeft !== null && p.secondsLeft < 120 && 'text-rose-600')}>{fmtLeft(p.secondsLeft)}</td>
-                    <td className="p-3 text-right text-xs tabular-nums">
+                    <td className={cn('p-3 text-end font-mono text-xs tabular-nums', p.secondsLeft !== null && p.secondsLeft < 120 && 'text-rose-600')}>{fmtLeft(p.secondsLeft)}</td>
+                    <td className="p-3 text-end text-xs tabular-nums">
                       {p.score ? (
                         <>
                           {p.score.total ?? 0}/{p.score.max}
-                          {!p.score.graded && <div className="text-[10px] text-amber-600">+ theory</div>}
+                          {!p.score.graded && <div className="text-[10px] text-amber-600">{tr('+ theory')}</div>}
                         </>
                       ) : (
                         '—'

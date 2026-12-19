@@ -3,6 +3,8 @@ import { Loader2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useTeachingSlots, type SlotOption, type WeekDayKey } from '@/hooks/queries/curriculum.queries'
 
+import { tr } from '@/lib/i18n'
+
 export const slotKey = (s: { day: WeekDayKey; periodId: string }) => `${s.day}_${s.periodId}`
 export const keyToSlot = (k: string) => {
   const [day, periodId] = k.split('_') as [WeekDayKey, string]
@@ -55,7 +57,7 @@ export function SlotPicker({
   if (isLoading || !data) {
     return (
       <div className="flex items-center justify-center gap-2 py-6 text-sm text-muted-foreground">
-        <Loader2 className="size-4 animate-spin" /> Loading the timetable…
+        <Loader2 className="size-4 animate-spin" />{' '}{tr('Loading the timetable…')}
       </div>
     )
   }
@@ -73,16 +75,16 @@ export function SlotPicker({
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-3 text-[11px] text-muted-foreground">
         <span className="inline-flex items-center gap-1">
-          <span className="size-3 rounded border border-primary bg-primary" /> Chosen
+          <span className="size-3 rounded border border-primary bg-primary" />{' '}{tr('Chosen')}
         </span>
         <span className="inline-flex items-center gap-1">
-          <span className="size-3 rounded border border-emerald-400 bg-emerald-50 dark:bg-emerald-950/40" /> Free
+          <span className="size-3 rounded border border-emerald-400 bg-emerald-50 dark:bg-emerald-950/40" />{' '}{tr('Free')}
         </span>
         <span className="inline-flex items-center gap-1">
-          <span className="size-3 rounded border bg-muted" /> Taken
+          <span className="size-3 rounded border bg-muted" />{' '}{tr('Taken')}
         </span>
-        <span className="ml-auto">
-          {value.size} chosen · {free} free {isFetching && <Loader2 className="inline size-3 animate-spin" />}
+        <span className="ms-auto">
+          {tr('{{size}} chosen · {{free}} free', { size: value.size, free: free })}{' '}{isFetching && <Loader2 className="inline size-3 animate-spin" />}
         </span>
       </div>
       <div className="space-y-1.5 overflow-x-auto">
@@ -113,7 +115,7 @@ export function SlotPicker({
                   onClick={() => toggle(p)}
                   title={`${p.label} ${p.startTime}–${p.endTime}${pickable ? '' : ` · ${WHY[p.kind]} ${p.detail || ''}`}`}
                   className={cn(
-                    'flex w-[4.75rem] flex-col items-start rounded border px-1.5 py-1 text-left text-[10px] leading-tight transition-colors',
+                    'flex w-[4.75rem] flex-col items-start rounded border px-1.5 py-1 text-start text-[10px] leading-tight transition-colors',
                     chosen && 'border-primary bg-primary text-primary-foreground',
                     !chosen && pickable && 'border-emerald-300 bg-emerald-50 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/40',
                     !pickable && 'cursor-not-allowed bg-muted text-muted-foreground',

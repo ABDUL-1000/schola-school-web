@@ -2,6 +2,8 @@ import { format } from 'date-fns'
 import type { LessonPlan } from '@/hooks/queries/lesson-plan.queries'
 import { PLAN_SECTIONS, PlanStatusBadge, weekLabel } from '@/components/lesson-plans/plan-utils'
 
+import { tr } from '@/lib/i18n'
+
 /** Read-only lesson plan laid out like a printed plan; prints cleanly with window.print(). */
 export function LessonPlanView({ plan }: { plan: LessonPlan }) {
   const meta: Array<[string, string | null | undefined]> = [
@@ -35,9 +37,9 @@ export function LessonPlanView({ plan }: { plan: LessonPlan }) {
             ))}
         </dl>
         <p className="text-xs text-muted-foreground print:hidden">
-          Due {format(new Date(plan.dueAt), 'EEE d MMM, h:mm a')}
-          {plan.submittedAt && ` · submitted ${format(new Date(plan.submittedAt), 'EEE d MMM, h:mm a')}`}
-          {plan.aiDrafted && ' · drafted with AI, edited by the teacher'}
+          {tr('Due {{value}}', { value: format(new Date(plan.dueAt), 'EEE d MMM, h:mm a') })}
+          {plan.submittedAt && tr('· submitted {{value}}', { value: format(new Date(plan.submittedAt), 'EEE d MMM, h:mm a') })}
+          {plan.aiDrafted && tr('· drafted with AI, edited by the teacher')}
         </p>
       </header>
 
@@ -52,8 +54,8 @@ export function LessonPlanView({ plan }: { plan: LessonPlan }) {
 
       {plan.status === 'APPROVED' && plan.reviewedByName && (
         <footer className="border-t pt-3 text-sm text-muted-foreground">
-          Approved by <b className="text-foreground">{plan.reviewedByName}</b>
-          {plan.reviewedAt && ` on ${format(new Date(plan.reviewedAt), 'd MMM yyyy')}`}
+          {tr('Approved by')}{' '}<b className="text-foreground">{plan.reviewedByName}</b>
+          {plan.reviewedAt && tr('on {{value}}', { value: format(new Date(plan.reviewedAt), 'd MMM yyyy') })}
         </footer>
       )}
     </article>

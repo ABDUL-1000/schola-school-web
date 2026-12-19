@@ -47,6 +47,8 @@ import { format } from 'date-fns'
 import { ExamPreview } from '@/components/exams/exam-preview'
 import { BranchSelect } from '@/components/pickers'
 
+import { tr } from '@/lib/i18n'
+
 export const Route = createFileRoute('/_authenticated/dashboard/exams')({
   component: ExamsPage,
 })
@@ -99,11 +101,11 @@ function ExamsPage() {
   const handleApprove = (examId: string) => {
     approveMutation.mutate(examId, {
       onSuccess: () => {
-        toast.success('Exam approved successfully')
+        toast.success(tr('Exam approved successfully'))
         setViewDrawerOpen(false)
       },
       onError: (err: any) => {
-        toast.error(err?.message || 'Failed to approve exam')
+        toast.error(err?.message || tr('Failed to approve exam'))
       },
     })
   }
@@ -162,11 +164,11 @@ function ExamsPage() {
       cell: ({ row }) =>
         row.getValue('isVerified') ? (
           <Badge className="bg-green-100 text-green-700" variant="secondary">
-            <CheckCircle2 className="mr-1 size-3" /> Verified
+            <CheckCircle2 className="me-1 size-3" />{' '}{tr('Verified')}
           </Badge>
         ) : (
           <Badge className="bg-yellow-100 text-yellow-700" variant="secondary">
-            <Clock className="mr-1 size-3" /> Pending
+            <Clock className="me-1 size-3" />{' '}{tr('Pending')}
           </Badge>
         ),
     },
@@ -197,7 +199,7 @@ function ExamsPage() {
     },
     {
       id: 'actions',
-      header: () => <div className="text-right">Actions</div>,
+      header: () => <div className="text-end">{tr('Actions')}</div>,
       cell: ({ row }) => {
         const isPublished = Boolean((row.original as any).publishResults)
         return (
@@ -212,8 +214,8 @@ function ExamsPage() {
               }`}
               title={
                 isPublished
-                  ? 'Hide Results from Students'
-                  : 'Release Results to Students'
+                  ? tr('Hide Results from Students')
+                  : tr('Release Results to Students')
               }
               disabled={toggleResultsMutation.isPending}
               onClick={() => {
@@ -233,7 +235,7 @@ function ExamsPage() {
               variant="ghost"
               size="icon"
               className="size-8"
-              title="Who sat it: absent students, make-ups and retakes"
+              title={tr('Who sat it: absent students, make-ups and retakes')}
               onClick={() => setSittingExam(row.original)}
             >
               <Users className="size-4" />
@@ -276,9 +278,9 @@ function ExamsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Exams & Tests</h1>
+          <h1 className="text-2xl font-bold tracking-tight">{tr('Exams & Tests')}</h1>
           <p className="text-muted-foreground text-sm">
-            Monitor and approve assessments created by teachers
+            {tr('Monitor and approve assessments created by teachers')}
           </p>
         </div>
       </div>
@@ -287,7 +289,7 @@ function ExamsPage() {
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card className="hover:shadow-md transition-shadow">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Exams</CardTitle>
+            <CardTitle className="text-sm font-medium">{tr('Total Exams')}</CardTitle>
             <FileText className="size-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -297,7 +299,7 @@ function ExamsPage() {
         <Card className="hover:shadow-md transition-shadow">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">
-              Pending Approval
+              {tr('Pending Approval')}
             </CardTitle>
             <Clock className="size-4 text-yellow-500" />
           </CardHeader>
@@ -309,7 +311,7 @@ function ExamsPage() {
         </Card>
         <Card className="hover:shadow-md transition-shadow">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Approved</CardTitle>
+            <CardTitle className="text-sm font-medium">{tr('Approved')}</CardTitle>
             <CheckCircle className="size-4 text-green-500" />
           </CardHeader>
           <CardContent>
@@ -321,7 +323,7 @@ function ExamsPage() {
         <Card className="hover:shadow-md transition-shadow">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">
-              Published Today
+              {tr('Published Today')}
             </CardTitle>
             <CheckCircle2 className="size-4 text-blue-500" />
           </CardHeader>
@@ -346,7 +348,7 @@ function ExamsPage() {
             fieldClassName="w-[180px] h-8"
             value={filterClassId}
             onValueChange={setFilterClassId}
-            placeholder="All Classes"
+            placeholder={tr('All Classes')}
             items={[
               { label: 'All Classes', value: '' },
               ...(classes?.data || []).map((c: any) => ({
@@ -359,7 +361,7 @@ function ExamsPage() {
             fieldClassName="w-[180px] h-8"
             value={filterSubjectId}
             onValueChange={setFilterSubjectId}
-            placeholder="All Subjects"
+            placeholder={tr('All Subjects')}
             items={[
               { label: 'All Subjects', value: '' },
               ...(subjects?.data || []).map((s: any) => ({
@@ -372,7 +374,7 @@ function ExamsPage() {
             fieldClassName="w-[180px] h-8"
             value={filterStatus}
             onValueChange={setFilterStatus}
-            placeholder="All Status"
+            placeholder={tr('All Status')}
             items={[
               { label: 'All Status', value: '' },
               { label: 'Draft', value: 'DRAFT' },
@@ -385,7 +387,7 @@ function ExamsPage() {
             fieldClassName="w-[180px] h-8"
             value={filterVerified}
             onValueChange={setFilterVerified}
-            placeholder="All Verification"
+            placeholder={tr('All Verification')}
             items={[
               { label: 'All Verification', value: '' },
               { label: 'Verified', value: 'true' },
@@ -409,8 +411,8 @@ function ExamsPage() {
                 setFilterVerified('')
               }}
             >
-              Reset
-              <XCircle className="ml-2 size-4" />
+              {tr('Reset')}
+              <XCircle className="ms-2 size-4" />
             </Button>
           )}
         </CardContent>
@@ -433,15 +435,14 @@ function ExamsPage() {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+            <AlertDialogTitle>{tr('Are you absolutely sure?')}</AlertDialogTitle>
             <AlertDialogDescription>
-              This action cannot be undone. This will permanently delete the
-              exam and remove all of its data from our servers.
+              {tr('This action cannot be undone. This will permanently delete the exam and remove all of its data from our servers.')}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={deleteMutation.isPending}>
-              Cancel
+              {tr('Cancel')}
             </AlertDialogCancel>
             <Button
               variant="destructive"
@@ -449,11 +450,11 @@ function ExamsPage() {
                 if (examToDelete) {
                   deleteMutation.mutate(examToDelete, {
                     onSuccess: () => {
-                      toast.success('Exam deleted successfully')
+                      toast.success(tr('Exam deleted successfully'))
                       setExamToDelete(null)
                     },
                     onError: (err: any) => {
-                      toast.error(err?.message || 'Failed to delete exam')
+                      toast.error(err?.message || tr('Failed to delete exam'))
                     },
                   })
                 }
@@ -462,11 +463,11 @@ function ExamsPage() {
             >
               {deleteMutation.isPending ? (
                 <>
-                  <Loader2 className="mr-2 size-4 animate-spin" />
+                  <Loader2 className="me-2 size-4 animate-spin" />
                   Deleting...
                 </>
               ) : (
-                'Delete Exam'
+                tr('Delete Exam')
               )}
             </Button>
           </AlertDialogFooter>
@@ -484,33 +485,33 @@ function ExamsPage() {
               {resultsModalTarget?.nextState ? (
                 <>
                   <CheckCheck className="size-5 text-emerald-600" />
-                  Release CBT Results
+                  {tr('Release CBT Results')}
                 </>
               ) : (
                 <>
                   <EyeOff className="size-5 text-amber-600" />
-                  Hide CBT Results
+                  {tr('Hide CBT Results')}
                 </>
               )}
             </AlertDialogTitle>
             <AlertDialogDescription className="space-y-2 pt-1 text-sm text-foreground/80">
               {resultsModalTarget?.nextState ? (
                 <p>
-                  Release CBT results to students? Students will immediately be able to view their scores.
+                  {tr('Release CBT results to students? Students will immediately be able to view their scores.')}
                 </p>
               ) : (
                 <p>
-                  Hide CBT results from students?
+                  {tr('Hide CBT results from students?')}
                 </p>
               )}
               <p className="text-xs text-muted-foreground">
-                Exam: <strong className="text-foreground">{resultsModalTarget?.exam?.title}</strong>
+                {tr('Exam:')}{' '}<strong className="text-foreground">{resultsModalTarget?.exam?.title}</strong>
               </p>
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={toggleResultsMutation.isPending}>
-              Cancel
+              {tr('Cancel')}
             </AlertDialogCancel>
             <Button
               className={
@@ -528,12 +529,12 @@ function ExamsPage() {
                   },
                   {
                     onSuccess: (data: any) => {
-                      toast.success(data?.message || 'CBT results status updated')
+                      toast.success(data?.message || tr('CBT results status updated'))
                       setResultsModalTarget(null)
                     },
                     onError: (err: any) => {
                       toast.error(
-                        err?.message || 'Failed to update results status',
+                        err?.message || tr('Failed to update results status'),
                       )
                     },
                   },
@@ -542,13 +543,13 @@ function ExamsPage() {
             >
               {toggleResultsMutation.isPending ? (
                 <>
-                  <Loader2 className="mr-2 size-4 animate-spin" />
+                  <Loader2 className="me-2 size-4 animate-spin" />
                   Updating...
                 </>
               ) : resultsModalTarget?.nextState ? (
-                'Release Results'
+                tr('Release Results')
               ) : (
-                'Hide Results'
+                tr('Hide Results')
               )}
             </Button>
           </AlertDialogFooter>
@@ -559,12 +560,12 @@ function ExamsPage() {
       <AppDrawer
         open={viewDrawerOpen}
         onOpenChange={setViewDrawerOpen}
-        title="Exam Details"
-        description="Review exam content and approve for verification"
+        title={tr('Exam Details')}
+        description={tr('Review exam content and approve for verification')}
         footer={
           <div className="flex w-full items-center justify-between gap-3">
             <Button variant="outline" onClick={() => setViewDrawerOpen(false)}>
-              Close
+              {tr('Close')}
             </Button>
             {fullExam &&
               !fullExam.isVerified &&
@@ -584,7 +585,7 @@ function ExamsPage() {
           <div className="flex flex-col items-center justify-center py-20 text-center">
             <Loader2 className="size-8 animate-spin text-primary/40 mb-4" />
             <p className="text-sm text-muted-foreground animate-pulse">
-              Loading exam details...
+              {tr('Loading exam details...')}
             </p>
           </div>
         ) : fullExam ? (
@@ -593,7 +594,7 @@ function ExamsPage() {
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 bg-muted/20 p-4 rounded-xl border border-dashed">
               <div className="space-y-1">
                 <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
-                  Teacher
+                  {tr('Teacher')}
                 </p>
                 <p className="text-sm font-semibold">
                   {fullExam.teacher?.fullname || '—'}
@@ -601,13 +602,13 @@ function ExamsPage() {
               </div>
               <div className="space-y-1">
                 <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
-                  Type
+                  {tr('Type')}
                 </p>
                 <p className="text-sm font-semibold">{fullExam.type}</p>
               </div>
               <div className="space-y-1">
                 <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
-                  Duration
+                  {tr('Duration')}
                 </p>
                 <p className="text-sm font-semibold">
                   {fullExam.allocatedTime
@@ -617,7 +618,7 @@ function ExamsPage() {
               </div>
               <div className="space-y-1">
                 <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
-                  Total Score
+                  {tr('Total Score')}
                 </p>
                 <p className="text-sm font-black text-primary">
                   {fullExam.totalScore}
@@ -625,7 +626,7 @@ function ExamsPage() {
               </div>
               <div className="space-y-1">
                 <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
-                  Passing Score
+                  {tr('Passing Score')}
                 </p>
                 <p className="text-sm font-bold">
                   {fullExam.passingScore || '—'}
@@ -633,10 +634,10 @@ function ExamsPage() {
               </div>
               <div className="space-y-1">
                 <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
-                  Questions
+                  {tr('Questions')}
                 </p>
                 <p className="text-sm font-bold">
-                  {fullExam._count?.questions || 0} Total
+                  {tr('{{value}} Total', { value: fullExam._count?.questions || 0 })}
                 </p>
               </div>
             </div>
@@ -645,7 +646,7 @@ function ExamsPage() {
             <div className="grid gap-6 md:grid-cols-2">
               <div className="space-y-2">
                 <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
-                  <FileText className="size-3" /> Description
+                  <FileText className="size-3" />{' '}{tr('Description')}
                 </p>
                 <div className="text-xs text-muted-foreground leading-relaxed bg-background p-3 rounded-lg border shadow-xs min-h-[60px]">
                   {fullExam.description || 'No description provided.'}
@@ -654,7 +655,7 @@ function ExamsPage() {
 
               <div className="space-y-2">
                 <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
-                  <CheckCircle2 className="size-3" /> Instructions
+                  <CheckCircle2 className="size-3" />{' '}{tr('Instructions')}
                 </p>
                 <div className="text-xs text-muted-foreground leading-relaxed bg-background p-3 rounded-lg border shadow-xs min-h-[60px] whitespace-pre-wrap">
                   {fullExam.instructions || 'No special instructions.'}
@@ -666,7 +667,7 @@ function ExamsPage() {
             <div className="pt-4 border-t">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-sm font-black uppercase tracking-widest text-muted-foreground/50">
-                  Exam Content Review
+                  {tr('Exam Content Review')}
                 </h3>
               </div>
               <ExamPreview exam={fullExam} />
@@ -679,10 +680,10 @@ function ExamsPage() {
                 </div>
                 <div>
                   <p className="text-sm font-bold text-green-900">
-                    Verified Assessment
+                    {tr('Verified Assessment')}
                   </p>
                   <p className="text-xs text-green-700/80">
-                    This exam has been reviewed and approved for publication.
+                    {tr('This exam has been reviewed and approved for publication.')}
                   </p>
                 </div>
               </div>
@@ -694,8 +695,8 @@ function ExamsPage() {
       <AppDrawer
         open={!!sittingExam}
         onOpenChange={(o) => !o && setSittingExam(null)}
-        title={sittingExam ? `Who sat it: ${sittingExam.title}` : 'Who sat it'}
-        description="See who wrote, who is writing and who was absent. Allow make-ups and retakes."
+        title={sittingExam ? tr('Who sat it: {{title}}', { title: sittingExam.title }) : tr('Who sat it')}
+        description={tr('See who wrote, who is writing and who was absent. Allow make-ups and retakes.')}
       >
         {sittingExam && <ExamSittingPanel base={`/school/exam/${sittingExam.id}`} />}
       </AppDrawer>

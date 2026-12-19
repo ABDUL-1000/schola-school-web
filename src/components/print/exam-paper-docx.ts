@@ -1,6 +1,7 @@
 import type { PrintableExam } from './exam-print.types'
 import { pdfFileName, schoolAddress, schoolContacts, typeLabel } from './exam-print.types'
 import { MATH_NS, docxRuns } from './docx-math'
+import { hasRtl, splitRtl, startsRtl } from '@/lib/rtl'
 
 /**
  * The exam/test as a Word document (.docx) the teacher can edit, built in the
@@ -76,9 +77,15 @@ interface RunOpts {
   underline?: boolean
   size?: number // points
   caps?: boolean
+  rtl?: boolean
 }
-function run(text: string, o: RunOpts = {}) {
-  const pr = `<w:rPr>${FONT}${o.bold ? '<w:b/>' : ''}${o.italic ? '<w:i/>' : ''}${o.underline ? '<w:u w:val="single"/>' : ''}${o.caps ? '<w:caps/>' : ''}<w:sz w:val="${(o.size ?? 12) * 2}"/></w:rPr>`
+function run(text: string, o: RunOpts = {}): string {
+  // Arabic pieces are marked right-to-left so Word joins and orders the letters properly.
+  // English-only text comes out exactly as before.
+  if (o.rtl === undefined && hasRtl(text)) return splitRtl(text).map((p) => run(p.text, { ...o, rtl: p.rtl })).join('')
+  const cs = (tag: string) => (o.rtl ? tag : '')
+  const half = (o.size ?? 12) * 2
+  const pr = `<w:rPr>${FONT}${o.bold ? `<w:b/>${cs('<w:bCs/>')}` : ''}${o.italic ? `<w:i/>${cs('<w:iCs/>')}` : ''}${o.underline ? '<w:u w:val="single"/>' : ''}${o.caps ? '<w:caps/>' : ''}<w:sz w:val="${half}"/>${cs(`<w:szCs w:val="${half}"/>`)}${cs('<w:rtl/>')}</w:rPr>`
   // Keep line breaks and tabs from the question text.
   const pieces = text.split('\n').map((line) =>
     line
@@ -88,6 +95,8 @@ function run(text: string, o: RunOpts = {}) {
   )
   return `<w:r>${pr}${pieces.join('<w:br/>')}</w:r>`
 }
+/** Width of the text area: A4 (11906 twips) less two 1000-twip margins. */
+const TEXT_WIDTH = 9906
 interface ParaOpts {
   align?: 'left' | 'center' | 'right' | 'both'
   after?: number // points of space after
@@ -97,32 +106,41 @@ interface ParaOpts {
   keepNext?: boolean
   tabs?: Array<number>
   border?: 'bottom' | 'box'
+  /** Force the direction (e.g. options follow their question). Otherwise the first letter decides. */
+  rtl?: boolean
 }
 function para(runs: string, o: ParaOpts = {}) {
+  // A paragraph whose first letter is Arabic reads right to left (numbers and option letters don't count).
+  const bidi = o.rtl ?? startsRtl(textOf(runs))
   const pr = [
     o.keepNext ? '<w:keepNext/>' : '',
     o.border === 'bottom' ? '<w:pBdr><w:bottom w:val="single" w:sz="12" w:space="4" w:color="000000"/></w:pBdr>' : '',
     o.border === 'box'
       ? '<w:pBdr><w:top w:val="single" w:sz="6" w:space="2" w:color="000000"/><w:left w:val="single" w:sz="6" w:space="4" w:color="000000"/><w:bottom w:val="single" w:sz="6" w:space="2" w:color="000000"/><w:right w:val="single" w:sz="6" w:space="4" w:color="000000"/></w:pBdr>'
       : '',
-    o.tabs?.length ? `<w:tabs>${o.tabs.map((t) => `<w:tab w:val="left" w:pos="${t}"/>`).join('')}</w:tabs>` : '',
+    // Word measures tab stops from the left edge even in right-to-left paragraphs, so mirror them there.
+    o.tabs?.length ? `<w:tabs>${o.tabs.map((t) => `<w:tab w:val="${bidi ? 'right' : 'left'}" w:pos="${bidi ? TEXT_WIDTH - t : t}"/>`).join('')}</w:tabs>` : '',
+    bidi ? '<w:bidi/>' : '',
     `<w:spacing w:before="${(o.before ?? 0) * 20}" w:after="${(o.after ?? 4) * 20}"/>`,
-    o.indent || o.hanging ? `<w:ind w:left="${o.indent ?? 0}"${o.hanging ? ` w:hanging="${o.hanging}"` : ''}/>` : '',
+    // In a right-to-left paragraph the indent goes on the right (its starting side).
+    o.indent || o.hanging ? `<w:ind w:${bidi ? 'right' : 'left'}="${o.indent ?? 0}"${o.hanging ? ` w:hanging="${o.hanging}"` : ''}/>` : '',
     o.align ? `<w:jc w:val="${o.align}"/>` : '',
   ].join('')
   return `<w:p><w:pPr>${pr}</w:pPr>${runs}</w:p>`
 }
+/** The plain text inside some runs, used to work out a paragraph's direction. */
+const textOf = (runs: string) => [...runs.matchAll(/<w:t[^>]*>([^<]*)<\/w:t>/g)].map((m) => m[1]).join('')
 const cell = (content: string, opts: { width: number; span?: number }) =>
   `<w:tc><w:tcPr><w:tcW w:w="${opts.width}" w:type="dxa"/>${opts.span ? `<w:gridSpan w:val="${opts.span}"/>` : ''}</w:tcPr>${content}</w:tc>`
 
-/** The school logo as PNG (Word can't show WebP), sized for the letterhead. */
-async function logoPng(url: string): Promise<{ data: Uint8Array; w: number; h: number } | null> {
+/** A picture as PNG (Word can't show WebP): the logo, or a question's diagram. */
+async function logoPng(url: string, maxPx = 300): Promise<{ data: Uint8Array; w: number; h: number } | null> {
   try {
     const img = new Image()
     img.crossOrigin = 'anonymous'
     img.src = url
     await img.decode()
-    const scale = Math.min(1, 300 / Math.max(img.naturalWidth, img.naturalHeight))
+    const scale = Math.min(1, maxPx / Math.max(img.naturalWidth, img.naturalHeight))
     const canvas = document.createElement('canvas')
     canvas.width = Math.max(1, Math.round(img.naturalWidth * scale))
     canvas.height = Math.max(1, Math.round(img.naturalHeight * scale))
@@ -133,6 +151,14 @@ async function logoPng(url: string): Promise<{ data: Uint8Array; w: number; h: n
   } catch {
     return null
   }
+}
+
+/** An inline picture fitted inside boxW × boxH (EMU; 1 cm = 360000), never enlarged past natural size at 96 dpi. */
+function pictureRun(w: number, h: number, rId: string, id: number, boxW: number, boxH: number) {
+  const s = Math.min(boxW / w, boxH / h, 9525)
+  const cx = Math.round(w * s)
+  const cy = Math.round(h * s)
+  return `<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${id}" name="Picture ${id}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${id}" name="picture${id}.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${rId}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`
 }
 
 function logoRun(w: number, h: number) {
@@ -148,6 +174,15 @@ export async function buildExamDocx(data: PrintableExam): Promise<Blob> {
   const { school, paper } = data
   const logo = school?.logo ? await logoPng(school.logo) : null
   const body: Array<string> = []
+  // Question pictures, fetched once each.
+  const pics = new Map<string, { data: Uint8Array; w: number; h: number; rId: string; file: string } | null>()
+  for (const url of paper.sections.flatMap((s) => s.questions.flatMap((q) => q.images ?? []))) {
+    if (pics.has(url)) continue
+    const png = await logoPng(url, 1200)
+    const k = pics.size + 1
+    pics.set(url, png ? { ...png, rId: `rIdPic${k}`, file: `pic${k}.png` } : null)
+  }
+  let drawingId = 10
 
   // Letterhead
   if (logo) body.push(para(logoRun(logo.w, logo.h), { align: 'center', after: 2 }))
@@ -182,7 +217,14 @@ export async function buildExamDocx(data: PrintableExam): Promise<Blob> {
     for (const q of section.questions) {
       n += 1
       const marks = q.marks ? `\t[${q.marks}]` : ''
-      body.push(para(run(`${n}.\t`, { bold: true }) + docxRuns(q.text, (t) => run(t)) + (marks ? run(marks, { size: 10 }) : ''), { indent: 454, hanging: 454, after: q.options.length ? 2 : 6, keepNext: q.options.length > 0, tabs: [454, 9400] }))
+      const qPics = (q.images ?? []).map((u) => pics.get(u)).filter((p): p is NonNullable<typeof p> => !!p)
+      // An Arabic question's options, pictures and answer read right to left with it.
+      const rtl = startsRtl(q.text)
+      body.push(para(run(`${n}.\t`, { bold: true }) + docxRuns(q.text, (t) => run(t)) + (marks ? run(marks, { size: 10 }) : ''), { indent: 454, hanging: 454, after: q.options.length || qPics.length ? 2 : 6, keepNext: q.options.length > 0 || qPics.length > 0, tabs: [454, 9400] }))
+      if (qPics.length) {
+        // Up to about 7.5 × 5.3 cm each, so two sit side by side; kept with the question.
+        body.push(para(qPics.map((p) => pictureRun(p.w, p.h, p.rId, ++drawingId, 2700000, 1900000)).join(run('    ')), { indent: 454, after: q.options.length ? 4 : 6, keepNext: q.options.length > 0, rtl }))
+      }
       // Two options per line.
       for (let i = 0; i < q.options.length; i += 2) {
         const pair = q.options.slice(i, i + 2).map((o, j) => {
@@ -190,7 +232,7 @@ export async function buildExamDocx(data: PrintableExam): Promise<Blob> {
           return docxRuns(`(${String.fromCharCode(97 + i + j)}) ${o}`, (t) => run(t, { bold: right, underline: right }))
         })
         const last = i + 2 >= q.options.length
-        body.push(para(pair.join(run('\t')), { indent: 454, tabs: [5200], after: last ? 6 : 0, keepNext: !last }))
+        body.push(para(pair.join(run('\t')), { indent: 454, tabs: [5200], after: last ? 6 : 0, keepNext: !last, rtl }))
       }
       if (paper.showAnswers && q.answer && q.options.length === 0) body.push(para(run('Answer: ', { bold: true, italic: true, size: 10 }) + docxRuns(q.answer, (t) => run(t, { italic: true, size: 10 }), 10), { indent: 454, after: 6 }))
     }
@@ -217,12 +259,16 @@ export async function buildExamDocx(data: PrintableExam): Promise<Blob> {
     {
       name: 'word/_rels/document.xml.rels',
       data: enc.encode(
-        `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${logo ? '<Relationship Id="rIdLogo" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/logo.png"/>' : ''}</Relationships>`,
+        `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${logo ? '<Relationship Id="rIdLogo" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/logo.png"/>' : ''}${[...pics.values()]
+          .filter((p) => !!p)
+          .map((p) => `<Relationship Id="${p.rId}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/${p.file}"/>`)
+          .join('')}</Relationships>`,
       ),
     },
     { name: 'word/document.xml', data: enc.encode(document) },
   ]
   if (logo) files.push({ name: 'word/media/logo.png', data: logo.data })
+  for (const p of pics.values()) if (p) files.push({ name: `word/media/${p.file}`, data: p.data })
   return zip(files)
 }
 

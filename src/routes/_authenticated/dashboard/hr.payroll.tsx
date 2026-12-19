@@ -7,6 +7,8 @@ import { AccountsPanel } from '@/components/payroll/accounts-panel'
 import { HistoryPanel } from '@/components/payroll/history-panel'
 import { useAccounts } from '@/components/payroll/api'
 
+import { tr } from '@/lib/i18n'
+
 const TABS = [
   { key: 'salaries', label: 'Salaries', icon: Banknote },
   { key: 'wallet', label: 'Payroll wallet', icon: Wallet },
@@ -45,8 +47,8 @@ function PayrollPage() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Payroll</h1>
-        <p className="text-sm text-muted-foreground">Pay staff salaries each month, from the payroll wallet or through your own bank.</p>
+        <h1 className="text-2xl font-bold tracking-tight">{tr('Payroll')}</h1>
+        <p className="text-sm text-muted-foreground">{tr('Pay staff salaries each month, from the payroll wallet or through your own bank.')}</p>
       </div>
       <div className="-mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
         <div className="inline-flex min-w-max gap-1 border-b">

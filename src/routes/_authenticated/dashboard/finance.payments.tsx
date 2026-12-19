@@ -19,6 +19,8 @@ import { useClassesQuery } from '@/hooks/queries/class.queries'
 import { toast } from '@/lib/toast'
 import { ClassSelect } from '@/components/pickers'
 
+import { tr } from '@/lib/i18n'
+
 export const Route = createFileRoute('/_authenticated/dashboard/finance/payments')({
   component: FeeCollectionPage,
 })
@@ -60,25 +62,25 @@ export function FeeCollectionPage() {
 
   const handleVerify = (reference: string) => {
     if (!reference) return
-    toast.info(`Querying Paystack verification endpoint for ref: ${reference.slice(-8)}...`)
+    toast.info(tr('Querying Paystack verification endpoint for ref: {{slice}}...', { slice: reference.slice(-8) }))
     verifyPayment(
       { reference },
       {
         onSuccess: (res: any) => {
           if (res?.status === 'SUCCESSFUL') {
-            toast.success(res?.message || 'Payment verified with Paystack!')
+            toast.success(res?.message || tr('Payment verified with Paystack!'))
             if (res?.payment?.receiptNumber) {
               setActiveReceiptNumber(res.payment.receiptNumber)
               setReceiptModalOpen(true)
             }
           } else if (res?.status === 'PENDING') {
-            toast.info(res?.message || 'Transaction is still pending on Paystack.')
+            toast.info(res?.message || tr('Transaction is still pending on Paystack.'))
           } else {
-            toast.error(res?.message || 'Payment not completed or failed on Paystack.')
+            toast.error(res?.message || tr('Payment not completed or failed on Paystack.'))
           }
         },
         onError: (err: any) => {
-          toast.error(err?.response?.data?.message || 'Paystack verification request failed')
+          toast.error(err?.response?.data?.message || tr('Paystack verification request failed'))
         },
       }
     )
@@ -89,21 +91,21 @@ export function FeeCollectionPage() {
     if (s === 'SUCCESSFUL') {
       return (
         <Badge className="bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20 border-emerald-500/20 text-[11px] gap-1 font-medium">
-          <CheckCircle2 className="h-3 w-3" /> Successful
+          <CheckCircle2 className="h-3 w-3" />{' '}{tr('Successful')}
         </Badge>
       )
     }
     if (s === 'PENDING') {
       return (
         <Badge className="bg-amber-500/10 text-amber-600 hover:bg-amber-500/20 border-amber-500/20 text-[11px] gap-1 font-medium">
-          <Clock className="h-3 w-3 animate-spin duration-1000" /> Pending
+          <Clock className="h-3 w-3 animate-spin duration-1000" />{' '}{tr('Pending')}
         </Badge>
       )
     }
     if (s === 'FAILED') {
       return (
         <Badge className="bg-rose-500/10 text-rose-600 hover:bg-rose-500/20 border-rose-500/20 text-[11px] gap-1 font-medium">
-          <AlertTriangle className="h-3 w-3" /> Failed
+          <AlertTriangle className="h-3 w-3" />{' '}{tr('Failed')}
         </Badge>
       )
     }
@@ -131,7 +133,7 @@ export function FeeCollectionPage() {
 
   const handleSubmitPayment = () => {
     if (!selectedBill || !payAmount || Number(payAmount) <= 0) {
-      toast.error('Please enter a valid payment amount')
+      toast.error(tr('Please enter a valid payment amount'))
       return
     }
 
@@ -147,7 +149,7 @@ export function FeeCollectionPage() {
       },
       {
         onSuccess: (res: any) => {
-          toast.success('Offline payment logged successfully!')
+          toast.success(tr('Offline payment logged successfully!'))
           setPaymentModalOpen(false)
           if (res?.payment?.receiptNumber) {
             setActiveReceiptNumber(res.payment.receiptNumber)
@@ -155,7 +157,7 @@ export function FeeCollectionPage() {
           }
         },
         onError: (err: any) => {
-          toast.error(err?.response?.data?.message || 'Failed to record manual payment')
+          toast.error(err?.response?.data?.message || tr('Failed to record manual payment'))
         },
       }
     )
@@ -167,9 +169,9 @@ export function FeeCollectionPage() {
     <div className="flex-1 space-y-6 p-4 md:p-8 pt-6">
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-          <h2 className="text-3xl font-bold tracking-tight">Fee Collection & Payments</h2>
+          <h2 className="text-3xl font-bold tracking-tight">{tr('Fee Collection & Payments')}</h2>
           <p className="text-muted-foreground text-sm">
-            Record manual offline payments (Cash, Transfer, POS), generate digital receipts, and track student fee balances.
+            {tr('Record manual offline payments (Cash, Transfer, POS), generate digital receipts, and track student fee balances.')}
           </p>
         </div>
 
@@ -185,10 +187,10 @@ export function FeeCollectionPage() {
         <CardContent className="pt-6">
           <div className="flex items-center gap-3">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+              <Search className="absolute start-3 top-2.5 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder="Search student by full name or registration number..."
-                className="pl-9"
+                placeholder={tr('Search student by full name or registration number...')}
+                className="ps-9"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
@@ -200,26 +202,26 @@ export function FeeCollectionPage() {
       {/* Class Student Fees Table */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-base font-semibold">Student Payment Ledger</CardTitle>
-          <CardDescription>Fee statuses and outstanding balances for selected class</CardDescription>
+          <CardTitle className="text-base font-semibold">{tr('Student Payment Ledger')}</CardTitle>
+          <CardDescription>{tr('Fee statuses and outstanding balances for selected class')}</CardDescription>
         </CardHeader>
         <CardContent>
           {isLoading ? (
-            <p className="text-sm text-muted-foreground py-8 text-center">Loading student payment records...</p>
+            <p className="text-sm text-muted-foreground py-8 text-center">{tr('Loading student payment records...')}</p>
           ) : filteredStudents.length === 0 ? (
-            <p className="text-sm text-muted-foreground py-8 text-center">No students found matching query.</p>
+            <p className="text-sm text-muted-foreground py-8 text-center">{tr('No students found matching query.')}</p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm text-left">
+              <table className="w-full text-sm text-start">
                 <thead className="text-xs uppercase bg-secondary/60 text-muted-foreground border-b">
                   <tr>
-                    <th className="px-4 py-3">Student</th>
-                    <th className="px-4 py-3">Reg Number</th>
-                    <th className="px-4 py-3">Total Billed</th>
-                    <th className="px-4 py-3">Total Paid</th>
-                    <th className="px-4 py-3">Outstanding</th>
-                    <th className="px-4 py-3">Status</th>
-                    <th className="px-4 py-3 text-right">Actions</th>
+                    <th className="px-4 py-3">{tr('Student')}</th>
+                    <th className="px-4 py-3">{tr('Reg Number')}</th>
+                    <th className="px-4 py-3">{tr('Total Billed')}</th>
+                    <th className="px-4 py-3">{tr('Total Paid')}</th>
+                    <th className="px-4 py-3">{tr('Outstanding')}</th>
+                    <th className="px-4 py-3">{tr('Status')}</th>
+                    <th className="px-4 py-3 text-end">{tr('Actions')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y">
@@ -229,7 +231,7 @@ export function FeeCollectionPage() {
                         <button
                           type="button"
                           onClick={() => handleOpenHistory(st)}
-                          className="hover:underline text-primary text-left font-semibold"
+                          className="hover:underline text-primary text-start font-semibold"
                         >
                           {st.fullname}
                         </button>
@@ -241,23 +243,23 @@ export function FeeCollectionPage() {
                       <td className="px-4 py-3.5">
                         {st.status === 'PAID' ? (
                           <Badge className="bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20 border-emerald-500/20">
-                            Fully Paid
+                            {tr('Fully Paid')}
                           </Badge>
                         ) : st.status === 'OVERDUE' ? (
                           <Badge className="bg-rose-500/10 text-rose-600 hover:bg-rose-500/20 border-rose-500/20">
-                            Overdue
+                            {tr('Overdue')}
                           </Badge>
                         ) : st.status === 'PARTIAL' ? (
                           <Badge className="bg-amber-500/10 text-amber-600 hover:bg-amber-500/20 border-amber-500/20">
-                            Partially Paid
+                            {tr('Partially Paid')}
                           </Badge>
                         ) : (
                           <Badge variant="outline" className="text-muted-foreground">
-                            Unpaid
+                            {tr('Unpaid')}
                           </Badge>
                         )}
                       </td>
-                      <td className="px-4 py-3.5 text-right">
+                      <td className="px-4 py-3.5 text-end">
                         <div className="flex items-center justify-end gap-2">
                           <Button
                             size="sm"
@@ -265,7 +267,7 @@ export function FeeCollectionPage() {
                             onClick={() => handleOpenHistory(st)}
                             className="h-8 text-xs gap-1.5"
                           >
-                            <History className="h-3.5 w-3.5 text-primary" /> History
+                            <History className="h-3.5 w-3.5 text-primary" />{' '}{tr('History')}
                           </Button>
                           <Button
                             size="sm"
@@ -274,7 +276,7 @@ export function FeeCollectionPage() {
                             disabled={st.outstandingBalance <= 0}
                             className="h-8 text-xs gap-1.5"
                           >
-                            <Receipt className="h-3.5 w-3.5" /> Log Payment
+                            <Receipt className="h-3.5 w-3.5" />{' '}{tr('Log Payment')}
                           </Button>
                         </div>
                       </td>
@@ -291,7 +293,7 @@ export function FeeCollectionPage() {
       <Dialog open={paymentModalOpen} onOpenChange={setPaymentModalOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Log Offline / Manual Payment</DialogTitle>
+            <DialogTitle>{tr('Log Offline / Manual Payment')}</DialogTitle>
           </DialogHeader>
 
           {selectedStudent && (
@@ -300,14 +302,14 @@ export function FeeCollectionPage() {
                 <div className="font-semibold text-foreground">{selectedStudent.fullname}</div>
                 <div className="text-muted-foreground font-mono">{selectedStudent.regNumber}</div>
                 <div className="text-rose-600 font-semibold pt-1">
-                  Outstanding Balance: {formatCurrency(selectedStudent.outstandingBalance)}
+                  {tr('Outstanding Balance: {{value}}', { value: formatCurrency(selectedStudent.outstandingBalance) })}
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-xs">Payment Method *</Label>
+                <Label className="text-xs">{tr('Payment Method *')}</Label>
                 <CustomSelect
-                  placeholder="Select Method"
+                  placeholder={tr('Select Method')}
                   items={[
                     { label: 'Bank Transfer', value: 'BANK_TRANSFER' },
                     { label: 'Cash (Bursary)', value: 'CASH' },
@@ -320,10 +322,10 @@ export function FeeCollectionPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-xs">Amount Paid (₦) *</Label>
+                <Label className="text-xs">{tr('Amount Paid (₦) *')}</Label>
                 <Input
                   type="number"
-                  placeholder="Amount"
+                  placeholder={tr('Amount')}
                   value={payAmount}
                   onChange={(e) => setPayAmount(e.target.value ? Number(e.target.value) : '')}
                 />
@@ -331,7 +333,7 @@ export function FeeCollectionPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <Label className="text-xs">Payment Date *</Label>
+                  <Label className="text-xs">{tr('Payment Date *')}</Label>
                   <Input
                     type="date"
                     value={paymentDate}
@@ -339,9 +341,9 @@ export function FeeCollectionPage() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label className="text-xs">Teller / POS Ref</Label>
+                  <Label className="text-xs">{tr('Teller / POS Ref')}</Label>
                   <Input
-                    placeholder="Ref or Teller #"
+                    placeholder={tr('Ref or Teller #')}
                     value={bankReference}
                     onChange={(e) => setBankReference(e.target.value)}
                   />
@@ -349,9 +351,9 @@ export function FeeCollectionPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-xs">Remarks / Notes</Label>
+                <Label className="text-xs">{tr('Remarks / Notes')}</Label>
                 <Input
-                  placeholder="e.g. Paid via First Bank transfer by Parent"
+                  placeholder={tr('e.g. Paid via First Bank transfer by Parent')}
                   value={remarks}
                   onChange={(e) => setRemarks(e.target.value)}
                 />
@@ -370,14 +372,14 @@ export function FeeCollectionPage() {
         <DialogContent className="max-w-md print:m-0 print:p-0">
           <DialogHeader>
             <DialogTitle className="flex items-center justify-between">
-              <span>Official School Receipt</span>
+              <span>{tr('Official School Receipt')}</span>
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => window.print()}
                 className="text-xs gap-1.5 h-8"
               >
-                <Printer className="h-3.5 w-3.5" /> Print Receipt
+                <Printer className="h-3.5 w-3.5" />{' '}{tr('Print Receipt')}
               </Button>
             </DialogTitle>
           </DialogHeader>
@@ -389,26 +391,26 @@ export function FeeCollectionPage() {
                 <h3 className="text-base font-bold uppercase">{receiptDetails.school?.schoolName || ''}</h3>
                 <p className="text-[11px] text-slate-500">{receiptDetails.school?.address || ''}</p>
                 <div className="mt-2 inline-block bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded">
-                  OFFICIAL PAYMENT RECEIPT
+                  {tr('OFFICIAL PAYMENT RECEIPT')}
                 </div>
               </div>
 
               {/* Receipt Meta */}
               <div className="grid grid-cols-2 text-xs gap-2 py-1">
                 <div>
-                  <span className="text-slate-500">Receipt No:</span>
+                  <span className="text-slate-500">{tr('Receipt No:')}</span>
                   <div className="font-mono font-bold">{receiptDetails.receiptNumber}</div>
                 </div>
                 <div>
-                  <span className="text-slate-500">Date:</span>
+                  <span className="text-slate-500">{tr('Date:')}</span>
                   <div className="font-semibold">{new Date(receiptDetails.paymentDate).toLocaleDateString()}</div>
                 </div>
                 <div>
-                  <span className="text-slate-500">Student:</span>
+                  <span className="text-slate-500">{tr('Student:')}</span>
                   <div className="font-semibold">{receiptDetails.student?.fullname}</div>
                 </div>
                 <div>
-                  <span className="text-slate-500">Reg No / Class:</span>
+                  <span className="text-slate-500">{tr('Reg No / Class:')}</span>
                   <div className="font-mono font-semibold">{receiptDetails.student?.regNumber} ({receiptDetails.student?.className})</div>
                 </div>
               </div>
@@ -416,35 +418,35 @@ export function FeeCollectionPage() {
               {/* Payment Details */}
               <div className="border-t border-b py-2 space-y-1.5 text-xs">
                 <div className="flex justify-between">
-                  <span className="text-slate-500">Payment For:</span>
+                  <span className="text-slate-500">{tr('Payment For:')}</span>
                   <span className="font-medium">{receiptDetails.billDetails?.title}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-500">Payment Method:</span>
+                  <span className="text-slate-500">{tr('Payment Method:')}</span>
                   <span className="font-medium">{receiptDetails.paymentMethod}</span>
                 </div>
                 {receiptDetails.bankReference && (
                   <div className="flex justify-between">
-                    <span className="text-slate-500">Reference / Teller:</span>
+                    <span className="text-slate-500">{tr('Reference / Teller:')}</span>
                     <span className="font-mono">{receiptDetails.bankReference}</span>
                   </div>
                 )}
                 <div className="flex justify-between font-bold text-sm pt-2 text-emerald-700 border-t">
-                  <span>Amount Paid:</span>
+                  <span>{tr('Amount Paid:')}</span>
                   <span>{formatCurrency(receiptDetails.amountPaid)}</span>
                 </div>
               </div>
 
               {/* Outstanding Balance */}
               <div className="flex justify-between text-xs font-semibold text-slate-700">
-                <span>Remaining Balance:</span>
+                <span>{tr('Remaining Balance:')}</span>
                 <span className={receiptDetails.billDetails?.remainingBalance > 0 ? "text-rose-600" : "text-emerald-600"}>
                   {formatCurrency(receiptDetails.billDetails?.remainingBalance)}
                 </span>
               </div>
 
               <div className="text-[10px] text-center text-slate-400 pt-2 border-t">
-                This is an electronically generated official receipt. Thank you for your payment.
+                {tr('This is an electronically generated official receipt. Thank you for your payment.')}
               </div>
             </div>
           )}
@@ -457,10 +459,10 @@ export function FeeCollectionPage() {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <History className="h-5 w-5 text-primary" />
-              <span>Student Payment History & Ledger</span>
+              <span>{tr('Student Payment History & Ledger')}</span>
             </DialogTitle>
             <DialogDescription>
-              Complete record of online and bursary payments for {historyStudent?.fullname} ({historyStudent?.regNumber})
+              {tr('Complete record of online and bursary payments for')}{' '}{historyStudent?.fullname} ({historyStudent?.regNumber})
             </DialogDescription>
           </DialogHeader>
 
@@ -469,19 +471,19 @@ export function FeeCollectionPage() {
               {/* Summary Metrics */}
               <div className="grid grid-cols-3 gap-3">
                 <div className="p-3 bg-secondary/50 rounded-lg border text-xs">
-                  <div className="text-muted-foreground">Total Billed:</div>
+                  <div className="text-muted-foreground">{tr('Total Billed:')}</div>
                   <div className="font-bold text-sm mt-0.5">
                     {formatCurrency(studentLedger?.summary?.totalBilled || historyStudent.totalBilled)}
                   </div>
                 </div>
                 <div className="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-lg text-xs">
-                  <div className="text-emerald-700 dark:text-emerald-300 font-medium">Total Paid:</div>
+                  <div className="text-emerald-700 dark:text-emerald-300 font-medium">{tr('Total Paid:')}</div>
                   <div className="font-bold text-sm text-emerald-600 mt-0.5">
                     {formatCurrency(studentLedger?.summary?.totalPaid || historyStudent.totalPaid)}
                   </div>
                 </div>
                 <div className="p-3 bg-rose-500/10 border border-rose-500/20 rounded-lg text-xs">
-                  <div className="text-rose-700 dark:text-rose-300 font-medium">Outstanding:</div>
+                  <div className="text-rose-700 dark:text-rose-300 font-medium">{tr('Outstanding:')}</div>
                   <div className="font-bold text-sm text-rose-600 mt-0.5">
                     {formatCurrency(studentLedger?.summary?.totalOutstanding || historyStudent.outstandingBalance)}
                   </div>
@@ -490,10 +492,10 @@ export function FeeCollectionPage() {
 
               {/* Ledger Bills & Payments */}
               {isLedgerLoading ? (
-                <div className="py-8 text-center text-xs text-muted-foreground">Loading student ledger...</div>
+                <div className="py-8 text-center text-xs text-muted-foreground">{tr('Loading student ledger...')}</div>
               ) : !studentLedger?.bills || studentLedger.bills.length === 0 ? (
                 <div className="py-8 text-center text-xs text-muted-foreground">
-                  No fee schedules or payments found for this student.
+                  {tr('No fee schedules or payments found for this student.')}
                 </div>
               ) : (
                 <div className="space-y-4">
@@ -503,7 +505,7 @@ export function FeeCollectionPage() {
                         <div>
                           <div className="font-semibold text-sm">{b.title}</div>
                           <div className="text-xs text-muted-foreground">
-                            Billed: {formatCurrency(b.totalBilled)} | Outstanding:{' '}
+                            {tr('Billed: {{value}} | Outstanding:', { value: formatCurrency(b.totalBilled) })}
                             <span className="font-semibold text-rose-600">{formatCurrency(b.outstandingBalance)}</span>
                           </div>
                         </div>
@@ -525,10 +527,10 @@ export function FeeCollectionPage() {
                                   {renderTransactionStatus(p.status)}
                                 </div>
                                 <div className="text-muted-foreground text-[11px]">
-                                  {new Date(p.paymentDate).toLocaleDateString()} via {p.paymentMethod}
+                                  {tr('{{toLocaleDateString}} via', { toLocaleDateString: new Date(p.paymentDate).toLocaleDateString() })}{' '}{p.paymentMethod}
                                   {p.transactionRef && (
-                                    <span className="ml-1.5 font-mono text-[10px] opacity-70">
-                                      Ref: {p.transactionRef}
+                                    <span className="ms-1.5 font-mono text-[10px] opacity-70">
+                                      {tr('Ref:')}{' '}{p.transactionRef}
                                     </span>
                                   )}
                                 </div>
@@ -545,7 +547,7 @@ export function FeeCollectionPage() {
                                     }}
                                     className="h-7 text-[11px] gap-1"
                                   >
-                                    <Receipt className="h-3 w-3" /> View Receipt
+                                    <Receipt className="h-3 w-3" />{' '}{tr('View Receipt')}
                                   </Button>
                                 )}
                                 {p.status === 'PENDING' && p.transactionRef && (
@@ -556,7 +558,7 @@ export function FeeCollectionPage() {
                                     onClick={() => handleVerify(p.transactionRef)}
                                     className="h-7 text-[11px] text-amber-600 border-amber-500/30 gap-1 hover:bg-amber-500/10"
                                   >
-                                    <RotateCw className={`h-3 w-3 ${isVerifying ? 'animate-spin' : ''}`} /> Verify Status
+                                    <RotateCw className={`h-3 w-3 ${isVerifying ? 'animate-spin' : ''}`} />{' '}{tr('Verify Status')}
                                   </Button>
                                 )}
                               </div>
@@ -565,7 +567,7 @@ export function FeeCollectionPage() {
                         </div>
                       ) : (
                         <div className="text-xs text-muted-foreground italic py-1">
-                          No payment transactions logged for this fee bill yet.
+                          {tr('No payment transactions logged for this fee bill yet.')}
                         </div>
                       )}
                     </div>
@@ -584,11 +586,11 @@ export function FeeCollectionPage() {
                     }}
                     className="gap-1.5 text-xs font-semibold"
                   >
-                    <Receipt className="h-3.5 w-3.5" /> Log Manual Payment
+                    <Receipt className="h-3.5 w-3.5" />{' '}{tr('Log Manual Payment')}
                   </Button>
                 )}
                 <Button variant="outline" size="sm" onClick={() => setHistoryModalOpen(false)} className="text-xs">
-                  Close
+                  {tr('Close')}
                 </Button>
               </div>
             </div>

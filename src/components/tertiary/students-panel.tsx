@@ -15,6 +15,8 @@ import { errorText, levelLabel, useKitAction, useKitQuery } from './kit/shared'
 import type { Results } from './kit/shared'
 import { ResultsView } from './kit/transcript'
 
+import { tr } from '@/lib/i18n'
+
 const B = '/school/tertiary' as const
 
 type Status = 'ACTIVE' | 'SUSPENDED' | 'DEFERRED' | 'WITHDRAWN' | 'GRADUATED'
@@ -82,14 +84,14 @@ export function StudentsPanel() {
   const [results, setResults] = useState<Student | null>(null)
   const levels = [...new Set(programmes.flatMap((p) => p.levels))].sort((a, b) => a - b)
 
-  if (structure && !programmes.length) return <p className="rounded-2xl border border-dashed p-10 text-center text-sm text-muted-foreground">Add your programmes on the Faculties & programmes tab first.</p>
+  if (structure && !programmes.length) return <p className="rounded-2xl border border-dashed p-10 text-center text-sm text-muted-foreground">{tr('Add your programmes on the Faculties & programmes tab first.')}</p>
 
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-end gap-2">
         <div className="relative w-full sm:w-60">
-          <Search className="pointer-events-none absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
-          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Name, email or matric no." className="pl-8" />
+          <Search className="pointer-events-none absolute start-2.5 top-2.5 size-4 text-muted-foreground" />
+          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={tr('Name, email or matric no.')} className="ps-8" />
         </div>
         <CustomSelect fieldClassName="w-full sm:w-60" value={programmeId} onValueChange={setProgrammeId} items={[{ label: 'All programmes', value: '' }, ...programmes.map((p) => ({ label: p.label, value: p.id }))]} />
         <CustomSelect fieldClassName="w-[48%] sm:w-32" value={level} onValueChange={setLevel} items={[{ label: 'All levels', value: '' }, ...levels.map((l) => ({ label: `${l} Level`, value: String(l) }))]} />
@@ -99,18 +101,18 @@ export function StudentsPanel() {
           onValueChange={setStatus}
           items={[{ label: 'Any status', value: '' }, ...(['ACTIVE', 'SUSPENDED', 'DEFERRED', 'WITHDRAWN', 'GRADUATED'] as const).map((s) => ({ label: s[0] + s.slice(1).toLowerCase(), value: s }))]}
         />
-        <div className="ml-auto flex flex-wrap gap-2">
+        <div className="ms-auto flex flex-wrap gap-2">
           <Button variant="outline" size="sm" className="gap-1.5" onClick={() => setDialog('format')}>
-            <Hash className="size-4" /> Matric format
+            <Hash className="size-4" />{' '}{tr('Matric format')}
           </Button>
           <Button variant="outline" size="sm" className="gap-1.5" onClick={() => setDialog('promote')}>
-            <ArrowUpCircle className="size-4" /> Move up a level
+            <ArrowUpCircle className="size-4" />{' '}{tr('Move up a level')}
           </Button>
           <Button variant="outline" size="sm" className="gap-1.5" onClick={() => setDialog('import')}>
-            <FileUp className="size-4" /> Import
+            <FileUp className="size-4" />{' '}{tr('Import')}
           </Button>
           <Button size="sm" className="gap-1.5" onClick={() => setEditing('new')}>
-            <Plus className="size-4" /> Add student
+            <Plus className="size-4" />{' '}{tr('Add student')}
           </Button>
         </div>
       </div>
@@ -118,13 +120,13 @@ export function StudentsPanel() {
       <div className="overflow-hidden rounded-2xl border bg-card">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[720px] text-sm">
-            <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
+            <thead className="bg-muted/50 text-start text-xs text-muted-foreground">
               <tr>
-                <th className="p-3 font-medium">Student</th>
-                <th className="p-3 font-medium">Matric no.</th>
-                <th className="p-3 font-medium">Programme</th>
-                <th className="p-3 font-medium">Level</th>
-                <th className="p-3 font-medium">Status</th>
+                <th className="p-3 font-medium">{tr('Student')}</th>
+                <th className="p-3 font-medium">{tr('Matric no.')}</th>
+                <th className="p-3 font-medium">{tr('Programme')}</th>
+                <th className="p-3 font-medium">{tr('Level')}</th>
+                <th className="p-3 font-medium">{tr('Status')}</th>
                 <th className="w-24 p-3" />
               </tr>
             </thead>
@@ -138,7 +140,7 @@ export function StudentsPanel() {
               ) : !data?.students.length ? (
                 <tr>
                   <td colSpan={6} className="p-10 text-center text-sm text-muted-foreground">
-                    <Users className="mx-auto mb-2 size-6" /> No students here yet.
+                    <Users className="mx-auto mb-2 size-6" />{' '}{tr('No students here yet.')}
                   </td>
                 </tr>
               ) : (
@@ -160,10 +162,10 @@ export function StudentsPanel() {
                     </td>
                     <td className="p-3">
                       <div className="flex justify-end gap-1">
-                        <button type="button" onClick={() => setResults(s)} className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground" aria-label={`Results of ${s.name}`} title="Results & transcript">
+                        <button type="button" onClick={() => setResults(s)} className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground" aria-label={tr('Results of {{name}}', { name: s.name })} title={tr('Results & transcript')}>
                           <TrendingUp className="size-4" />
                         </button>
-                        <button type="button" onClick={() => setEditing(s)} className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground" aria-label={`Edit ${s.name}`}>
+                        <button type="button" onClick={() => setEditing(s)} className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground" aria-label={tr('Edit {{name}}', { name: s.name })}>
                           <Pencil className="size-4" />
                         </button>
                       </div>
@@ -177,16 +179,16 @@ export function StudentsPanel() {
         {data && data.total > 0 && (
           <div className="flex items-center justify-between border-t bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
             <span>
-              {data.total} student{data.total === 1 ? '' : 's'}
+              {tr('{{total}} student{{value}}', { total: data.total, value: data.total === 1 ? '' : 's' })}
             </span>
             {data.pages > 1 && (
               <div className="flex items-center gap-2">
                 <Button size="sm" variant="ghost" disabled={page <= 1} onClick={() => setPage(page - 1)}>
-                  Previous
+                  {tr('Previous')}
                 </Button>
                 {page} / {data.pages}
                 <Button size="sm" variant="ghost" disabled={page >= data.pages} onClick={() => setPage(page + 1)}>
-                  Next
+                  {tr('Next')}
                 </Button>
               </div>
             )}
@@ -243,7 +245,7 @@ function StudentDialog({ student, programmes, onClose }: { student: Student | nu
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{student ? `Edit ${student.name}` : 'Add a student'}</DialogTitle>
-          <DialogDescription>Each student gets a portal account. They sign in with their matric number or email.</DialogDescription>
+          <DialogDescription>{tr('Each student gets a portal account. They sign in with their matric number or email.')}</DialogDescription>
         </DialogHeader>
         <form
           className="space-y-4"
@@ -253,29 +255,29 @@ function StudentDialog({ student, programmes, onClose }: { student: Student | nu
           }}
         >
           <div className="space-y-1.5">
-            <Label>Full name</Label>
-            <Input value={form.fullname} onChange={(e) => set('fullname', e.target.value)} placeholder="Surname, first and middle names" autoFocus />
+            <Label>{tr('Full name')}</Label>
+            <Input value={form.fullname} onChange={(e) => set('fullname', e.target.value)} placeholder={tr('Surname, first and middle names')} autoFocus />
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label>Email</Label>
+              <Label>{tr('Email')}</Label>
               <Input type="email" value={form.email} onChange={(e) => set('email', e.target.value)} />
             </div>
             <div className="space-y-1.5">
-              <Label>Phone</Label>
+              <Label>{tr('Phone')}</Label>
               <Input value={form.phone} onChange={(e) => set('phone', e.target.value)} />
             </div>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
-            <CustomSelect label="Gender" value={form.gender} onValueChange={(v) => set('gender', v)} items={[{ label: '—', value: '' }, { label: 'Male', value: 'Male' }, { label: 'Female', value: 'Female' }]} />
-            <CustomSelect label="Mode of entry" value={form.entryMode} onValueChange={(v) => set('entryMode', v)} items={ENTRY} />
+            <CustomSelect label={tr('Gender')} value={form.gender} onValueChange={(v) => set('gender', v)} items={[{ label: '—', value: '' }, { label: 'Male', value: 'Male' }, { label: 'Female', value: 'Female' }]} />
+            <CustomSelect label={tr('Mode of entry')} value={form.entryMode} onValueChange={(v) => set('entryMode', v)} items={ENTRY} />
           </div>
           <div className="grid gap-3 sm:grid-cols-[1fr_140px]">
-            <CustomSelect label="Programme" value={form.programmeId} onValueChange={(v) => set('programmeId', v)} items={programmes.map((p) => ({ label: p.label, value: p.id }))} />
-            <CustomSelect label="Level" value={form.level} onValueChange={(v) => set('level', v)} items={(programme?.levels ?? []).map((l) => ({ label: levelLabel(l, programme?.levelNames), value: String(l) }))} />
+            <CustomSelect label={tr('Programme')} value={form.programmeId} onValueChange={(v) => set('programmeId', v)} items={programmes.map((p) => ({ label: p.label, value: p.id }))} />
+            <CustomSelect label={tr('Level')} value={form.level} onValueChange={(v) => set('level', v)} items={(programme?.levels ?? []).map((l) => ({ label: levelLabel(l, programme?.levelNames), value: String(l) }))} />
           </div>
           <div className="space-y-2 rounded-xl border p-3">
-            <Label>Matric number</Label>
+            <Label>{tr('Matric number')}</Label>
             {!student && (
               <div className="flex flex-wrap gap-2 text-sm">
                 {(
@@ -292,15 +294,15 @@ function StudentDialog({ student, programmes, onClose }: { student: Student | nu
             )}
             {auto ? (
               <p className="text-xs text-muted-foreground">
-                Next number in your format ({settings?.matricFormat ?? '…'}), e.g. <span className="font-mono">{settings?.example ?? '…'}</span>.
+                {tr('Next number in your format ({{value}}), e.g.', { value: settings?.matricFormat ?? '…' })}{' '}<span className="font-mono">{settings?.example ?? '…'}</span>.
               </p>
             ) : (
-              <Input value={form.matricNumber} onChange={(e) => set('matricNumber', e.target.value.toUpperCase())} placeholder="e.g. CSC/2023/0142" className="font-mono" />
+              <Input value={form.matricNumber} onChange={(e) => set('matricNumber', e.target.value.toUpperCase())} placeholder={tr('e.g. CSC/2023/0142')} className="font-mono" />
             )}
           </div>
           {student && (
             <CustomSelect
-              label="Status"
+              label={tr('Status')}
               value={form.status}
               onValueChange={(v) => set('status', v)}
               items={(['ACTIVE', 'SUSPENDED', 'DEFERRED', 'WITHDRAWN', 'GRADUATED'] as const).map((s) => ({ label: s[0] + s.slice(1).toLowerCase(), value: s }))}
@@ -308,7 +310,7 @@ function StudentDialog({ student, programmes, onClose }: { student: Student | nu
           )}
           <DialogFooter className="gap-2">
             <Button type="button" variant="outline" onClick={onClose}>
-              Cancel
+              {tr('Cancel')}
             </Button>
             <Button type="submit" disabled={save.isPending} className="gap-1.5">
               {save.isPending && <Loader2 className="size-4 animate-spin" />} {student ? 'Save' : 'Add student'}
@@ -343,8 +345,8 @@ function FormatDialog({ onClose }: { onClose: () => void }) {
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Matric number format</DialogTitle>
-          <DialogDescription>Used when a new student doesn’t already have a matric number. Numbers you type in are never changed, and generated ones continue after the highest one in use.</DialogDescription>
+          <DialogTitle>{tr('Matric number format')}</DialogTitle>
+          <DialogDescription>{tr('Used when a new student doesn’t already have a matric number. Numbers you type in are never changed, and generated ones continue after the highest one in use.')}</DialogDescription>
         </DialogHeader>
         <Input value={value} onChange={(e) => setFormat(e.target.value.toUpperCase())} className="font-mono" />
         <div className="flex flex-wrap gap-1.5">
@@ -356,25 +358,25 @@ function FormatDialog({ onClose }: { onClose: () => void }) {
         </div>
         <div className="space-y-1 rounded-xl bg-muted/40 p-3 text-xs text-muted-foreground">
           <p>
-            <b className="font-mono">{'{FAC}'}</b> faculty code · <b className="font-mono">{'{DEPT}'}</b> department code · <b className="font-mono">{'{PROG}'}</b> programme code
+            <b className="font-mono">{'{FAC}'}</b>{' '}{tr('faculty code ·')}{' '}<b className="font-mono">{'{DEPT}'}</b>{' '}{tr('department code ·')}{' '}<b className="font-mono">{'{PROG}'}</b>{' '}{tr('programme code')}
           </p>
           <p>
-            <b className="font-mono">{'{YEAR}'}</b> year of entry (2026) · <b className="font-mono">{'{YY}'}</b> (26) · <b className="font-mono">{'{SEQ4}'}</b> running number with 4 digits (0001); also {'{SEQ}'}, {'{SEQ3}'}, {'{SEQ5}'}
+            <b className="font-mono">{'{YEAR}'}</b>{' '}{tr('year of entry (2026) ·')}{' '}<b className="font-mono">{'{YY}'}</b> (26) · <b className="font-mono">{'{SEQ4}'}</b>{' '}{tr('running number with 4 digits (0001); also {SEQ}, {SEQ3}, {SEQ5}')}
           </p>
         </div>
         {preview?.problem ? (
           <p className="text-sm text-destructive">{preview.problem}</p>
         ) : (
           <p className="text-sm">
-            Example: <span className="font-mono font-semibold">{example ?? '…'}</span>
+            {tr('Example:')}{' '}<span className="font-mono font-semibold">{example ?? '…'}</span>
           </p>
         )}
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
-            Cancel
+            {tr('Cancel')}
           </Button>
           <Button disabled={format === null || !!preview?.problem || save.isPending} onClick={() => save.mutate({ matricFormat: value })}>
-            Save format
+            {tr('Save format')}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -450,22 +452,22 @@ function ImportDialog({ programmes, onClose }: { programmes: Programmes; onClose
     <Dialog open onOpenChange={(o) => !o && !busy && onClose()}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Import students</DialogTitle>
-          <DialogDescription>From Excel or CSV. Leave the matric number empty to generate one; existing matric numbers are kept as they are.</DialogDescription>
+          <DialogTitle>{tr('Import students')}</DialogTitle>
+          <DialogDescription>{tr('From Excel or CSV. Leave the matric number empty to generate one; existing matric numbers are kept as they are.')}</DialogDescription>
         </DialogHeader>
         {done ? (
           <div className="space-y-3">
             <p className="text-sm">
-              <b>{done.length}</b> students added. Download their sign-in details now. The temporary passwords aren’t shown again.
+              <b>{done.length}</b>{' '}{tr('students added. Download their sign-in details now. The temporary passwords aren’t shown again.')}
             </p>
             <Button className="gap-1.5" onClick={downloadPasswords}>
-              <Download className="size-4" /> Download logins
+              <Download className="size-4" />{' '}{tr('Download logins')}
             </Button>
           </div>
         ) : (
           <div className="space-y-3">
             <Button variant="outline" size="sm" className="gap-1.5" onClick={template}>
-              <Download className="size-4" /> Download template
+              <Download className="size-4" />{' '}{tr('Download template')}
             </Button>
             <label className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-dashed p-6 text-center text-sm hover:bg-muted/40">
               <FileUp className="size-6 text-muted-foreground" />
@@ -474,25 +476,25 @@ function ImportDialog({ programmes, onClose }: { programmes: Programmes; onClose
             </label>
             {busy && (
               <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Loader2 className="size-4 animate-spin" /> Checking…
+                <Loader2 className="size-4 animate-spin" />{' '}{tr('Checking…')}
               </p>
             )}
             {check && !busy && (
               <div className={cn('space-y-1 rounded-xl border p-3 text-xs', check.problems.length ? 'border-destructive/30 bg-destructive/5' : 'border-emerald-500/30 bg-emerald-500/5')}>
                 {check.problems.length ? (
                   <>
-                    <p className="font-medium text-destructive">Fix these rows and choose the file again:</p>
+                    <p className="font-medium text-destructive">{tr('Fix these rows and choose the file again:')}</p>
                     {check.problems.slice(0, 8).map((p) => (
                       <p key={`${p.row}-${p.message}`}>
                         {p.row ? `Row ${p.row}: ` : ''}
                         {p.message}
                       </p>
                     ))}
-                    {check.problems.length > 8 && <p>…and {check.problems.length - 8} more</p>}
+                    {check.problems.length > 8 && <p>{tr('…and {{value}} more', { value: check.problems.length - 8 })}</p>}
                   </>
                 ) : (
                   <p>
-                    {check.ready} students ready{check.generated ? `; ${check.generated} will get a generated matric number` : ''}.
+                    {tr('{{ready}} students ready{{value}}.', { ready: check.ready, value: check.generated ? tr('; {{generated}} will get a generated matric number', { generated: check.generated }) : '' })}
                   </p>
                 )}
               </div>
@@ -505,7 +507,7 @@ function ImportDialog({ programmes, onClose }: { programmes: Programmes; onClose
           </Button>
           {!done && (
             <Button disabled={busy || !check || check.problems.length > 0 || !check.ready} onClick={() => void run(rows, false)}>
-              Import {check?.ready || ''}
+              {tr('Import {{value}}', { value: check?.ready || '' })}
             </Button>
           )}
         </DialogFooter>
@@ -521,9 +523,9 @@ function PromoteDialog({ onClose }: { onClose: () => void }) {
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Move students up a level</DialogTitle>
+          <DialogTitle>{tr('Move students up a level')}</DialogTitle>
           <DialogDescription>
-            Do this once a session, after making the new session current. Active students move to the next level of their programme; final-year students stay until they graduate. Carry-overs follow them automatically.
+            {tr('Do this once a session, after making the new session current. Active students move to the next level of their programme; final-year students stay until they graduate. Carry-overs follow them automatically.')}
           </DialogDescription>
         </DialogHeader>
         {isLoading || !data ? (
@@ -536,16 +538,16 @@ function PromoteDialog({ onClose }: { onClose: () => void }) {
                 <span className="text-xs text-muted-foreground">
                   {m.from} → {m.to ?? 'stays (final year)'}
                 </span>
-                <span className="w-10 text-right text-xs font-semibold tabular-nums">{m.count}</span>
+                <span className="w-10 text-end text-xs font-semibold tabular-nums">{m.count}</span>
               </div>
             ))}
-            {!data.moves.length && <p className="p-6 text-center text-xs text-muted-foreground">No active students.</p>}
+            {!data.moves.length && <p className="p-6 text-center text-xs text-muted-foreground">{tr('No active students.')}</p>}
           </div>
         )}
-        {data?.alreadyDone && <p className="text-sm text-amber-700 dark:text-amber-300">Students were already moved up in {data.session}. Make the new session current first.</p>}
+        {data?.alreadyDone && <p className="text-sm text-amber-700 dark:text-amber-300">{tr('Students were already moved up in')}{' '}{data.session}{tr('. Make the new session current first.')}</p>}
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
-            Cancel
+            {tr('Cancel')}
           </Button>
           <Button
             disabled={!data || data.alreadyDone || !data.moves.length || promote.isPending}
@@ -555,7 +557,7 @@ function PromoteDialog({ onClose }: { onClose: () => void }) {
               })
             }
           >
-            Move up
+            {tr('Move up')}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -570,7 +572,7 @@ function ResultsDialog({ student, onClose }: { student: Student; onClose: () => 
       <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle>{student.name}</DialogTitle>
-          <DialogDescription>All approved results, including ones not released to the student yet.</DialogDescription>
+          <DialogDescription>{tr('All approved results, including ones not released to the student yet.')}</DialogDescription>
         </DialogHeader>
         {isLoading || !data ? <Loader2 className="mx-auto size-6 animate-spin text-primary" /> : <ResultsView data={data} />}
       </DialogContent>

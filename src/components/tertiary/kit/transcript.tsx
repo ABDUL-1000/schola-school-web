@@ -6,6 +6,8 @@ import { cn } from '@/lib/utils'
 import { fmtDate, gpa, levelLabel } from './shared'
 import type { Results } from './shared'
 
+import { tr } from '@/lib/i18n'
+
 const STANDING: Record<string, { label: string; cls: string }> = {
   GOOD: { label: 'Good standing', cls: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' },
   PROBATION: { label: 'On probation', cls: 'bg-amber-500/15 text-amber-700 dark:text-amber-300' },
@@ -22,16 +24,16 @@ export function ResultsView({ data, emptyText = 'No results yet.' }: { data: Res
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat icon={TrendingUp} label="CGPA" value={gpa(latest?.cgpa)} hint={`out of ${data.scale.toFixed(2)}`} />
-        <Stat icon={BookOpen} label="Credit units earned" value={String(latest?.cumulativeUnits ?? 0)} hint="counted in the CGPA" />
+        <Stat icon={TrendingUp} label="CGPA" value={gpa(latest?.cgpa)} hint={tr('out of {{toFixed}}', { toFixed: data.scale.toFixed(2) })} />
+        <Stat icon={BookOpen} label={tr('Credit units earned')} value={String(latest?.cumulativeUnits ?? 0)} hint={tr('counted in the CGPA')} />
         <Stat
           icon={Award}
-          label={data.student.classOfDegree ? 'Graduated' : 'Class (if you finished now)'}
+          label={data.student.classOfDegree ? tr('Graduated') : tr('Class (if you finished now)')}
           value={data.student.classOfDegree ?? data.degree.className ?? '—'}
           hint={data.student.classOfDegree ? fmtDate(data.student.graduatedAt) : data.degree.reason ?? ''}
           small
         />
-        <Stat icon={AlertTriangle} label="Carry-overs" value={String(data.outstanding.length)} hint={data.outstanding.join(', ') || 'None outstanding'} warn={data.outstanding.length > 0} small={data.outstanding.length > 0} />
+        <Stat icon={AlertTriangle} label={tr('Carry-overs')} value={String(data.outstanding.length)} hint={data.outstanding.join(', ') || tr('None outstanding')} warn={data.outstanding.length > 0} small={data.outstanding.length > 0} />
       </div>
       <div className="flex flex-wrap items-center gap-2">
         {standing && <span className={cn('rounded-full px-2.5 py-1 text-xs font-medium', STANDING[standing.standing].cls)}>{STANDING[standing.standing].label}</span>}
@@ -39,8 +41,8 @@ export function ResultsView({ data, emptyText = 'No results yet.' }: { data: Res
           {data.student.programme} · {levelLabel(data.student.level)} · {data.student.matricNumber}
         </span>
         {hasResults && (
-          <Button variant="outline" size="sm" className="ml-auto gap-1.5" onClick={() => printA4(Array.from(pagesRef.current?.children ?? []) as Array<HTMLElement>, { title: `Transcript ${data.student.matricNumber}` })}>
-            <Printer className="size-4" /> Print transcript
+          <Button variant="outline" size="sm" className="ms-auto gap-1.5" onClick={() => printA4(Array.from(pagesRef.current?.children ?? []) as Array<HTMLElement>, { title: `Transcript ${data.student.matricNumber}` })}>
+            <Printer className="size-4" />{' '}{tr('Print transcript')}
           </Button>
         )}
       </div>
@@ -52,19 +54,19 @@ export function ResultsView({ data, emptyText = 'No results yet.' }: { data: Res
           <div key={s.label} className="overflow-hidden rounded-2xl border bg-card">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b bg-muted/30 px-4 py-2.5">
               <span className="font-medium">{s.label}</span>
-              <span className="ml-auto text-sm tabular-nums text-muted-foreground">
-                GPA <b className="text-foreground">{gpa(s.gpa)}</b> · CGPA <b className="text-foreground">{gpa(s.cgpa)}</b>
+              <span className="ms-auto text-sm tabular-nums text-muted-foreground">
+                {tr('GPA')}{' '}<b className="text-foreground">{gpa(s.gpa)}</b>{' '}{tr('· CGPA')}{' '}<b className="text-foreground">{gpa(s.cgpa)}</b>
               </span>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[340px] text-sm">
-                <thead className="text-left text-xs text-muted-foreground">
+                <thead className="text-start text-xs text-muted-foreground">
                   <tr>
-                    <th className="px-3 py-2 font-medium sm:px-4">Course</th>
-                    <th className="px-1.5 py-2 text-center font-medium sm:px-2">Units</th>
-                    <th className="px-1.5 py-2 text-center font-medium sm:px-2">Score</th>
-                    <th className="px-1.5 py-2 text-center font-medium sm:px-2">Grade</th>
-                    <th className="px-3 py-2 text-center font-medium sm:px-4">Point</th>
+                    <th className="px-3 py-2 font-medium sm:px-4">{tr('Course')}</th>
+                    <th className="px-1.5 py-2 text-center font-medium sm:px-2">{tr('Units')}</th>
+                    <th className="px-1.5 py-2 text-center font-medium sm:px-2">{tr('Score')}</th>
+                    <th className="px-1.5 py-2 text-center font-medium sm:px-2">{tr('Grade')}</th>
+                    <th className="px-3 py-2 text-center font-medium sm:px-4">{tr('Point')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -72,7 +74,7 @@ export function ResultsView({ data, emptyText = 'No results yet.' }: { data: Res
                     <tr key={`${c.code}-${i}`} className={cn('border-t', !c.countsInCgpa && c.grade && 'text-muted-foreground')}>
                       <td className="px-3 py-2 sm:px-4">
                         <span className="font-mono text-xs font-semibold">{c.code}</span> <span className="text-xs">{c.title}</span>
-                        {c.retake && <span className="ml-1.5 rounded bg-amber-500/15 px-1 text-[10px] text-amber-700 dark:text-amber-300">retake{c.capped ? ', capped' : ''}</span>}
+                        {c.retake && <span className="ms-1.5 rounded bg-amber-500/15 px-1 text-[10px] text-amber-700 dark:text-amber-300">{tr('retake{{value}}', { value: c.capped ? tr(', capped') : '' })}</span>}
                       </td>
                       <td className="px-2 py-2 text-center tabular-nums">{c.creditUnits}</td>
                       <td className="px-2 py-2 text-center tabular-nums">{c.score ?? '—'}</td>
@@ -83,19 +85,19 @@ export function ResultsView({ data, emptyText = 'No results yet.' }: { data: Res
                 </tbody>
               </table>
             </div>
-            {s.outstanding.length > 0 && <p className="border-t px-4 py-2 text-xs text-destructive">Carry-over after this semester: {s.outstanding.join(', ')}</p>}
+            {s.outstanding.length > 0 && <p className="border-t px-4 py-2 text-xs text-destructive">{tr('Carry-over after this semester: {{join}}', { join: s.outstanding.join(', ') })}</p>}
           </div>
         ))
       )}
 
       {/* Printable transcript (off screen; printA4 copies each page). */}
-      <div aria-hidden className="pointer-events-none fixed -left-[10000px] top-0 w-[794px]">
+      <div aria-hidden className="pointer-events-none fixed -start-[10000px] top-0 w-[794px]">
         <div ref={pagesRef}>
           {chunk(data.semesters, 3).map((group, pi, all) => (
             <div key={pi} className="bg-white p-6 text-[11px] leading-snug text-black">
               <div className="border-b-2 border-black pb-2 text-center">
                 <div className="text-base font-bold uppercase">{data.school.name}</div>
-                <div className="font-semibold uppercase tracking-wide">Academic transcript</div>
+                <div className="font-semibold uppercase tracking-wide">{tr('Academic transcript')}</div>
               </div>
               {pi === 0 && (
                 <table className="mt-3 w-full border border-black text-[10.5px]">
@@ -120,13 +122,13 @@ export function ResultsView({ data, emptyText = 'No results yet.' }: { data: Res
                   <div className="font-bold uppercase">{s.label}</div>
                   <table className="mt-1 w-full border-collapse text-[10px]">
                     <thead>
-                      <tr className="border-y border-black text-left">
-                        <th className="py-0.5">Code</th>
-                        <th className="py-0.5">Title</th>
-                        <th className="py-0.5 text-center">Units</th>
-                        <th className="py-0.5 text-center">Score</th>
-                        <th className="py-0.5 text-center">Grade</th>
-                        <th className="py-0.5 text-center">Point</th>
+                      <tr className="border-y border-black text-start">
+                        <th className="py-0.5">{tr('Code')}</th>
+                        <th className="py-0.5">{tr('Title')}</th>
+                        <th className="py-0.5 text-center">{tr('Units')}</th>
+                        <th className="py-0.5 text-center">{tr('Score')}</th>
+                        <th className="py-0.5 text-center">{tr('Grade')}</th>
+                        <th className="py-0.5 text-center">{tr('Point')}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -143,28 +145,28 @@ export function ResultsView({ data, emptyText = 'No results yet.' }: { data: Res
                     </tbody>
                   </table>
                   <div className="mt-0.5 flex justify-end gap-4 border-t border-black pt-0.5 font-semibold">
-                    <span>GPA {gpa(s.gpa)}</span>
-                    <span>CGPA {gpa(s.cgpa)}</span>
+                    <span>{tr('GPA {{value}}', { value: gpa(s.gpa) })}</span>
+                    <span>{tr('CGPA {{value}}', { value: gpa(s.cgpa) })}</span>
                   </div>
                 </div>
               ))}
               {pi === all.length - 1 && (
                 <div className="mt-4 border-t-2 border-black pt-2">
                   <div>
-                    <b>Final CGPA:</b> {gpa(latest?.cgpa)} (out of {data.scale.toFixed(2)}) · <b>Credit units:</b> {latest?.cumulativeUnits ?? 0}
+                    <b>{tr('Final CGPA:')}</b>{' '}{tr('{{value}} (out of {{toFixed}}) ·', { value: gpa(latest?.cgpa), toFixed: data.scale.toFixed(2) })}{' '}<b>{tr('Credit units:')}</b> {latest?.cumulativeUnits ?? 0}
                   </div>
                   <div>
-                    <b>Class:</b> {data.student.classOfDegree ?? data.degree.className ?? '—'}
-                    {data.outstanding.length > 0 && ` · Outstanding: ${data.outstanding.join(', ')}`}
+                    <b>{tr('Class:')}</b> {data.student.classOfDegree ?? data.degree.className ?? '—'}
+                    {data.outstanding.length > 0 && tr('· Outstanding: {{join}}', { join: data.outstanding.join(', ') })}
                   </div>
                   <div className="mt-8 flex justify-between">
-                    <span className="border-t border-black px-6 pt-0.5">Registrar</span>
-                    <span>Printed {fmtDate(new Date().toISOString())}</span>
+                    <span className="border-t border-black px-6 pt-0.5">{tr('Registrar')}</span>
+                    <span>{tr('Printed {{value}}', { value: fmtDate(new Date().toISOString()) })}</span>
                   </div>
                 </div>
               )}
-              <div className="mt-2 text-right text-[9px]">
-                Page {pi + 1} of {all.length}
+              <div className="mt-2 text-end text-[9px]">
+                {tr('Page {{value}} of {{length}}', { value: pi + 1, length: all.length })}
               </div>
             </div>
           ))}

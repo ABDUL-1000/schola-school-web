@@ -10,6 +10,8 @@ import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 import { P, day, errorText, naira, useWallet } from './api'
 
+import { tr } from '@/lib/i18n'
+
 /**
  * The payroll wallet: the school tops it up with Paystack, and salaries are
  * sent from it. Every movement is listed.
@@ -50,25 +52,25 @@ export function WalletPanel() {
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
       <div className="space-y-3">
         <div className="rounded-2xl border bg-card p-4">
-          <p className="text-xs text-muted-foreground">Payroll wallet balance</p>
+          <p className="text-xs text-muted-foreground">{tr('Payroll wallet balance')}</p>
           <p className="mt-1 text-2xl font-bold">{naira(data.balance)}</p>
           <Button className="mt-3 w-full gap-1.5" onClick={() => setTopup(true)}>
-            <CreditCard className="size-4" /> Top up
+            <CreditCard className="size-4" />{' '}{tr('Top up')}
           </Button>
         </div>
         <div className="space-y-2 rounded-2xl border bg-card p-4 text-xs text-muted-foreground">
-          <p className="flex gap-1.5 font-medium text-foreground"><Info className="size-4 shrink-0" /> How it works</p>
-          <p>Top up by card or bank transfer. Paystack’s charge is added at checkout, so the full amount lands in the wallet (₦{data.topupExample.amount.toLocaleString('en-NG')} costs {naira(data.topupExample.youPay)}).</p>
-          <p>When you pay salaries, each one is sent from the wallet to the staff member’s bank. Paystack charges ₦10 (up to ₦5,000), ₦25 (up to ₦50,000) or ₦50 per transfer.</p>
-          <p>If a transfer fails, the money comes straight back to the wallet.</p>
-          <p>Prefer your own bank? Download the bank file on the Salaries tab, pay through your bank, then mark the salaries as paid.</p>
+          <p className="flex gap-1.5 font-medium text-foreground"><Info className="size-4 shrink-0" />{' '}{tr('How it works')}</p>
+          <p>{tr('Top up by card or bank transfer. Paystack’s charge is added at checkout, so the full amount lands in the wallet (₦{{toLocaleString}} costs {{value}}).', { toLocaleString: data.topupExample.amount.toLocaleString('en-NG'), value: naira(data.topupExample.youPay) })}</p>
+          <p>{tr('When you pay salaries, each one is sent from the wallet to the staff member’s bank. Paystack charges ₦10 (up to ₦5,000), ₦25 (up to ₦50,000) or ₦50 per transfer.')}</p>
+          <p>{tr('If a transfer fails, the money comes straight back to the wallet.')}</p>
+          <p>{tr('Prefer your own bank? Download the bank file on the Salaries tab, pay through your bank, then mark the salaries as paid.')}</p>
         </div>
       </div>
 
       <div className="rounded-2xl border bg-card">
-        <p className="border-b px-4 py-3 text-sm font-semibold">Wallet statement</p>
+        <p className="border-b px-4 py-3 text-sm font-semibold">{tr('Wallet statement')}</p>
         {!data.entries.length ? (
-          <p className="p-6 text-center text-sm text-muted-foreground">Nothing yet. Top up to start paying salaries from Schola.</p>
+          <p className="p-6 text-center text-sm text-muted-foreground">{tr('Nothing yet. Top up to start paying salaries from Schola.')}</p>
         ) : (
           data.entries.map((e) => (
             <div key={e.id} className="flex items-center gap-3 border-b px-4 py-2.5 last:border-0">
@@ -79,11 +81,11 @@ export function WalletPanel() {
                 <p className="truncate text-sm">{e.description}</p>
                 <p className="text-xs text-muted-foreground">
                   {day(e.date)}
-                  {e.fee > 0 && ` · includes ${naira(e.fee)} transfer fee`}
-                  {e.status === 'PENDING' && ' · waiting for payment'}
+                  {e.fee > 0 && tr('· includes {{value}} transfer fee', { value: naira(e.fee) })}
+                  {e.status === 'PENDING' && tr('· waiting for payment')}
                 </p>
               </div>
-              <div className="text-right">
+              <div className="text-end">
                 <p className={cn('text-sm font-semibold', e.amount >= 0 ? 'text-emerald-700 dark:text-emerald-300' : '', e.status === 'PENDING' && 'text-muted-foreground')}>
                   {e.amount >= 0 ? '+' : '−'}
                   {naira(Math.abs(e.amount))}
@@ -131,11 +133,11 @@ function TopupDialog({ min, max, onClose }: { min: number; max: number; onClose:
     <ResponsiveDialog
       open
       onOpenChange={(o) => !o && !busy && onClose()}
-      title="Top up the payroll wallet"
-      description="Pay with card or bank transfer through Paystack."
+      title={tr('Top up the payroll wallet')}
+      description={tr('Pay with card or bank transfer through Paystack.')}
       footer={
         <div className="flex w-full justify-end gap-2">
-          <Button variant="outline" onClick={onClose} disabled={busy}>Cancel</Button>
+          <Button variant="outline" onClick={onClose} disabled={busy}>{tr('Cancel')}</Button>
           <Button disabled={!valid || !quote || busy} className="gap-1.5" onClick={() => void start()}>
             {busy && <Loader2 className="size-4 animate-spin" />} {quote ? `Pay ${naira(quote.total)}` : 'Continue'}
           </Button>
@@ -144,7 +146,7 @@ function TopupDialog({ min, max, onClose }: { min: number; max: number; onClose:
     >
       <div className="space-y-3">
         <div className="space-y-1.5">
-          <Label>Amount to add (₦)</Label>
+          <Label>{tr('Amount to add (₦)')}</Label>
           <Input
             inputMode="numeric"
             autoFocus
@@ -155,13 +157,13 @@ function TopupDialog({ min, max, onClose }: { min: number; max: number; onClose:
             }}
             placeholder="e.g. 1,500,000"
           />
-          {n > 0 && !valid && <p className="text-xs text-destructive">Between {naira(min)} and {naira(max)}.</p>}
+          {n > 0 && !valid && <p className="text-xs text-destructive">{tr('Between {{value}} and {{value2}}.', { value: naira(min), value2: naira(max) })}</p>}
         </div>
         {quote && (
           <div className="space-y-1 rounded-xl bg-muted/60 p-3 text-sm">
-            <div className="flex justify-between"><span className="text-muted-foreground">Added to the wallet</span><span>{naira(n)}</span></div>
-            <div className="flex justify-between"><span className="text-muted-foreground">Paystack charge</span><span>{naira(quote.charge)}</span></div>
-            <div className="flex justify-between border-t pt-1 font-semibold"><span>You pay</span><span>{naira(quote.total)}</span></div>
+            <div className="flex justify-between"><span className="text-muted-foreground">{tr('Added to the wallet')}</span><span>{naira(n)}</span></div>
+            <div className="flex justify-between"><span className="text-muted-foreground">{tr('Paystack charge')}</span><span>{naira(quote.charge)}</span></div>
+            <div className="flex justify-between border-t pt-1 font-semibold"><span>{tr('You pay')}</span><span>{naira(quote.total)}</span></div>
           </div>
         )}
       </div>

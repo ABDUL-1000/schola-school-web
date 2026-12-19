@@ -7,6 +7,8 @@ import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 import { FieldError, FieldLabel, PublicShell, SchoolHero, StatusCard, fieldClass, useApplySchool } from './apply-layout'
 
+import { tr } from '@/lib/i18n'
+
 /** Mirrors StaffApplicationRole on the backend. */
 export const STAFF_ROLE_OPTIONS = [
   { value: 'ADMIN', label: 'Admin', description: 'Full school administration: teachers, classes, students and results.' },
@@ -39,7 +41,7 @@ export function StaffRegisterForm({ slug }: { slug: string | null }) {
       setSubmittedName(values.fullname.trim())
       window.scrollTo({ top: 0 })
     },
-    onError: (e: any) => toast.error(e?.message || 'Could not submit your application'),
+    onError: (e: any) => toast.error(e?.message || tr('Could not submit your application')),
   })
 
   const set = <TKey extends keyof Values>(k: TKey, v: Values[TKey]) => {
@@ -66,18 +68,18 @@ export function StaffRegisterForm({ slug }: { slug: string | null }) {
       {submittedName ? (
         <StatusCard
           tone="success"
-          title="Application Submitted!"
-          text={`Thank you, ${submittedName}. Your application has been received and is pending review by our administration team. We'll email you at ${values.email} once it's reviewed.`}
+          title={tr('Application Submitted!')}
+          text={tr('Thank you, {{submittedName}}. Your application has been received and is pending review by our administration team. We\'ll email you at {{email}} once it\'s reviewed.', { submittedName: submittedName, email: values.email })}
         />
       ) : (
         <div className="mx-auto max-w-[620px]">
-          <SchoolHero school={info?.school} title="Staff Registration">
-            <p className="mt-1 text-xs text-[#5b6b8c]">Apply to join the {schoolName} team.</p>
-            <p className="text-xs text-[#5b6b8c]">Complete your details below and our admin will review your application.</p>
+          <SchoolHero school={info?.school} title={tr('Staff Registration')}>
+            <p className="mt-1 text-xs text-[#5b6b8c]">{tr('Apply to join the {{schoolName}} team.', { schoolName: schoolName })}</p>
+            <p className="text-xs text-[#5b6b8c]">{tr('Complete your details below and our admin will review your application.')}</p>
           </SchoolHero>
 
           <form onSubmit={onSubmit} className="rounded-2xl border border-black/5 bg-white p-6 shadow-sm" noValidate>
-            <SectionLabel>Applying as</SectionLabel>
+            <SectionLabel>{tr('Applying as')}</SectionLabel>
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
               {STAFF_ROLE_OPTIONS.map((r) => {
                 const active = values.roleAppliedFor === r.value
@@ -102,21 +104,21 @@ export function StaffRegisterForm({ slug }: { slug: string | null }) {
             <FieldError message={errors.roleAppliedFor} />
 
             <Divider />
-            <SectionLabel>Personal details</SectionLabel>
+            <SectionLabel>{tr('Personal details')}</SectionLabel>
             <div className="space-y-4">
               <div>
-                <FieldLabel required htmlFor="sr-fullname">Full Name</FieldLabel>
+                <FieldLabel required htmlFor="sr-fullname">{tr('Full Name')}</FieldLabel>
                 <input id="sr-fullname" className={cn(fieldClass, 'bg-[#eef2fb]')} value={values.fullname} onChange={(e) => set('fullname', e.target.value)} autoComplete="name" />
                 <FieldError message={errors.fullname} />
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <FieldLabel required htmlFor="sr-email">Email Address</FieldLabel>
+                  <FieldLabel required htmlFor="sr-email">{tr('Email Address')}</FieldLabel>
                   <input type="email" id="sr-email" className={cn(fieldClass, 'bg-[#eef2fb]')} value={values.email} onChange={(e) => set('email', e.target.value)} autoComplete="email" />
                   <FieldError message={errors.email} />
                 </div>
                 <div>
-                  <FieldLabel required htmlFor="sr-phone">Phone Number</FieldLabel>
+                  <FieldLabel required htmlFor="sr-phone">{tr('Phone Number')}</FieldLabel>
                   <input type="tel" id="sr-phone" className={cn(fieldClass, 'bg-[#eef2fb]')} value={values.phone} onChange={(e) => set('phone', e.target.value)} autoComplete="tel" />
                   <FieldError message={errors.phone} />
                 </div>
@@ -124,16 +126,16 @@ export function StaffRegisterForm({ slug }: { slug: string | null }) {
             </div>
 
             <Divider />
-            <SectionLabel>Additional information</SectionLabel>
+            <SectionLabel>{tr('Additional information')}</SectionLabel>
             <div>
-            <FieldLabel hint="optional" htmlFor="sr-specialisation">Subject Specialisation / Notes</FieldLabel>
+            <FieldLabel hint="optional" htmlFor="sr-specialisation">{tr('Subject Specialisation / Notes')}</FieldLabel>
             <textarea
               id="sr-specialisation"
               rows={3}
               className={cn(fieldClass, 'h-auto py-2.5')}
               value={values.specialisation}
               onChange={(e) => set('specialisation', e.target.value)}
-              placeholder="e.g. Mathematics and English — 5 years experience in primary education"
+              placeholder={tr('e.g. Mathematics and English — 5 years experience in primary education')}
             />
             </div>
 
@@ -142,8 +144,8 @@ export function StaffRegisterForm({ slug }: { slug: string | null }) {
               disabled={submit.isPending}
               className="mt-5 flex h-10 w-full items-center justify-center rounded-lg bg-[#1a56ff] text-sm font-semibold text-white hover:bg-[#1546d6] disabled:opacity-60"
             >
-              {submit.isPending && <Loader2 className="mr-2 size-4 animate-spin" />}
-              Submit Application
+              {submit.isPending && <Loader2 className="me-2 size-4 animate-spin" />}
+              {tr('Submit Application')}
             </button>
           </form>
         </div>

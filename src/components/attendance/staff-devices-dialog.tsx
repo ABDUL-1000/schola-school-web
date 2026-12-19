@@ -11,6 +11,8 @@ import { useDecideStaffDeviceMutation, useStaffDevicesQuery } from '@/hooks/quer
 import { attendanceApi } from '@/hooks/api/attendance.api'
 import type { StaffDevice } from '@/hooks/api/attendance.api'
 
+import { tr } from '@/lib/i18n'
+
 const initials = (name: string) =>
   name
     .split(' ')
@@ -61,7 +63,7 @@ export function StaffDevicesDialog({ open, onOpenChange }: { open: boolean; onOp
       { id: d.id, action },
       {
         onSuccess: (res) => toast.success(res.message),
-        onError: (err: any) => toast.error(err?.response?.data?.message || 'Something went wrong'),
+        onError: (err: any) => toast.error(err?.response?.data?.message || tr('Something went wrong')),
         onSettled: () => setBusy(null),
       },
     )
@@ -89,7 +91,7 @@ export function StaffDevicesDialog({ open, onOpenChange }: { open: boolean; onOp
             </span>
           </div>
         </div>
-        <Badge variant="outline" className={`ml-auto shrink-0 text-[10px] ${STATUS[d.status].className}`}>
+        <Badge variant="outline" className={`ms-auto shrink-0 text-[10px] ${STATUS[d.status].className}`}>
           {STATUS[d.status].label}
         </Badge>
       </div>
@@ -98,15 +100,15 @@ export function StaffDevicesDialog({ open, onOpenChange }: { open: boolean; onOp
           {d.status === 'PENDING' ? (
             <>
               <Button size="sm" className="h-8 flex-1 gap-1 text-xs sm:flex-none" disabled={busy === d.id} onClick={() => void act(d, 'APPROVE')}>
-                {busy === d.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <Check className="h-3 w-3" />} Approve
+                {busy === d.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <Check className="h-3 w-3" />}{' '}{tr('Approve')}
               </Button>
               <Button size="sm" variant="outline" className="h-8 flex-1 gap-1 text-xs sm:flex-none" disabled={busy === d.id} onClick={() => void act(d, 'REJECT')}>
-                <X className="h-3 w-3" /> Decline
+                <X className="h-3 w-3" />{' '}{tr('Decline')}
               </Button>
             </>
           ) : (
             <Button size="sm" variant="ghost" className="h-8 gap-1 text-xs text-muted-foreground" disabled={busy === d.id} onClick={() => void act(d, 'REVOKE')}>
-              <Trash2 className="h-3 w-3" /> Remove
+              <Trash2 className="h-3 w-3" />{' '}{tr('Remove')}
             </Button>
           )}
         </div>
@@ -128,10 +130,9 @@ export function StaffDevicesDialog({ open, onOpenChange }: { open: boolean; onOp
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Staff clock-in phones</DialogTitle>
+          <DialogTitle>{tr('Staff clock-in phones')}</DialogTitle>
           <DialogDescription>
-            Each staff member clocks in from their own phone, so nobody can clock in for a colleague. A phone can clock in only one person a day. When someone changes phone,
-            they ask here and you approve it.
+            {tr('Each staff member clocks in from their own phone, so nobody can clock in for a colleague. A phone can clock in only one person a day. When someone changes phone, they ask here and you approve it.')}
           </DialogDescription>
         </DialogHeader>
         {isLoading ? (
@@ -164,12 +165,12 @@ export function ClockInSelfieDialog({ attendanceId, name, onClose }: { attendanc
     <Dialog open={!!attendanceId} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-sm">
         <DialogHeader>
-          <DialogTitle>{name}&apos;s clock-in selfie</DialogTitle>
-          <DialogDescription>Selfies are deleted 60 days after the day they were taken.</DialogDescription>
+          <DialogTitle>{tr('{{name}}\'s clock-in selfie', { name: name })}</DialogTitle>
+          <DialogDescription>{tr('Selfies are deleted 60 days after the day they were taken.')}</DialogDescription>
         </DialogHeader>
         <div className="flex aspect-[3/4] items-center justify-center overflow-hidden rounded-lg bg-muted">
           {state?.url ? (
-            <img src={state.url} alt={`${name} clocking in`} className="h-full w-full object-cover" />
+            <img src={state.url} alt={tr('{{name}} clocking in', { name: name })} className="h-full w-full object-cover" />
           ) : state?.error ? (
             <p className="p-6 text-center text-sm text-muted-foreground">{state.error}</p>
           ) : (

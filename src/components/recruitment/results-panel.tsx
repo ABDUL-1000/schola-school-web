@@ -9,6 +9,8 @@ import type { CandidateRow, Vacancy } from './recruitment'
 import { Avatar, HireDialog, StagePill } from './candidates-panel'
 import { CandidateSheet } from './candidate-sheet'
 
+import { tr } from '@/lib/i18n'
+
 /**
  * Ranked results: combined scores, pass / not successful, publish by email, hire.
  * Shared by the school and staff portals (keep the copies in step).
@@ -49,57 +51,57 @@ export function ResultsPanel({ vacancy: v }: { vacancy: Vacancy }) {
   return (
     <div className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-4">
-        <Card icon={Trophy} label="Scored" value={ranked.length} />
-        <Card icon={Award} label={`Passing (${v.passMark}%+)`} value={passing} tone="good" />
-        <Card icon={Medal} label="Not yet scored" value={waiting} />
+        <Card icon={Trophy} label={tr('Scored')} value={ranked.length} />
+        <Card icon={Award} label={tr('Passing ({{passMark}}%+)', { passMark: v.passMark })} value={passing} tone="good" />
+        <Card icon={Medal} label={tr('Not yet scored')} value={waiting} />
         <div className="rounded-2xl border bg-card p-4 text-xs text-muted-foreground">
-          <div className="font-medium text-foreground">How the total works</div>
-          {v.useTest && v.useInterview ? `CBT ${v.testWeight}% + interview ${v.interviewWeight}%.` : v.useTest ? 'CBT score only.' : v.useInterview ? 'Interview score only.' : 'No scored steps.'} Change it in Setup.
+          <div className="font-medium text-foreground">{tr('How the total works')}</div>
+          {tr('{{value}} Change it in Setup.', { value: v.useTest && v.useInterview ? tr('CBT {{testWeight}}% + interview {{interviewWeight}}%.', { testWeight: v.testWeight, interviewWeight: v.interviewWeight }) : v.useTest ? tr('CBT score only.') : v.useInterview ? tr('Interview score only.') : tr('No scored steps.') })}
         </div>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" size="sm" onClick={() => setSelected(new Set(publishable.filter((c) => !c.resultSentAt).map((c) => c.id)))} disabled={!publishable.length}>
-            Select everyone not yet told
+            {tr('Select everyone not yet told')}
           </Button>
           <Button variant="outline" size="sm" onClick={() => setSelected(new Set(ranked.filter((c) => c.passes === true && c.stage !== 'HIRED').map((c) => c.id)))} disabled={!passing}>
-            Select everyone passing
+            {tr('Select everyone passing')}
           </Button>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button size="sm" variant="outline" className="gap-1.5" disabled={!chosen.length} onClick={() => setHiring(true)}>
-            <UserPlus className="size-4" /> Hire {chosen.length || ''}
+            <UserPlus className="size-4" />{' '}{tr('Hire {{value}}', { value: chosen.length || '' })}
           </Button>
           <Button size="sm" className="gap-1.5" disabled={!chosen.length} onClick={() => setConfirm(true)}>
-            <Mail className="size-4" /> Publish & email {chosen.length || ''}
+            <Mail className="size-4" />{' '}{tr('Publish & email {{value}}', { value: chosen.length || '' })}
           </Button>
         </div>
       </div>
 
       {!ranked.length ? (
         <div className="rounded-2xl border border-dashed p-12 text-center text-sm text-muted-foreground">
-          No scores yet. Scores appear here as candidates finish the CBT and the panel scores their interviews.
+          {tr('No scores yet. Scores appear here as candidates finish the CBT and the panel scores their interviews.')}
         </div>
       ) : (
         <div className="overflow-hidden rounded-2xl border bg-card">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
+              <thead className="bg-muted/50 text-start text-xs text-muted-foreground">
                 <tr>
                   <th className="w-10 p-3">
                     <Checkbox
                       checked={ranked.length > 0 && ranked.every((c) => selected.has(c.id))}
                       onCheckedChange={(c) => setSelected(c ? new Set(ranked.map((r) => r.id)) : new Set())}
-                      aria-label="Select all"
+                      aria-label={tr('Select all')}
                     />
                   </th>
                   <th className="w-12 p-3 font-medium">#</th>
-                  <th className="p-3 font-medium">Candidate</th>
-                  {v.useTest && <th className="p-3 text-right font-medium">CBT</th>}
-                  {v.useInterview && <th className="p-3 text-right font-medium">Interview</th>}
-                  <th className="p-3 text-right font-medium">Total</th>
-                  <th className="p-3 font-medium">Result</th>
+                  <th className="p-3 font-medium">{tr('Candidate')}</th>
+                  {v.useTest && <th className="p-3 text-end font-medium">{tr('CBT')}</th>}
+                  {v.useInterview && <th className="p-3 text-end font-medium">{tr('Interview')}</th>}
+                  <th className="p-3 text-end font-medium">{tr('Total')}</th>
+                  <th className="p-3 font-medium">{tr('Result')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -116,9 +118,9 @@ export function ResultsPanel({ vacancy: v }: { vacancy: Vacancy }) {
         <Dialog open onOpenChange={(o) => !o && setConfirm(false)}>
           <DialogContent className="sm:max-w-md">
             <DialogHeader>
-              <DialogTitle>Publish results</DialogTitle>
+              <DialogTitle>{tr('Publish results')}</DialogTitle>
               <DialogDescription>
-                {chosen.length} candidate{chosen.length > 1 ? 's' : ''} will be emailed {v.useTest && v.useInterview ? 'their CBT, interview and total scores' : 'their score'}, the pass mark and whether they passed.
+                {tr('{{length}} candidate{{value}} will be emailed {{value2}}, the pass mark and whether they passed.', { length: chosen.length, value: chosen.length > 1 ? 's' : '', value2: v.useTest && v.useInterview ? tr('their CBT, interview and total scores') : tr('their score') })}
               </DialogDescription>
             </DialogHeader>
             <div className="grid grid-cols-2 gap-3 text-center">
@@ -128,16 +130,16 @@ export function ResultsPanel({ vacancy: v }: { vacancy: Vacancy }) {
               </div>
               <div className="rounded-xl bg-rose-500/10 p-3">
                 <div className="text-2xl font-bold text-rose-600">{chosen.filter((c) => c.passes === false).length}</div>
-                <div className="text-xs text-muted-foreground">not successful</div>
+                <div className="text-xs text-muted-foreground">{tr('not successful')}</div>
               </div>
             </div>
-            {chosen.some((c) => c.resultSentAt) && <p className="text-xs text-amber-600">Some have already been told. They'll get the email again.</p>}
+            {chosen.some((c) => c.resultSentAt) && <p className="text-xs text-amber-600">{tr('Some have already been told. They\'ll get the email again.')}</p>}
             <DialogFooter>
               <Button variant="ghost" onClick={() => setConfirm(false)}>
-                Cancel
+                {tr('Cancel')}
               </Button>
               <Button className="gap-1.5" disabled={publish.isPending} onClick={() => publish.mutate({ ids: chosen.map((c) => c.id) })}>
-                {publish.isPending ? <Loader2 className="size-4 animate-spin" /> : <Mail className="size-4" />} Publish & email
+                {publish.isPending ? <Loader2 className="size-4 animate-spin" /> : <Mail className="size-4" />}{' '}{tr('Publish & email')}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -176,7 +178,7 @@ function ResultRow({ c, rank, v, selected, onSelect, onOpen }: { c: CandidateRow
   return (
     <tr className={cn('cursor-pointer border-t hover:bg-muted/40', selected && 'bg-primary/5')} onClick={onOpen}>
       <td className="p-3" onClick={(e) => e.stopPropagation()}>
-        <Checkbox checked={selected} onCheckedChange={(x) => onSelect(!!x)} aria-label={`Select ${c.fullname}`} />
+        <Checkbox checked={selected} onCheckedChange={(x) => onSelect(!!x)} aria-label={tr('Select {{fullname}}', { fullname: c.fullname })} />
       </td>
       <td className="p-3">
         <span className={cn('flex size-7 items-center justify-center rounded-full text-xs font-bold', rank <= 3 && c.totalPercent !== null ? MEDAL[rank - 1] : 'bg-muted text-muted-foreground')}>{rank}</span>
@@ -190,9 +192,9 @@ function ResultRow({ c, rank, v, selected, onSelect, onOpen }: { c: CandidateRow
           </div>
         </div>
       </td>
-      {v.useTest && <td className="p-3 text-right tabular-nums">{pct(c.testPercent)}</td>}
-      {v.useInterview && <td className="p-3 text-right tabular-nums">{pct(c.interviewPercent)}</td>}
-      <td className="p-3 text-right">
+      {v.useTest && <td className="p-3 text-end tabular-nums">{pct(c.testPercent)}</td>}
+      {v.useInterview && <td className="p-3 text-end tabular-nums">{pct(c.interviewPercent)}</td>}
+      <td className="p-3 text-end">
         <div className="flex items-center justify-end gap-2">
           <div className="hidden h-1.5 w-20 overflow-hidden rounded-full bg-muted sm:block">
             <div className={cn('h-full rounded-full', c.passes ? 'bg-emerald-500' : 'bg-rose-400')} style={{ width: `${Math.min(100, c.totalPercent ?? 0)}%` }} />
@@ -206,7 +208,7 @@ function ResultRow({ c, rank, v, selected, onSelect, onOpen }: { c: CandidateRow
         ) : (
           <span className={cn('inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold', c.passes ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-rose-500/15 text-rose-700 dark:text-rose-300')}>
             {c.passes ? 'Pass' : 'Not successful'}
-            {c.decision && ' (set)'}
+            {c.decision && tr('(set)')}
           </span>
         )}
         {c.resultSentAt && <div className="mt-0.5 text-[10px] text-muted-foreground">emailed</div>}

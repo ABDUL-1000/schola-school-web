@@ -7,6 +7,8 @@ import { profileKeys } from '@/hooks/queries/profile.queries'
 import { getLoginUrl, isLocalDev } from '@/lib/subdomain'
 import { Loader2, Sparkles } from 'lucide-react'
 
+import { tr } from '@/lib/i18n'
+
 export const Route = createFileRoute('/redirect')({
   component: RedirectPage,
 })
@@ -115,10 +117,10 @@ function RedirectPage() {
           {status === 'hydrating' && (
             <>
               <h2 className="text-xl font-semibold text-foreground">
-                Signing you in...
+                {tr('Signing you in...')}
               </h2>
               <p className="text-sm text-muted-foreground">
-                Verifying your credentials
+                {tr('Verifying your credentials')}
               </p>
             </>
           )}
@@ -126,10 +128,10 @@ function RedirectPage() {
           {status === 'loading' && (
             <>
               <h2 className="text-xl font-semibold text-foreground">
-                Welcome back{userName ? `, ${userName}` : ''}! 👋
+                {tr('Welcome back{{value}}! 👋', { value: userName ? `, ${userName}` : '' })}
               </h2>
               <p className="text-sm text-muted-foreground">
-                We're personalizing your dashboard...
+                {tr('We\'re personalizing your dashboard...')}
               </p>
             </>
           )}
@@ -137,10 +139,10 @@ function RedirectPage() {
           {status === 'ready' && (
             <>
               <h2 className="text-xl font-semibold text-foreground">
-                All set{userName ? `, ${userName}` : ''}! 🎉
+                {tr('All set{{value}}! 🎉', { value: userName ? `, ${userName}` : '' })}
               </h2>
               <p className="text-sm text-muted-foreground">
-                Taking you to your dashboard now
+                {tr('Taking you to your dashboard now')}
               </p>
             </>
           )}
@@ -148,10 +150,10 @@ function RedirectPage() {
           {status === 'error' && (
             <>
               <h2 className="text-xl font-semibold text-foreground">
-                Something went wrong
+                {tr('Something went wrong')}
               </h2>
               <p className="text-sm text-muted-foreground">
-                Redirecting you to login...
+                {tr('Redirecting you to login...')}
               </p>
             </>
           )}

@@ -86,19 +86,19 @@ export function PrintableExamView({ basePath, kind, id }: { basePath: string; ki
       <div className="flex flex-wrap items-center justify-end gap-2 print:hidden">
         {data.paper.canShowAnswers && (
           <Button variant="outline" size="sm" className="sm:h-9 sm:px-4" onClick={() => setAnswers((a) => !a)}>
-            {answers ? <EyeOff className="mr-1.5 size-4" /> : <Eye className="mr-1.5 size-4" />}
+            {answers ? <EyeOff className="me-1.5 size-4" /> : <Eye className="me-1.5 size-4" />}
             {answers ? 'Hide answers' : 'Show marking guide'}
           </Button>
         )}
         <Button variant="outline" size="sm" className="sm:h-9 sm:px-4" onClick={print}>
-          <Printer className="mr-1.5 size-4" /> Print
+          <Printer className="me-1.5 size-4" /> Print
         </Button>
         <Button variant="outline" size="sm" className="sm:h-9 sm:px-4" onClick={downloadWord} disabled={wording}>
-          {wording ? <Loader2 className="mr-1.5 size-4 animate-spin" /> : <FileText className="mr-1.5 size-4" />}
+          {wording ? <Loader2 className="me-1.5 size-4 animate-spin" /> : <FileText className="me-1.5 size-4" />}
           Word
         </Button>
         <Button size="sm" className="sm:h-9 sm:px-4" onClick={download} disabled={downloading}>
-          {downloading ? <Loader2 className="mr-1.5 size-4 animate-spin" /> : <Download className="mr-1.5 size-4" />}
+          {downloading ? <Loader2 className="me-1.5 size-4 animate-spin" /> : <Download className="me-1.5 size-4" />}
           PDF
         </Button>
       </div>

@@ -39,6 +39,8 @@ import { Label } from '@/components/ui/label'
 import { toast } from '@/lib/toast'
 import { api } from '@/lib/api'
 
+import { tr } from '@/lib/i18n'
+
 export const Route = createFileRoute('/_authenticated/dashboard/departments')({
   component: DepartmentsPage,
 })
@@ -69,10 +71,10 @@ function DepartmentsPage() {
       queryClient.invalidateQueries({ queryKey: ['departments'] })
       setIsDialogOpen(false)
       setDepartmentName('')
-      toast.success('Department created successfully')
+      toast.success(tr('Department created successfully'))
     },
     onError: (error: any) => {
-      toast.error(error?.response?.data?.message || 'Failed to create department')
+      toast.error(error?.response?.data?.message || tr('Failed to create department'))
     },
   })
 
@@ -86,10 +88,10 @@ function DepartmentsPage() {
       setIsDialogOpen(false)
       setEditingDepartment(null)
       setDepartmentName('')
-      toast.success('Department updated successfully')
+      toast.success(tr('Department updated successfully'))
     },
     onError: (error: any) => {
-      toast.error(error?.response?.data?.message || 'Failed to update department')
+      toast.error(error?.response?.data?.message || tr('Failed to update department'))
     },
   })
 
@@ -101,10 +103,10 @@ function DepartmentsPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['departments'] })
       setDeleteDepartmentId(null)
-      toast.success('Department deleted successfully')
+      toast.success(tr('Department deleted successfully'))
     },
     onError: (error: any) => {
-      toast.error(error?.response?.data?.message || 'Failed to delete department')
+      toast.error(error?.response?.data?.message || tr('Failed to delete department'))
     },
   })
 
@@ -134,14 +136,14 @@ function DepartmentsPage() {
     <div className="flex-1 space-y-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Departments</h2>
+          <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{tr('Departments')}</h2>
           <p className="text-muted-foreground">
-            Manage student departments (e.g. Science, Art, Commercial)
+            {tr('Manage student departments (e.g. Science, Art, Commercial)')}
           </p>
         </div>
         <Button onClick={() => handleOpenDialog()} className="gap-2 self-start sm:self-auto">
           <Plus className="size-4" />
-          Add Department
+          {tr('Add Department')}
         </Button>
       </div>
 
@@ -150,9 +152,9 @@ function DepartmentsPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Department Name</TableHead>
-                <TableHead>Students</TableHead>
-                <TableHead>Subjects</TableHead>
+                <TableHead>{tr('Department Name')}</TableHead>
+                <TableHead>{tr('Students')}</TableHead>
+                <TableHead>{tr('Subjects')}</TableHead>
                 <TableHead className="w-[100px]"></TableHead>
               </TableRow>
             </TableHeader>
@@ -160,13 +162,13 @@ function DepartmentsPage() {
               {isLoading ? (
                 <TableRow>
                   <TableCell colSpan={4} className="h-24 text-center">
-                    Loading departments...
+                    {tr('Loading departments...')}
                   </TableCell>
                 </TableRow>
               ) : departments.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={4} className="h-24 text-center">
-                    No departments found. Create one to get started.
+                    {tr('No departments found. Create one to get started.')}
                   </TableCell>
                 </TableRow>
               ) : (
@@ -216,10 +218,10 @@ function DepartmentsPage() {
           </DialogHeader>
           <form onSubmit={handleSubmit} className="space-y-4 pt-4">
             <div className="space-y-2">
-              <Label htmlFor="name">Department Name</Label>
+              <Label htmlFor="name">{tr('Department Name')}</Label>
               <Input
                 id="name"
-                placeholder="e.g. Science"
+                placeholder={tr('e.g. Science')}
                 value={departmentName}
                 onChange={(e) => setDepartmentName(e.target.value)}
                 autoFocus
@@ -231,7 +233,7 @@ function DepartmentsPage() {
                 variant="outline"
                 onClick={() => setIsDialogOpen(false)}
               >
-                Cancel
+                {tr('Cancel')}
               </Button>
               <Button
                 type="submit"
@@ -254,14 +256,13 @@ function DepartmentsPage() {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+            <AlertDialogTitle>{tr('Are you sure?')}</AlertDialogTitle>
             <AlertDialogDescription>
-              This will permanently delete the department. This action cannot be
-              undone.
+              {tr('This will permanently delete the department. This action cannot be undone.')}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{tr('Cancel')}</AlertDialogCancel>
             <AlertDialogAction
               className="bg-destructive hover:bg-destructive/90"
               onClick={() => {
@@ -271,7 +272,7 @@ function DepartmentsPage() {
               }}
               disabled={deleteMutation.isPending}
             >
-              Delete
+              {tr('Delete')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

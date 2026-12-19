@@ -9,6 +9,8 @@ import { cn } from '@/lib/utils'
 import { useRules, useTertiaryAction } from './api'
 import type { RulesExample, RulesResponse, TertiaryRules } from './api'
 
+import { tr } from '@/lib/i18n'
+
 const POLICIES: Array<{ value: TertiaryRules['carryover']['policy']; label: string; help: string }> = [
   { value: 'ALL_ATTEMPTS', label: 'Count every attempt', help: 'The failed F stays in the CGPA and the retake is added on top, so a carry-over pulls the CGPA down even after it is passed. This is the usual NUC / NBTE practice.' },
   { value: 'LATEST_ONLY', label: 'Latest attempt replaces', help: 'Once the course is retaken, only the newest result counts; the F drops out of the CGPA.' },
@@ -63,7 +65,7 @@ function RulesEditor({ data }: { data: RulesResponse }) {
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
       <div className="min-w-0 space-y-4">
-        <Section title="Start from a preset" hint="Pick the regulator's standard scale, then adjust anything your senate or academic board does differently.">
+        <Section title={tr('Start from a preset')} hint={tr('Pick the regulator\'s standard scale, then adjust anything your senate or academic board does differently.')}>
           <div className="flex flex-wrap gap-2">
             {data.presets.map((p) => (
               <button
@@ -74,29 +76,29 @@ function RulesEditor({ data }: { data: RulesResponse }) {
                     if (ok) setRules(p.rules)
                   })
                 }
-                className={cn('rounded-xl border px-3 py-2 text-left text-sm transition-colors hover:bg-muted', rules.preset === p.key && 'border-primary bg-primary/5')}
+                className={cn('rounded-xl border px-3 py-2 text-start text-sm transition-colors hover:bg-muted', rules.preset === p.key && 'border-primary bg-primary/5')}
               >
                 <div className="font-semibold">{p.key}</div>
                 <div className="text-xs text-muted-foreground">{p.label}</div>
               </button>
             ))}
-            {rules.preset === 'CUSTOM' && <span className="self-center rounded-full bg-amber-500/15 px-2.5 py-1 text-xs font-medium text-amber-700 dark:text-amber-300">Custom</span>}
+            {rules.preset === 'CUSTOM' && <span className="self-center rounded-full bg-amber-500/15 px-2.5 py-1 text-xs font-medium text-amber-700 dark:text-amber-300">{tr('Custom')}</span>}
           </div>
         </Section>
 
-        <Section title="Grade bands" hint={`Scores are out of 100. Points are on a ${rules.scale}-point scale. The lowest band must be a fail (0 points).`}>
+        <Section title={tr('Grade bands')} hint={tr('Scores are out of 100. Points are on a {{scale}}-point scale. The lowest band must be a fail (0 points).', { scale: rules.scale })}>
           <div className="flex items-center gap-2 pb-2">
-            <Label className="text-xs">Scale</Label>
+            <Label className="text-xs">{tr('Scale')}</Label>
             <Input type="number" step="0.5" min={1} max={10} className="h-8 w-20" value={rules.scale} onChange={(e) => patch({ scale: num(e.target.value) })} />
           </div>
           <div className="overflow-x-auto">
             <table className="w-full min-w-75 text-sm">
-              <thead className="text-left text-xs text-muted-foreground">
+              <thead className="text-start text-xs text-muted-foreground">
                 <tr>
-                  <th className="pb-1.5 font-medium">Grade</th>
-                  <th className="pb-1.5 font-medium">From</th>
-                  <th className="pb-1.5 font-medium">To</th>
-                  <th className="pb-1.5 font-medium">Point</th>
+                  <th className="pb-1.5 font-medium">{tr('Grade')}</th>
+                  <th className="pb-1.5 font-medium">{tr('From')}</th>
+                  <th className="pb-1.5 font-medium">{tr('To')}</th>
+                  <th className="pb-1.5 font-medium">{tr('Point')}</th>
                   <th />
                 </tr>
               </thead>
@@ -105,20 +107,20 @@ function RulesEditor({ data }: { data: RulesResponse }) {
                   const set = (k: keyof typeof b, v: string) => patch({ bands: rules.bands.map((x, j) => (j === i ? { ...x, [k]: k === 'grade' ? v.toUpperCase() : num(v) } : x)) })
                   return (
                     <tr key={i}>
-                      <td className="py-1 pr-2">
+                      <td className="py-1 pe-2">
                         <Input className="h-8 w-14 font-semibold" value={b.grade} maxLength={3} onChange={(e) => set('grade', e.target.value)} />
                       </td>
-                      <td className="py-1 pr-2">
+                      <td className="py-1 pe-2">
                         <Input type="number" className="h-8 w-full min-w-14 max-w-28" value={b.min} onChange={(e) => set('min', e.target.value)} />
                       </td>
-                      <td className="py-1 pr-2">
+                      <td className="py-1 pe-2">
                         <Input type="number" className="h-8 w-full min-w-14 max-w-28" value={b.max} onChange={(e) => set('max', e.target.value)} />
                       </td>
-                      <td className="py-1 pr-2">
+                      <td className="py-1 pe-2">
                         <Input type="number" step="0.05" className="h-8 w-full min-w-14 max-w-28" value={b.point} onChange={(e) => set('point', e.target.value)} />
                       </td>
                       <td className="py-1">
-                        <button type="button" onClick={() => patch({ bands: rules.bands.filter((_, j) => j !== i) })} className="rounded p-1.5 text-muted-foreground hover:bg-muted hover:text-destructive" aria-label="Remove band">
+                        <button type="button" onClick={() => patch({ bands: rules.bands.filter((_, j) => j !== i) })} className="rounded p-1.5 text-muted-foreground hover:bg-muted hover:text-destructive" aria-label={tr('Remove band')}>
                           <Trash2 className="size-4" />
                         </button>
                       </td>
@@ -129,11 +131,11 @@ function RulesEditor({ data }: { data: RulesResponse }) {
             </table>
           </div>
           <Button size="sm" variant="ghost" className="mt-1 gap-1" onClick={() => patch({ bands: [...rules.bands, { grade: '', min: 0, max: 0, point: 0 }] })}>
-            <Plus className="size-3.5" /> Add band
+            <Plus className="size-3.5" />{' '}{tr('Add band')}
           </Button>
         </Section>
 
-        <Section title="Carry-overs" hint="A failed course must be registered again the next time it is offered, before any new course, until it is passed.">
+        <Section title={tr('Carry-overs')} hint={tr('A failed course must be registered again the next time it is offered, before any new course, until it is passed.')}>
           <div className="grid gap-2">
             {POLICIES.map((p) => (
               <label key={p.value} className={cn('flex cursor-pointer gap-3 rounded-xl border p-3 transition-colors hover:bg-muted/40', rules.carryover.policy === p.value && 'border-primary bg-primary/5')}>
@@ -153,7 +155,7 @@ function RulesEditor({ data }: { data: RulesResponse }) {
                 checked={rules.carryover.retakeMaxPoint !== null}
                 onChange={(e) => patch({ carryover: { ...rules.carryover, retakeMaxPoint: e.target.checked ? Math.min(2, rules.scale) : null } })}
               />
-              Cap the grade point of a retaken course at
+              {tr('Cap the grade point of a retaken course at')}
             </label>
             <Input
               type="number"
@@ -163,40 +165,40 @@ function RulesEditor({ data }: { data: RulesResponse }) {
               value={rules.carryover.retakeMaxPoint ?? ''}
               onChange={(e) => patch({ carryover: { ...rules.carryover, retakeMaxPoint: num(e.target.value) } })}
             />
-            <span className="text-xs text-muted-foreground">(e.g. a retake can earn at most a C)</span>
+            <span className="text-xs text-muted-foreground">{tr('(e.g. a retake can earn at most a C)')}</span>
           </div>
         </Section>
 
-        <Section title="Class of degree / diploma" hint="The minimum final CGPA for each class, highest first. Students with outstanding carry-overs are not classified.">
+        <Section title={tr('Class of degree / diploma')} hint={tr('The minimum final CGPA for each class, highest first. Students with outstanding carry-overs are not classified.')}>
           <div className="space-y-1.5">
             {rules.classes.map((c, i) => (
               <div key={i} className="flex items-center gap-2">
                 <Input className="h-8 min-w-0 flex-1" value={c.name} onChange={(e) => patch({ classes: rules.classes.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)) })} />
                 <span className="text-xs text-muted-foreground">from</span>
                 <Input type="number" step="0.01" className="h-8 w-16 shrink-0" value={c.minCgpa} onChange={(e) => patch({ classes: rules.classes.map((x, j) => (j === i ? { ...x, minCgpa: num(e.target.value) } : x)) })} />
-                <button type="button" onClick={() => patch({ classes: rules.classes.filter((_, j) => j !== i) })} className="rounded p-1.5 text-muted-foreground hover:bg-muted hover:text-destructive" aria-label="Remove class">
+                <button type="button" onClick={() => patch({ classes: rules.classes.filter((_, j) => j !== i) })} className="rounded p-1.5 text-muted-foreground hover:bg-muted hover:text-destructive" aria-label={tr('Remove class')}>
                   <Trash2 className="size-4" />
                 </button>
               </div>
             ))}
           </div>
           <Button size="sm" variant="ghost" className="mt-1 gap-1" onClick={() => patch({ classes: [...rules.classes, { name: '', minCgpa: 0 }] })}>
-            <Plus className="size-3.5" /> Add class
+            <Plus className="size-3.5" />{' '}{tr('Add class')}
           </Button>
         </Section>
 
-        <Section title="Probation, load and rounding">
+        <Section title={tr('Probation, load and rounding')}>
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Probation when session CGPA is below">
+            <Field label={tr('Probation when session CGPA is below')}>
               <Input type="number" step="0.01" value={rules.probation.cgpaBelow} onChange={(e) => patch({ probation: { ...rules.probation, cgpaBelow: num(e.target.value) } })} />
             </Field>
-            <Field label="Advise withdrawal after sessions on probation">
+            <Field label={tr('Advise withdrawal after sessions on probation')}>
               <Input type="number" min={1} max={5} value={rules.probation.withdrawAfter} onChange={(e) => patch({ probation: { ...rules.probation, withdrawAfter: num(e.target.value) } })} />
             </Field>
-            <Field label="Minimum credit units per semester">
+            <Field label={tr('Minimum credit units per semester')}>
               <Input type="number" value={rules.creditUnits.minPerSemester} onChange={(e) => patch({ creditUnits: { ...rules.creditUnits, minPerSemester: num(e.target.value) } })} />
             </Field>
-            <Field label="Maximum credit units per semester (carry-overs included)">
+            <Field label={tr('Maximum credit units per semester (carry-overs included)')}>
               <Input type="number" value={rules.creditUnits.maxPerSemester} onChange={(e) => patch({ creditUnits: { ...rules.creditUnits, maxPerSemester: num(e.target.value) } })} />
             </Field>
           </div>
@@ -221,7 +223,7 @@ function RulesEditor({ data }: { data: RulesResponse }) {
             {save.isPending ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />} {dirty ? 'Save rules' : data.saved ? 'Saved' : 'Using the preset'}
           </Button>
           {dirty && (
-            <Button variant="outline" size="icon" onClick={() => setRules(data.rules)} aria-label="Undo changes">
+            <Button variant="outline" size="icon" onClick={() => setRules(data.rules)} aria-label={tr('Undo changes')}>
               <RotateCcw className="size-4" />
             </Button>
           )}
@@ -245,12 +247,12 @@ function ExampleCard({ example, checking }: { example: RulesExample | null; chec
   return (
     <div className={cn('rounded-2xl border bg-card p-4 transition-opacity', checking && 'opacity-60')}>
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold">Worked example</h3>
+        <h3 className="text-sm font-semibold">{tr('Worked example')}</h3>
         {checking && <Loader2 className="size-4 animate-spin text-muted-foreground" />}
       </div>
-      <p className="mt-0.5 text-xs text-muted-foreground">A sample student who fails MTH 101, carries it over and passes it the next year.</p>
+      <p className="mt-0.5 text-xs text-muted-foreground">{tr('A sample student who fails MTH 101, carries it over and passes it the next year.')}</p>
       {!example ? (
-        <p className="py-6 text-center text-xs text-muted-foreground">Fix the problems above to see the example.</p>
+        <p className="py-6 text-center text-xs text-muted-foreground">{tr('Fix the problems above to see the example.')}</p>
       ) : (
         <div className="mt-3 space-y-3">
           {example.semesters.map((s) => (
@@ -258,7 +260,7 @@ function ExampleCard({ example, checking }: { example: RulesExample | null; chec
               <div className="flex flex-wrap items-center justify-between gap-x-2 border-b bg-muted/30 px-3 py-1.5 text-xs">
                 <span className="font-medium">{s.label}</span>
                 <span className="tabular-nums text-muted-foreground">
-                  GPA <b className="text-foreground">{s.gpa?.toFixed(2) ?? '—'}</b> · CGPA <b className="text-foreground">{s.cgpa?.toFixed(2) ?? '—'}</b>
+                  {tr('GPA')}{' '}<b className="text-foreground">{s.gpa?.toFixed(2) ?? '—'}</b>{' '}{tr('· CGPA')}{' '}<b className="text-foreground">{s.cgpa?.toFixed(2) ?? '—'}</b>
                 </span>
               </div>
               <div className="divide-y text-xs">
@@ -268,17 +270,17 @@ function ExampleCard({ example, checking }: { example: RulesExample | null; chec
                     <span className="w-6 text-muted-foreground">{c.creditUnits}u</span>
                     <span className="w-8 tabular-nums">{c.score ?? '—'}</span>
                     <span className={cn('w-6 font-semibold', c.grade === 'F' && 'text-destructive')}>{c.grade}</span>
-                    <span className="flex-1 text-right">
-                      {c.retake && <span className="rounded bg-amber-500/15 px-1 text-[10px] text-amber-700 no-underline dark:text-amber-300">retake{c.capped ? ', capped' : ''}</span>}
+                    <span className="flex-1 text-end">
+                      {c.retake && <span className="rounded bg-amber-500/15 px-1 text-[10px] text-amber-700 no-underline dark:text-amber-300">{tr('retake{{value}}', { value: c.capped ? tr(', capped') : '' })}</span>}
                     </span>
                   </div>
                 ))}
               </div>
-              {s.outstanding.length > 0 && <p className="border-t px-3 py-1 text-[11px] text-destructive">Carry-over: {s.outstanding.join(', ')}</p>}
+              {s.outstanding.length > 0 && <p className="border-t px-3 py-1 text-[11px] text-destructive">{tr('Carry-over: {{join}}', { join: s.outstanding.join(', ') })}</p>}
             </div>
           ))}
           <div className="rounded-xl bg-primary/5 p-3 text-sm">
-            Final CGPA <b>{example.degree.cgpa?.toFixed(2) ?? '—'}</b>
+            {tr('Final CGPA')}{' '}<b>{example.degree.cgpa?.toFixed(2) ?? '—'}</b>
             {example.degree.className ? (
               <>
                 {' '}
@@ -288,7 +290,7 @@ function ExampleCard({ example, checking }: { example: RulesExample | null; chec
               example.degree.reason && <span className="block text-xs text-muted-foreground">{example.degree.reason}</span>
             )}
           </div>
-          <p className="text-[11px] text-muted-foreground">Struck-through results don't count in the CGPA under this carry-over policy.</p>
+          <p className="text-[11px] text-muted-foreground">{tr('Struck-through results don\'t count in the CGPA under this carry-over policy.')}</p>
         </div>
       )}
     </div>

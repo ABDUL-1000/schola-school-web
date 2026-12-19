@@ -20,6 +20,8 @@ import { Building2, GraduationCap, Landmark, RefreshCw, School } from 'lucide-re
 import { useOnboardingStatusQuery } from '@/hooks/queries/onboarding.queries'
 import type { InstitutionChoice } from '@/hooks/stores/onboarding.store'
 
+import { tr } from '@/lib/i18n'
+
 const KINDS: Array<{ value: InstitutionChoice; label: string; hint: string; icon: typeof School }> = [
   { value: 'BASIC_SECONDARY', label: 'Nursery, primary or secondary school', hint: 'Classes, terms and report cards', icon: School },
   { value: 'UNIVERSITY', label: 'University', hint: 'Faculties, courses and CGPA (NUC 5-point scale)', icon: Landmark },
@@ -84,7 +86,7 @@ function ProfileStep() {
       setErrors((p) => ({ ...p, slug: false }))
       setSlugStatus('available')
     } catch (error) {
-      toast.error('Failed to generate slug')
+      toast.error(tr('Failed to generate slug'))
     }
   }
 
@@ -100,11 +102,11 @@ function ProfileStep() {
     setErrors(newErrors)
     
     if (Object.keys(newErrors).length > 0) {
-      toast.error('Please fill all required fields')
+      toast.error(tr('Please fill all required fields'))
       return false
     }
     if (slugStatus === 'taken') {
-      toast.error('Please choose a unique slug')
+      toast.error(tr('Please choose a unique slug'))
       return false
     }
     return true
@@ -139,7 +141,7 @@ function ProfileStep() {
   return (
     <form onSubmit={handleNext} className="space-y-6">
       <div className="space-y-3">
-        <Label>What kind of institution are you?</Label>
+        <Label>{tr('What kind of institution are you?')}</Label>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {KINDS.map((k) => (
             <button
@@ -150,7 +152,7 @@ function ProfileStep() {
                 setErrors((p) => ({ ...p, institutionType: false }))
               }}
               className={cn(
-                'flex items-start gap-3 rounded-lg border p-3 text-left transition-colors hover:bg-muted/50',
+                'flex items-start gap-3 rounded-lg border p-3 text-start transition-colors hover:bg-muted/50',
                 kind === k.value && 'border-primary bg-primary/5 ring-1 ring-primary',
                 errors.institutionType && 'border-red-500',
               )}
@@ -163,10 +165,10 @@ function ProfileStep() {
             </button>
           ))}
         </div>
-        {errors.institutionType && <p className="text-sm text-red-500">Choose the kind of institution</p>}
+        {errors.institutionType && <p className="text-sm text-red-500">{tr('Choose the kind of institution')}</p>}
         {tertiary && (
           <p className="rounded-lg bg-muted/50 p-3 text-xs text-muted-foreground">
-            You’ll start on the {kind === 'POLYTECHNIC' ? 'NBTE 4-point' : kind === 'UNIVERSITY' ? 'NUC 5-point' : 'NCE 5-point'} grading scale, with carry-overs counted the usual way. You can change the grades, classes of degree and carry-over rules later under Academic setup → Grading rules.
+            {tr('You’ll start on the {{value}} grading scale, with carry-overs counted the usual way. You can change the grades, classes of degree and carry-over rules later under Academic setup → Grading rules.', { value: kind === 'POLYTECHNIC' ? tr('NBTE 4-point') : kind === 'UNIVERSITY' ? tr('NUC 5-point') : tr('NCE 5-point') })}
           </p>
         )}
       </div>
@@ -174,8 +176,8 @@ function ProfileStep() {
       {!tertiary && (
       <>
       <div className="space-y-3">
-        <Label>School Category</Label>
-        <p className="text-sm text-muted-foreground mt-1 mb-2">Select all that apply to your school.</p>
+        <Label>{tr('School Category')}</Label>
+        <p className="text-sm text-muted-foreground mt-1 mb-2">{tr('Select all that apply to your school.')}</p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {['NURSERY', 'PRIMARY', 'SECONDARY'].map((category) => {
             const isSelected = formData.schoolCategory?.includes(category as any)
@@ -201,11 +203,11 @@ function ProfileStep() {
             )
           })}
         </div>
-        {errors.schoolCategory && <p className="text-sm text-red-500">Please select at least one category</p>}
+        {errors.schoolCategory && <p className="text-sm text-red-500">{tr('Please select at least one category')}</p>}
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="curriculumType">Curriculum Type</Label>
+        <Label htmlFor="curriculumType">{tr('Curriculum Type')}</Label>
         <Select
           value={formData.curriculumType || ''}
           onValueChange={(val: any) => {
@@ -214,13 +216,13 @@ function ProfileStep() {
           }}
         >
           <SelectTrigger className={cn('h-11 md:h-12 w-full', errors.curriculumType && 'border-red-500')}>
-            <SelectValue placeholder="Select Curriculum" />
+            <SelectValue placeholder={tr('Select Curriculum')} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="NIGERIAN">Nigerian</SelectItem>
-            <SelectItem value="BRITISH">British</SelectItem>
-            <SelectItem value="AMERICAN">American</SelectItem>
-            <SelectItem value="MIXED">Mixed (Nigerian + British/American)</SelectItem>
+            <SelectItem value="NIGERIAN">{tr('Nigerian')}</SelectItem>
+            <SelectItem value="BRITISH">{tr('British')}</SelectItem>
+            <SelectItem value="AMERICAN">{tr('American')}</SelectItem>
+            <SelectItem value="MIXED">{tr('Mixed (Nigerian + British/American)')}</SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -236,7 +238,7 @@ function ProfileStep() {
           }}
         >
           <SelectTrigger className="h-11 md:h-12 w-full">
-            <SelectValue placeholder="Select Layout" />
+            <SelectValue placeholder={tr('Select Layout')} />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="SINGLE_BRANCH">{tertiary ? 'One campus' : 'Single Branch (One Location)'}</SelectItem>
@@ -249,7 +251,7 @@ function ProfileStep() {
         <Label htmlFor="schoolName">{tertiary ? 'Institution Name' : 'School Name'}</Label>
         <Input
           id="schoolName"
-          placeholder={tertiary ? 'e.g. Federal Polytechnic, Ilaro' : 'Enter school name'}
+          placeholder={tertiary ? tr('e.g. Federal Polytechnic, Ilaro') : tr('Enter school name')}
           value={formData.schoolName || ''}
           onChange={(e) => {
             updateFormData({ schoolName: e.target.value })
@@ -260,12 +262,12 @@ function ProfileStep() {
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="slug">Unique School Slug</Label>
+        <Label htmlFor="slug">{tr('Unique School Slug')}</Label>
         <div className="flex gap-2 relative items-start">
           <div className="relative flex-1">
             <Input
               id="slug"
-              placeholder="e.g global-academy"
+              placeholder={tr('e.g global-academy')}
               value={formData.slug || ''}
               onChange={(e) => {
                 updateFormData({ slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '') })
@@ -273,10 +275,10 @@ function ProfileStep() {
               }}
               className={cn('h-11 md:h-12', errors.slug && 'border-red-500')}
             />
-            <div className="absolute right-3 top-3 text-sm">
-              {slugStatus === 'checking' && <span className="text-muted-foreground">Checking...</span>}
-              {slugStatus === 'available' && <span className="text-green-500">Available ✓</span>}
-              {slugStatus === 'taken' && <span className="text-red-500">Taken ✗</span>}
+            <div className="absolute end-3 top-3 text-sm">
+              {slugStatus === 'checking' && <span className="text-muted-foreground">{tr('Checking...')}</span>}
+              {slugStatus === 'available' && <span className="text-green-500">{tr('Available ✓')}</span>}
+              {slugStatus === 'taken' && <span className="text-red-500">{tr('Taken ✗')}</span>}
             </div>
           </div>
           <Button 
@@ -287,10 +289,10 @@ function ProfileStep() {
             className="h-11 md:h-12 gap-2 whitespace-nowrap px-4"
           >
             <RefreshCw className={cn("w-4 h-4", isGeneratingSlug && "animate-spin")} />
-            <span className="hidden sm:inline">Auto-generate</span>
+            <span className="hidden sm:inline">{tr('Auto-generate')}</span>
           </Button>
         </div>
-        <p className="text-xs text-muted-foreground mt-2">This will be used for your unique portal link: <span className="font-semibold text-primary">{formData.slug || 'slug'}.schola.com</span></p>
+        <p className="text-xs text-muted-foreground mt-2">{tr('This will be used for your unique portal link:')}{' '}<span className="font-semibold text-primary">{tr('{{value}}.schola.com', { value: formData.slug || 'slug' })}</span></p>
       </div>
 
       <Button type="submit" className="w-full h-11 md:h-12" disabled={isPending || slugStatus === 'checking' || slugStatus === 'taken'}>

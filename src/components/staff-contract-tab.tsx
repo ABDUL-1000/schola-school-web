@@ -11,6 +11,8 @@ import { format } from 'date-fns'
 import { cn } from '@/lib/utils'
 import { toast } from '@/lib/toast'
 
+import { tr } from '@/lib/i18n'
+
 export function StaffContractTab({ staffId }: { staffId: string }) {
   const { data: contract, isLoading } = useStaffContract(staffId)
   const { mutate: updateContract, isPending } = useUpdateStaffContract()
@@ -35,7 +37,7 @@ export function StaffContractTab({ staffId }: { staffId: string }) {
     }
   }, [contract])
 
-  if (isLoading) return <div className="py-4 text-sm text-muted-foreground">Loading contract details...</div>
+  if (isLoading) return <div className="py-4 text-sm text-muted-foreground">{tr('Loading contract details...')}</div>
 
   const cleanArray = (arr: Array<any>) => arr.map(item => ({
     ...item, 
@@ -55,8 +57,8 @@ export function StaffContractTab({ staffId }: { staffId: string }) {
         deductions: cleanArray(deductions)
       }
     }, {
-      onSuccess: () => toast.success('Contract updated successfully'),
-      onError: () => toast.error('Failed to update contract')
+      onSuccess: () => toast.success(tr('Contract updated successfully')),
+      onError: () => toast.error(tr('Failed to update contract'))
     })
   }
 
@@ -64,7 +66,7 @@ export function StaffContractTab({ staffId }: { staffId: string }) {
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-4">
         <CustomSelect
-          label="Employment Type"
+          label={tr('Employment Type')}
           value={employmentType}
           onValueChange={setEmploymentType}
           items={[
@@ -74,11 +76,11 @@ export function StaffContractTab({ staffId }: { staffId: string }) {
           ]}
         />
         <div className="flex flex-col gap-3">
-          <Label>Base Salary</Label>
+          <Label>{tr('Base Salary')}</Label>
           <div className="relative">
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">₦</span>
+            <span className="absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground">₦</span>
             <Input 
-              className="pl-7"
+              className="ps-7"
               type="text" 
               placeholder="0" 
               value={baseSalary} 
@@ -92,15 +94,15 @@ export function StaffContractTab({ staffId }: { staffId: string }) {
           </div>
         </div>
         <div className="flex flex-col gap-3">
-          <Label>Start Date</Label>
+          <Label>{tr('Start Date')}</Label>
           <Popover>
             <PopoverTrigger asChild>
               <Button
                 variant="outline"
-                className={cn("w-full justify-start text-left font-normal", !startDate && "text-muted-foreground")}
+                className={cn("w-full justify-start text-start font-normal", !startDate && "text-muted-foreground")}
               >
-                <CalendarIcon className="mr-2 h-4 w-4" />
-                {startDate ? format(startDate, "PPP") : <span>Pick a date</span>}
+                <CalendarIcon className="me-2 h-4 w-4" />
+                {startDate ? format(startDate, "PPP") : <span>{tr('Pick a date')}</span>}
               </Button>
             </PopoverTrigger>
             <PopoverContent className="w-auto p-0" align="start">
@@ -113,15 +115,15 @@ export function StaffContractTab({ staffId }: { staffId: string }) {
           </Popover>
         </div>
         <div className="flex flex-col gap-3">
-          <Label>End Date (Optional)</Label>
+          <Label>{tr('End Date (Optional)')}</Label>
           <Popover>
             <PopoverTrigger asChild>
               <Button
                 variant="outline"
-                className={cn("w-full justify-start text-left font-normal", !endDate && "text-muted-foreground")}
+                className={cn("w-full justify-start text-start font-normal", !endDate && "text-muted-foreground")}
               >
-                <CalendarIcon className="mr-2 h-4 w-4" />
-                {endDate ? format(endDate, "PPP") : <span>Pick a date</span>}
+                <CalendarIcon className="me-2 h-4 w-4" />
+                {endDate ? format(endDate, "PPP") : <span>{tr('Pick a date')}</span>}
               </Button>
             </PopoverTrigger>
             <PopoverContent className="w-auto p-0" align="start">
@@ -135,7 +137,7 @@ export function StaffContractTab({ staffId }: { staffId: string }) {
           </Popover>
         </div>
         <CustomSelect
-          label="Contract Status"
+          label={tr('Contract Status')}
           value={status}
           onValueChange={setStatus}
           items={[
@@ -148,28 +150,28 @@ export function StaffContractTab({ staffId }: { staffId: string }) {
 
       <div className="pt-6 border-t mt-6">
         <div className="flex items-center justify-between mb-4 mt-6">
-          <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Earnings / Allowances</h3>
+          <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">{tr('Earnings / Allowances')}</h3>
           <Button type="button" variant="outline" size="sm" onClick={() => setAllowances([...allowances, { name: '', type: 'fixed', value: '' }])}>
-            <Plus className="h-4 w-4 mr-2" /> Add 
+            <Plus className="h-4 w-4 me-2" />{' '}{tr('Add')} 
           </Button>
         </div>
         <div className="space-y-3">
           {allowances.map((item, idx) => (
             <div key={idx} className="flex items-end gap-3">
               <div className="flex-1 space-y-1">
-                <Label className="text-xs">Name</Label>
+                <Label className="text-xs">{tr('Name')}</Label>
                 <Input value={item.name} onChange={e => {
                   const newArr = [...allowances]; newArr[idx].name = e.target.value; setAllowances(newArr);
-                }} placeholder="e.g. Housing" />
+                }} placeholder={tr('e.g. Housing')} />
               </div>
               <div className="w-[140px] space-y-1">
-                <Label className="text-xs">Type</Label>
+                <Label className="text-xs">{tr('Type')}</Label>
                 <CustomSelect value={item.type} onValueChange={v => {
                   const newArr = [...allowances]; newArr[idx].type = v; setAllowances(newArr);
                 }} items={[{label: 'Fixed (₦)', value: 'fixed'}, {label: 'Percentage (%)', value: 'percentage'}, {label: 'Per Day (₦)', value: 'per_day'}]} />
               </div>
               <div className="w-[140px] space-y-1">
-                <Label className="text-xs">Value</Label>
+                <Label className="text-xs">{tr('Value')}</Label>
                 <Input type="text" value={item.value} onChange={e => {
                   const rawValue = e.target.value.replace(/,/g, '');
                   if (/^\d*\.?\d*$/.test(rawValue)) {
@@ -189,28 +191,28 @@ export function StaffContractTab({ staffId }: { staffId: string }) {
 
       <div className="pt-6 border-t mt-6">
         <div className="flex items-center justify-between mb-4 mt-6">
-          <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Deductions</h3>
+          <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">{tr('Deductions')}</h3>
           <Button type="button" variant="outline" size="sm" onClick={() => setDeductions([...deductions, { name: '', type: 'fixed', value: '' }])}>
-            <Plus className="h-4 w-4 mr-2" /> Add 
+            <Plus className="h-4 w-4 me-2" />{' '}{tr('Add')} 
           </Button>
         </div>
         <div className="space-y-3">
           {deductions.map((item, idx) => (
             <div key={idx} className="flex items-end gap-3">
               <div className="flex-1 space-y-1">
-                <Label className="text-xs">Name</Label>
+                <Label className="text-xs">{tr('Name')}</Label>
                 <Input value={item.name} onChange={e => {
                   const newArr = [...deductions]; newArr[idx].name = e.target.value; setDeductions(newArr);
-                }} placeholder="e.g. Tax" />
+                }} placeholder={tr('e.g. Tax')} />
               </div>
               <div className="w-[140px] space-y-1">
-                <Label className="text-xs">Type</Label>
+                <Label className="text-xs">{tr('Type')}</Label>
                 <CustomSelect value={item.type} onValueChange={v => {
                   const newArr = [...deductions]; newArr[idx].type = v; setDeductions(newArr);
                 }} items={[{label: 'Fixed (₦)', value: 'fixed'}, {label: 'Percentage (%)', value: 'percentage'}, {label: 'Per Day (₦)', value: 'per_day'}]} />
               </div>
               <div className="w-[140px] space-y-1">
-                <Label className="text-xs">Value</Label>
+                <Label className="text-xs">{tr('Value')}</Label>
                 <Input type="text" value={item.value} onChange={e => {
                   const rawValue = e.target.value.replace(/,/g, '');
                   if (/^\d*\.?\d*$/.test(rawValue)) {

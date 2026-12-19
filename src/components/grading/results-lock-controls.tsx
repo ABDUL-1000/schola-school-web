@@ -5,6 +5,8 @@ import { toast } from '@/lib/toast'
 import { useTeacherEditsMutation, useUnpublishReportSheetsMutation } from '@/hooks/queries/grading.queries'
 import { confirmDialog } from '@/components/ui/confirm-dialog'
 
+import { tr } from '@/lib/i18n'
+
 export interface Publication {
   status: 'NONE' | 'DRAFT' | 'PUBLISHED'
   publishedAt: string | null
@@ -25,7 +27,7 @@ export function ResultsLockControls({ termId, classId, publication }: { termId: 
   if (!publication || publication.status !== 'PUBLISHED') {
     return (
       <span className="inline-flex items-center rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground">
-        Not published · teachers can edit
+        {tr('Not published · teachers can edit')}
       </span>
     )
   }
@@ -34,13 +36,13 @@ export function ResultsLockControls({ termId, classId, publication }: { termId: 
   const setEdits = (allow: boolean) =>
     edits.mutate(
       { termId, classId, allow },
-      { onSuccess: (r: any) => toast.success(r?.message || 'Updated'), onError: (e) => toast.error(err(e, 'Could not update')) },
+      { onSuccess: (r: any) => toast.success(r?.message || tr('Updated')), onError: (e) => toast.error(err(e, 'Could not update')) },
     )
   const doUnpublish = async () => {
     if (!(await confirmDialog({ title: 'Unpublish these results?', description: 'Students and parents will no longer see the report cards, and teachers can edit scores again.', confirmText: 'Unpublish', danger: true }))) return
     unpublish.mutate(
       { termId, classId },
-      { onSuccess: (r: any) => toast.success(r?.message || 'Unpublished'), onError: (e) => toast.error(err(e, 'Could not unpublish')) },
+      { onSuccess: (r: any) => toast.success(r?.message || tr('Unpublished')), onError: (e) => toast.error(err(e, 'Could not unpublish')) },
     )
   }
 
@@ -59,15 +61,15 @@ export function ResultsLockControls({ termId, classId, publication }: { termId: 
       </span>
       {publication.locked ? (
         <Button variant="outline" size="sm" className="gap-1.5" disabled={busy} onClick={() => setEdits(true)}>
-          {edits.isPending ? <Loader2 className="size-4 animate-spin" /> : <Unlock className="size-4" />} Allow teachers to correct
+          {edits.isPending ? <Loader2 className="size-4 animate-spin" /> : <Unlock className="size-4" />}{' '}{tr('Allow teachers to correct')}
         </Button>
       ) : (
         <Button variant="outline" size="sm" className="gap-1.5" disabled={busy} onClick={() => setEdits(false)}>
-          {edits.isPending ? <Loader2 className="size-4 animate-spin" /> : <Lock className="size-4" />} Lock again
+          {edits.isPending ? <Loader2 className="size-4 animate-spin" /> : <Lock className="size-4" />}{' '}{tr('Lock again')}
         </Button>
       )}
       <Button variant="ghost" size="sm" className="gap-1.5 text-destructive hover:text-destructive" disabled={busy} onClick={doUnpublish}>
-        {unpublish.isPending ? <Loader2 className="size-4 animate-spin" /> : <Undo2 className="size-4" />} Unpublish
+        {unpublish.isPending ? <Loader2 className="size-4 animate-spin" /> : <Undo2 className="size-4" />}{' '}{tr('Unpublish')}
       </Button>
     </div>
   )

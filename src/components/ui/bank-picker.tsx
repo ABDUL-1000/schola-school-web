@@ -3,6 +3,8 @@ import { Check, ChevronDown, Search } from 'lucide-react'
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { cn } from '@/lib/utils'
 
+import { tr } from '@/lib/i18n'
+
 export interface BankOption {
   name: string
   code: string
@@ -84,7 +86,7 @@ export function BankPicker({
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
         className={cn(
-          'flex h-10 w-full items-center justify-between rounded-md border border-input bg-transparent px-3 text-left text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50',
+          'flex h-10 w-full items-center justify-between rounded-md border border-input bg-transparent px-3 text-start text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50',
           !selected && 'text-muted-foreground',
         )}
       >
@@ -107,7 +109,7 @@ export function BankPicker({
                   if (list.length) pick(list[0].code)
                 }
               }}
-              placeholder="Search banks, e.g. GTB, Opay, Moniepoint"
+              placeholder={tr('Search banks, e.g. GTB, Opay, Moniepoint')}
               inputMode="search"
               autoComplete="off"
               className="h-10 w-full bg-transparent text-base outline-none placeholder:text-muted-foreground sm:text-sm"
@@ -121,14 +123,14 @@ export function BankPicker({
                   role="option"
                   aria-selected={b.code === value}
                   onClick={() => pick(b.code)}
-                  className="flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left text-sm hover:bg-accent focus-visible:bg-accent focus-visible:outline-none"
+                  className="flex w-full items-center justify-between gap-2 px-3 py-2.5 text-start text-sm hover:bg-accent focus-visible:bg-accent focus-visible:outline-none"
                 >
                   <span>{b.name}</span>
                   {b.code === value ? <Check className="size-4 shrink-0 text-primary" /> : null}
                 </button>
               </li>
             ))}
-            {!list.length ? <li className="px-3 py-3 text-sm text-muted-foreground">No bank matches "{query}".</li> : null}
+            {!list.length ? <li className="px-3 py-3 text-sm text-muted-foreground">{tr('No bank matches "{{query}}".', { query: query })}</li> : null}
           </ul>
         </div>
       ) : null}

@@ -29,6 +29,8 @@ import {
 import { toast } from '@/lib/toast'
 import { Pencil, Eye, MapPin, Building2, Phone, Star } from 'lucide-react'
 
+import { tr } from '@/lib/i18n'
+
 const emptyForm: BranchDTO = {
   name: '',
   address: '',
@@ -79,14 +81,14 @@ export function BranchManager({ embedded = false }: { embedded?: boolean }) {
         <Checkbox
           checked={table.getIsAllPageRowsSelected()}
           onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-          aria-label="Select all"
+          aria-label={tr('Select all')}
         />
       ),
       cell: ({ row }) => (
         <Checkbox
           checked={row.getIsSelected()}
           onCheckedChange={(value) => row.toggleSelected(!!value)}
-          aria-label="Select row"
+          aria-label={tr('Select row')}
         />
       ),
       enableSorting: false,
@@ -100,7 +102,7 @@ export function BranchManager({ embedded = false }: { embedded?: boolean }) {
           <span className="font-medium">{row.getValue('name')}</span>
           {row.original.isHQ && (
             <Badge variant="outline" className="text-[10px] h-4 px-1">
-              HQ
+              {tr('HQ')}
             </Badge>
           )}
         </div>
@@ -124,7 +126,7 @@ export function BranchManager({ embedded = false }: { embedded?: boolean }) {
     },
     {
       id: 'actions',
-      header: () => <div className="text-right">Actions</div>,
+      header: () => <div className="text-end">{tr('Actions')}</div>,
       cell: ({ row }) => (
         <div className="flex items-center justify-end gap-1">
           <Button
@@ -132,7 +134,7 @@ export function BranchManager({ embedded = false }: { embedded?: boolean }) {
             size="icon"
             className="size-8"
             onClick={() => openView(row.original)}
-            title="View details"
+            title={tr('View details')}
           >
             <Eye className="size-4 text-muted-foreground hover:text-foreground" />
           </Button>
@@ -141,7 +143,7 @@ export function BranchManager({ embedded = false }: { embedded?: boolean }) {
             size="icon"
             className="size-8"
             onClick={() => openEdit(row.original)}
-            title="Edit branch"
+            title={tr('Edit branch')}
           >
             <Pencil className="size-4 text-muted-foreground hover:text-foreground" />
           </Button>
@@ -152,7 +154,7 @@ export function BranchManager({ embedded = false }: { embedded?: boolean }) {
               className="size-8"
               onClick={() => handleSetHQ(row.original.id)}
               disabled={setHQMutation.isPending}
-              title="Set as HQ"
+              title={tr('Set as HQ')}
             >
               <Star className="size-4 text-muted-foreground hover:text-yellow-500" />
             </Button>
@@ -193,28 +195,28 @@ export function BranchManager({ embedded = false }: { embedded?: boolean }) {
         { branchId: editingBranch.id, data: form },
         {
           onSuccess: () => {
-            toast.success('Branch updated')
+            toast.success(tr('Branch updated'))
             setDrawerOpen(false)
           },
           onError: (err: any) =>
-            toast.error(err?.message || 'Failed to update'),
+            toast.error(err?.message || tr('Failed to update')),
         },
       )
     } else {
       addMutation.mutate(form, {
         onSuccess: () => {
-          toast.success('Branch created')
+          toast.success(tr('Branch created'))
           setDrawerOpen(false)
         },
-        onError: (err: any) => toast.error(err?.message || 'Failed to create'),
+        onError: (err: any) => toast.error(err?.message || tr('Failed to create')),
       })
     }
   }
 
   const handleSetHQ = (branchId: string) => {
     setHQMutation.mutate(branchId, {
-      onSuccess: () => toast.success('Branch set as HQ'),
-      onError: (err: any) => toast.error(err?.message || 'Failed to set HQ'),
+      onSuccess: () => toast.success(tr('Branch set as HQ')),
+      onError: (err: any) => toast.error(err?.message || tr('Failed to set HQ')),
     })
   }
 
@@ -223,12 +225,12 @@ export function BranchManager({ embedded = false }: { embedded?: boolean }) {
 
     deleteMutation.mutate(selectedIds, {
       onSuccess: () => {
-        toast.success(`${selectedIds.length} branch(es) deleted`)
+        toast.success(tr('{{length}} branch(es) deleted', { length: selectedIds.length }))
         setSelectedIds([])
         setDeleteConfirmOpen(false)
       },
       onError: (err: any) => {
-        toast.error(err?.message || 'Failed to delete')
+        toast.error(err?.message || tr('Failed to delete'))
         setDeleteConfirmOpen(false)
       },
     })
@@ -237,11 +239,11 @@ export function BranchManager({ embedded = false }: { embedded?: boolean }) {
   const handleDeleteSingle = (branchId: string) => {
     deleteMutation.mutate([branchId], {
       onSuccess: () => {
-        toast.success('Branch deleted')
+        toast.success(tr('Branch deleted'))
         setSelectedIds((prev) => prev.filter((id) => id !== branchId))
         setViewDrawerOpen(false)
       },
-      onError: (err: any) => toast.error(err?.message || 'Failed to delete'),
+      onError: (err: any) => toast.error(err?.message || tr('Failed to delete')),
     })
   }
 
@@ -255,21 +257,19 @@ export function BranchManager({ embedded = false }: { embedded?: boolean }) {
       {/* Header */}
       <div>
         {embedded ? (
-          <h2 className="text-lg font-semibold tracking-tight">Branches</h2>
+          <h2 className="text-lg font-semibold tracking-tight">{tr('Branches')}</h2>
         ) : (
-          <h1 className="text-2xl font-bold tracking-tight">Branches</h1>
+          <h1 className="text-2xl font-bold tracking-tight">{tr('Branches')}</h1>
         )}
         <p className="text-muted-foreground text-sm">
-          Your school's campuses. Staff, classes and students each belong to a branch. A
-          single-campus school has one branch (its HQ). Only branches with no staff,
-          students or classes can be deleted.
+          {tr('Your school\'s campuses. Staff, classes and students each belong to a branch. A single-campus school has one branch (its HQ). Only branches with no staff, students or classes can be deleted.')}
         </p>
       </div>
 
       {/* Controls */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <Input
-          placeholder="Search branches..."
+          placeholder={tr('Search branches...')}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="h-9 w-full sm:w-[300px]"
@@ -293,25 +293,24 @@ export function BranchManager({ embedded = false }: { embedded?: boolean }) {
               </AlertDialogTrigger>
               <AlertDialogContent>
                 <AlertDialogHeader>
-                  <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                  <AlertDialogTitle>{tr('Are you absolutely sure?')}</AlertDialogTitle>
                   <AlertDialogDescription>
-                    This will permanently delete {selectedIds.length} branch(es)
-                    and all associated data. You cannot delete the HQ branch.
+                    {tr('This will permanently delete {{length}} branch(es) and all associated data. You cannot delete the HQ branch.', { length: selectedIds.length })}
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
-                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogCancel>{tr('Cancel')}</AlertDialogCancel>
                   <AlertDialogAction
                     onClick={handleBatchDelete}
                     className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                   >
-                    Delete Branches
+                    {tr('Delete Branches')}
                   </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>
             </AlertDialog>
           )}
-          <Button onClick={openCreate}>+ Add Branch</Button>
+          <Button onClick={openCreate}>{tr('+ Add Branch')}</Button>
         </div>
       </div>
 
@@ -344,11 +343,11 @@ export function BranchManager({ embedded = false }: { embedded?: boolean }) {
       <AppDrawer
         open={drawerOpen}
         onOpenChange={setDrawerOpen}
-        title={editingBranch ? 'Edit Branch' : 'New Branch'}
+        title={editingBranch ? tr('Edit Branch') : tr('New Branch')}
         description={
           editingBranch
-            ? 'Update branch details below.'
-            : 'Fill in the details to create a new branch.'
+            ? tr('Update branch details below.')
+            : tr('Fill in the details to create a new branch.')
         }
         footer={
           <>
@@ -363,26 +362,26 @@ export function BranchManager({ embedded = false }: { embedded?: boolean }) {
                   : 'Create Branch'}
             </Button>
             <Button variant="outline" onClick={() => setDrawerOpen(false)}>
-              Cancel
+              {tr('Cancel')}
             </Button>
           </>
         }
       >
         <div className="space-y-2">
           <Label>
-            Name <span className="text-destructive">*</span>
+            {tr('Name')}{' '}<span className="text-destructive">*</span>
           </Label>
           <Input
-            placeholder="e.g. Main Campus"
+            placeholder={tr('e.g. Main Campus')}
             value={form.name}
             onChange={(e) => updateField('name', e.target.value)}
           />
         </div>
 
         <div className="space-y-2 mt-5">
-          <Label>Address</Label>
+          <Label>{tr('Address')}</Label>
           <Input
-            placeholder="Street address"
+            placeholder={tr('Street address')}
             value={form.address}
             onChange={(e) => updateField('address', e.target.value)}
           />
@@ -390,17 +389,17 @@ export function BranchManager({ embedded = false }: { embedded?: boolean }) {
 
         <div className="grid grid-cols-2 gap-3 mt-5">
           <div className="space-y-2">
-            <Label>City</Label>
+            <Label>{tr('City')}</Label>
             <Input
-              placeholder="City"
+              placeholder={tr('City')}
               value={form.city}
               onChange={(e) => updateField('city', e.target.value)}
             />
           </div>
           <div className="space-y-2">
-            <Label>State</Label>
+            <Label>{tr('State')}</Label>
             <Input
-              placeholder="State"
+              placeholder={tr('State')}
               value={form.state}
               onChange={(e) => updateField('state', e.target.value)}
             />
@@ -408,9 +407,9 @@ export function BranchManager({ embedded = false }: { embedded?: boolean }) {
         </div>
 
         <div className="space-y-2 mt-5">
-          <Label>Phone</Label>
+          <Label>{tr('Phone')}</Label>
           <Input
-            placeholder="Phone number"
+            placeholder={tr('Phone number')}
             value={form.phone}
             onChange={(e) => updateField('phone', e.target.value)}
           />
@@ -421,7 +420,7 @@ export function BranchManager({ embedded = false }: { embedded?: boolean }) {
       <AppDrawer
         open={viewDrawerOpen}
         onOpenChange={setViewDrawerOpen}
-        title="Branch Details"
+        title={tr('Branch Details')}
         description={`Full information for ${viewingBranch?.name}`}
         footer={
           <div className="flex items-center gap-2 w-full">
@@ -429,28 +428,27 @@ export function BranchManager({ embedded = false }: { embedded?: boolean }) {
               <AlertDialog>
                 <AlertDialogTrigger asChild>
                   <Button variant="destructive" className="flex-1">
-                    Delete Branch
+                    {tr('Delete Branch')}
                   </Button>
                 </AlertDialogTrigger>
                 <AlertDialogContent>
                   <AlertDialogHeader>
                     <AlertDialogTitle>
-                      Are you absolutely sure?
+                      {tr('Are you absolutely sure?')}
                     </AlertDialogTitle>
                     <AlertDialogDescription>
-                      This will permanently delete {viewingBranch?.name} and all
-                      data associated with it. This action cannot be undone.
+                      {tr('This will permanently delete')}{' '}{viewingBranch?.name}{' '}{tr('and all data associated with it. This action cannot be undone.')}
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
-                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogCancel>{tr('Cancel')}</AlertDialogCancel>
                     <AlertDialogAction
                       onClick={() =>
                         viewingBranch && handleDeleteSingle(viewingBranch.id)
                       }
                       className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                     >
-                      Delete Branch
+                      {tr('Delete Branch')}
                     </AlertDialogAction>
                   </AlertDialogFooter>
                 </AlertDialogContent>
@@ -461,7 +459,7 @@ export function BranchManager({ embedded = false }: { embedded?: boolean }) {
               className="flex-1"
               onClick={() => setViewDrawerOpen(false)}
             >
-              Close
+              {tr('Close')}
             </Button>
           </div>
         }
@@ -475,10 +473,10 @@ export function BranchManager({ embedded = false }: { embedded?: boolean }) {
               <div>
                 <div className="flex items-center gap-2">
                   <h3 className="text-lg font-bold">{viewingBranch.name}</h3>
-                  {viewingBranch.isHQ && <Badge variant="default">HQ</Badge>}
+                  {viewingBranch.isHQ && <Badge variant="default">{tr('HQ')}</Badge>}
                 </div>
                 <p className="text-muted-foreground text-sm">
-                  Branch ID: {viewingBranch.id}
+                  {tr('Branch ID: {{id}}', { id: viewingBranch.id })}
                 </p>
               </div>
             </div>
@@ -486,7 +484,7 @@ export function BranchManager({ embedded = false }: { embedded?: boolean }) {
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1 rounded-lg border p-3">
                 <p className="text-xs font-medium text-muted-foreground">
-                  Students
+                  {tr('Students')}
                 </p>
                 <p className="text-2xl font-bold">
                   {(viewingBranch as any)?._count?.students ?? 0}
@@ -494,7 +492,7 @@ export function BranchManager({ embedded = false }: { embedded?: boolean }) {
               </div>
               <div className="space-y-1 rounded-lg border p-3">
                 <p className="text-xs font-medium text-muted-foreground">
-                  Teachers
+                  {tr('Teachers')}
                 </p>
                 <p className="text-2xl font-bold">
                   {(viewingBranch as any)?._count?.staffs ?? 0}
@@ -506,7 +504,7 @@ export function BranchManager({ embedded = false }: { embedded?: boolean }) {
               <div className="flex items-start gap-3">
                 <MapPin className="mt-1 size-4 text-muted-foreground" />
                 <div>
-                  <p className="text-sm font-medium">Address</p>
+                  <p className="text-sm font-medium">{tr('Address')}</p>
                   <p className="text-muted-foreground text-sm">
                     {viewingBranch.address || '—'}
                     {viewingBranch.city && `, ${viewingBranch.city}`}
@@ -517,7 +515,7 @@ export function BranchManager({ embedded = false }: { embedded?: boolean }) {
               <div className="flex items-start gap-3">
                 <Phone className="mt-1 size-4 text-muted-foreground" />
                 <div>
-                  <p className="text-sm font-medium">Phone Number</p>
+                  <p className="text-sm font-medium">{tr('Phone Number')}</p>
                   <p className="text-muted-foreground text-sm">
                     {viewingBranch.phone || 'Not provided'}
                   </p>

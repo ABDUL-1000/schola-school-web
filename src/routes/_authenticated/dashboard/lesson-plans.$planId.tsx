@@ -10,6 +10,8 @@ import { LessonPlanView } from '@/components/lesson-plans/lesson-plan-view'
 import { useDecideLessonPlanMutation, useReviewLessonPlanQuery } from '@/hooks/queries/lesson-plan.queries'
 import { toast } from '@/lib/toast'
 
+import { tr } from '@/lib/i18n'
+
 export const Route = createFileRoute('/_authenticated/dashboard/lesson-plans/$planId')({
   component: ReviewPlanPage,
 })
@@ -22,19 +24,19 @@ function ReviewPlanPage() {
   const [pending, setPending] = useState<'approve' | 'request-changes' | null>(null)
 
   if (isLoading) return <Loader2 className="mx-auto mt-10 size-6 animate-spin text-primary" />
-  if (!plan) return <p className="text-sm text-muted-foreground">{(error as any)?.message || 'Lesson plan not found.'}</p>
+  if (!plan) return <p className="text-sm text-muted-foreground">{(error as any)?.message || tr('Lesson plan not found.')}</p>
 
   const canDecide = plan.status === 'SUBMITTED'
 
   const act = async (action: 'approve' | 'request-changes') => {
-    if (action === 'request-changes' && !comment.trim()) return toast.error('Tell the teacher what to change')
+    if (action === 'request-changes' && !comment.trim()) return toast.error(tr('Tell the teacher what to change'))
     setPending(action)
     try {
       await decide.mutateAsync({ id: plan.id, action, comment: comment.trim() || undefined })
-      toast.success(action === 'approve' ? 'Lesson plan approved' : 'Sent back to the teacher')
+      toast.success(action === 'approve' ? tr('Lesson plan approved') : tr('Sent back to the teacher'))
       setComment('')
     } catch (e: any) {
-      toast.error(e?.message || 'Action failed')
+      toast.error(e?.message || tr('Action failed'))
     } finally {
       setPending(null)
     }
@@ -48,35 +50,35 @@ function ReviewPlanPage() {
             <Button variant="outline" size="icon" asChild>
               <Link to="/dashboard/lesson-plans"><ArrowLeft className="size-4" /></Link>
             </Button>
-            Review Lesson Plan
+            {tr('Review Lesson Plan')}
           </span>
         }
         description={`${plan.teacher.fullname} · ${plan.class.name} — ${plan.subject.name}`}
-        actions={<Button variant="outline" onClick={() => window.print()}><Printer className="mr-1.5 size-4" /> Print</Button>}
+        actions={<Button variant="outline" onClick={() => window.print()}><Printer className="me-1.5 size-4" />{' '}{tr('Print')}</Button>}
       />
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
         <LessonPlanView plan={plan} />
         <div className="space-y-4 print:hidden">
           {canDecide && (
             <Card>
-              <CardHeader><CardTitle className="text-base">Your decision</CardTitle></CardHeader>
+              <CardHeader><CardTitle className="text-base">{tr('Your decision')}</CardTitle></CardHeader>
               <CardContent className="space-y-3">
-                <Textarea rows={4} value={comment} onChange={(e) => setComment(e.target.value)} placeholder="Comment for the teacher (required when asking for changes)" />
+                <Textarea rows={4} value={comment} onChange={(e) => setComment(e.target.value)} placeholder={tr('Comment for the teacher (required when asking for changes)')} />
                 <div className="grid grid-cols-1 gap-2 xl:grid-cols-2">
                   <Button variant="outline" onClick={() => act('request-changes')} disabled={!!pending}>
-                    {pending === 'request-changes' ? <Loader2 className="mr-1.5 size-4 animate-spin" /> : <Undo2 className="mr-1.5 size-4" />}
-                    Request changes
+                    {pending === 'request-changes' ? <Loader2 className="me-1.5 size-4 animate-spin" /> : <Undo2 className="me-1.5 size-4" />}
+                    {tr('Request changes')}
                   </Button>
                   <Button className="bg-emerald-600 text-white hover:bg-emerald-700" onClick={() => act('approve')} disabled={!!pending}>
-                    {pending === 'approve' ? <Loader2 className="mr-1.5 size-4 animate-spin" /> : <CheckCircle2 className="mr-1.5 size-4" />}
-                    Approve
+                    {pending === 'approve' ? <Loader2 className="me-1.5 size-4 animate-spin" /> : <CheckCircle2 className="me-1.5 size-4" />}
+                    {tr('Approve')}
                   </Button>
                 </div>
               </CardContent>
             </Card>
           )}
           <Card>
-            <CardHeader><CardTitle className="text-base">Review history</CardTitle></CardHeader>
+            <CardHeader><CardTitle className="text-base">{tr('Review history')}</CardTitle></CardHeader>
             <CardContent><ReviewThread items={plan.reviews || []} /></CardContent>
           </Card>
         </div>

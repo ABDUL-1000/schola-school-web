@@ -13,6 +13,8 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion'
 
+import { tr } from '@/lib/i18n'
+
 export const Route = createFileRoute(
   '/_authenticated/dashboard/assignments/attempt/$attemptId',
 )({
@@ -61,7 +63,7 @@ function GradingInterfaceReadOnlyRoute() {
   if (isError || !attempt) {
     return (
       <div className="text-destructive p-8 text-center">
-        Failed to load submission
+        {tr('Failed to load submission')}
       </div>
     )
   }
@@ -79,7 +81,7 @@ function GradingInterfaceReadOnlyRoute() {
           </Button>
           <div>
             <h1 className="text-2xl font-bold tracking-tight">
-              View Submission (Read Only)
+              {tr('View Submission (Read Only)')}
             </h1>
             <p className="text-muted-foreground mt-1">
               {attempt.student?.fullname} &mdash; {assignment.title}
@@ -87,9 +89,9 @@ function GradingInterfaceReadOnlyRoute() {
           </div>
         </div>
         <div className="flex items-center space-x-6 bg-muted/30 p-3 rounded-lg border border-border/50">
-          <div className="text-right px-2">
+          <div className="text-end px-2">
             <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">
-              Total Score
+              {tr('Total Score')}
             </p>
             <p className="text-3xl font-bold text-primary">
               {totalCurrentScore.toFixed(1)}{' '}
@@ -113,10 +115,10 @@ function GradingInterfaceReadOnlyRoute() {
             className="border rounded-lg bg-card px-4"
           >
             <AccordionTrigger className="hover:no-underline">
-              <div className="flex justify-between w-full pr-4">
+              <div className="flex justify-between w-full pe-4">
                 <span className="font-semibold text-lg">{section.title}</span>
                 <span className="text-sm font-normal text-muted-foreground">
-                  {section.questions?.length} Questions
+                  {section.questions?.length}{' '}{tr('Questions')}
                 </span>
               </div>
             </AccordionTrigger>
@@ -146,7 +148,7 @@ function GradingInterfaceReadOnlyRoute() {
                       <div className="flex justify-between items-start">
                         <div className="space-y-1">
                           <CardTitle className="text-base font-medium">
-                            Question {index + 1}
+                            {tr('Question {{value}}', { value: index + 1 })}
                           </CardTitle>
                           <p className="text-sm text-muted-foreground">
                             {q.text}
@@ -159,7 +161,7 @@ function GradingInterfaceReadOnlyRoute() {
                       {/* Student's Answer */}
                       <div>
                         <Label className="text-xs text-muted-foreground uppercase mb-2 block">
-                           Student's Answer
+                           {tr('Student\'s Answer')}
                         </Label>
                         {isAutoGraded ? (
                           <div className="flex items-center space-x-2">
@@ -169,7 +171,7 @@ function GradingInterfaceReadOnlyRoute() {
                               <X className="h-5 w-5 text-destructive" />
                             )}
                             <span className="font-medium">
-                              {optionText || 'No Answer'}
+                              {optionText || tr('No Answer')}
                             </span>
                           </div>
                         ) : (
@@ -177,7 +179,7 @@ function GradingInterfaceReadOnlyRoute() {
                             {studentAnswerText || (answer?.files && answer.files.length > 0 ? (
                               <span className="text-muted-foreground italic">Student submitted attachment(s) below.</span>
                             ) : (
-                              'No text submitted.'
+                              tr('No text submitted.')
                             ))}
                           </div>
                         )}
@@ -191,7 +193,7 @@ function GradingInterfaceReadOnlyRoute() {
                                 rel="noreferrer"
                                 className="text-sm text-blue-500 hover:underline block"
                               >
-                                📎 View Attachment ({file.fileName || 'File'})
+                                {tr('📎 View Attachment (')}{file.fileName || tr('File')})
                               </a>
                             ))}
                           </div>
@@ -204,7 +206,7 @@ function GradingInterfaceReadOnlyRoute() {
                           <div className="flex flex-col md:flex-row gap-6 items-start">
                             <div className="w-full md:w-1/4 space-y-3">
                               <Label className="text-sm font-semibold">
-                                Teacher's Score (Max: {q.allocatedScore})
+                                {tr('Teacher\'s Score (Max:')}{' '}{q.allocatedScore})
                               </Label>
                               <div className="font-semibold text-xl">
                                 {Number(answer?.manualScore || 0)}
@@ -212,12 +214,12 @@ function GradingInterfaceReadOnlyRoute() {
                             </div>
                             <div className="w-full md:w-3/4 space-y-3">
                               <Label className="text-sm font-semibold">
-                                Teacher's Remark
+                                {tr('Teacher\'s Remark')}
                               </Label>
                               <div className="bg-background border p-4 rounded-lg min-h-[80px] text-sm">
                                 {answer?.teacherRemark || (
                                   <span className="text-muted-foreground italic">
-                                    No remark added
+                                    {tr('No remark added')}
                                   </span>
                                 )}
                               </div>
@@ -229,7 +231,7 @@ function GradingInterfaceReadOnlyRoute() {
                         <div className="flex items-center space-x-2 text-sm text-muted-foreground mt-2">
                           <AlertCircle className="h-4 w-4" />
                           <span>
-                            This question was auto-graded. (Score:{' '}
+                            {tr('This question was auto-graded. (Score:')}
                             {answer?.autoScore || 0})
                           </span>
                         </div>

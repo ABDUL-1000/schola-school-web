@@ -8,6 +8,8 @@ import { IdCardBack, IdCardFront } from './id-card-face'
 import { cardSize } from './template'
 import type { IdCardContext, IdCardPerson, IdCardTemplate } from './template'
 
+import { tr } from '@/lib/i18n'
+
 /**
  * Print ID cards at real size (85.6 × 54 mm) on A4, with light cutting guides.
  * Each page of fronts is followed by a page of their backs, mirrored, so
@@ -115,7 +117,7 @@ export function IdCardPrintButton({
             if (!cancelled) setProgress(total > 2 ? `${Math.round((done / total) * 100)}%` : null)
           })
         } catch {
-          toast.error('Could not build the PDF. Use Print and choose "Save as PDF" instead.')
+          toast.error(tr('Could not build the PDF. Use Print and choose "Save as PDF" instead.'))
         }
       }
       setProgress(null)

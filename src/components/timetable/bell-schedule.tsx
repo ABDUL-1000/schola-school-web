@@ -12,6 +12,8 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { toast } from '@/lib/toast'
 
+import { tr } from '@/lib/i18n'
+
 type Options = Omit<BellScheduleDTO, 'branchId' | 'days'>
 
 const WEEK: Array<WeekDay> = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY']
@@ -83,7 +85,7 @@ export function BellScheduleButton({ branchId }: { branchId: string }) {
       { branchId, ...o, ...(days.length ? { days } : {}) },
       {
         onSuccess: (r) => toast.success(r.message),
-        onError: (e: any) => toast.error(e?.response?.data?.message || e?.message || 'Could not set the bell schedule'),
+        onError: (e: any) => toast.error(e?.response?.data?.message || e?.message || tr('Could not set the bell schedule')),
       },
     )
   const backToNormal = (day: WeekDay) =>
@@ -91,27 +93,27 @@ export function BellScheduleButton({ branchId }: { branchId: string }) {
       { branchId, day },
       {
         onSuccess: (r) => toast.success(r.message),
-        onError: (e: any) => toast.error(e?.response?.data?.message || e?.message || 'Could not change this day'),
+        onError: (e: any) => toast.error(e?.response?.data?.message || e?.message || tr('Could not change this day')),
       },
     )
 
   return (
     <>
       <Button variant="outline" size="sm" className="gap-1.5" onClick={() => setOpen(true)}>
-        <Clock className="size-4" /> Set up school day
+        <Clock className="size-4" />{' '}{tr('Set up school day')}
       </Button>
       <AppDrawer
         open={open}
         onOpenChange={setOpen}
-        title="Set up the school day"
-        description="Every period is the same length. Lessons already placed stay in their period; a lesson only comes off if its period no longer exists."
+        title={tr('Set up the school day')}
+        description={tr('Every period is the same length. Lessons already placed stay in their period; a lesson only comes off if its period no longer exists.')}
         footer={
           <>
             <Button onClick={save} disabled={!!error || apply.isPending}>
               {apply.isPending ? 'Saving...' : days.length ? `Use for ${days.map(dayName).join(', ')}` : 'Use for normal days'}
             </Button>
             <Button variant="outline" onClick={() => setO(DEFAULT_BELL_SCHEDULE)}>
-              Default (8:00–14:00, 40 min)
+              {tr('Default (8:00–14:00, 40 min)')}
             </Button>
           </>
         }
@@ -119,7 +121,7 @@ export function BellScheduleButton({ branchId }: { branchId: string }) {
         {/* This week at a glance */}
         {data && (
           <div className="mb-5 rounded-lg border">
-            <div className="border-b bg-muted/40 px-3 py-2 text-xs font-medium">This week</div>
+            <div className="border-b bg-muted/40 px-3 py-2 text-xs font-medium">{tr('This week')}</div>
             <ul className="divide-y text-sm">
               {data.days.map((d) => (
                 <li key={d.day} className="flex items-center justify-between gap-2 px-3 py-1.5">
@@ -130,7 +132,7 @@ export function BellScheduleButton({ branchId }: { branchId: string }) {
                   </span>
                   {d.custom && (
                     <Button size="sm" variant="ghost" className="h-7 gap-1 text-xs" disabled={reset.isPending} onClick={() => backToNormal(d.day)}>
-                      <RotateCcw className="size-3" /> Normal times
+                      <RotateCcw className="size-3" />{' '}{tr('Normal times')}
                     </Button>
                   )}
                 </li>
@@ -140,10 +142,10 @@ export function BellScheduleButton({ branchId }: { branchId: string }) {
         )}
 
         <div className="mb-4 space-y-2">
-          <Label>Which days?</Label>
+          <Label>{tr('Which days?')}</Label>
           <div className="flex flex-wrap gap-1.5">
             <Button size="sm" variant={days.length ? 'outline' : 'default'} className="h-8" onClick={() => setDays([])}>
-              Normal school days
+              {tr('Normal school days')}
             </Button>
             {WEEK.map((d) => (
               <Button key={d} size="sm" variant={days.includes(d) ? 'default' : 'outline'} className="h-8" onClick={() => toggleDay(d)}>
@@ -159,30 +161,30 @@ export function BellScheduleButton({ branchId }: { branchId: string }) {
         </div>
 
         <div className="grid grid-cols-2 gap-4">
-          <Field label="School starts">
+          <Field label={tr('School starts')}>
             <Input type="time" value={o.startTime} onChange={(e) => set('startTime', e.target.value)} />
           </Field>
-          <Field label="School ends">
+          <Field label={tr('School ends')}>
             <Input type="time" value={o.endTime} onChange={(e) => set('endTime', e.target.value)} />
           </Field>
-          <Field label="Break starts">
+          <Field label={tr('Break starts')}>
             <Input type="time" value={o.breakAt || ''} onChange={(e) => set('breakAt', e.target.value || null)} />
           </Field>
-          <Field label="Break length (minutes)">
+          <Field label={tr('Break length (minutes)')}>
             <Input type="number" min={0} max={120} value={o.breakMinutes} onChange={(e) => set('breakMinutes', Number(e.target.value) || 0)} />
           </Field>
-          <Field label="Period length (minutes)">
+          <Field label={tr('Period length (minutes)')}>
             <Input type="number" min={15} max={120} value={o.periodMinutes} onChange={(e) => set('periodMinutes', Number(e.target.value) || 0)} />
           </Field>
         </div>
-        <p className="mt-2 text-xs text-muted-foreground">Leave “Break starts” empty for no break. Add assembly, sports or clubs afterwards with “Add period”.</p>
+        <p className="mt-2 text-xs text-muted-foreground">{tr('Leave “Break starts” empty for no break. Add assembly, sports or clubs afterwards with “Add period”.')}</p>
 
         <div className="mt-5 rounded-lg border">
           <div className="flex justify-between border-b bg-muted/40 px-3 py-2 text-xs font-medium">
-            <span>Preview</span>
+            <span>{tr('Preview')}</span>
             {!error && rows.length > 0 && (
               <span className="text-muted-foreground">
-                {teaching} periods · ends {rows[rows.length - 1].end}
+                {tr('{{teaching}} periods · ends {{end}}', { teaching: teaching, end: rows[rows.length - 1].end })}
               </span>
             )}
           </div>
@@ -194,7 +196,7 @@ export function BellScheduleButton({ branchId }: { branchId: string }) {
                 <li key={r.label + r.start} className={`flex justify-between px-3 py-1.5 ${r.isBreak ? 'bg-amber-50 font-medium text-amber-800 dark:bg-amber-950/40 dark:text-amber-200' : ''}`}>
                   <span>{r.label}</span>
                   <span className="tabular-nums text-muted-foreground">
-                    {r.start} – {r.end} · {toMin(r.end) - toMin(r.start)} min
+                    {tr('{{start}} – {{end}} · {{value}} min', { start: r.start, end: r.end, value: toMin(r.end) - toMin(r.start) })}
                   </span>
                 </li>
               ))}

@@ -27,6 +27,8 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog'
 
+import { tr } from '@/lib/i18n'
+
 const tabsSchema = z.object({
   tab: z.enum(['details', 'contract', 'leaves', 'payroll']).catch('details')
 })
@@ -85,16 +87,16 @@ function StaffDetailsPage() {
   if (isLoading) return <div className="p-8 flex items-center justify-center"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>
   
   const staff = (response as any)?.data || (response as any)?.staff || response
-  if (!staff) return <div className="p-8 text-red-500">Staff not found</div>
+  if (!staff) return <div className="p-8 text-red-500">{tr('Staff not found')}</div>
 
   const handleDelete = () => {
     deleteMutation.mutate([staff.id], {
       onSuccess: () => {
-        toast.success('Staff member deleted')
+        toast.success(tr('Staff member deleted'))
         navigate({ to: '/dashboard/staff' })
       },
       onError: (err: any) => {
-        toast.error(err.response?.data?.message || 'Failed to delete staff')
+        toast.error(err.response?.data?.message || tr('Failed to delete staff'))
       },
     })
   }
@@ -110,7 +112,7 @@ function StaffDetailsPage() {
               <Button variant="ghost" size="icon"><ArrowLeft className="w-5 h-5" /></Button>
             </Link>
             <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">
-              Staff Details
+              {tr('Staff Details')}
             </h1>
           </div>
         </div>
@@ -124,7 +126,7 @@ function StaffDetailsPage() {
               WebkitMaskImage: 'linear-gradient(to right, black 85%, transparent 100%)',
             }}
           >
-            <nav className="flex items-center min-w-max pb-px" aria-label="Staff Tabs">
+            <nav className="flex items-center min-w-max pb-px" aria-label={tr('Staff Tabs')}>
               {STAFF_TABS.map((t) => {
                 const isActive = tab === t.id
                 return (
@@ -141,7 +143,7 @@ function StaffDetailsPage() {
                     <t.icon className="size-4" />
                     <span className="hidden sm:inline-block">{t.label}</span>
                     {isActive && (
-                      <span className="absolute -bottom-px left-0 right-0 h-0.5 bg-primary" />
+                      <span className="absolute -bottom-px start-0 end-0 h-0.5 bg-primary" />
                     )}
                   </button>
                 )
@@ -171,7 +173,7 @@ function StaffDetailsPage() {
                   <Badge variant={staff.status === 'ACTIVE' ? 'default' : 'destructive'}>
                     {staffStatusLabel(staff.status)}
                   </Badge>
-                  <Badge variant="secondary">Teacher</Badge>
+                  <Badge variant="secondary">{tr('Teacher')}</Badge>
                   {initialDesignations(staff).map((d) => (
                     <Badge key={d} variant="default">{designationLabel(d)}</Badge>
                   ))}
@@ -181,40 +183,39 @@ function StaffDetailsPage() {
 
             <div className="flex items-center gap-2 self-start sm:self-auto">
               <Button variant="outline" size="sm" onClick={() => setLoginOpen(true)}>
-                <KeyRound className="w-4 h-4 mr-2" /> Sign-in details
+                <KeyRound className="w-4 h-4 me-2" />{' '}{tr('Sign-in details')}
               </Button>
               <Link to={`/dashboard/staff/${staff.id}/edit`} search={{ tab: tab }}>
                 <Button variant="outline" size="sm">
-                  <Pencil className="w-4 h-4 mr-2" /> Edit Staff
+                  <Pencil className="w-4 h-4 me-2" />{' '}{tr('Edit Staff')}
                 </Button>
               </Link>
               {staff.status === 'INACTIVE' ? (
                 <Button variant="outline" size="sm" onClick={() => reinstate.mutate()} disabled={reinstate.isPending}>
-                  <Undo2 className="w-4 h-4 mr-2" /> Bring back
+                  <Undo2 className="w-4 h-4 me-2" />{' '}{tr('Bring back')}
                 </Button>
               ) : (
                 <Button variant="outline" size="sm" className="text-destructive" onClick={() => setLeavingOpen(true)}>
-                  <LogOut className="w-4 h-4 mr-2" /> Staff is leaving
+                  <LogOut className="w-4 h-4 me-2" />{' '}{tr('Staff is leaving')}
                 </Button>
               )}
               <AlertDialog>
                 <AlertDialogTrigger asChild>
                   <Button variant="ghost" size="sm" className="text-muted-foreground">
-                    Delete
+                    {tr('Delete')}
                   </Button>
                 </AlertDialogTrigger>
                 <AlertDialogContent>
                   <AlertDialogHeader>
-                    <AlertDialogTitle>Delete {staff.fullname}?</AlertDialogTitle>
+                    <AlertDialogTitle>{tr('Delete')}{' '}{staff.fullname}?</AlertDialogTitle>
                     <AlertDialogDescription>
-                      Only for someone added by mistake. Deleting removes everything linked to them, so it's refused once they have scores,
-                      attendance, exams or payslips. If they're leaving the school, use "Staff is leaving" instead.
+                      {tr('Only for someone added by mistake. Deleting removes everything linked to them, so it\'s refused once they have scores, attendance, exams or payslips. If they\'re leaving the school, use "Staff is leaving" instead.')}
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
-                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogCancel>{tr('Cancel')}</AlertDialogCancel>
                     <AlertDialogAction onClick={handleDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
-                      Delete
+                      {tr('Delete')}
                     </AlertDialogAction>
                   </AlertDialogFooter>
                 </AlertDialogContent>
@@ -224,8 +225,7 @@ function StaffDetailsPage() {
 
           {staff.status === 'INACTIVE' && (
             <div className="mb-6 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
-              {staff.fullname} left the school{staff.leftAt ? ` on ${format(new Date(staff.leftAt), 'd MMM yyyy')}` : ''}
-              {staff.leftReason ? ` (${staff.leftReason})` : ''}. They can't sign in. Their records are kept below.
+              {staff.fullname}{' '}{tr('left the school{{value}}{{value2}}. They can\'t sign in. Their records are kept below.', { value: staff.leftAt ? tr('on {{value}}', { value: format(new Date(staff.leftAt), 'd MMM yyyy') }) : '', value2: staff.leftReason ? ` (${staff.leftReason})` : '' })}
             </div>
           )}
 
@@ -234,13 +234,13 @@ function StaffDetailsPage() {
             <div className="flex flex-col gap-8">
               <div className="divide-border grid grid-cols-1 divide-y md:grid-cols-2 md:divide-y-0">
                 <div className="divide-border divide-y">
-                  <DetailRow icon={Mail} label="Email Address" value={staff.email} />
-                  <DetailRow icon={Phone} label="Phone Number" value={staff.phone} />
+                  <DetailRow icon={Mail} label={tr('Email Address')} value={staff.email} />
+                  <DetailRow icon={Phone} label={tr('Phone Number')} value={staff.phone} />
                 </div>
-                <div className="divide-border divide-y md:pl-8">
-                  <DetailRow icon={Building2} label="Branch" value={staff.branch?.name} />
-                  <DetailRow icon={User} label="Department" value={staff.department?.name} />
-                  <DetailRow icon={FileText} label="Job Title" value={staff.contract?.jobTitle || staff.jobTitle} />
+                <div className="divide-border divide-y md:ps-8">
+                  <DetailRow icon={Building2} label={tr('Branch')} value={staff.branch?.name} />
+                  <DetailRow icon={User} label={tr('Department')} value={staff.department?.name} />
+                  <DetailRow icon={FileText} label={tr('Job Title')} value={staff.contract?.jobTitle || staff.jobTitle} />
                 </div>
               </div>
 
@@ -261,7 +261,7 @@ function StaffDetailsPage() {
           {/* Leaves Tab */}
           {tab === 'leaves' && (
             <div className="space-y-4">
-              <p className="text-sm text-muted-foreground">Leave history will go here.</p>
+              <p className="text-sm text-muted-foreground">{tr('Leave history will go here.')}</p>
             </div>
           )}
 

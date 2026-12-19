@@ -7,6 +7,8 @@ import { cn } from '@/lib/utils'
 import { useSemesters, useTertiaryAction } from './api'
 import type { Semester, SessionWithSemesters } from './api'
 
+import { tr } from '@/lib/i18n'
+
 const day = (d: string | null) => (d ? d.slice(0, 10) : '')
 
 /** Semesters inside each academic session: dates, the current one, and whether course registration is open. */
@@ -21,17 +23,16 @@ export function SemestersPanel() {
   if (!data.sessions.length)
     return (
       <div className="rounded-2xl border border-dashed p-10 text-center text-sm text-muted-foreground">
-        Create an academic session first (e.g. 2026/2027) on the{' '}
+        {tr('Create an academic session first (e.g. 2026/2027) on the')}
         <Link to="/dashboard/sessions" className="font-medium text-primary underline-offset-2 hover:underline">
-          Sessions
-        </Link>{' '}
-        page, then add its semesters here.
+          {tr('Sessions')}
+        </Link>{' '}{tr('page, then add its semesters here.')}
       </div>
     )
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground">
-        A session has a first and second semester, and optionally a summer semester. The current semester moves on by its start date (like terms), and fees are set per semester in Finance. Students register courses for the current semester while registration is open; carry-overs are added for them automatically.
+        {tr('A session has a first and second semester, and optionally a summer semester. The current semester moves on by its start date (like terms), and fees are set per semester in Finance. Students register courses for the current semester while registration is open; carry-overs are added for them automatically.')}
       </p>
       {data.sessions.map((s) => (
         <SessionCard key={s.id} session={s} />
@@ -50,8 +51,8 @@ function SessionCard({ session }: { session: SessionWithSemesters }) {
       <div className="flex flex-wrap items-center gap-2 border-b bg-muted/30 px-4 py-3">
         <CalendarDays className="size-4 text-primary" />
         <span className="font-semibold">{session.name}</span>
-        {session.isCurrent && <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">Current session</span>}
-        <div className="ml-auto flex gap-2">
+        {session.isCurrent && <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">{tr('Current session')}</span>}
+        <div className="ms-auto flex gap-2">
           {missing.length > 0 && (
             <Button size="sm" variant="outline" className="gap-1" disabled={add.isPending} onClick={() => add.mutate({ orders: missing })}>
               <Plus className="size-3.5" /> {missing.length === 2 ? 'Add first & second semester' : `Add ${missing[0] === 1 ? 'first' : 'second'} semester`}
@@ -59,7 +60,7 @@ function SessionCard({ session }: { session: SessionWithSemesters }) {
           )}
           {!has(3) && (
             <Button size="sm" variant="ghost" className="gap-1" disabled={add.isPending} onClick={() => add.mutate({ orders: [3] })}>
-              <Plus className="size-3.5" /> Summer
+              <Plus className="size-3.5" />{' '}{tr('Summer')}
             </Button>
           )}
         </div>
@@ -71,7 +72,7 @@ function SessionCard({ session }: { session: SessionWithSemesters }) {
           ))}
         </div>
       ) : (
-        <p className="p-6 text-center text-sm text-muted-foreground">No semesters yet.</p>
+        <p className="p-6 text-center text-sm text-muted-foreground">{tr('No semesters yet.')}</p>
       )}
     </div>
   )
@@ -87,21 +88,21 @@ function SemesterRow({ sem }: { sem: Semester }) {
           {sem.name}
           {sem.isCurrent && (
             <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
-              <CheckCircle2 className="size-3" /> Current
+              <CheckCircle2 className="size-3" />{' '}{tr('Current')}
             </span>
           )}
-          {sem.resultsReleased && <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">Results released</span>}
+          {sem.resultsReleased && <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">{tr('Results released')}</span>}
         </div>
       </div>
       <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-        <Input type="date" className="h-8 w-[140px]" defaultValue={day(sem.startDate)} onBlur={(e) => e.target.value !== day(sem.startDate) && update.mutate({ id: sem.id, startDate: e.target.value || null })} aria-label="Start date" />
+        <Input type="date" className="h-8 w-[140px]" defaultValue={day(sem.startDate)} onBlur={(e) => e.target.value !== day(sem.startDate) && update.mutate({ id: sem.id, startDate: e.target.value || null })} aria-label={tr('Start date')} />
         to
-        <Input type="date" className="h-8 w-[140px]" defaultValue={day(sem.endDate)} onBlur={(e) => e.target.value !== day(sem.endDate) && update.mutate({ id: sem.id, endDate: e.target.value || null })} aria-label="End date" />
+        <Input type="date" className="h-8 w-[140px]" defaultValue={day(sem.endDate)} onBlur={(e) => e.target.value !== day(sem.endDate) && update.mutate({ id: sem.id, endDate: e.target.value || null })} aria-label={tr('End date')} />
       </div>
       <div className="flex items-center gap-1.5">
         {!sem.isCurrent && (
           <Button size="sm" variant="outline" onClick={() => update.mutate({ id: sem.id, isCurrent: true })} disabled={update.isPending}>
-            Make current
+            {tr('Make current')}
           </Button>
         )}
         <button
@@ -113,7 +114,7 @@ function SemesterRow({ sem }: { sem: Semester }) {
           )}
         >
           {sem.registrationOpen ? <LockOpen className="size-3.5" /> : <Lock className="size-3.5" />}
-          Registration {sem.registrationOpen ? 'open' : 'closed'}
+          {tr('Registration {{value}}', { value: sem.registrationOpen ? 'open' : 'closed' })}
         </button>
         <button
           type="button"
@@ -123,7 +124,7 @@ function SemesterRow({ sem }: { sem: Semester }) {
             })
           }
           className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-destructive"
-          aria-label={`Remove ${sem.name}`}
+          aria-label={tr('Remove {{name}}', { name: sem.name })}
         >
           <Trash2 className="size-4" />
         </button>

@@ -38,6 +38,8 @@ import type {
   IdCardTemplate,
 } from '@/components/id-card/template'
 
+import { tr } from '@/lib/i18n'
+
 export const Route = createFileRoute('/_authenticated/dashboard/id-cards')({
   component: IdCardsPage,
 })
@@ -63,10 +65,10 @@ function IdCardsPage() {
   const save = useMutation({
     mutationFn: async (template: IdCardTemplate) => (await api.put('/school/id-cards/settings', { template })).data?.data,
     onSuccess: () => {
-      toast.success('ID card design saved. Staff and students see it on their portals now.')
+      toast.success(tr('ID card design saved. Staff and students see it on their portals now.'))
       qc.invalidateQueries({ queryKey: ['idCards'] })
     },
-    onError: () => toast.error('Could not save the design, please try again'),
+    onError: () => toast.error(tr('Could not save the design, please try again')),
   })
 
   if (isLoading || !ctx) {
@@ -82,28 +84,28 @@ function IdCardsPage() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight">
-            <IdCard className="size-6 text-primary" /> ID Cards
+            <IdCard className="size-6 text-primary" />{' '}{tr('ID Cards')}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Design your school's ID card once. Every student and staff member gets theirs, and sees it in 3D on their portal.
+            {tr('Design your school\'s ID card once. Every student and staff member gets theirs, and sees it in 3D on their portal.')}
           </p>
         </div>
         <div className="flex items-center gap-2">
-          {dirty && <span className="text-xs font-medium text-amber-600 animate-in fade-in">Unsaved changes</span>}
+          {dirty && <span className="text-xs font-medium text-amber-600 animate-in fade-in">{tr('Unsaved changes')}</span>}
           <Button variant="ghost" size="sm" className="gap-1.5" disabled={!dirty || save.isPending} onClick={() => setDraft(saved)}>
-            <RotateCcw className="size-4" /> Undo
+            <RotateCcw className="size-4" />{' '}{tr('Undo')}
           </Button>
           <Button size="sm" className="gap-1.5" disabled={!dirty || save.isPending} onClick={() => save.mutate(draft)}>
-            {save.isPending ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />} Save design
+            {save.isPending ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}{' '}{tr('Save design')}
           </Button>
         </div>
       </div>
 
       <Tabs defaultValue="design">
         <TabsList>
-          <TabsTrigger value="design">Design</TabsTrigger>
-          <TabsTrigger value="student">Students</TabsTrigger>
-          <TabsTrigger value="staff">Staff</TabsTrigger>
+          <TabsTrigger value="design">{tr('Design')}</TabsTrigger>
+          <TabsTrigger value="student">{tr('Students')}</TabsTrigger>
+          <TabsTrigger value="staff">{tr('Staff')}</TabsTrigger>
         </TabsList>
         <TabsContent value="design" className="mt-4">
           <DesignTab ctx={ctx} draft={draft} setDraft={setDraft} />
@@ -139,8 +141,8 @@ function DesignTab({
       <div className="space-y-6">
         <Card>
           <CardHeader className="pb-3">
-            <CardTitle className="text-base">Shape</CardTitle>
-            <CardDescription>Portrait cards hang well on a lanyard. Landscape fits more details side by side.</CardDescription>
+            <CardTitle className="text-base">{tr('Shape')}</CardTitle>
+            <CardDescription>{tr('Portrait cards hang well on a lanyard. Landscape fits more details side by side.')}</CardDescription>
           </CardHeader>
           <CardContent className="grid grid-cols-2 gap-3">
             {(['portrait', 'landscape'] as Array<IdCardOrientation>).map((o) => (
@@ -149,7 +151,7 @@ function DesignTab({
                 type="button"
                 onClick={() => set('orientation', o)}
                 className={cn(
-                  'flex items-center gap-4 rounded-xl border-2 p-4 text-left transition-all hover:border-primary/60',
+                  'flex items-center gap-4 rounded-xl border-2 p-4 text-start transition-all hover:border-primary/60',
                   draft.orientation === o ? 'border-primary bg-primary/5' : 'border-border',
                 )}
               >
@@ -171,8 +173,8 @@ function DesignTab({
 
         <Card>
           <CardHeader className="pb-3">
-            <CardTitle className="text-base">Design</CardTitle>
-            <CardDescription>Pick a look. Your colours, logo and details fill it in.</CardDescription>
+            <CardTitle className="text-base">{tr('Design')}</CardTitle>
+            <CardDescription>{tr('Pick a look. Your colours, logo and details fill it in.')}</CardDescription>
           </CardHeader>
           <CardContent className="grid grid-cols-2 gap-3 md:grid-cols-4">
             {(Object.keys(DESIGN_INFO) as Array<IdCardDesign>).map((d) => {
@@ -190,7 +192,7 @@ function DesignTab({
                   )}
                 >
                   {draft.design === d && (
-                    <span className="absolute right-2 top-2 z-10 flex size-5 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                    <span className="absolute end-2 top-2 z-10 flex size-5 items-center justify-center rounded-full bg-primary text-primary-foreground">
                       <Check className="size-3" />
                     </span>
                   )}
@@ -211,8 +213,8 @@ function DesignTab({
 
         <Card>
           <CardHeader className="pb-3">
-            <CardTitle className="text-base">Colours</CardTitle>
-            <CardDescription>Start from a pair, or use your school colours.</CardDescription>
+            <CardTitle className="text-base">{tr('Colours')}</CardTitle>
+            <CardDescription>{tr('Start from a pair, or use your school colours.')}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="flex flex-wrap gap-2">
@@ -228,7 +230,7 @@ function DesignTab({
                   >
                     <span className="flex">
                       <span className="size-4 rounded-full border border-white" style={{ background: c.primary }} />
-                      <span className="-ml-1.5 size-4 rounded-full border border-white" style={{ background: c.accent }} />
+                      <span className="-ms-1.5 size-4 rounded-full border border-white" style={{ background: c.accent }} />
                     </span>
                     {c.name}
                   </button>
@@ -236,34 +238,34 @@ function DesignTab({
               })}
             </div>
             <div className="grid grid-cols-2 gap-4">
-              <ColorField label="Main colour" value={draft.primaryColor} onChange={(v) => set('primaryColor', v)} />
-              <ColorField label="Accent colour" value={draft.accentColor} onChange={(v) => set('accentColor', v)} />
+              <ColorField label={tr('Main colour')} value={draft.primaryColor} onChange={(v) => set('primaryColor', v)} />
+              <ColorField label={tr('Accent colour')} value={draft.accentColor} onChange={(v) => set('accentColor', v)} />
             </div>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="pb-3">
-            <CardTitle className="text-base">Wording</CardTitle>
+            <CardTitle className="text-base">{tr('Wording')}</CardTitle>
           </CardHeader>
           <CardContent className="grid gap-4 sm:grid-cols-2">
-            <TextField label="Motto (optional)" value={draft.motto} max={120} placeholder="e.g. Knowledge and Character" onChange={(v) => set('motto', v)} />
+            <TextField label={tr('Motto (optional)')} value={draft.motto} max={120} placeholder={tr('e.g. Knowledge and Character')} onChange={(v) => set('motto', v)} />
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold">Valid until</Label>
+              <Label className="text-xs font-semibold">{tr('Valid until')}</Label>
               <Input type="date" value={draft.validUntil ?? ''} onChange={(e) => set('validUntil', e.target.value || null)} />
               <p className="text-[11px] text-muted-foreground">
-                Leave empty to use the end of the current session{ctx.session?.endDate ? ` (${new Date(ctx.session.endDate).toLocaleDateString('en-GB')})` : ''}.
+                {tr('Leave empty to use the end of the current session{{value}}.', { value: ctx.session?.endDate ? ` (${new Date(ctx.session.endDate).toLocaleDateString('en-GB')})` : '' })}
               </p>
             </div>
-            <TextField label="Student card title" value={draft.studentTitle} max={40} onChange={(v) => set('studentTitle', v)} />
-            <TextField label="Staff card title" value={draft.staffTitle} max={40} onChange={(v) => set('staffTitle', v)} />
+            <TextField label={tr('Student card title')} value={draft.studentTitle} max={40} onChange={(v) => set('studentTitle', v)} />
+            <TextField label={tr('Staff card title')} value={draft.staffTitle} max={40} onChange={(v) => set('staffTitle', v)} />
             <div className="space-y-1.5 sm:col-span-2">
-              <Label className="text-xs font-semibold">Note on the back (optional)</Label>
+              <Label className="text-xs font-semibold">{tr('Note on the back (optional)')}</Label>
               <Textarea
                 rows={2}
                 maxLength={240}
                 value={draft.returnNote}
-                placeholder={`This card is the property of ${ctx.school.schoolName}. It must be carried at all times and shown on request. If found, please return it to the school.`}
+                placeholder={tr('This card is the property of {{schoolName}}. It must be carried at all times and shown on request. If found, please return it to the school.', { schoolName: ctx.school.schoolName })}
                 onChange={(e) => set('returnNote', e.target.value)}
               />
             </div>
@@ -272,18 +274,18 @@ function DesignTab({
 
         <Card>
           <CardHeader className="pb-3">
-            <CardTitle className="text-base">Signature</CardTitle>
+            <CardTitle className="text-base">{tr('Signature')}</CardTitle>
           </CardHeader>
           <CardContent className="grid gap-4 sm:grid-cols-2">
             <SignatureField value={draft.signatureUrl} onChange={(v) => set('signatureUrl', v)} />
-            <TextField label="Signed by" value={draft.signatoryTitle} max={40} placeholder="Principal" onChange={(v) => set('signatoryTitle', v)} />
+            <TextField label={tr('Signed by')} value={draft.signatoryTitle} max={40} placeholder={tr('Principal')} onChange={(v) => set('signatoryTitle', v)} />
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="pb-3">
-            <CardTitle className="text-base">What the card shows</CardTitle>
-            <CardDescription>Details left empty on someone's record are skipped on their card.</CardDescription>
+            <CardTitle className="text-base">{tr('What the card shows')}</CardTitle>
+            <CardDescription>{tr('Details left empty on someone\'s record are skipped on their card.')}</CardDescription>
           </CardHeader>
           <CardContent className="grid gap-6 sm:grid-cols-2">
             {(['front', 'back'] as const).map((side) => (
@@ -296,7 +298,7 @@ function DesignTab({
                       onCheckedChange={(c) => setDraft((d) => ({ ...d, fields: { ...d.fields, [f.key]: c === true } }))}
                     />
                     {f.label}
-                    {f.who && <span className="text-[11px] text-muted-foreground">({f.who} only)</span>}
+                    {f.who && <span className="text-[11px] text-muted-foreground">{tr('({{who}} only)', { who: f.who })}</span>}
                   </label>
                 ))}
               </div>
@@ -310,9 +312,9 @@ function DesignTab({
           <CardHeader className="flex-row items-center justify-between space-y-0 pb-2">
             <div>
               <CardTitle className="flex items-center gap-1.5 text-base">
-                <Sparkles className="size-4 text-primary" /> Live preview
+                <Sparkles className="size-4 text-primary" />{' '}{tr('Live preview')}
               </CardTitle>
-              <CardDescription>Drag the card to turn it.</CardDescription>
+              <CardDescription>{tr('Drag the card to turn it.')}</CardDescription>
             </div>
             <div className="inline-flex rounded-lg border bg-muted/40 p-0.5 text-xs font-medium">
               {(['student', 'staff'] as Array<IdCardKind>).map((k) => (
@@ -393,20 +395,20 @@ function SignatureField({ value, onChange }: { value: string | null; onChange: (
   const inputRef = useRef<HTMLInputElement>(null)
   const pick = async (file?: File) => {
     if (!file) return
-    if (!file.type.startsWith('image/')) return toast.error('Please choose an image file')
-    if (file.size > 2 * 1024 * 1024) return toast.error('Please choose an image under 2 MB')
+    if (!file.type.startsWith('image/')) return toast.error(tr('Please choose an image file'))
+    if (file.size > 2 * 1024 * 1024) return toast.error(tr('Please choose an image under 2 MB'))
     try {
       onChange(await upload(file))
     } catch {
-      toast.error('Upload failed, please try again')
+      toast.error(tr('Upload failed, please try again'))
     }
   }
   return (
     <div className="space-y-1.5">
-      <Label className="text-xs font-semibold">Signature image</Label>
+      <Label className="text-xs font-semibold">{tr('Signature image')}</Label>
       <div className="flex items-center gap-3">
         <div className="flex h-14 w-28 items-center justify-center rounded-md border bg-white">
-          {value ? <img src={value} alt="Signature" className="max-h-12 max-w-[6.5rem] object-contain" /> : <span className="text-[11px] text-gray-400">None</span>}
+          {value ? <img src={value} alt={tr('Signature')} className="max-h-12 max-w-[6.5rem] object-contain" /> : <span className="text-[11px] text-gray-400">{tr('None')}</span>}
         </div>
         <div className="flex flex-col gap-1">
           <Button variant="outline" size="sm" className="gap-1.5" onClick={() => inputRef.current?.click()} disabled={isPending}>
@@ -415,13 +417,13 @@ function SignatureField({ value, onChange }: { value: string | null; onChange: (
           </Button>
           {value && (
             <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={() => onChange(null)}>
-              Remove
+              {tr('Remove')}
             </Button>
           )}
         </div>
         <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={(e) => pick(e.target.files?.[0] || undefined)} />
       </div>
-      <p className="text-[11px] text-muted-foreground">A signature on white or a clear background works best.</p>
+      <p className="text-[11px] text-muted-foreground">{tr('A signature on white or a clear background works best.')}</p>
     </div>
   )
 }
@@ -465,10 +467,10 @@ function PeopleTab({ kind, template, dirty }: { kind: IdCardKind; template: IdCa
         {kind === 'student' && (
           <Select value={classId} onValueChange={setClassId}>
             <SelectTrigger className="w-48">
-              <SelectValue placeholder="All classes" />
+              <SelectValue placeholder={tr('All classes')} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All classes</SelectItem>
+              <SelectItem value="all">{tr('All classes')}</SelectItem>
               {classes.map((c) => (
                 <SelectItem key={c.id} value={c.id}>
                   {c.name}
@@ -478,18 +480,18 @@ function PeopleTab({ kind, template, dirty }: { kind: IdCardKind; template: IdCa
           </Select>
         )}
         <div className="relative w-full max-w-xs">
-          <Search className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Search className="absolute start-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             value={searchText}
             onChange={(e) => setSearchText(e.target.value)}
-            placeholder={kind === 'student' ? 'Search name or reg number' : 'Search name'}
-            className="pl-8"
+            placeholder={kind === 'student' ? tr('Search name or reg number') : tr('Search name')}
+            className="ps-8"
           />
         </div>
         {isFetching && <Loader2 className="size-4 animate-spin text-muted-foreground" />}
-        <div className="ml-auto flex flex-wrap items-center justify-end gap-2 sm:gap-3">
+        <div className="ms-auto flex flex-wrap items-center justify-end gap-2 sm:gap-3">
           <span className="text-sm text-muted-foreground">
-            {people.length - (data?.lockedCount ?? 0)} card{people.length - (data?.lockedCount ?? 0) === 1 ? '' : 's'}
+            {tr('{{value}} card{{value2}}', { value: people.length - (data?.lockedCount ?? 0), value2: people.length - (data?.lockedCount ?? 0) === 1 ? '' : 's' })}
           </span>
           {data && (
             <>
@@ -499,15 +501,15 @@ function PeopleTab({ kind, template, dirty }: { kind: IdCardKind; template: IdCa
                 ctx={data}
                 mode="pdf"
                 variant="default"
-                label={kind === 'student' ? (className ? `Download ${className} PDF` : 'Download all students PDF') : 'Download all staff PDF'}
+                label={kind === 'student' ? (className ? tr('Download {{className}} PDF', { className: className }) : tr('Download all students PDF')) : tr('Download all staff PDF')}
                 title={`${data.school.schoolName} - ${className ? `${className} ID cards` : kind === 'student' ? 'student ID cards' : 'staff ID cards'}${search ? ` (${search})` : ''}`}
               />
               <IdCardPrintButton
                 people={people}
                 template={template}
                 ctx={data}
-                label="Print"
-                title={`ID cards - ${className || (kind === 'student' ? 'students' : 'staff')}`}
+                label={tr('Print')}
+                title={tr('ID cards - {{value}}', { value: className || (kind === 'student' ? 'students' : 'staff') })}
               />
             </>
           )}
@@ -516,17 +518,17 @@ function PeopleTab({ kind, template, dirty }: { kind: IdCardKind; template: IdCa
 
       {dirty && (
         <p className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-900 dark:text-amber-200">
-          These cards show your unsaved design. Save it so {word} see the same card on their portal.
+          {tr('These cards show your unsaved design. Save it so {{word}} see the same card on their portal.', { word: word })}
         </p>
       )}
       {!!data?.lockedCount && (
         <div className="flex flex-wrap items-center gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-amber-900 dark:text-amber-200">
           <Lock className="size-4 shrink-0" />
           <span className="flex-1">
-            The free plan includes ID cards for your first {data.limit} {word}. {data.lockedCount} {data.lockedCount === 1 ? 'person has' : 'people have'} no card until you upgrade.
+            {tr('The free plan includes ID cards for your first')}{' '}{data.limit}{' '}{tr('{{word}}. {{lockedCount}} {{value}} no card until you upgrade.', { word: word, lockedCount: data.lockedCount, value: data.lockedCount === 1 ? tr('person has') : tr('people have') })}
           </span>
           <Link to="/dashboard/plan" className="font-semibold underline-offset-2 hover:underline">
-            See plans
+            {tr('See plans')}
           </Link>
         </div>
       )}
@@ -552,7 +554,7 @@ function PeopleTab({ kind, template, dirty }: { kind: IdCardKind; template: IdCa
           {shown < people.length && (
             <div className="flex justify-center">
               <Button variant="outline" onClick={() => setShown((s) => s + PAGE)}>
-                Show more ({people.length - shown} left)
+                {tr('Show more ({{value}} left)', { value: people.length - shown })}
               </Button>
             </div>
           )}
@@ -622,7 +624,7 @@ function CardTile({
           height: h * zoom,
           transform: 'rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(0)',
         }}
-        aria-label={`Open ${person.fullname}'s ID card`}
+        aria-label={tr('Open {{fullname}}\'s ID card', { fullname: person.fullname })}
       >
         <div className={cn('overflow-hidden rounded-xl', person.locked && 'blur-[2px] grayscale')} style={{ width: w * zoom, height: h * zoom }}>
           <div style={{ zoom }}>
@@ -638,7 +640,7 @@ function CardTile({
         {person.locked && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 rounded-xl bg-background/50 text-xs font-semibold">
             <Lock className="size-5 text-amber-600" />
-            Upgrade to unlock
+            {tr('Upgrade to unlock')}
           </div>
         )}
       </button>
@@ -694,7 +696,7 @@ function CardDialog({
           <DialogTitle>{person.fullname}</DialogTitle>
           <DialogDescription>
             {person.idNumber}
-            {unlocked.length > 1 && ` · ${pos + 1} of ${unlocked.length}`}
+            {unlocked.length > 1 && tr('· {{value}} of {{length}}', { value: pos + 1, length: unlocked.length })}
           </DialogDescription>
         </DialogHeader>
         <div className="flex items-center gap-2">
@@ -711,8 +713,8 @@ function CardDialog({
               maxScale={1.3}
               actions={
                 <>
-                  <IdCardPrintButton people={[person]} template={template} ctx={ctx} mode="pdf" label="Download PDF" title={`${person.fullname} - ID card`} />
-                  <IdCardPrintButton people={[person]} template={template} ctx={ctx} label="Print card" title={`${person.fullname} - ID card`} />
+                  <IdCardPrintButton people={[person]} template={template} ctx={ctx} mode="pdf" label={tr('Download PDF')} title={tr('{{fullname}} - ID card', { fullname: person.fullname })} />
+                  <IdCardPrintButton people={[person]} template={template} ctx={ctx} label={tr('Print card')} title={tr('{{fullname}} - ID card', { fullname: person.fullname })} />
                 </>
               }
             />

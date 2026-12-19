@@ -14,6 +14,8 @@ import { Button } from '@/components/ui/button'
 import { useSwapSlotsMutation } from '@/hooks/queries/timetable.queries'
 import { toast } from '@/lib/toast'
 
+import { tr } from '@/lib/i18n'
+
 type Slot = { day: WeekDay; periodId: string }
 
 const DAYS: Array<WeekDay> = [
@@ -84,12 +86,12 @@ export function TimetableGrid({
         toast.success(r.message)
         onEntrySaved()
       },
-      onError: (e: any) => toast.error(e?.response?.data?.message || e?.message || 'Could not swap these lessons'),
+      onError: (e: any) => toast.error(e?.response?.data?.message || e?.message || tr('Could not swap these lessons')),
     })
   }
   const tapSlot = (slot: Slot, hasEntry: boolean) => {
     if (!picked) {
-      if (!hasEntry) return toast.error('Tap a slot with a lesson first')
+      if (!hasEntry) return toast.error(tr('Tap a slot with a lesson first'))
       return setPicked(slot)
     }
     if (key(picked) === key(slot)) return setPicked(null)
@@ -201,7 +203,7 @@ export function TimetableGrid({
       default:
         return (
           <div className="flex h-full min-h-[3.5rem] items-center justify-center text-xs text-muted-foreground italic">
-            Break
+            {tr('Break')}
           </div>
         )
     }
@@ -237,8 +239,8 @@ export function TimetableGrid({
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="bg-muted/50 sticky left-0 z-10 w-[80px] border-r font-semibold">
-                  Day
+                <TableHead className="bg-muted/50 sticky start-0 z-10 w-[80px] border-e font-semibold">
+                  {tr('Day')}
                 </TableHead>
                 {columns.map((i) => {
                   const period = periods.at(i)
@@ -270,9 +272,9 @@ export function TimetableGrid({
                   ) : null
                 return (
                   <TableRow key={day}>
-                    <TableCell className="bg-muted/50 sticky left-0 z-10 border-r font-semibold text-center">
+                    <TableCell className="bg-muted/50 sticky start-0 z-10 border-e font-semibold text-center">
                       {DAY_LABELS[day]}
-                      {own && <div className="text-[10px] font-normal text-muted-foreground">own times</div>}
+                      {own && <div className="text-[10px] font-normal text-muted-foreground">{tr('own times')}</div>}
                     </TableCell>
                     {columns.map((periodIdx) => {
                       if (skipPeriods > 0) {
@@ -281,7 +283,7 @@ export function TimetableGrid({
                       }
                       const period = dp.at(periodIdx)
                       if (!period) {
-                        return <TableCell key={`none-${periodIdx}`} className="bg-muted/30" title="School has closed" />
+                        return <TableCell key={`none-${periodIdx}`} className="bg-muted/30" title={tr('School has closed')} />
                       }
 
                       // Check non-academic global slot
@@ -361,8 +363,8 @@ export function TimetableGrid({
                             <div className="relative space-y-0.5 text-center rounded border bg-background/80 p-2 shadow-xs">
                               {entry.isLocked && (
                                 <span
-                                  className="absolute top-1 right-1 text-[10px] select-none"
-                                  title="Locked: Protected from auto-generator"
+                                  className="absolute top-1 end-1 text-[10px] select-none"
+                                  title={tr('Locked: Protected from auto-generator')}
                                 >
                                   🔒
                                 </span>
@@ -389,11 +391,11 @@ export function TimetableGrid({
                             </div>
                           ) : isFreePeriod(entry) ? (
                             <div className="flex h-full min-h-[3rem] items-center justify-center rounded-md border border-dashed border-sky-300 bg-sky-50/70 text-xs font-medium text-sky-800 dark:border-sky-800 dark:bg-sky-950/40 dark:text-sky-200">
-                              Free period
+                              {tr('Free period')}
                             </div>
                           ) : isSport ? (
                             <div className="text-muted-foreground bg-primary/5 flex h-full min-h-[3rem] items-center justify-center gap-1 rounded-md border border-dashed border-primary/20 text-xs italic">
-                              <span>⚽</span> Sport
+                              <span>⚽</span>{' '}{tr('Sport')}
                             </div>
                           ) : (
                             <div className="text-muted-foreground/60 bg-muted/20 hover:bg-muted/40 transition-colors flex h-full min-h-[3rem] items-center justify-center rounded-md border border-dashed text-xs italic">
@@ -411,7 +413,7 @@ export function TimetableGrid({
         </div>
         {isFetching && (
           <div className="bg-muted/50 border-t px-4 py-2 text-center">
-            <span className="text-muted-foreground text-xs">Refreshing timetable...</span>
+            <span className="text-muted-foreground text-xs">{tr('Refreshing timetable...')}</span>
           </div>
         )}
       </div>

@@ -9,6 +9,8 @@ import { ScoreSheet } from './score-sheet'
 import { SHEET_STYLE, fmtDate, useKitAction, useKitQuery } from './shared'
 import type { Base, SemesterList, SheetStatus, SheetsBoard } from './shared'
 
+import { tr } from '@/lib/i18n'
+
 /** Pick a semester (current by default). */
 export function SemesterPicker({ base, value, onChange }: { base: Base; value: string; onChange: (id: string) => void }) {
   const { data } = useKitQuery<SemesterList>(base, '/semesters')
@@ -38,7 +40,7 @@ export function ResultsBoard({ base }: { base: Base }) {
         {data?.semester && (
           <Button
             variant={data.semester.resultsReleased ? 'outline' : 'default'}
-            className="ml-auto gap-1.5"
+            className="ms-auto gap-1.5"
             disabled={release.isPending}
             onClick={() => {
               const sem = data.semester!
@@ -76,9 +78,9 @@ export function ResultsBoard({ base }: { base: Base }) {
           <span className={cn('rounded-full px-2.5 py-1 text-[11px] font-medium', data.semester.resultsReleased ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-muted text-muted-foreground')}>
             {data.semester.resultsReleased ? 'Released to students' : 'Not released yet'}
           </span>
-          <div className="relative ml-auto w-full sm:w-56">
-            <Search className="pointer-events-none absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
-            <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Course…" className="pl-8" />
+          <div className="relative ms-auto w-full sm:w-56">
+            <Search className="pointer-events-none absolute start-2.5 top-2.5 size-4 text-muted-foreground" />
+            <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={tr('Course…')} className="ps-8" />
           </div>
         </div>
       )}
@@ -88,19 +90,19 @@ export function ResultsBoard({ base }: { base: Base }) {
           <Loader2 className="size-7 animate-spin text-primary" />
         </div>
       ) : !data?.semester ? (
-        <p className="rounded-2xl border border-dashed p-10 text-center text-sm text-muted-foreground">There’s no current semester. Set one under Academic setup → Semesters.</p>
+        <p className="rounded-2xl border border-dashed p-10 text-center text-sm text-muted-foreground">{tr('There’s no current semester. Set one under Academic setup → Semesters.')}</p>
       ) : !sheets.length ? (
         <p className="rounded-2xl border border-dashed p-10 text-center text-sm text-muted-foreground">{total ? 'Nothing here.' : 'No courses have students or lecturers this semester yet.'}</p>
       ) : (
         <div className="overflow-hidden rounded-2xl border bg-card">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] text-sm">
-              <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
+              <thead className="bg-muted/50 text-start text-xs text-muted-foreground">
                 <tr>
-                  <th className="p-3 font-medium">Course</th>
-                  <th className="p-3 font-medium">Lecturers</th>
-                  <th className="p-3 text-center font-medium">Students</th>
-                  <th className="p-3 font-medium">Status</th>
+                  <th className="p-3 font-medium">{tr('Course')}</th>
+                  <th className="p-3 font-medium">{tr('Lecturers')}</th>
+                  <th className="p-3 text-center font-medium">{tr('Students')}</th>
+                  <th className="p-3 font-medium">{tr('Status')}</th>
                   <th className="p-3" />
                 </tr>
               </thead>
@@ -111,7 +113,7 @@ export function ResultsBoard({ base }: { base: Base }) {
                       <div className="font-mono text-xs font-semibold">{s.code}</div>
                       <div className="text-xs text-muted-foreground">{s.title}</div>
                     </td>
-                    <td className="p-3 text-xs">{s.lecturers.join(', ') || <span className="text-muted-foreground">None allocated</span>}</td>
+                    <td className="p-3 text-xs">{s.lecturers.join(', ') || <span className="text-muted-foreground">{tr('None allocated')}</span>}</td>
                     <td className="p-3 text-center tabular-nums">{s.students}</td>
                     <td className="p-3">
                       <span className={cn('rounded-full px-2 py-0.5 text-[11px] font-semibold', SHEET_STYLE[s.status].cls)}>{SHEET_STYLE[s.status].label}</span>
@@ -121,7 +123,7 @@ export function ResultsBoard({ base }: { base: Base }) {
                         </div>
                       )}
                     </td>
-                    <td className="p-3 text-right">
+                    <td className="p-3 text-end">
                       <Button size="sm" variant={s.status === 'SUBMITTED' ? 'default' : 'outline'} onClick={() => setOpen({ courseId: s.courseId, semesterId: data.semester!.id })}>
                         {s.status === 'SUBMITTED' ? 'Review' : 'Open'}
                       </Button>

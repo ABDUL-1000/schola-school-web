@@ -23,6 +23,8 @@ import {
   passwordCriteria,
 } from '@/components/auth/password-strength-indicator'
 
+import { tr } from '@/lib/i18n'
+
 export const Route = createFileRoute('/_auth/forgot-password')({
   component: ForgotPasswordPage,
 })
@@ -88,9 +90,9 @@ function ForgotPasswordPage() {
         formData.password !== formData.confirmPassword &&
         Object.keys(newErrors).length === 1
       ) {
-        toast.error('Passwords do not match')
+        toast.error(tr('Passwords do not match'))
       } else {
-        toast.error('Please fix the errors to continue')
+        toast.error(tr('Please fix the errors to continue'))
       }
       return false
     }
@@ -213,17 +215,17 @@ function ForgotPasswordPage() {
     <AuthLayout
       title={
         step === 1
-          ? 'Forgot Password?'
+          ? tr('Forgot Password?')
           : step === 2
-            ? 'Verify your identity'
-            : 'Secure Account'
+            ? tr('Verify your identity')
+            : tr('Secure Account')
       }
       description={
         step === 1
-          ? 'Enter your email address to receive a recovery code.'
+          ? tr('Enter your email address to receive a recovery code.')
           : step === 2
-            ? `Enter the 6-digit code sent to ${formData.email}`
-            : 'Create a new, strong password for your account.'
+            ? tr('Enter the 6-digit code sent to {{email}}', { email: formData.email })
+            : tr('Create a new, strong password for your account.')
       }
       stepperSteps={STEPS}
       currentStep={step}
@@ -233,12 +235,12 @@ function ForgotPasswordPage() {
         <form onSubmit={handleRequestCode} className="space-y-8" noValidate>
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="email">Email Address</Label>
+              <Label htmlFor="email">{tr('Email Address')}</Label>
               <Input
                 id="email"
                 name="email"
                 type="email"
-                placeholder="you@school.com"
+                placeholder={tr('you@school.com')}
                 required
                 value={formData.email}
                 onChange={handleInputChange}
@@ -264,7 +266,7 @@ function ForgotPasswordPage() {
               to="/login"
               className="text-sm font-medium text-primary hover:underline"
             >
-              ← Back to Login
+              {tr('← Back to Login')}
             </Link>
           </div>
         </form>
@@ -274,7 +276,7 @@ function ForgotPasswordPage() {
         <form onSubmit={handleVerifyOtp} className="space-y-8" noValidate>
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="otp">Security Code</Label>
+              <Label htmlFor="otp">{tr('Security Code')}</Label>
               <div className="flex justify-center pt-2">
                 <InputOTP
                   maxLength={6}
@@ -319,7 +321,7 @@ function ForgotPasswordPage() {
               onClick={() => setStep(1)}
               className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors"
             >
-              ← Use a different email
+              {tr('← Use a different email')}
             </button>
           </div>
         </form>
@@ -331,9 +333,9 @@ function ForgotPasswordPage() {
             <div className="space-y-4">
               <AuthPasswordField
                 id="password"
-                label="New Password"
+                label={tr('New Password')}
                 value={formData.password}
-                placeholder="Enter new password"
+                placeholder={tr('Enter new password')}
                 error={errors.password}
                 onChange={handleInputChange}
                 rightElement={
@@ -348,9 +350,9 @@ function ForgotPasswordPage() {
 
             <AuthPasswordField
               id="confirmPassword"
-              label="Confirm Password"
+              label={tr('Confirm Password')}
               value={formData.confirmPassword}
-              placeholder="Confirm your password"
+              placeholder={tr('Confirm your password')}
               error={errors.confirmPassword}
               onChange={handleInputChange}
             />

@@ -105,7 +105,7 @@ export function DialogHost() {
             close(current.kind === 'confirm' ? true : current.kind === 'prompt' ? values : undefined)
           }}
         >
-          <AlertDialogHeader className="flex-row items-start gap-3 space-y-0 text-left">
+          <AlertDialogHeader className="flex-row items-start gap-3 space-y-0 text-start">
             <div className={cn('mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full', danger ? 'bg-destructive/10 text-destructive' : 'bg-primary/10 text-primary')}>
               <Icon className="size-5" />
             </div>

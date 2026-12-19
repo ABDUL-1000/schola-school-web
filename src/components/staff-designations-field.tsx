@@ -1,6 +1,8 @@
 import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
 
+import { tr } from '@/lib/i18n'
+
 export type Designation = 'ADMIN' | 'BURSAR' | 'EXAM_OFFICER' | 'HR'
 
 export const DESIGNATIONS: Array<{ value: Designation; label: string; description: string }> = [
@@ -51,9 +53,9 @@ export function StaffDesignationsField({
 
   return (
     <div className="space-y-2">
-      <Label>Responsibilities</Label>
+      <Label>{tr('Responsibilities')}</Label>
       <p className="text-xs text-muted-foreground">
-        Every staff member is a teacher. Tick any extra roles they hold.
+        {tr('Every staff member is a teacher. Tick any extra roles they hold.')}
       </p>
       <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-4">
         {DESIGNATIONS.map((d) => (

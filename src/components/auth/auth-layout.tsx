@@ -1,6 +1,8 @@
 import { RegistrationStepper } from '@/components/auth/registration-stepper'
 import React from 'react'
 
+import { tr } from '@/lib/i18n'
+
 interface AuthLayoutProps {
   children: React.ReactNode
   title: string
@@ -37,7 +39,7 @@ export function AuthLayout({
               <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-white shadow-sm">
                 <img src="/logo.png?v=2" alt="" className="size-10 object-contain" />
               </span>
-              Schola
+              {tr('Schola')}
             </h1>
             <p className="text-xl text-white/90 font-medium max-w-md">
               {description}
@@ -69,7 +71,7 @@ export function AuthLayout({
         <div className="w-full max-w-[480px] mx-auto py-12 lg:py-16">
           {/* Mobile Header */}
           <div className="lg:hidden mb-12 text-center">
-            <img src="/logo.png?v=2" alt="Schola" className="mx-auto mb-3 size-16 object-contain" />
+            <img src="/logo.png?v=2" alt={tr('Schola')} className="mx-auto mb-3 size-16 object-contain" />
             <h1 className="text-4xl font-black text-primary tracking-tighter italic mb-8">
               {mobileTitle || 'Schola'}
             </h1>

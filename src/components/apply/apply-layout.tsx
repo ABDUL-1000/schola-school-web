@@ -5,6 +5,8 @@ import { api } from '@/lib/api'
 import { getSubdomain } from '@/lib/subdomain'
 import { cn } from '@/lib/utils'
 
+import { tr } from '@/lib/i18n'
+
 export interface ApplySchoolInfo {
   school: {
     schoolName: string
@@ -62,7 +64,7 @@ export function PublicShell({
           <SchoolBadge name={school?.schoolName} logo={school?.logo} />
           <div className="min-w-0 leading-tight">
             <div className="truncate text-sm font-bold">{school?.schoolName || 'School portal'}</div>
-            <div className="truncate text-[11px] text-gray-500">School Management Portal</div>
+            <div className="truncate text-[11px] text-gray-500">{tr('School Management Portal')}</div>
           </div>
         </div>
       </header>
@@ -71,12 +73,12 @@ export function PublicShell({
         {isLoading ? (
           <Loader2 className="mx-auto mt-16 size-6 animate-spin text-[#1a56ff]" />
         ) : notFound || !info ? (
-          <StatusCard tone="error" title="School not found" text="This link is not valid. Please check the link the school shared with you." />
+          <StatusCard tone="error" title={tr('School not found')} text={tr('This link is not valid. Please check the link the school shared with you.')} />
         ) : closed ? (
           <StatusCard
             tone="error"
-            title="Applications are closed"
-            text={`${info.school.schoolName} is not accepting applications through this link right now.${info.school.email ? ` Contact ${info.school.email} for help.` : ''}`}
+            title={tr('Applications are closed')}
+            text={tr('{{schoolName}} is not accepting applications through this link right now.{{value}}', { schoolName: info.school.schoolName, value: info.school.email ? tr('Contact {{email}} for help.', { email: info.school.email }) : '' })}
           />
         ) : (
           children
@@ -84,7 +86,7 @@ export function PublicShell({
       </main>
 
       <footer className="border-t border-black/5 py-5 text-center text-[11px] text-gray-500">
-        Copyright © {new Date().getFullYear()} {school?.schoolName || 'Schola'}. Powered by Schola.
+        {tr('Copyright © {{getFullYear}} {{value}}. Powered by Schola.', { getFullYear: new Date().getFullYear(), value: school?.schoolName || tr('Schola') })}
       </footer>
     </div>
   )
@@ -92,7 +94,7 @@ export function PublicShell({
 
 export function SchoolBadge({ name, logo, size = 'sm' }: { name?: string; logo?: string | null; size?: 'sm' | 'lg' | 'xl' }) {
   const box = size === 'xl' ? 'size-20 rounded-2xl text-3xl' : size === 'lg' ? 'size-11 rounded-xl text-lg' : 'size-8 rounded-lg text-sm'
-  if (logo) return <img src={logo} alt={name ? `${name} logo` : ''} className={cn(box, 'shrink-0 bg-white object-contain', size === 'xl' && 'p-1.5 shadow-sm ring-1 ring-black/5')} />
+  if (logo) return <img src={logo} alt={name ? tr('{{name}} logo', { name: name }) : ''} className={cn(box, 'shrink-0 bg-white object-contain', size === 'xl' && 'p-1.5 shadow-sm ring-1 ring-black/5')} />
   return (
     <div className={cn(box, 'flex shrink-0 items-center justify-center bg-[#1a56ff] font-bold text-white')}>
       {(name || 'S').trim().charAt(0).toUpperCase()}
@@ -147,8 +149,8 @@ export function FieldLabel({ children, required, hint, htmlFor }: { children: Re
   return (
     <label htmlFor={htmlFor} className="mb-1.5 block text-xs font-medium text-gray-700">
       {children}
-      {required && <span className="ml-0.5 text-red-500">*</span>}
-      {hint && <span className="ml-1 text-[10px] font-normal text-gray-400">({hint})</span>}
+      {required && <span className="ms-0.5 text-red-500">*</span>}
+      {hint && <span className="ms-1 text-[10px] font-normal text-gray-400">({hint})</span>}
     </label>
   )
 }

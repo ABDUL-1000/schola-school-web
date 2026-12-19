@@ -3,6 +3,8 @@ import { addDays, differenceInCalendarDays, format, parseISO } from 'date-fns'
 import { Sparkles } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
+import { tr } from '@/lib/i18n'
+
 /**
  * Dates for First, Second and Third Term, fully by hand: changing one term never moves
  * the others. Any dates are allowed as long as the terms run in order, so a term can be a
@@ -87,17 +89,17 @@ export function TermDatesForm({
           <div key={t.id || t.name} className="grid grid-cols-[1fr] gap-2 rounded-lg border p-3 sm:grid-cols-[120px_1fr] sm:items-end">
             <div className="text-sm font-medium sm:pb-2">
               {t.name}
-              {days(t) !== null && <span className="block text-xs font-normal text-muted-foreground">{days(t)} day{days(t) === 1 ? '' : 's'}</span>}
+              {days(t) !== null && <span className="block text-xs font-normal text-muted-foreground">{days(t)}{' '}{tr('day{{value}}', { value: days(t) === 1 ? '' : 's' })}</span>}
             </div>
             <div className="space-y-1 text-xs text-muted-foreground">
-              Starts – ends
-              <DateRangeField start={t.startDate} end={t.endDate} onChange={(s, e) => setRange(i, s, e)} aria-label={`${t.name} dates`} />
+              {tr('Starts – ends')}
+              <DateRangeField start={t.startDate} end={t.endDate} onChange={(s, e) => setRange(i, s, e)} aria-label={tr('{{name}} dates', { name: t.name })} />
             </div>
           </div>
         ))}
       </div>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-xs text-muted-foreground">Set each term's dates exactly. A term can be as short as one day; terms just can't overlap.</p>
+        <p className="text-xs text-muted-foreground">{tr('Set each term\'s dates exactly. A term can be as short as one day; terms just can\'t overlap.')}</p>
         {terms[0]?.startDate && terms[0]?.endDate && (
           <Button
             type="button"
@@ -109,7 +111,7 @@ export function TermDatesForm({
               onChange([terms[0], ...suggestFromFirst(terms[0], terms.slice(1))])
             }}
           >
-            <Sparkles className="size-4 text-amber-500" /> Suggest from First Term
+            <Sparkles className="size-4 text-amber-500" />{' '}{tr('Suggest from First Term')}
           </Button>
         )}
       </div>

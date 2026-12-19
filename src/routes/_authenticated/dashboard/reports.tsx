@@ -36,6 +36,8 @@ import {
 } from 'lucide-react'
 import { BranchSelect, SessionSelect, TermSelect } from '@/components/pickers'
 
+import { tr } from '@/lib/i18n'
+
 export const Route = createFileRoute('/_authenticated/dashboard/reports')({
   component: ReportsPage,
 })
@@ -113,14 +115,14 @@ function ReportsPage() {
         </h1>
         {schoolAddress && <p className="text-xs text-slate-600">{schoolAddress}</p>}
         <div className="mt-2 inline-block bg-slate-100 text-slate-800 text-[11px] font-bold px-3 py-1 rounded border">
-          EXECUTIVE SCHOOL INTELLIGENCE & ACADEMIC AUDIT REPORT
+          {tr('EXECUTIVE SCHOOL INTELLIGENCE & ACADEMIC AUDIT REPORT')}
         </div>
         <div className="mt-2 text-[10px] text-slate-500 flex flex-wrap justify-between gap-x-4 px-4">
-          <span>Session: {currentSession?.name || '—'}</span>
+          <span>{tr('Session:')}{' '}{currentSession?.name || '—'}</span>
           <span>
-            Generated: {format(new Date(), 'EEEE, MMMM d, yyyy - hh:mm a')}
+            {tr('Generated: {{value}}', { value: format(new Date(), 'EEEE, MMMM d, yyyy - hh:mm a') })}
           </span>
-          <span>Status: Official School Record</span>
+          <span>{tr('Status: Official School Record')}</span>
         </div>
       </div>
 
@@ -129,10 +131,10 @@ function ReportsPage() {
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
             <FileSpreadsheet className="h-6 w-6 text-primary" />
-            School Reports & Analytics
+            {tr('School Reports & Analytics')}
           </h1>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Executive institutional intelligence across Academics, Finance, Attendance, and Enrollment.
+            {tr('Executive institutional intelligence across Academics, Finance, Attendance, and Enrollment.')}
           </p>
         </div>
 
@@ -145,7 +147,7 @@ function ReportsPage() {
             className="text-xs gap-1.5 h-9"
           >
             <RotateCw className={`h-3.5 w-3.5 ${isRefetching ? 'animate-spin' : ''}`} />
-            Refresh
+            {tr('Refresh')}
           </Button>
 
           <Button
@@ -153,7 +155,7 @@ function ReportsPage() {
             onClick={() => window.print()}
             className="text-xs gap-1.5 h-9 font-semibold shadow-sm"
           >
-            <Printer className="h-3.5 w-3.5" /> Print Executive Report
+            <Printer className="h-3.5 w-3.5" />{' '}{tr('Print Executive Report')}
           </Button>
         </div>
       </div>
@@ -161,7 +163,7 @@ function ReportsPage() {
       {/* Filters Toolbar */}
       <div className="p-4 rounded-xl border bg-card shadow-sm grid grid-cols-1 sm:grid-cols-3 gap-3 print:hidden">
         <div className="space-y-1">
-          <label className="text-xs font-medium text-muted-foreground">Academic Session</label>
+          <label className="text-xs font-medium text-muted-foreground">{tr('Academic Session')}</label>
           <SessionSelect
             className="w-full"
             value={selectedSessionId}
@@ -173,12 +175,12 @@ function ReportsPage() {
         </div>
 
         <div className="space-y-1">
-          <label className="text-xs font-medium text-muted-foreground">Term / Period</label>
+          <label className="text-xs font-medium text-muted-foreground">{tr('Term / Period')}</label>
           <TermSelect allowAll allLabel="All terms in session" className="w-full" sessionId={selectedSessionId || currentSession?.id} value={selectedTermId} onChange={setSelectedTermId} />
         </div>
 
         <div className="space-y-1">
-          <label className="text-xs font-medium text-muted-foreground">Campus Branch</label>
+          <label className="text-xs font-medium text-muted-foreground">{tr('Campus Branch')}</label>
           <BranchSelect allowAll allLabel="All branches (whole school)" className="w-full" value={selectedBranchId} onChange={setSelectedBranchId} />
         </div>
       </div>
@@ -187,38 +189,38 @@ function ReportsPage() {
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
         <div className="p-3.5 bg-card border rounded-xl space-y-1 shadow-sm">
           <div className="flex items-center justify-between text-muted-foreground text-xs">
-            <span>Enrollment</span>
+            <span>{tr('Enrollment')}</span>
             <Users className="h-4 w-4 text-primary" />
           </div>
           <div className="text-xl font-bold">{exec.totalStudents}</div>
           <p className="text-[10px] text-muted-foreground">
-            {exec.studentTeacherRatio}:1 Student/Staff
+            {tr('{{studentTeacherRatio}}:1 Student/Staff', { studentTeacherRatio: exec.studentTeacherRatio })}
           </p>
         </div>
 
         <div className="p-3.5 bg-blue-500/10 border border-blue-500/20 rounded-xl space-y-1 shadow-sm">
           <div className="flex items-center justify-between text-blue-700 dark:text-blue-400 text-xs font-medium">
-            <span>Staff Headcount</span>
+            <span>{tr('Staff Headcount')}</span>
             <GraduationCap className="h-4 w-4 text-blue-600" />
           </div>
           <div className="text-xl font-bold text-blue-600">{exec.totalTeachers}</div>
-          <p className="text-[10px] text-blue-600/80">Teaching & Admin</p>
+          <p className="text-[10px] text-blue-600/80">{tr('Teaching & Admin')}</p>
         </div>
 
         <div className="p-3.5 bg-emerald-500/10 border border-emerald-500/20 rounded-xl space-y-1 shadow-sm">
           <div className="flex items-center justify-between text-emerald-700 dark:text-emerald-400 text-xs font-medium">
-            <span>School Average</span>
+            <span>{tr('School Average')}</span>
             <Award className="h-4 w-4 text-emerald-600" />
           </div>
           <div className="text-xl font-bold text-emerald-600">
             {exec.schoolAverageScore}%
           </div>
-          <p className="text-[10px] text-emerald-600/80">Term average</p>
+          <p className="text-[10px] text-emerald-600/80">{tr('Term average')}</p>
         </div>
 
         <div className="p-3.5 bg-emerald-500/10 border border-emerald-500/20 rounded-xl space-y-1 shadow-sm">
           <div className="flex items-center justify-between text-emerald-700 dark:text-emerald-400 text-xs font-medium">
-            <span>Collection Rate</span>
+            <span>{tr('Collection Rate')}</span>
             <TrendingUp className="h-4 w-4 text-emerald-600" />
           </div>
           <div className="text-xl font-bold text-emerald-600">{exec.collectionRate}%</div>
@@ -229,18 +231,18 @@ function ReportsPage() {
 
         <div className="p-3.5 bg-purple-500/10 border border-purple-500/20 rounded-xl space-y-1 shadow-sm">
           <div className="flex items-center justify-between text-purple-700 dark:text-purple-400 text-xs font-medium">
-            <span>Staff Punctuality</span>
+            <span>{tr('Staff Punctuality')}</span>
             <Clock className="h-4 w-4 text-purple-600" />
           </div>
           <div className="text-xl font-bold text-purple-600">
             {exec.staffPunctualityRate}%
           </div>
-          <p className="text-[10px] text-purple-600/80">On-time arrival rate</p>
+          <p className="text-[10px] text-purple-600/80">{tr('On-time arrival rate')}</p>
         </div>
 
         <div className="p-3.5 bg-card border rounded-xl space-y-1 shadow-sm">
           <div className="flex items-center justify-between text-muted-foreground text-xs">
-            <span>Net Margin</span>
+            <span>{tr('Net Margin')}</span>
             <Landmark className="h-4 w-4 text-primary" />
           </div>
           <div
@@ -250,7 +252,7 @@ function ReportsPage() {
           >
             {formatCurrency(exec.netOperatingMargin)}
           </div>
-          <p className="text-[10px] text-muted-foreground">Inflow minus expenses</p>
+          <p className="text-[10px] text-muted-foreground">{tr('Inflow minus expenses')}</p>
         </div>
       </div>
 
@@ -258,19 +260,19 @@ function ReportsPage() {
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
         <TabsList className="bg-card border p-1 rounded-xl gap-1 print:hidden">
           <TabsTrigger value="overview" className="text-xs gap-1.5 px-4 py-2">
-            <Layers className="h-3.5 w-3.5" /> Overview
+            <Layers className="h-3.5 w-3.5" />{' '}{tr('Overview')}
           </TabsTrigger>
           <TabsTrigger value="academics" className="text-xs gap-1.5 px-4 py-2">
-            <GraduationCap className="h-3.5 w-3.5" /> Academics & Results
+            <GraduationCap className="h-3.5 w-3.5" />{' '}{tr('Academics & Results')}
           </TabsTrigger>
           <TabsTrigger value="finance" className="text-xs gap-1.5 px-4 py-2">
-            <Landmark className="h-3.5 w-3.5" /> Finance & Debt
+            <Landmark className="h-3.5 w-3.5" />{' '}{tr('Finance & Debt')}
           </TabsTrigger>
           <TabsTrigger value="attendance" className="text-xs gap-1.5 px-4 py-2">
-            <Clock className="h-3.5 w-3.5" /> Staff Punctuality
+            <Clock className="h-3.5 w-3.5" />{' '}{tr('Staff Punctuality')}
           </TabsTrigger>
           <TabsTrigger value="demographics" className="text-xs gap-1.5 px-4 py-2">
-            <Users className="h-3.5 w-3.5" /> Enrollment & Demographics
+            <Users className="h-3.5 w-3.5" />{' '}{tr('Enrollment & Demographics')}
           </TabsTrigger>
         </TabsList>
 
@@ -282,37 +284,37 @@ function ReportsPage() {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2 font-semibold text-sm">
                   <Award className="h-4 w-4 text-emerald-600" />
-                  <span>Academic Performance Summary</span>
+                  <span>{tr('Academic Performance Summary')}</span>
                 </div>
                 <Badge className="bg-emerald-500/10 text-emerald-600 border-emerald-500/20 text-xs">
-                  {academics?.totalPublishedSheets || 0} Reports Published
+                  {tr('{{value}} Reports Published', { value: academics?.totalPublishedSheets || 0 })}
                 </Badge>
               </div>
 
               <div className="space-y-3 text-xs">
                 <div className="flex justify-between gap-3 py-1.5 border-b">
-                  <span className="text-muted-foreground">School Overall Average:</span>
+                  <span className="text-muted-foreground">{tr('School Overall Average:')}</span>
                   <span className="font-bold text-foreground">{exec.schoolAverageScore}%</span>
                 </div>
                 <div className="flex justify-between gap-3 py-1.5 border-b">
-                  <span className="text-muted-foreground">Top Performing Class:</span>
-                  <span className="font-semibold text-foreground text-right">
-                    {topClass ? topClass.className : <span className="font-normal text-muted-foreground">No results yet</span>}
+                  <span className="text-muted-foreground">{tr('Top Performing Class:')}</span>
+                  <span className="font-semibold text-foreground text-end">
+                    {topClass ? topClass.className : <span className="font-normal text-muted-foreground">{tr('No results yet')}</span>}
                   </span>
                 </div>
                 <div className="flex justify-between gap-3 py-1.5 border-b">
-                  <span className="text-muted-foreground">Highest Scoring Student:</span>
-                  <span className="font-semibold text-emerald-600 text-right">
+                  <span className="text-muted-foreground">{tr('Highest Scoring Student:')}</span>
+                  <span className="font-semibold text-emerald-600 text-end">
                     {topStudent ? (
                       `${topStudent.studentName} (${topStudent.averageScore}%)`
                     ) : (
-                      <span className="font-normal text-muted-foreground">No results yet</span>
+                      <span className="font-normal text-muted-foreground">{tr('No results yet')}</span>
                     )}
                   </span>
                 </div>
                 <div className="flex justify-between gap-3 py-1.5">
-                  <span className="text-muted-foreground">Curriculum:</span>
-                  <span className="font-medium text-foreground text-right">
+                  <span className="text-muted-foreground">{tr('Curriculum:')}</span>
+                  <span className="font-medium text-foreground text-end">
                     {(school?.curriculumType && curriculumLabel[school.curriculumType]) || '—'}
                   </span>
                 </div>
@@ -324,28 +326,28 @@ function ReportsPage() {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2 font-semibold text-sm">
                   <Landmark className="h-4 w-4 text-primary" />
-                  <span>Financial Position & Inflows</span>
+                  <span>{tr('Financial Position & Inflows')}</span>
                 </div>
                 <Badge className="bg-primary/10 text-primary border-primary/20 text-xs">
-                  {exec.collectionRate}% Recovered
+                  {tr('{{collectionRate}}% Recovered', { collectionRate: exec.collectionRate })}
                 </Badge>
               </div>
 
               <div className="space-y-3 text-xs">
                 <div className="flex justify-between gap-3 py-1.5 border-b">
-                  <span className="text-muted-foreground">Total Expected Fee Revenue:</span>
+                  <span className="text-muted-foreground">{tr('Total Expected Fee Revenue:')}</span>
                   <span className="font-bold text-foreground">{formatCurrency(finance?.totalBilled || 0)}</span>
                 </div>
                 <div className="flex justify-between gap-3 py-1.5 border-b">
-                  <span className="text-muted-foreground">Total Collected Cash Inflow:</span>
+                  <span className="text-muted-foreground">{tr('Total Collected Cash Inflow:')}</span>
                   <span className="font-bold text-emerald-600">{formatCurrency(finance?.totalPaid || 0)}</span>
                 </div>
                 <div className="flex justify-between gap-3 py-1.5 border-b">
-                  <span className="text-muted-foreground">Outstanding School Fee Debt:</span>
+                  <span className="text-muted-foreground">{tr('Outstanding School Fee Debt:')}</span>
                   <span className="font-bold text-rose-600">{formatCurrency(finance?.totalOutstanding || 0)}</span>
                 </div>
                 <div className="flex justify-between gap-3 py-1.5">
-                  <span className="text-muted-foreground">Operating Expenses:</span>
+                  <span className="text-muted-foreground">{tr('Operating Expenses:')}</span>
                   <span className="font-medium text-foreground">{formatCurrency(finance?.totalExpenses || 0)}</span>
                 </div>
               </div>
@@ -358,17 +360,17 @@ function ReportsPage() {
               <div>
                 <h3 className="font-bold text-sm flex items-center gap-2">
                   <Award className="h-4 w-4 text-amber-500" />
-                  <span>Institutional Honor Roll &mdash; Top Academic Scholars</span>
+                  <span>{tr('Institutional Honor Roll — Top Academic Scholars')}</span>
                 </h3>
                 <p className="text-xs text-muted-foreground">
-                  Highest aggregate percentage scores recorded this academic term.
+                  {tr('Highest aggregate percentage scores recorded this academic term.')}
                 </p>
               </div>
             </div>
 
             {!academics?.honorRoll?.length && (
               <p className="rounded-lg border border-dashed p-6 text-center text-xs text-muted-foreground">
-                No published results yet. Top students appear here once report sheets are published.
+                {tr('No published results yet. Top students appear here once report sheets are published.')}
               </p>
             )}
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
@@ -403,24 +405,24 @@ function ReportsPage() {
           {/* Class Academic Performance Table */}
           <div className="border rounded-xl bg-card shadow-sm overflow-hidden">
             <div className="p-4 border-b">
-              <h3 className="font-bold text-sm">Class Academic Performance & Grade Distribution</h3>
+              <h3 className="font-bold text-sm">{tr('Class Academic Performance & Grade Distribution')}</h3>
               <p className="text-xs text-muted-foreground">
-                Aggregated term scores, pass rates, and letter grade breakdowns across all class cohorts.
+                {tr('Aggregated term scores, pass rates, and letter grade breakdowns across all class cohorts.')}
               </p>
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full text-xs text-left">
+              <table className="w-full text-xs text-start">
                 <thead className="bg-muted/50 text-muted-foreground font-semibold border-b">
                   <tr>
-                    <th className="py-3 px-4">Class</th>
-                    <th className="py-3 px-4">Enrolled</th>
-                    <th className="py-3 px-4">Assessed</th>
-                    <th className="py-3 px-4">Class Average</th>
-                    <th className="py-3 px-4">Pass Rate</th>
-                    <th className="py-3 px-4">Highest</th>
-                    <th className="py-3 px-4">Lowest</th>
-                    <th className="py-3 px-4">WAEC Grade Spread</th>
+                    <th className="py-3 px-4">{tr('Class')}</th>
+                    <th className="py-3 px-4">{tr('Enrolled')}</th>
+                    <th className="py-3 px-4">{tr('Assessed')}</th>
+                    <th className="py-3 px-4">{tr('Class Average')}</th>
+                    <th className="py-3 px-4">{tr('Pass Rate')}</th>
+                    <th className="py-3 px-4">{tr('Highest')}</th>
+                    <th className="py-3 px-4">{tr('Lowest')}</th>
+                    <th className="py-3 px-4">{tr('WAEC Grade Spread')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y">
@@ -442,7 +444,7 @@ function ReportsPage() {
                               : 'bg-amber-500/10 text-amber-600 border-amber-500/20'
                           }`}
                         >
-                          {cls.passRate}% Pass
+                          {tr('{{passRate}}% Pass', { passRate: cls.passRate })}
                         </Badge>
                       </td>
                       <td className="py-3 px-4 text-emerald-600 font-semibold font-mono">
@@ -477,22 +479,22 @@ function ReportsPage() {
           {/* Subject Performance Ranking */}
           <div className="border rounded-xl bg-card shadow-sm overflow-hidden">
             <div className="p-4 border-b">
-              <h3 className="font-bold text-sm">Subject Performance & Difficulty Ranking</h3>
+              <h3 className="font-bold text-sm">{tr('Subject Performance & Difficulty Ranking')}</h3>
               <p className="text-xs text-muted-foreground">
-                School-wide averages across all subjects to identify academic strengths and subject intervention needs.
+                {tr('School-wide averages across all subjects to identify academic strengths and subject intervention needs.')}
               </p>
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full text-xs text-left">
+              <table className="w-full text-xs text-start">
                 <thead className="bg-muted/50 text-muted-foreground font-semibold border-b">
                   <tr>
-                    <th className="py-3 px-4">Subject Name</th>
-                    <th className="py-3 px-4">Code</th>
-                    <th className="py-3 px-4">Students Assessed</th>
-                    <th className="py-3 px-4">Subject Average</th>
-                    <th className="py-3 px-4">Pass Rate</th>
-                    <th className="py-3 px-4">Academic Health</th>
+                    <th className="py-3 px-4">{tr('Subject Name')}</th>
+                    <th className="py-3 px-4">{tr('Code')}</th>
+                    <th className="py-3 px-4">{tr('Students Assessed')}</th>
+                    <th className="py-3 px-4">{tr('Subject Average')}</th>
+                    <th className="py-3 px-4">{tr('Pass Rate')}</th>
+                    <th className="py-3 px-4">{tr('Academic Health')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y">
@@ -508,15 +510,15 @@ function ReportsPage() {
                       <td className="py-3 px-4">
                         {sub.averageScore >= 70 ? (
                           <Badge className="bg-emerald-500/10 text-emerald-600 border-emerald-500/20 text-[10px]">
-                            Distinction Tier
+                            {tr('Distinction Tier')}
                           </Badge>
                         ) : sub.averageScore >= 55 ? (
                           <Badge className="bg-blue-500/10 text-blue-600 border-blue-500/20 text-[10px]">
-                            Proficient
+                            {tr('Proficient')}
                           </Badge>
                         ) : (
                           <Badge className="bg-amber-500/10 text-amber-600 border-amber-500/20 text-[10px]">
-                            Needs Intervention
+                            {tr('Needs Intervention')}
                           </Badge>
                         )}
                       </td>
@@ -532,53 +534,53 @@ function ReportsPage() {
         <TabsContent value="finance" className="space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
             <div className="p-4 bg-card border rounded-xl space-y-1">
-              <span className="text-xs text-muted-foreground">Expected Inflow (Billed)</span>
+              <span className="text-xs text-muted-foreground">{tr('Expected Inflow (Billed)')}</span>
               <div className="text-xl font-bold">{formatCurrency(finance?.totalBilled || 0)}</div>
-              <p className="text-[10px] text-muted-foreground">From student bills</p>
+              <p className="text-[10px] text-muted-foreground">{tr('From student bills')}</p>
             </div>
             <div className="p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-xl space-y-1">
               <span className="text-xs text-emerald-700 dark:text-emerald-400 font-medium">
-                Collected Inflow
+                {tr('Collected Inflow')}
               </span>
               <div className="text-xl font-bold text-emerald-600">
                 {formatCurrency(finance?.totalPaid || 0)}
               </div>
-              <p className="text-[10px] text-emerald-600/80">{finance?.collectionRate}% recovery rate</p>
+              <p className="text-[10px] text-emerald-600/80">{finance?.collectionRate}{tr('% recovery rate')}</p>
             </div>
             <div className="p-4 bg-rose-500/10 border border-rose-500/20 rounded-xl space-y-1">
               <span className="text-xs text-rose-700 dark:text-rose-400 font-medium">
-                Uncollected Fee Arrears
+                {tr('Uncollected Fee Arrears')}
               </span>
               <div className="text-xl font-bold text-rose-600">
                 {formatCurrency(finance?.totalOutstanding || 0)}
               </div>
-              <p className="text-[10px] text-rose-600/80">Pending parent payments</p>
+              <p className="text-[10px] text-rose-600/80">{tr('Pending parent payments')}</p>
             </div>
             <div className="p-4 bg-muted/40 border rounded-xl space-y-1">
-              <span className="text-xs text-muted-foreground">Total Operational Expenses</span>
+              <span className="text-xs text-muted-foreground">{tr('Total Operational Expenses')}</span>
               <div className="text-xl font-bold">{formatCurrency(finance?.totalExpenses || 0)}</div>
-              <p className="text-[10px] text-muted-foreground">Outflow commitments</p>
+              <p className="text-[10px] text-muted-foreground">{tr('Outflow commitments')}</p>
             </div>
           </div>
 
           {/* Class Fee Collection Table */}
           <div className="border rounded-xl bg-card shadow-sm overflow-hidden">
             <div className="p-4 border-b">
-              <h3 className="font-bold text-sm">Fee Collection by Class Cohort</h3>
+              <h3 className="font-bold text-sm">{tr('Fee Collection by Class Cohort')}</h3>
               <p className="text-xs text-muted-foreground">
-                Breakdown of billed fee revenue, settled payments, and pending collection arrears.
+                {tr('Breakdown of billed fee revenue, settled payments, and pending collection arrears.')}
               </p>
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full text-xs text-left">
+              <table className="w-full text-xs text-start">
                 <thead className="bg-muted/50 text-muted-foreground font-semibold border-b">
                   <tr>
-                    <th className="py-3 px-4">Class Level</th>
-                    <th className="py-3 px-4">Total Billed</th>
-                    <th className="py-3 px-4">Paid / Collected</th>
-                    <th className="py-3 px-4">Outstanding Balance</th>
-                    <th className="py-3 px-4">Collection Rate</th>
+                    <th className="py-3 px-4">{tr('Class Level')}</th>
+                    <th className="py-3 px-4">{tr('Total Billed')}</th>
+                    <th className="py-3 px-4">{tr('Paid / Collected')}</th>
+                    <th className="py-3 px-4">{tr('Outstanding Balance')}</th>
+                    <th className="py-3 px-4">{tr('Collection Rate')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y">
@@ -616,7 +618,7 @@ function ReportsPage() {
 
           {/* Operational Expenses Breakdown */}
           <div className="border rounded-xl bg-card shadow-sm p-4 space-y-4">
-            <h3 className="font-bold text-sm">Operating Outflows by Category</h3>
+            <h3 className="font-bold text-sm">{tr('Operating Outflows by Category')}</h3>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {(finance?.expensesByCategory || []).map((exp, idx) => (
                 <div key={idx} className="p-3 bg-muted/30 border rounded-lg space-y-1">
@@ -639,60 +641,60 @@ function ReportsPage() {
         <TabsContent value="attendance" className="space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
             <div className="p-4 bg-card border rounded-xl space-y-1">
-              <span className="text-xs text-muted-foreground">Total Working Day Logs</span>
+              <span className="text-xs text-muted-foreground">{tr('Total Working Day Logs')}</span>
               <div className="text-xl font-bold">{attendance?.totalStaffRecords || 0}</div>
-              <p className="text-[10px] text-muted-foreground">Across all teachers</p>
+              <p className="text-[10px] text-muted-foreground">{tr('Across all teachers')}</p>
             </div>
             <div className="p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-xl space-y-1">
               <span className="text-xs text-emerald-700 dark:text-emerald-400 font-medium">
-                On-Time Clock-Ins
+                {tr('On-Time Clock-Ins')}
               </span>
               <div className="text-xl font-bold text-emerald-600">
                 {attendance?.onTimeStaffArrivals || 0}
               </div>
-              <p className="text-[10px] text-emerald-600/80">Before 08:15 AM</p>
+              <p className="text-[10px] text-emerald-600/80">{tr('Before 08:15 AM')}</p>
             </div>
             <div className="p-4 bg-amber-500/10 border border-amber-500/20 rounded-xl space-y-1">
               <span className="text-xs text-amber-700 dark:text-amber-400 font-medium">
-                Late Arrivals
+                {tr('Late Arrivals')}
               </span>
               <div className="text-xl font-bold text-amber-600">
                 {attendance?.lateStaffArrivals || 0}
               </div>
-              <p className="text-[10px] text-amber-600/80">Penalties applied</p>
+              <p className="text-[10px] text-amber-600/80">{tr('Penalties applied')}</p>
             </div>
             <div className="p-4 bg-purple-500/10 border border-purple-500/20 rounded-xl space-y-1">
               <span className="text-xs text-purple-700 dark:text-purple-400 font-medium">
-                Accrued Late Fees
+                {tr('Accrued Late Fees')}
               </span>
               <div className="text-xl font-bold text-purple-600">
                 {formatCurrency(attendance?.totalLateFeesAccrued || 0)}
               </div>
-              <p className="text-[10px] text-purple-600/80">Payroll deductions</p>
+              <p className="text-[10px] text-purple-600/80">{tr('Payroll deductions')}</p>
             </div>
           </div>
 
           {/* Teacher Punctuality Leaderboard */}
           <div className="border rounded-xl bg-card shadow-sm overflow-hidden">
             <div className="p-4 border-b">
-              <h3 className="font-bold text-sm">Staff Attendance & Punctuality Audit Table</h3>
+              <h3 className="font-bold text-sm">{tr('Staff Attendance & Punctuality Audit Table')}</h3>
               <p className="text-xs text-muted-foreground">
-                Individual teacher punctuality rates, arrival compliance, and accrued late penalties.
+                {tr('Individual teacher punctuality rates, arrival compliance, and accrued late penalties.')}
               </p>
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full text-xs text-left">
+              <table className="w-full text-xs text-start">
                 <thead className="bg-muted/50 text-muted-foreground font-semibold border-b">
                   <tr>
-                    <th className="py-3 px-4">Teacher Name</th>
-                    <th className="py-3 px-4">Total Days</th>
-                    <th className="py-3 px-4">On Time</th>
-                    <th className="py-3 px-4">Late Arrivals</th>
-                    <th className="py-3 px-4">Absent</th>
-                    <th className="py-3 px-4">Excused</th>
-                    <th className="py-3 px-4">Punctuality Rate</th>
-                    <th className="py-3 px-4">Late Penalty Fees</th>
+                    <th className="py-3 px-4">{tr('Teacher Name')}</th>
+                    <th className="py-3 px-4">{tr('Total Days')}</th>
+                    <th className="py-3 px-4">{tr('On Time')}</th>
+                    <th className="py-3 px-4">{tr('Late Arrivals')}</th>
+                    <th className="py-3 px-4">{tr('Absent')}</th>
+                    <th className="py-3 px-4">{tr('Excused')}</th>
+                    <th className="py-3 px-4">{tr('Punctuality Rate')}</th>
+                    <th className="py-3 px-4">{tr('Late Penalty Fees')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y">
@@ -721,7 +723,7 @@ function ReportsPage() {
                               : 'bg-amber-500/10 text-amber-600 border-amber-500/20'
                           }`}
                         >
-                          {t.punctualityRate}% Punctual
+                          {tr('{{punctualityRate}}% Punctual', { punctualityRate: t.punctualityRate })}
                         </Badge>
                       </td>
                       <td className="py-3 px-4 font-mono font-semibold">
@@ -744,24 +746,24 @@ function ReportsPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Gender Demographics */}
             <div className="p-5 rounded-xl border bg-card space-y-4 shadow-sm">
-              <h3 className="font-bold text-sm">Student Gender Distribution</h3>
+              <h3 className="font-bold text-sm">{tr('Student Gender Distribution')}</h3>
               <div className="grid grid-cols-2 gap-3">
                 <div className="p-4 rounded-lg bg-blue-500/10 border border-blue-500/20 space-y-1">
-                  <div className="text-xs text-blue-700 dark:text-blue-400 font-medium">Male Students</div>
+                  <div className="text-xs text-blue-700 dark:text-blue-400 font-medium">{tr('Male Students')}</div>
                   <div className="text-2xl font-bold text-blue-600">
                     {demographics?.genderDemographics?.male || 0}
                   </div>
                   <p className="text-xs text-blue-600/80">
-                    {demographics?.genderDemographics?.malePercentage || 0}% of student body
+                    {tr('{{value}}% of student body', { value: demographics?.genderDemographics?.malePercentage || 0 })}
                   </p>
                 </div>
                 <div className="p-4 rounded-lg bg-pink-500/10 border border-pink-500/20 space-y-1">
-                  <div className="text-xs text-pink-700 dark:text-pink-400 font-medium">Female Students</div>
+                  <div className="text-xs text-pink-700 dark:text-pink-400 font-medium">{tr('Female Students')}</div>
                   <div className="text-2xl font-bold text-pink-600">
                     {demographics?.genderDemographics?.female || 0}
                   </div>
                   <p className="text-xs text-pink-600/80">
-                    {demographics?.genderDemographics?.femalePercentage || 0}% of student body
+                    {tr('{{value}}% of student body', { value: demographics?.genderDemographics?.femalePercentage || 0 })}
                   </p>
                 </div>
               </div>
@@ -769,8 +771,8 @@ function ReportsPage() {
               {/* Gender Visual Progress Bar */}
               <div className="space-y-1 pt-2">
                 <div className="flex justify-between text-xs text-muted-foreground">
-                  <span>Male ({demographics?.genderDemographics?.malePercentage || 0}%)</span>
-                  <span>Female ({demographics?.genderDemographics?.femalePercentage || 0}%)</span>
+                  <span>{tr('Male ({{value}}%)', { value: demographics?.genderDemographics?.malePercentage || 0 })}</span>
+                  <span>{tr('Female ({{value}}%)', { value: demographics?.genderDemographics?.femalePercentage || 0 })}</span>
                 </div>
                 <div className="h-3 w-full bg-pink-200 dark:bg-pink-900/40 rounded-full overflow-hidden flex">
                   <div
@@ -785,14 +787,14 @@ function ReportsPage() {
 
             {/* Class Population Distribution */}
             <div className="p-5 rounded-xl border bg-card space-y-4 shadow-sm">
-              <h3 className="font-bold text-sm">Enrollment by Class Level</h3>
+              <h3 className="font-bold text-sm">{tr('Enrollment by Class Level')}</h3>
               <div className="space-y-2.5">
                 {(demographics?.classDistribution || []).map((cls, idx) => (
                   <div key={idx} className="space-y-1 text-xs">
                     <div className="flex justify-between">
                       <span className="font-medium text-foreground">{cls.className}</span>
                       <span className="text-muted-foreground font-mono">
-                        {cls.studentsCount} students ({cls.percentage}%)
+                        {tr('{{studentsCount}} students ({{percentage}}%)', { studentsCount: cls.studentsCount, percentage: cls.percentage })}
                       </span>
                     </div>
                     <div className="h-2 w-full bg-muted rounded-full overflow-hidden">
@@ -813,15 +815,15 @@ function ReportsPage() {
       <div className="hidden print:grid grid-cols-3 gap-8 pt-12 mt-12 border-t text-xs">
         <div className="border-t pt-2 text-center">
           <p className="font-bold">&nbsp;</p>
-          <p className="text-slate-500 text-[10px]">Principal / Head of School</p>
+          <p className="text-slate-500 text-[10px]">{tr('Principal / Head of School')}</p>
         </div>
         <div className="border-t pt-2 text-center">
           <p className="font-bold">&nbsp;</p>
-          <p className="text-slate-500 text-[10px]">Bursar</p>
+          <p className="text-slate-500 text-[10px]">{tr('Bursar')}</p>
         </div>
         <div className="border-t pt-2 text-center">
           <p className="font-bold">&nbsp;</p>
-          <p className="text-slate-500 text-[10px]">Proprietor / Board{school?.schoolName ? ` — ${school.schoolName}` : ''}</p>
+          <p className="text-slate-500 text-[10px]">{tr('Proprietor / Board{{value}}', { value: school?.schoolName ? ` — ${school.schoolName}` : '' })}</p>
         </div>
       </div>
     </div>

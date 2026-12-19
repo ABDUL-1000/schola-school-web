@@ -10,6 +10,8 @@ import {
 } from './select'
 import { Button } from './button'
 
+import { tr } from '@/lib/i18n'
+
 interface PaginationProps {
   currentPage: number
   totalPages: number
@@ -60,10 +62,10 @@ export function Pagination({
     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between px-2 py-4 border-t border-border mt-auto">
       <div className="flex flex-wrap items-center gap-4 text-[12px] text-muted-foreground font-medium">
         <span>
-          Showing {startRange}-{endRange} from {totalCount}
+          {tr('Showing {{startRange}}-{{endRange}} from {{totalCount}}', { startRange: startRange, endRange: endRange, totalCount: totalCount })}
         </span>
         <div className="flex items-center gap-2">
-          <span>Show:</span>
+          <span>{tr('Show:')}</span>
           <Select
             value={pageSize.toString()}
             onValueChange={(value) => onPageSizeChange(Number(value))}

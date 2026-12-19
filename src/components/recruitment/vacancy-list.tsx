@@ -11,6 +11,8 @@ import { toast } from '@/lib/toast'
 import { STAGES, fmtDate, useRecruitmentAction, useVacancies } from './recruitment'
 import type { VacancyDetail, VacancyListItem } from './recruitment'
 
+import { tr } from '@/lib/i18n'
+
 /**
  * The Recruitment tab: the school's vacancies, each with its pipeline at a glance.
  * Shared by the school and staff portals (keep the copies in step).
@@ -24,18 +26,18 @@ export function RecruitmentHome() {
   return (
     <div className="space-y-5">
       <div className="relative overflow-hidden rounded-2xl border bg-gradient-to-br from-primary/10 via-background to-violet-500/10 p-5 sm:p-6">
-        <div className="pointer-events-none absolute -right-10 -top-10 size-40 rounded-full bg-primary/10 blur-2xl" />
+        <div className="pointer-events-none absolute -end-10 -top-10 size-40 rounded-full bg-primary/10 blur-2xl" />
         <div className="relative flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-xl">
             <h2 className="flex items-center gap-2 text-lg font-semibold">
-              <Briefcase className="size-5 text-primary" /> Recruitment
+              <Briefcase className="size-5 text-primary" />{' '}{tr('Recruitment')}
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Post a vacancy and share its link. Candidates apply with their CV, then you shortlist, test them on CBT, interview and score them, and hire. Every step is optional: you can hire from any stage.
+              {tr('Post a vacancy and share its link. Candidates apply with their CV, then you shortlist, test them on CBT, interview and score them, and hire. Every step is optional: you can hire from any stage.')}
             </p>
           </div>
           <Button className="gap-1.5" onClick={() => setCreating(true)}>
-            <Plus className="size-4" /> New vacancy
+            <Plus className="size-4" />{' '}{tr('New vacancy')}
           </Button>
         </div>
         <div className="relative mt-4 flex flex-wrap gap-2 text-xs">
@@ -58,7 +60,7 @@ export function RecruitmentHome() {
 
       {data?.freePlan && (
         <p className="rounded-xl border border-amber-300/60 bg-amber-50 px-4 py-2.5 text-xs text-amber-900 dark:border-amber-500/30 dark:bg-amber-950/40 dark:text-amber-200">
-          Your free plan includes {data.freeOpenLimit} open vacancy at a time ({open} open now). Upgrade to advertise more at once.
+          {tr('Your free plan includes {{freeOpenLimit}} open vacancy at a time ({{open}} open now). Upgrade to advertise more at once.', { freeOpenLimit: data.freeOpenLimit, open: open })}
         </p>
       )}
 
@@ -71,10 +73,10 @@ export function RecruitmentHome() {
           <div className="flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
             <Briefcase className="size-7" />
           </div>
-          <h3 className="font-semibold">No vacancies yet</h3>
-          <p className="max-w-sm text-sm text-muted-foreground">Create your first vacancy, for example “Mathematics Teacher”, then share its link on WhatsApp, Facebook or your website.</p>
+          <h3 className="font-semibold">{tr('No vacancies yet')}</h3>
+          <p className="max-w-sm text-sm text-muted-foreground">{tr('Create your first vacancy, for example “Mathematics Teacher”, then share its link on WhatsApp, Facebook or your website.')}</p>
           <Button className="mt-1 gap-1.5" onClick={() => setCreating(true)}>
-            <Plus className="size-4" /> New vacancy
+            <Plus className="size-4" />{' '}{tr('New vacancy')}
           </Button>
         </div>
       ) : (
@@ -117,7 +119,7 @@ export function CopyLink({ link, label = 'Copy link', className }: { link: strin
       onClick={() => {
         void navigator.clipboard.writeText(link).then(() => {
           setCopied(true)
-          toast.success('Link copied')
+          toast.success(tr('Link copied'))
           setTimeout(() => setCopied(false), 1500)
         })
       }}
@@ -168,18 +170,18 @@ function VacancyCard({ v }: { v: VacancyListItem }) {
         <div className="mt-3 flex flex-wrap gap-1.5 text-[11px]">
           {v.useTest && (
             <span className={cn('inline-flex items-center gap-1 rounded-md px-1.5 py-0.5', v.sessionOpen ? 'bg-violet-500/15 text-violet-700 dark:text-violet-300' : 'bg-muted text-muted-foreground')}>
-              <MonitorPlay className="size-3" /> CBT {v.testQuestions ? `· ${v.testQuestions} questions` : '· not set'}
-              {v.sessionOpen && ' · live'}
+              <MonitorPlay className="size-3" />{' '}{tr('CBT {{value}}', { value: v.testQuestions ? tr('· {{testQuestions}} questions', { testQuestions: v.testQuestions }) : tr('· not set') })}
+              {v.sessionOpen && tr('· live')}
             </span>
           )}
           {v.useInterview && (
             <span className="inline-flex items-center gap-1 rounded-md bg-muted px-1.5 py-0.5 text-muted-foreground">
-              <Users className="size-3" /> Interview
+              <Users className="size-3" />{' '}{tr('Interview')}
             </span>
           )}
           {v.closingDate && (
             <span className={cn('inline-flex items-center gap-1 rounded-md px-1.5 py-0.5', closingSoon ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300' : 'bg-muted text-muted-foreground')}>
-              <CalendarClock className="size-3" /> Closes {fmtDate(v.closingDate)}
+              <CalendarClock className="size-3" />{' '}{tr('Closes {{value}}', { value: fmtDate(v.closingDate) })}
             </span>
           )}
         </div>
@@ -187,7 +189,7 @@ function VacancyCard({ v }: { v: VacancyListItem }) {
       {v.status === 'OPEN' && (
         <div className="flex items-center gap-2 border-t bg-muted/30 px-4 py-2">
           <span className="min-w-0 flex-1 truncate font-mono text-[11px] text-muted-foreground">{v.link}</span>
-          <CopyLink link={v.link} label="Copy" className="h-7" />
+          <CopyLink link={v.link} label={tr('Copy')} className="h-7" />
         </div>
       )}
     </div>
@@ -210,28 +212,28 @@ function NewVacancyDialog({ roles, onClose }: { roles: Array<{ value: string; la
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>New vacancy</DialogTitle>
-          <DialogDescription>Give it a name. You'll add the details, test and interview next.</DialogDescription>
+          <DialogTitle>{tr('New vacancy')}</DialogTitle>
+          <DialogDescription>{tr('Give it a name. You\'ll add the details, test and interview next.')}</DialogDescription>
         </DialogHeader>
         <form
           className="space-y-4"
           onSubmit={(e) => {
             e.preventDefault()
-            if (title.trim().length < 3) return toast.error('Enter a title, e.g. Mathematics Teacher')
+            if (title.trim().length < 3) return toast.error(tr('Enter a title, e.g. Mathematics Teacher'))
             create.mutate({ title: title.trim(), roleAppliedFor: role })
           }}
         >
           <div className="space-y-1.5">
-            <Label htmlFor="vac-title">Job title</Label>
-            <Input id="vac-title" autoFocus value={title} maxLength={160} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Mathematics Teacher (SSS)" />
+            <Label htmlFor="vac-title">{tr('Job title')}</Label>
+            <Input id="vac-title" autoFocus value={title} maxLength={160} onChange={(e) => setTitle(e.target.value)} placeholder={tr('e.g. Mathematics Teacher (SSS)')} />
           </div>
-          <CustomSelect label="Role" value={role} onValueChange={setRole} items={roles.map((r) => ({ label: r.label, value: r.value }))} />
+          <CustomSelect label={tr('Role')} value={role} onValueChange={setRole} items={roles.map((r) => ({ label: r.label, value: r.value }))} />
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={onClose}>
-              Cancel
+              {tr('Cancel')}
             </Button>
             <Button type="submit" disabled={create.isPending} className="gap-1.5">
-              {create.isPending && <Loader2 className="size-4 animate-spin" />} Create
+              {create.isPending && <Loader2 className="size-4 animate-spin" />}{' '}{tr('Create')}
             </Button>
           </DialogFooter>
         </form>

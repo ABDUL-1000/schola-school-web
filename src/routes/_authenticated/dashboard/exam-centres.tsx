@@ -7,6 +7,8 @@ import { toast } from '@/lib/toast'
 import { Button } from '@/components/ui/button'
 import { confirmDialog } from '@/components/ui/confirm-dialog'
 
+import { tr } from '@/lib/i18n'
+
 export const Route = createFileRoute('/_authenticated/dashboard/exam-centres')({
   component: ExamCentresPage,
 })
@@ -53,7 +55,7 @@ function ExamCentresPage() {
       toast.success(r.data.message)
       void qc.invalidateQueries({ queryKey: ['exam-centres'] })
     },
-    onError: (e: Error) => toast.error(e.message || 'Could not remove it'),
+    onError: (e: Error) => toast.error(e.message || tr('Could not remove it')),
   })
 
   const remove = async (c: Centre) => {
@@ -72,17 +74,16 @@ function ExamCentresPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Offline Exam Centres</h1>
+        <h1 className="text-2xl font-bold tracking-tight">{tr('Offline Exam Centres')}</h1>
         <p className="text-sm text-muted-foreground">
-          Computers running the Schola Exam Centre app: CBT exams on your school network without internet. Results upload to Schola when the centre is back
-          online.
+          {tr('Computers running the Schola Exam Centre app: CBT exams on your school network without internet. Results upload to Schola when the centre is back online.')}
         </p>
       </div>
 
       {data?.disabled && (
         <div className="flex gap-3 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200">
           <ServerOff className="mt-0.5 size-4 shrink-0" />
-          Schola has turned off the Exam Centre for your school, so these computers can&apos;t download exams or upload results. Contact Schola support.
+          {tr('Schola has turned off the Exam Centre for your school, so these computers can\'t download exams or upload results. Contact Schola support.')}
         </div>
       )}
 
@@ -91,10 +92,9 @@ function ExamCentresPage() {
       ) : !data?.centres.length ? (
         <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed px-6 py-14 text-center text-sm text-muted-foreground">
           <Monitor className="size-8 text-muted-foreground/40" />
-          <p>No exam centres yet.</p>
+          <p>{tr('No exam centres yet.')}</p>
           <p className="max-w-lg">
-            Install the Schola Exam Centre app on one school computer and sign in with the school&apos;s email and password. It appears here. Lab PCs then use the
-            Schola Exam Kiosk app or a browser to write exams through it.
+            {tr('Install the Schola Exam Centre app on one school computer and sign in with the school\'s email and password. It appears here. Lab PCs then use the Schola Exam Kiosk app or a browser to write exams through it.')}
           </p>
         </div>
       ) : (
@@ -136,11 +136,11 @@ export function OnlineBadge({ lastSeenAt }: { lastSeenAt: string | null }) {
   const online = !!lastSeenAt && Date.now() - new Date(lastSeenAt).getTime() < ONLINE_MS
   return online ? (
     <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200">
-      <Wifi className="size-3" /> Online
+      <Wifi className="size-3" />{' '}{tr('Online')}
     </span>
   ) : (
     <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
-      <WifiOff className="size-3" /> Offline
+      <WifiOff className="size-3" />{' '}{tr('Offline')}
     </span>
   )
 }
@@ -155,16 +155,16 @@ function CentreCard({ c, onRemove, removing }: { c: Centre; onRemove: () => void
             <h2 className="font-semibold">{c.name}</h2>
             <OnlineBadge lastSeenAt={c.lastSeenAt} />
           </div>
-          <p className="text-xs text-muted-foreground">Status as last reported {ago(c.status?.reportedAt ?? null)}</p>
+          <p className="text-xs text-muted-foreground">{tr('Status as last reported {{value}}', { value: ago(c.status?.reportedAt ?? null) })}</p>
         </div>
         <Button variant="outline" size="sm" className="text-red-600" onClick={onRemove} disabled={removing}>
-          {removing ? <Loader2 className="size-4 animate-spin" /> : 'Remove'}
+          {removing ? <Loader2 className="size-4 animate-spin" /> : tr('Remove')}
         </Button>
       </div>
       {unsynced > 0 && (
         <div className="flex items-center gap-2 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
           <AlertTriangle className="size-4 shrink-0" />
-          {unsynced} submitted attempt{unsynced === 1 ? '' : 's'} waiting to upload. Connect the centre to the internet.
+          {tr('{{unsynced}} submitted attempt{{value}} waiting to upload. Connect the centre to the internet.', { unsynced: unsynced, value: unsynced === 1 ? '' : 's' })}
         </div>
       )}
       <CentreFacts c={c} />

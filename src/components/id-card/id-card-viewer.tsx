@@ -6,6 +6,8 @@ import { cn } from '@/lib/utils'
 import { cardSize, shade, textOn } from './template'
 import type { IdCardOrientation } from './template'
 
+import { tr } from '@/lib/i18n'
+
 /**
  * A 3D ID card on a lanyard: drag to turn it (it keeps spinning a little and
  * settles on a side), tap to flip, "360°" to show it off. Light catches the
@@ -338,7 +340,7 @@ export function IdCardViewer({
         ref={stageRef}
         role="img"
         tabIndex={0}
-        aria-label={`ID card, showing the ${side}. Drag to turn, press Enter to flip.`}
+        aria-label={tr('ID card, showing the {{side}}. Drag to turn, press Enter to flip.', { side: side })}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
@@ -427,7 +429,7 @@ export function IdCardViewer({
           </div>
         </div>
         <p className="pointer-events-none absolute inset-x-0 bottom-2 text-center text-[11px] text-muted-foreground">
-          Drag to turn · tap to flip
+          {tr('Drag to turn · tap to flip')}
         </p>
       </div>
 
@@ -445,13 +447,13 @@ export function IdCardViewer({
           ))}
         </div>
         <Button variant="outline" size="sm" className="gap-1.5" onClick={flip}>
-          <Repeat2 className="size-4" /> Flip
+          <Repeat2 className="size-4" />{' '}{tr('Flip')}
         </Button>
         <Button variant="outline" size="sm" className="gap-1.5" onClick={spin}>
           <Rotate3d className="size-4" /> 360°
         </Button>
         <Button variant="ghost" size="sm" className="gap-1.5" onClick={reset}>
-          <RotateCcw className="size-4" /> Reset
+          <RotateCcw className="size-4" />{' '}{tr('Reset')}
         </Button>
         {actions}
       </div>

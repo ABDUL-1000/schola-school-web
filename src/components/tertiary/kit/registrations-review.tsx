@@ -9,6 +9,8 @@ import { SemesterPicker } from './results-board'
 import { REG_STYLE, fmtDate, levelLabel, useKitAction, useKitQuery } from './shared'
 import type { Base, RegStatus, RegistrationDetail, RegistrationList } from './shared'
 
+import { tr } from '@/lib/i18n'
+
 /** Level advisers (their levels) and the school / exam officer (everyone): approve course registrations. */
 export function RegistrationsReview({ base }: { base: Base }) {
   const [semesterId, setSemesterId] = useState('')
@@ -26,16 +28,16 @@ export function RegistrationsReview({ base }: { base: Base }) {
 
   return (
     <div className="space-y-4">
-      {data && data.advises.length > 0 && <p className="text-sm text-muted-foreground">You advise {data.advises.join('; ')}.</p>}
+      {data && data.advises.length > 0 && <p className="text-sm text-muted-foreground">{tr('You advise {{join}}.', { join: data.advises.join('; ') })}</p>}
       <div className="flex flex-wrap items-center gap-2">
         <SemesterPicker base={base} value={semesterId} onChange={setSemesterId} />
         <div className="relative w-full sm:w-60">
-          <Search className="pointer-events-none absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
-          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Name or matric no." className="pl-8" />
+          <Search className="pointer-events-none absolute start-2.5 top-2.5 size-4 text-muted-foreground" />
+          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={tr('Name or matric no.')} className="ps-8" />
         </div>
         {(data?.counts.SUBMITTED ?? 0) > 0 && (
           <Button
-            className="ml-auto gap-1.5"
+            className="ms-auto gap-1.5"
             disabled={approveAll.isPending}
             onClick={() =>
               void confirmDialog({ title: 'Approve all submitted registrations?', description: 'Registrations with a problem (missing carry-over, too many units, prerequisite not passed) are left for you to check.', confirmText: 'Approve' }).then((ok) => {
@@ -43,7 +45,7 @@ export function RegistrationsReview({ base }: { base: Base }) {
               })
             }
           >
-            {approveAll.isPending ? <Loader2 className="size-4 animate-spin" /> : <CheckCheck className="size-4" />} Approve all that are fine
+            {approveAll.isPending ? <Loader2 className="size-4 animate-spin" /> : <CheckCheck className="size-4" />}{' '}{tr('Approve all that are fine')}
           </Button>
         )}
       </div>
@@ -59,7 +61,7 @@ export function RegistrationsReview({ base }: { base: Base }) {
               {REG_STYLE[s].label} · {data.counts[s] ?? 0}
             </button>
           ))}
-          {!data.semester.registrationOpen && <span className="self-center text-xs text-muted-foreground">Registration is closed for this semester.</span>}
+          {!data.semester.registrationOpen && <span className="self-center text-xs text-muted-foreground">{tr('Registration is closed for this semester.')}</span>}
         </div>
       )}
 
@@ -68,20 +70,20 @@ export function RegistrationsReview({ base }: { base: Base }) {
           <Loader2 className="size-7 animate-spin text-primary" />
         </div>
       ) : !data?.semester ? (
-        <p className="rounded-2xl border border-dashed p-10 text-center text-sm text-muted-foreground">There’s no current semester yet.</p>
+        <p className="rounded-2xl border border-dashed p-10 text-center text-sm text-muted-foreground">{tr('There’s no current semester yet.')}</p>
       ) : !data.registrations.length ? (
-        <p className="rounded-2xl border border-dashed p-10 text-center text-sm text-muted-foreground">No registrations here.</p>
+        <p className="rounded-2xl border border-dashed p-10 text-center text-sm text-muted-foreground">{tr('No registrations here.')}</p>
       ) : (
         <div className="overflow-hidden rounded-2xl border bg-card">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[620px] text-sm">
-              <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
+              <thead className="bg-muted/50 text-start text-xs text-muted-foreground">
                 <tr>
-                  <th className="p-3 font-medium">Student</th>
-                  <th className="p-3 font-medium">Programme</th>
-                  <th className="p-3 text-center font-medium">Courses</th>
-                  <th className="p-3 text-center font-medium">Units</th>
-                  <th className="p-3 font-medium">Status</th>
+                  <th className="p-3 font-medium">{tr('Student')}</th>
+                  <th className="p-3 font-medium">{tr('Programme')}</th>
+                  <th className="p-3 text-center font-medium">{tr('Courses')}</th>
+                  <th className="p-3 text-center font-medium">{tr('Units')}</th>
+                  <th className="p-3 font-medium">{tr('Status')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -97,7 +99,7 @@ export function RegistrationsReview({ base }: { base: Base }) {
                     </td>
                     <td className="p-3 text-center">
                       {r.courses}
-                      {r.carryovers > 0 && <div className="text-[10px] font-medium text-amber-700 dark:text-amber-300">{r.carryovers} carry-over</div>}
+                      {r.carryovers > 0 && <div className="text-[10px] font-medium text-amber-700 dark:text-amber-300">{tr('{{carryovers}} carry-over', { carryovers: r.carryovers })}</div>}
                     </td>
                     <td className="p-3 text-center tabular-nums">{r.totalUnits}</td>
                     <td className="p-3">
@@ -138,7 +140,7 @@ function RegistrationDialog({ base, id, onClose }: { base: Base; id: string; onC
             <div className="flex items-center justify-between text-xs">
               <span className={cn('rounded-full px-2 py-0.5 font-semibold', REG_STYLE[r.status].cls)}>{REG_STYLE[r.status].label}</span>
               <span className="text-muted-foreground">
-                {r.totalUnits} units (allowed {data.limits.minPerSemester}–{data.limits.maxPerSemester})
+                {tr('{{totalUnits}} units (allowed {{minPerSemester}}–{{maxPerSemester}})', { totalUnits: r.totalUnits, minPerSemester: data.limits.minPerSemester, maxPerSemester: data.limits.maxPerSemester })}
               </span>
             </div>
             <div className="max-h-72 divide-y overflow-y-auto rounded-xl border">
@@ -162,7 +164,7 @@ function RegistrationDialog({ base, id, onClose }: { base: Base; id: string; onC
             )}
             {r.reviewNote && (
               <p className="text-xs text-muted-foreground">
-                Note{r.reviewedBy ? ` from ${r.reviewedBy}` : ''}: {r.reviewNote}
+                {tr('Note{{value}}: {{reviewNote}}', { value: r.reviewedBy ? tr('from {{reviewedBy}}', { reviewedBy: r.reviewedBy }) : '', reviewNote: r.reviewNote })}
               </p>
             )}
             <DialogFooter className="gap-2">
@@ -177,10 +179,10 @@ function RegistrationDialog({ base, id, onClose }: { base: Base; id: string; onC
                       })
                     }
                   >
-                    <Undo2 className="size-4" /> Send back
+                    <Undo2 className="size-4" />{' '}{tr('Send back')}
                   </Button>
                   <Button className="gap-1.5" disabled={review.isPending} onClick={() => review.mutate({ action: 'approve' })}>
-                    <CheckCircle2 className="size-4" /> Approve
+                    <CheckCircle2 className="size-4" />{' '}{tr('Approve')}
                   </Button>
                 </>
               )}
@@ -194,7 +196,7 @@ function RegistrationDialog({ base, id, onClose }: { base: Base; id: string; onC
                     })
                   }
                 >
-                  <RotateCcw className="size-4" /> Reopen for changes
+                  <RotateCcw className="size-4" />{' '}{tr('Reopen for changes')}
                 </Button>
               )}
             </DialogFooter>

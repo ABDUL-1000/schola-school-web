@@ -37,7 +37,7 @@ export function StudentPhoto({ m, size = 80 }: { m: ReportModel; size?: number }
       className="rounded border border-dashed border-gray-400 flex items-center justify-center text-[10px] text-gray-400 shrink-0"
       style={{ width: size, height: size * 1.15 }}
     >
-      Photo
+      {m.L('Photo')}
     </div>
   )
 }
@@ -58,13 +58,13 @@ export function Watermark({ m, t }: { m: ReportModel; t: ReportTemplate }) {
 
 export function Signature({ m, t, align = 'right' }: { m: ReportModel; t: ReportTemplate; align?: 'left' | 'right' }) {
   return (
-    <div className={align === 'right' ? 'text-right' : ''}>
-      <span className="font-bold text-gray-700 block">{t.labels.principal}'s Signature{m.stamp ? ' & Stamp' : ''}:</span>
+    <div className={align === 'right' ? 'text-end' : ''}>
+      <span className="font-bold text-gray-700 block">{m.signatureOf(t.labels.principal, !!m.stamp)}:</span>
       <div className={`h-12 mt-1 flex items-end gap-2 ${align === 'right' ? 'justify-end' : ''}`}>
         {m.principalSignature ? (
           <img src={m.principalSignature} alt="Signature" className="max-h-12 object-contain" />
         ) : (
-          <span className="font-serif italic text-sm text-gray-800 border-b border-black px-4">Authorized Signature</span>
+          <span className="font-serif italic text-sm text-gray-800 border-b border-black px-4">{m.L('Authorized Signature')}</span>
         )}
         {m.stamp && <img src={m.stamp} alt="School stamp" className="max-h-14 object-contain opacity-90" />}
       </div>
@@ -76,7 +76,7 @@ export function GradeKey({ m, className = '' }: { m: ReportModel; className?: st
   if (!m.gradeKey.length) return null
   return (
     <div className={`flex flex-wrap justify-center gap-x-2.5 gap-y-0.5 text-[10px] text-gray-600 ${className}`}>
-      <span className="font-semibold text-gray-800 whitespace-nowrap">Grade Key:</span>
+      <span className="font-semibold text-gray-800 whitespace-nowrap">{m.L('Grade Key:')}</span>
       {m.gradeKey.map((g) => (
         <span key={g.grade} className="whitespace-nowrap">
           <strong className="text-gray-900">{g.grade}</strong> {g.min}–{g.max} {g.remark}
@@ -86,11 +86,11 @@ export function GradeKey({ m, className = '' }: { m: ReportModel; className?: st
   )
 }
 
-export function RatingKey({ className = '' }: { className?: string }) {
+export function RatingKey({ m, className = '' }: { m: ReportModel; className?: string }) {
   return (
     <div className={`text-[10px] text-gray-500 ${className}`}>
-      <span className="font-semibold text-gray-700 mr-2">Behavioural / Skill Rating Key:</span>5 - Excellent | 4 - Good | 3 - Fair / Average | 2 -
-      Poor | 1 - Very Poor
+      <span className="font-semibold text-gray-700 me-2">{m.L('Behavioural / Skill Rating Key:')}</span>
+      {m.L('5 - Excellent | 4 - Good | 3 - Fair / Average | 2 - Poor | 1 - Very Poor')}
     </div>
   )
 }

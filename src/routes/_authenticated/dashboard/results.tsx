@@ -51,6 +51,8 @@ import { usePlanAllows } from '@/hooks/queries/plan.queries'
 import { requestUpgrade } from '@/components/plan/upgrade-dialog'
 import { ClassSelect, TermSelect } from '@/components/pickers'
 
+import { tr } from '@/lib/i18n'
+
 export const Route = createFileRoute('/_authenticated/dashboard/results')({
   component: ResultsIndexRoute,
 })
@@ -130,10 +132,10 @@ function ResultsIndexRoute() {
   const handleSaveSettings = async () => {
     try {
       await updateConfigMutation.mutateAsync(settingsForm)
-      toast.success('Grading configuration updated successfully')
+      toast.success(tr('Grading configuration updated successfully'))
       setIsSettingsOpen(false)
     } catch (err: any) {
-      toast.error(err?.message || 'Failed to update configuration')
+      toast.error(err?.message || tr('Failed to update configuration'))
     }
   }
 
@@ -144,9 +146,9 @@ function ResultsIndexRoute() {
         termId: selectedTermId,
         classId: selectedClassId,
       })
-      toast.success(res?.message || 'Report sheets generated successfully')
+      toast.success(res?.message || tr('Report sheets generated successfully'))
     } catch (err: any) {
-      toast.error(err?.message || 'Failed to generate report sheets')
+      toast.error(err?.message || tr('Failed to generate report sheets'))
     }
   }
 
@@ -168,9 +170,9 @@ function ResultsIndexRoute() {
         termId: selectedTermId,
         classId: selectedClassId,
       })
-      toast.success(res?.message || 'Report sheets published to students & parents')
+      toast.success(res?.message || tr('Report sheets published to students & parents'))
     } catch (err: any) {
-      toast.error(err?.message || 'Failed to publish report sheets')
+      toast.error(err?.message || tr('Failed to publish report sheets'))
     }
   }
 
@@ -220,11 +222,11 @@ function ResultsIndexRoute() {
     const ready = sheets.filter((d) => d?.student)
     const failed = total - ready.length
     if (!ready.length) {
-      toast.error('Could not load any report cards for this class')
+      toast.error(tr('Could not load any report cards for this class'))
       setBatchProgress(null)
       return
     }
-    if (failed) toast.error(`${failed} report card${failed === 1 ? '' : 's'} could not be loaded and will be skipped`)
+    if (failed) toast.error(tr('{{failed}} report card{{value}} could not be loaded and will be skipped', { failed: failed, value: failed === 1 ? '' : 's' }))
     setBatchSheets(ready) // rendered off-screen below, then printed by the effect
   }
 
@@ -305,22 +307,22 @@ function ResultsIndexRoute() {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Grading & Nigerian Standard Report Sheets</h1>
+          <h1 className="text-2xl font-bold tracking-tight">{tr('Grading & Nigerian Standard Report Sheets')}</h1>
           <p className="text-muted-foreground text-sm mt-1">
-            Master Broad Sheet, cumulative positions, subject averages, and report cards.
+            {tr('Master Broad Sheet, cumulative positions, subject averages, and report cards.')}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <Button variant="outline" size="sm" onClick={openSettings} className="gap-1.5">
             <Settings className="w-4 h-4" />
-            Grading Config
+            {tr('Grading Config')}
           </Button>
 
           <Button variant="outline" size="sm" asChild className="gap-1.5">
             <Link to="/dashboard/academics/report-card-design">
               <Palette className="w-4 h-4" />
-              Report Card Design
+              {tr('Report Card Design')}
             </Link>
           </Button>
 
@@ -338,7 +340,7 @@ function ResultsIndexRoute() {
                 ) : (
                   <FileCheck className="w-4 h-4 text-primary" />
                 )}
-                Compile Report Sheets
+                {tr('Compile Report Sheets')}
               </Button>
 
               <Button
@@ -355,7 +357,7 @@ function ResultsIndexRoute() {
                 ) : (
                   <Lock className="w-4 h-4" />
                 )}
-                Publish to Students & Parents
+                {tr('Publish to Students & Parents')}
               </Button>
 
               <ResultsLockControls termId={selectedTermId} classId={selectedClassId} publication={broadsheet?.publication} />
@@ -366,7 +368,7 @@ function ResultsIndexRoute() {
                 onClick={handlePrintAllReportCards}
                 disabled={!!batchProgress || !broadsheet?.students?.length}
                 className="gap-1.5"
-                title="Print or save every student's report card as one PDF"
+                title={tr('Print or save every student\'s report card as one PDF')}
               >
                 {batchProgress ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -382,7 +384,7 @@ function ResultsIndexRoute() {
 
               <Button variant="outline" size="sm" onClick={handleExportCSV} className="gap-1.5">
                 <Download className="w-4 h-4" />
-                Export CSV
+                {tr('Export CSV')}
               </Button>
             </>
           )}
@@ -392,18 +394,18 @@ function ResultsIndexRoute() {
       {/* Filter Selection Card */}
       <Card>
         <CardHeader className="pb-3">
-          <CardTitle className="text-base">Select Context</CardTitle>
-          <CardDescription>Choose Academic Term and Class to view Broad Sheet.</CardDescription>
+          <CardTitle className="text-base">{tr('Select Context')}</CardTitle>
+          <CardDescription>{tr('Choose Academic Term and Class to view Broad Sheet.')}</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold">Academic Term</Label>
+              <Label className="text-xs font-semibold">{tr('Academic Term')}</Label>
               <TermSelect className="w-full" value={selectedTermId} onChange={setSelectedTermId} />
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold">Class / Arm</Label>
+              <Label className="text-xs font-semibold">{tr('Class / Arm')}</Label>
               <ClassSelect className="w-full" value={selectedClassId} onChange={setSelectedClassId} />
             </div>
           </div>
@@ -416,18 +418,18 @@ function ResultsIndexRoute() {
           <CardHeader className="pb-2">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
-                <CardTitle className="text-lg">Class Master Broad Sheet</CardTitle>
+                <CardTitle className="text-lg">{tr('Class Master Broad Sheet')}</CardTitle>
                 <CardDescription>
-                  Cumulative class record, subject totals, student class positions, and letter grades.
+                  {tr('Cumulative class record, subject totals, student class positions, and letter grades.')}
                 </CardDescription>
               </div>
               {broadsheet && (
                 <div className="flex items-center gap-4 text-xs font-medium text-muted-foreground">
                   <span>
-                    Enrolled Students: <strong className="text-foreground">{broadsheet.totalStudents}</strong>
+                    {tr('Enrolled Students:')}{' '}<strong className="text-foreground">{broadsheet.totalStudents}</strong>
                   </span>
                   <span>
-                    Class Average: <strong className="text-primary">{broadsheet.overallClassAverage}%</strong>
+                    {tr('Class Average:')}{' '}<strong className="text-primary">{broadsheet.overallClassAverage}%</strong>
                   </span>
                 </div>
               )}
@@ -443,30 +445,30 @@ function ResultsIndexRoute() {
                 <Table>
                   <TableHeader>
                     <TableRow className="bg-muted/50 text-center text-xs">
-                      <TableHead className="w-12 text-center">Rank</TableHead>
-                      <TableHead className="w-48 text-left sticky left-0 bg-muted/50 z-10">
-                        Student Fullname
+                      <TableHead className="w-12 text-center">{tr('Rank')}</TableHead>
+                      <TableHead className="w-48 text-start sticky start-0 bg-muted/50 z-10">
+                        {tr('Student Fullname')}
                       </TableHead>
-                      <TableHead className="w-28 text-left">Reg No</TableHead>
+                      <TableHead className="w-28 text-start">{tr('Reg No')}</TableHead>
 
                       {/* Subject Columns */}
                       {broadsheet.subjects.map((sub: any) => (
                         <TableHead
                           key={sub.id}
                           colSpan={3}
-                          className="border-l text-center font-bold px-2 whitespace-nowrap"
+                          className="border-s text-center font-bold px-2 whitespace-nowrap"
                         >
                           {sub.name}
                           <div className="text-[10px] font-normal text-muted-foreground">
-                            CA (40) | Exam (60) | Total
+                            {tr('CA (40) | Exam (60) | Total')}
                           </div>
                         </TableHead>
                       ))}
 
-                      <TableHead className="text-center font-bold border-l w-24">Cum. Total</TableHead>
-                      <TableHead className="text-center font-bold w-20">Average</TableHead>
-                      <TableHead className="text-center font-bold w-20">Position</TableHead>
-                      <TableHead className="text-center w-28">Actions</TableHead>
+                      <TableHead className="text-center font-bold border-s w-24">{tr('Cum. Total')}</TableHead>
+                      <TableHead className="text-center font-bold w-20">{tr('Average')}</TableHead>
+                      <TableHead className="text-center font-bold w-20">{tr('Position')}</TableHead>
+                      <TableHead className="text-center w-28">{tr('Actions')}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -475,7 +477,7 @@ function ResultsIndexRoute() {
                         <TableCell className="text-center font-bold text-muted-foreground">
                           {row.classPositionFormatted || '-'}
                         </TableCell>
-                        <TableCell className="font-semibold sticky left-0 bg-background z-10">
+                        <TableCell className="font-semibold sticky start-0 bg-background z-10">
                           {row.student.fullname}
                         </TableCell>
                         <TableCell className="text-muted-foreground">
@@ -489,7 +491,7 @@ function ResultsIndexRoute() {
                             <TableCell
                               key={sub.id}
                               colSpan={3}
-                              className="border-l text-center p-1 font-mono text-[11px]"
+                              className="border-s text-center p-1 font-mono text-[11px]"
                             >
                               <div className="flex items-center justify-center gap-1.5">
                                 <span className="text-muted-foreground">{bd?.caTotal ?? '-'}</span>
@@ -515,7 +517,7 @@ function ResultsIndexRoute() {
                           )
                         })}
 
-                        <TableCell className="text-center font-bold border-l bg-secondary/10">
+                        <TableCell className="text-center font-bold border-s bg-secondary/10">
                           {row.cumulativeTotal}
                         </TableCell>
                         <TableCell className="text-center font-semibold text-primary">
@@ -532,7 +534,7 @@ function ResultsIndexRoute() {
                             onClick={() => setViewingStudentId(row.student.id)}
                           >
                             <Eye className="w-3.5 h-3.5" />
-                            Report Card
+                            {tr('Report Card')}
                           </Button>
                         </TableCell>
                       </TableRow>
@@ -541,16 +543,16 @@ function ResultsIndexRoute() {
                     {/* Class Summary Statistics Footer */}
                     {broadsheet.students.length > 0 && (
                       <TableRow className="bg-muted/40 font-semibold text-xs border-t-2 border-border">
-                        <TableCell colSpan={3} className="text-right pr-4 uppercase tracking-wide">
-                          Subject Class Average:
+                        <TableCell colSpan={3} className="text-end pe-4 uppercase tracking-wide">
+                          {tr('Subject Class Average:')}
                         </TableCell>
                         {broadsheet.subjects.map((sub: any) => (
-                          <TableCell key={sub.id} colSpan={3} className="border-l text-center text-primary font-bold">
+                          <TableCell key={sub.id} colSpan={3} className="border-s text-center text-primary font-bold">
                             {sub.stats?.average ? `${sub.stats.average.toFixed(1)}%` : '-'}
                           </TableCell>
                         ))}
                         <TableCell colSpan={4} className="text-center text-primary font-bold">
-                          Class Avg: {broadsheet.overallClassAverage}%
+                          {tr('Class Avg:')}{' '}{broadsheet.overallClassAverage}%
                         </TableCell>
                       </TableRow>
                     )}
@@ -561,7 +563,7 @@ function ResultsIndexRoute() {
                           colSpan={broadsheet.subjects.length * 3 + 7}
                           className="text-center p-12 text-muted-foreground"
                         >
-                          No student assessment records found for this class and term.
+                          {tr('No student assessment records found for this class and term.')}
                         </TableCell>
                       </TableRow>
                     )}
@@ -593,7 +595,7 @@ function ResultsIndexRoute() {
       >
         <DialogContent className="max-w-[95vw] sm:max-w-6xl lg:max-w-7xl w-full max-h-[92vh] overflow-y-auto p-4 sm:p-6">
           <DialogHeader className="sr-only">
-            <DialogTitle>Student Report Sheet</DialogTitle>
+            <DialogTitle>{tr('Student Report Sheet')}</DialogTitle>
           </DialogHeader>
           {isSingleReportLoading ? (
             <div className="flex justify-center p-16">
@@ -606,7 +608,7 @@ function ResultsIndexRoute() {
             />
           ) : (
             <div className="p-8 text-center text-muted-foreground">
-              Unable to load student report sheet.
+              {tr('Unable to load student report sheet.')}
             </div>
           )}
         </DialogContent>
@@ -618,28 +620,28 @@ function ResultsIndexRoute() {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Settings className="w-5 h-5 text-primary" />
-              Grading & Assessment Configuration
+              {tr('Grading & Assessment Configuration')}
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-2">
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold">School CBT Mode</Label>
+              <Label className="text-xs font-semibold">{tr('School CBT Mode')}</Label>
               <select
                 className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm"
                 value={settingsForm.cbtMode}
                 onChange={(e) => setSettingsForm({ ...settingsForm, cbtMode: e.target.value })}
               >
-                <option value="MANUAL_ONLY">100% Manual Grading by Teachers (default)</option>
-                <option value="HYBRID">Hybrid (CBT Objective + Teacher Essay/Theory)</option>
-                <option value="CBT_ONLY">100% CBT Automated</option>
+                <option value="MANUAL_ONLY">{tr('100% Manual Grading by Teachers (default)')}</option>
+                <option value="HYBRID">{tr('Hybrid (CBT Objective + Teacher Essay/Theory)')}</option>
+                <option value="CBT_ONLY">{tr('100% CBT Automated')}</option>
               </select>
               <p className="text-[11px] text-muted-foreground">
-                Determines whether exam scores are automated, manual, or split between CBT and essay.
+                {tr('Determines whether exam scores are automated, manual, or split between CBT and essay.')}
               </p>
             </div>
 
             <div className="space-y-2 rounded-md border bg-muted/30 p-3">
-              <div className="text-xs font-semibold">CA and exam scores</div>
+              <div className="text-xs font-semibold">{tr('CA and exam scores')}</div>
               <div className="flex flex-wrap gap-1.5">
                 {assessmentColumns.map((c) => (
                   <span key={c.name} className="rounded-full bg-background px-2 py-0.5 text-xs ring-1 ring-border">
@@ -648,31 +650,31 @@ function ResultsIndexRoute() {
                 ))}
               </div>
               <p className="text-[11px] text-muted-foreground">
-                Teachers' score sheets use this.{' '}
+                {tr('Teachers\' score sheets use this.')}
                 <Link to="/dashboard/academics/assessments-config" className="font-medium text-primary underline-offset-2 hover:underline">
-                  Change in Assessment Configuration
+                  {tr('Change in Assessment Configuration')}
                 </Link>
               </p>
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold">Positions on report cards</Label>
+              <Label className="text-xs font-semibold">{tr('Positions on report cards')}</Label>
               <select
                 className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm"
                 value={settingsForm.positionDisplay}
                 onChange={(e) => setSettingsForm({ ...settingsForm, positionDisplay: e.target.value })}
               >
-                <option value="ALL">Show every student's position (default)</option>
-                <option value="TOP_3">Show only 1st, 2nd and 3rd</option>
-                <option value="NONE">Don't show positions</option>
+                <option value="ALL">{tr('Show every student\'s position (default)')}</option>
+                <option value="TOP_3">{tr('Show only 1st, 2nd and 3rd')}</option>
+                <option value="NONE">{tr('Don\'t show positions')}</option>
               </select>
               <p className="text-[11px] text-muted-foreground">
-                Applies to each student's report card (class and subject positions). The class report sheet for staff always shows positions.
+                {tr('Applies to each student\'s report card (class and subject positions). The class report sheet for staff always shows positions.')}
               </p>
             </div>
 
             <div className="space-y-1 pt-2 border-t">
-              <Label className="text-xs font-semibold">Next Term Resumption Date</Label>
+              <Label className="text-xs font-semibold">{tr('Next Term Resumption Date')}</Label>
               <Input
                 type="date"
                 value={settingsForm.nextTermBegins}
@@ -682,11 +684,11 @@ function ResultsIndexRoute() {
 
             <div className="flex justify-end gap-2 pt-4">
               <Button variant="outline" onClick={() => setIsSettingsOpen(false)}>
-                Cancel
+                {tr('Cancel')}
               </Button>
               <Button onClick={handleSaveSettings} disabled={updateConfigMutation.isPending}>
-                {updateConfigMutation.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-                Save Configuration
+                {updateConfigMutation.isPending && <Loader2 className="w-4 h-4 me-2 animate-spin" />}
+                {tr('Save Configuration')}
               </Button>
             </div>
           </div>

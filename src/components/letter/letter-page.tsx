@@ -1,6 +1,8 @@
 import { fmtLetterDate } from './letter'
 import type { LetterContent } from './letter'
 
+import { tr } from '@/lib/i18n'
+
 /**
  * A letter on A4 (794 × 1123 px), inline styles only so it prints and becomes
  * a PDF exactly as on screen. Shared by the school, staff and student portals.
@@ -108,7 +110,7 @@ export function LetterPage({ content: c }: { content: LetterContent }) {
       <div style={{ padding: modern ? '26px 72px 0 86px' : '24px 72px 0' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: SANS, fontSize: 12.5, color: '#374151' }}>
           <span>
-            Ref: <strong>{c.reference}</strong>
+            {tr('Ref:')}{' '}<strong>{c.reference}</strong>
           </span>
           <span>{fmtLetterDate(c.date)}</span>
         </div>

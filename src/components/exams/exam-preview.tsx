@@ -5,6 +5,8 @@ import { CheckCircle2, FileIcon, HelpCircle, AlignLeft, ListTodo, FileText, Chec
 import { cn } from '@/lib/utils'
 import { MathText } from '@/components/math/math-text'
 
+import { tr } from '@/lib/i18n'
+
 interface ExamPreviewProps {
   exam: Exam
 }
@@ -14,7 +16,7 @@ export function ExamPreview({ exam }: ExamPreviewProps) {
     return (
       <div className="flex flex-col items-center justify-center p-8 text-center bg-muted/20 rounded-lg border border-dashed">
         <HelpCircle className="size-10 text-muted-foreground/40 mb-3" />
-        <p className="text-sm text-muted-foreground">This exam has no sections or questions yet.</p>
+        <p className="text-sm text-muted-foreground">{tr('This exam has no sections or questions yet.')}</p>
       </div>
     )
   }
@@ -31,12 +33,12 @@ export function ExamPreview({ exam }: ExamPreviewProps) {
 function SectionPreview({ section, index }: { section: ExamSection; index: number }) {
   return (
     <Card className="overflow-hidden border-none shadow-sm bg-background/50 ring-1 ring-border/50">
-      <div className="absolute left-0 top-0 bottom-0 w-1 bg-primary/40" />
+      <div className="absolute start-0 top-0 bottom-0 w-1 bg-primary/40" />
       <CardHeader className="pb-3 bg-muted/10 border-b">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="text-[10px] font-bold text-primary px-2 py-0.5 bg-primary/10 rounded uppercase">
-              Section {index + 1}
+              {tr('Section {{value}}', { value: index + 1 })}
             </span>
             <Badge variant="outline" className="text-[10px] uppercase font-semibold h-5">
               {section.type}
@@ -45,10 +47,10 @@ function SectionPreview({ section, index }: { section: ExamSection; index: numbe
           <div className="text-[10px] text-muted-foreground font-medium flex items-center gap-2">
             {section.answerAll ? (
               <span className="flex items-center gap-1">
-                <CheckCircle2 className="size-3 text-green-500" /> Answer All
+                <CheckCircle2 className="size-3 text-green-500" />{' '}{tr('Answer All')}
               </span>
             ) : (
-              <span>Max Questions: {section.maxQuestionsToAnswer}</span>
+              <span>{tr('Max Questions:')}{' '}{section.maxQuestionsToAnswer}</span>
             )}
           </div>
         </div>
@@ -81,8 +83,8 @@ function QuestionPreview({ question, index }: { question: ExamQuestion; index: n
   }
 
   return (
-    <div className="group relative pl-8 border-l-2 border-muted hover:border-primary/30 transition-colors pb-2">
-      <div className="absolute -left-[9px] top-0 size-4 rounded-full bg-background border-2 border-muted group-hover:border-primary/50 transition-colors flex items-center justify-center">
+    <div className="group relative ps-8 border-s-2 border-muted hover:border-primary/30 transition-colors pb-2">
+      <div className="absolute -start-[9px] top-0 size-4 rounded-full bg-background border-2 border-muted group-hover:border-primary/50 transition-colors flex items-center justify-center">
         <div className="size-1.5 rounded-full bg-muted-foreground/30 group-hover:bg-primary/50" />
       </div>
 
@@ -125,12 +127,12 @@ function QuestionPreview({ question, index }: { question: ExamQuestion; index: n
                   )}>
                     <MathText text={option.text} inline />
                     {option.imageUrl && (
-                      <img src={option.imageUrl} alt="Option" className="mt-1 block max-h-32 rounded border bg-white object-contain" />
+                      <img src={option.imageUrl} alt={tr('Option')} className="mt-1 block max-h-32 rounded border bg-white object-contain" />
                     )}
                   </span>
                   {option.isCorrect && (
                     <Badge variant="secondary" className="bg-green-100 text-green-700 text-[8px] h-4 uppercase font-black tracking-tighter">
-                      Correct
+                      {tr('Correct')}
                     </Badge>
                   )}
                 </div>
@@ -141,7 +143,7 @@ function QuestionPreview({ question, index }: { question: ExamQuestion; index: n
           {/* Attachments */}
           {question.attachments && question.attachments.length > 0 && (
             <div className="flex flex-wrap items-center gap-2 mt-4 pt-4 border-t border-dashed">
-              <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mr-1 opacity-50">Attachments:</span>
+              <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest me-1 opacity-50">{tr('Attachments:')}</span>
               {question.attachments.map((file, fIdx) => (
                 <a 
                   key={file.id || fIdx}
@@ -159,7 +161,7 @@ function QuestionPreview({ question, index }: { question: ExamQuestion; index: n
           
           {question.explanation && (
             <div className="mt-4 p-3 bg-blue-50/30 rounded-lg border border-blue-100/50">
-              <p className="text-[10px] font-bold text-blue-800 uppercase tracking-wider mb-1">Explanation</p>
+              <p className="text-[10px] font-bold text-blue-800 uppercase tracking-wider mb-1">{tr('Explanation')}</p>
               <p className="text-xs text-blue-900/80 italic">{question.explanation}</p>
             </div>
           )}
@@ -167,7 +169,7 @@ function QuestionPreview({ question, index }: { question: ExamQuestion; index: n
 
         <div className="shrink-0 flex flex-col items-end">
           <div className="px-2 py-1 bg-primary/10 text-primary font-black text-[10px] rounded-full border border-primary/20 shadow-xs">
-            {question.allocatedScore} PTS
+            {tr('{{allocatedScore}} PTS', { allocatedScore: question.allocatedScore })}
           </div>
         </div>
       </div>

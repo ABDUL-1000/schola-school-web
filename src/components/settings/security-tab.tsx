@@ -8,6 +8,8 @@ import {
   passwordCriteria,
 } from '@/components/auth/password-strength-indicator'
 
+import { tr } from '@/lib/i18n'
+
 export function SecurityTab() {
   const [oldPassword, setOldPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
@@ -20,18 +22,18 @@ export function SecurityTab() {
     e.preventDefault()
 
     if (newPassword !== confirmPassword) {
-      toast.error('New passwords do not match')
+      toast.error(tr('New passwords do not match'))
       return
     }
 
     if (oldPassword === newPassword) {
-      toast.error('New password cannot be the same as the old password')
+      toast.error(tr('New password cannot be the same as the old password'))
       return
     }
 
     const failedCriteria = passwordCriteria.some((c) => !c.test(newPassword))
     if (failedCriteria) {
-      toast.error('Password does not meet all security criteria')
+      toast.error(tr('Password does not meet all security criteria'))
       return
     }
 
@@ -67,19 +69,19 @@ export function SecurityTab() {
       <form onSubmit={handleSubmit} className="space-y-6">
         <AuthPasswordField
           id="oldPassword"
-          label="Old Password"
+          label={tr('Old Password')}
           value={oldPassword}
           onChange={(e) => setOldPassword(e.target.value)}
-          placeholder="Enter old password"
+          placeholder={tr('Enter old password')}
         />
 
         <div className="space-y-4">
           <AuthPasswordField
             id="newPassword"
-            label="New Password"
+            label={tr('New Password')}
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
-            placeholder="Enter new password"
+            placeholder={tr('Enter new password')}
             rightElement={
               <PasswordStrengthIndicator
                 password={newPassword}
@@ -92,10 +94,10 @@ export function SecurityTab() {
 
         <AuthPasswordField
           id="confirmPassword"
-          label="Confirm New Password"
+          label={tr('Confirm New Password')}
           value={confirmPassword}
           onChange={(e) => setConfirmPassword(e.target.value)}
-          placeholder="Confirm new password"
+          placeholder={tr('Confirm new password')}
         />
 
         <Button type="submit" disabled={isPending} className="w-full sm:w-auto">

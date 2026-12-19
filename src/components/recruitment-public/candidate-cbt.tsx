@@ -23,6 +23,8 @@ import { api } from '@/lib/api'
 import { MathText } from '@/components/math/math-text'
 import { cn } from '@/lib/utils'
 
+import { tr } from '@/lib/i18n'
+
 /**
  * The recruitment CBT a candidate takes: <school>.<domain>/jobs/test
  * Email + access code (from the invitation), then the session code from the
@@ -133,7 +135,7 @@ export function CandidateCbt() {
       </div>
       {school && !paper?.attempt && (
         <footer className="relative pb-6 text-center text-[11px] text-white/40">
-          {school.schoolName} · Powered by Schola
+          {tr('{{schoolName}} · Powered by Schola', { schoolName: school.schoolName })}
         </footer>
       )}
     </div>
@@ -143,8 +145,8 @@ export function CandidateCbt() {
 function Backdrop() {
   return (
     <div className="pointer-events-none absolute inset-0">
-      <div className="absolute -left-32 -top-32 size-[28rem] rounded-full bg-[#1a56ff]/30 blur-3xl" />
-      <div className="absolute -bottom-40 -right-24 size-[30rem] rounded-full bg-fuchsia-600/20 blur-3xl" />
+      <div className="absolute -start-32 -top-32 size-[28rem] rounded-full bg-[#1a56ff]/30 blur-3xl" />
+      <div className="absolute -bottom-40 -end-24 size-[30rem] rounded-full bg-fuchsia-600/20 blur-3xl" />
       <div className="absolute left-1/2 top-1/3 size-72 -translate-x-1/2 rounded-full bg-cyan-500/10 blur-3xl" />
       <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:44px_44px]" />
     </div>
@@ -209,8 +211,8 @@ function Entry({ initial, onEnter, onForget }: { initial: Creds | null; onEnter:
           <div className="flex size-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#1a56ff] to-fuchsia-500 shadow-lg shadow-[#1a56ff]/40">
             <Sparkles className="size-7" />
           </div>
-          <h1 className="mt-4 text-2xl font-bold">Recruitment test</h1>
-          <p className="mt-1 text-sm text-white/60">Use the email you applied with and the access code from your invitation.</p>
+          <h1 className="mt-4 text-2xl font-bold">{tr('Recruitment test')}</h1>
+          <p className="mt-1 text-sm text-white/60">{tr('Use the email you applied with and the access code from your invitation.')}</p>
         </div>
         <form
           className="mt-7 space-y-3"
@@ -220,20 +222,20 @@ function Entry({ initial, onEnter, onForget }: { initial: Creds | null; onEnter:
           }}
         >
           <label className="relative block">
-            <Mail className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-white/40" />
-            <input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email address" className={cn(input, 'pl-11')} />
+            <Mail className="pointer-events-none absolute start-4 top-1/2 size-4 -translate-y-1/2 text-white/40" />
+            <input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder={tr('Email address')} className={cn(input, 'ps-11')} />
           </label>
           <label className="relative block">
-            <KeyRound className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-white/40" />
+            <KeyRound className="pointer-events-none absolute start-4 top-1/2 size-4 -translate-y-1/2 text-white/40" />
             <input
               required
               value={code}
               onChange={(e) => setCode(e.target.value.toUpperCase())}
-              placeholder="Access code"
+              placeholder={tr('Access code')}
               autoCapitalize="characters"
               autoComplete="off"
               spellCheck={false}
-              className={cn(input, 'pl-11 font-mono tracking-[0.3em] placeholder:font-sans placeholder:tracking-normal')}
+              className={cn(input, 'ps-11 font-mono tracking-[0.3em] placeholder:font-sans placeholder:tracking-normal')}
               maxLength={12}
             />
           </label>
@@ -243,11 +245,11 @@ function Entry({ initial, onEnter, onForget }: { initial: Creds | null; onEnter:
             </p>
           )}
           <button type="submit" disabled={busy || !email || code.length < 6} className={primary}>
-            {busy ? <Loader2 className="size-4 animate-spin" /> : <ArrowRight className="size-4" />} Continue
+            {busy ? <Loader2 className="size-4 animate-spin" /> : <ArrowRight className="size-4" />}{' '}{tr('Continue')}
           </button>
           {initial && (
             <button type="button" onClick={onForget} className="w-full text-center text-xs text-white/40 hover:text-white/70">
-              Not you? Use different details
+              {tr('Not you? Use different details')}
             </button>
           )}
         </form>
@@ -322,13 +324,13 @@ function Lobby({
           <div className="truncate text-sm text-white/60">{intro.school.schoolName}</div>
           <div className="truncate font-semibold">{intro.vacancyTitle}</div>
         </div>
-        <button type="button" onClick={onExit} className="ml-auto rounded-full p-2 text-white/40 hover:bg-white/10 hover:text-white" aria-label="Exit">
+        <button type="button" onClick={onExit} className="ms-auto rounded-full p-2 text-white/40 hover:bg-white/10 hover:text-white" aria-label={tr('Exit')}>
           <X className="size-5" />
         </button>
       </div>
 
       <Glass className="mt-6 p-6 sm:p-8">
-        <p className="text-sm text-white/60">Welcome,</p>
+        <p className="text-sm text-white/60">{tr('Welcome,')}</p>
         <h1 className="text-2xl font-bold sm:text-3xl">{intro.candidate.fullname}</h1>
         <p className="mt-1 text-white/70">{t.title}</p>
 
@@ -341,23 +343,23 @@ function Lobby({
         {t.instructions && <p className="mt-6 whitespace-pre-line rounded-2xl bg-white/5 p-4 text-sm text-white/80">{t.instructions}</p>}
 
         <ul className="mt-6 space-y-2.5 text-sm text-white/70">
-          <Rule icon={Clock}>The timer starts when you press Start and keeps running even if you close the page.</Rule>
-          <Rule icon={Wifi}>Your answers save automatically. If your connection drops, keep going; they'll save when it's back.</Rule>
-          <Rule icon={ShieldCheck}>Stay on this page. Leaving it is recorded and shown to the school.</Rule>
-          {t.objective > 0 && t.theory > 0 && <Rule icon={LayoutGrid}>{t.objective} objective and {t.theory} written questions. You can move between them freely.</Rule>}
+          <Rule icon={Clock}>{tr('The timer starts when you press Start and keeps running even if you close the page.')}</Rule>
+          <Rule icon={Wifi}>{tr('Your answers save automatically. If your connection drops, keep going; they\'ll save when it\'s back.')}</Rule>
+          <Rule icon={ShieldCheck}>{tr('Stay on this page. Leaving it is recorded and shown to the school.')}</Rule>
+          {t.objective > 0 && t.theory > 0 && <Rule icon={LayoutGrid}>{tr('{{objective}} objective and {{theory}} written questions. You can move between them freely.', { objective: t.objective, theory: t.theory })}</Rule>}
         </ul>
 
         <div className="mt-7 space-y-3">
           {needsCode &&
             (t.sessionOpen ? (
               <label className="relative block">
-                <Lock className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-white/40" />
+                <Lock className="pointer-events-none absolute start-4 top-1/2 size-4 -translate-y-1/2 text-white/40" />
                 <input
                   inputMode="numeric"
                   value={session}
                   onChange={(e) => setSession(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                  placeholder="Session code from the invigilator"
-                  className={cn(input, 'pl-11 text-center font-mono text-xl tracking-[0.5em] placeholder:font-sans placeholder:text-sm placeholder:tracking-normal')}
+                  placeholder={tr('Session code from the invigilator')}
+                  className={cn(input, 'ps-11 text-center font-mono text-xl tracking-[0.5em] placeholder:font-sans placeholder:text-sm placeholder:tracking-normal')}
                 />
               </label>
             ) : (
@@ -366,7 +368,7 @@ function Lobby({
                   <span className="absolute inline-flex size-full animate-ping rounded-full bg-amber-400 opacity-75" />
                   <span className="relative inline-flex size-3 rounded-full bg-amber-400" />
                 </span>
-                Waiting for the invigilator to open the session. This page will update by itself.
+                {tr('Waiting for the invigilator to open the session. This page will update by itself.')}
               </div>
             ))}
           {error && (
@@ -570,7 +572,7 @@ function Exam({ creds, paper, onFinish }: { creds: Creds; paper: Paper; onFinish
             <div className="truncate text-sm font-semibold">{paper.test.title}</div>
             <div className="truncate text-xs text-white/50">{paper.candidate.fullname}</div>
           </div>
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ms-auto flex items-center gap-2">
             <SaveBadge state={save} />
             <div
               className={cn(
@@ -592,8 +594,8 @@ function Exam({ creds, paper, onFinish }: { creds: Creds; paper: Paper; onFinish
       {warning && (
         <div className="mx-auto mt-3 flex w-full max-w-6xl items-center gap-3 px-4">
           <div className="flex flex-1 items-center gap-2 rounded-xl border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-sm text-amber-100 animate-in fade-in slide-in-from-top-2">
-            <AlertTriangle className="size-4 shrink-0" /> You left the test page. This has been recorded. Please stay on this page until you finish.
-            <button type="button" className="ml-auto rounded p-1 hover:bg-white/10" onClick={() => setWarning(false)} aria-label="Dismiss">
+            <AlertTriangle className="size-4 shrink-0" />{' '}{tr('You left the test page. This has been recorded. Please stay on this page until you finish.')}
+            <button type="button" className="ms-auto rounded p-1 hover:bg-white/10" onClick={() => setWarning(false)} aria-label={tr('Dismiss')}>
               <X className="size-4" />
             </button>
           </div>
@@ -605,10 +607,10 @@ function Exam({ creds, paper, onFinish }: { creds: Creds; paper: Paper; onFinish
         <main key={q.id} className="animate-in fade-in slide-in-from-right-4 duration-300">
           <div className="flex items-center gap-3 text-sm text-white/60">
             <span className="rounded-full bg-white/10 px-3 py-1 font-medium text-white">
-              Question {index + 1} <span className="text-white/50">of {questions.length}</span>
+              {tr('Question {{value}}', { value: index + 1 })}{' '}<span className="text-white/50">{tr('of {{length}}', { length: questions.length })}</span>
             </span>
             <span>
-              {q.marks} mark{q.marks === 1 ? '' : 's'}
+              {tr('{{marks}} mark{{value}}', { marks: q.marks, value: q.marks === 1 ? '' : 's' })}
             </span>
             <button
               type="button"
@@ -620,7 +622,7 @@ function Exam({ creds, paper, onFinish }: { creds: Creds; paper: Paper; onFinish
                   return n
                 })
               }
-              className={cn('ml-auto inline-flex items-center gap-1.5 rounded-full px-3 py-1 transition-colors', flags.has(q.id) ? 'bg-amber-400/20 text-amber-200' : 'hover:bg-white/10')}
+              className={cn('ms-auto inline-flex items-center gap-1.5 rounded-full px-3 py-1 transition-colors', flags.has(q.id) ? 'bg-amber-400/20 text-amber-200' : 'hover:bg-white/10')}
             >
               <Flag className="size-3.5" /> {flags.has(q.id) ? 'Flagged' : 'Flag for review'}
             </button>
@@ -628,7 +630,7 @@ function Exam({ creds, paper, onFinish }: { creds: Creds; paper: Paper; onFinish
 
           <Glass className="mt-4 p-6 sm:p-8">
             <MathText text={q.text} className="text-lg leading-relaxed sm:text-xl" />
-            {q.image && <img src={q.image} alt="Diagram" className="mt-3 max-h-96 max-w-full rounded-lg border bg-white object-contain" />}
+            {q.image && <img src={q.image} alt={tr('Diagram')} className="mt-3 max-h-96 max-w-full rounded-lg border bg-white object-contain" />}
 
             {q.type === 'objective' ? (
               <div className="mt-7 grid gap-3">
@@ -643,7 +645,7 @@ function Exam({ creds, paper, onFinish }: { creds: Creds; paper: Paper; onFinish
                         queueSave(400)
                       }}
                       className={cn(
-                        'group flex w-full items-center gap-4 rounded-2xl border p-4 text-left transition-all duration-200',
+                        'group flex w-full items-center gap-4 rounded-2xl border p-4 text-start transition-all duration-200',
                         on
                           ? 'scale-[1.01] border-[#5b8cff] bg-gradient-to-r from-[#1a56ff]/30 to-[#8b5cf6]/20 shadow-lg shadow-[#1a56ff]/20'
                           : 'border-white/10 bg-white/[0.03] hover:border-white/25 hover:bg-white/[0.07]',
@@ -674,10 +676,10 @@ function Exam({ creds, paper, onFinish }: { creds: Creds; paper: Paper; onFinish
                     queueSave(1500)
                   }}
                   rows={9}
-                  placeholder="Type your answer here…"
+                  placeholder={tr('Type your answer here…')}
                   className="w-full resize-y rounded-2xl border border-white/10 bg-black/20 p-4 text-base leading-relaxed text-white outline-none transition placeholder:text-white/30 focus:border-[#5b8cff] focus:ring-4 focus:ring-[#1a56ff]/20"
                 />
-                <div className="mt-1.5 text-right text-xs text-white/40">{(answers[q.id] ?? '').trim().split(/\s+/).filter(Boolean).length} words</div>
+                <div className="mt-1.5 text-end text-xs text-white/40">{tr('{{length}} words', { length: (answers[q.id] ?? '').trim().split(/\s+/).filter(Boolean).length })}</div>
               </div>
             )}
           </Glass>
@@ -689,22 +691,22 @@ function Exam({ creds, paper, onFinish }: { creds: Creds; paper: Paper; onFinish
               onClick={() => go(index - 1)}
               className="inline-flex h-12 items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-5 text-sm font-medium transition hover:bg-white/10 disabled:opacity-30"
             >
-              <ArrowLeft className="size-4" /> Previous
+              <ArrowLeft className="size-4" />{' '}{tr('Previous')}
             </button>
             <button type="button" onClick={() => setShowGrid(true)} className="inline-flex h-12 items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 text-sm lg:hidden">
               <LayoutGrid className="size-4" /> {answered}/{questions.length}
             </button>
             {index < questions.length - 1 ? (
-              <button type="button" onClick={() => go(index + 1)} className={cn(primary, 'ml-auto w-auto px-6')}>
-                Next <ArrowRight className="size-4" />
+              <button type="button" onClick={() => go(index + 1)} className={cn(primary, 'ms-auto w-auto px-6')}>
+                {tr('Next')}{' '}<ArrowRight className="size-4" />
               </button>
             ) : (
-              <button type="button" onClick={() => setConfirm(true)} className="ml-auto inline-flex h-12 items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-6 text-sm font-semibold shadow-lg shadow-emerald-500/30 transition hover:brightness-110">
-                <CheckCircle2 className="size-4" /> Finish
+              <button type="button" onClick={() => setConfirm(true)} className="ms-auto inline-flex h-12 items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-6 text-sm font-semibold shadow-lg shadow-emerald-500/30 transition hover:brightness-110">
+                <CheckCircle2 className="size-4" />{' '}{tr('Finish')}
               </button>
             )}
           </div>
-          <p className="mt-4 hidden text-center text-xs text-white/30 sm:block">Tip: press A–{LETTERS[Math.max(0, (q.options.length || 1) - 1)]} to choose, ← → to move.</p>
+          <p className="mt-4 hidden text-center text-xs text-white/30 sm:block">{tr('Tip: press A–{{value}} to choose, ← → to move.', { value: LETTERS[Math.max(0, (q.options.length || 1) - 1)] })}</p>
         </main>
 
         {/* Navigator */}
@@ -712,9 +714,9 @@ function Exam({ creds, paper, onFinish }: { creds: Creds; paper: Paper; onFinish
           <Glass className="w-full rounded-b-none p-5 lg:sticky lg:top-24 lg:rounded-3xl" >
             <div onClick={(e) => e.stopPropagation()}>
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-semibold">Questions</h3>
+                <h3 className="text-sm font-semibold">{tr('Questions')}</h3>
                 <span className="text-xs text-white/50">
-                  {answered} of {questions.length} answered
+                  {tr('{{answered}} of {{length}} answered', { answered: answered, length: questions.length })}
                 </span>
               </div>
               <div className="mt-4 grid grid-cols-6 gap-2">
@@ -732,18 +734,18 @@ function Exam({ creds, paper, onFinish }: { creds: Creds; paper: Paper; onFinish
                       )}
                     >
                       {i + 1}
-                      {flags.has(x.id) && <span className="absolute -right-1 -top-1 size-2.5 rounded-full bg-amber-400 ring-2 ring-[#151b30]" />}
+                      {flags.has(x.id) && <span className="absolute -end-1 -top-1 size-2.5 rounded-full bg-amber-400 ring-2 ring-[#151b30]" />}
                     </button>
                   )
                 })}
               </div>
               <div className="mt-4 flex flex-wrap gap-3 text-[11px] text-white/50">
-                <Legend className="bg-gradient-to-br from-[#1a56ff] to-[#8b5cf6]">Answered</Legend>
-                <Legend className="bg-white/10">Not yet</Legend>
-                <Legend className="bg-amber-400">Flagged</Legend>
+                <Legend className="bg-gradient-to-br from-[#1a56ff] to-[#8b5cf6]">{tr('Answered')}</Legend>
+                <Legend className="bg-white/10">{tr('Not yet')}</Legend>
+                <Legend className="bg-amber-400">{tr('Flagged')}</Legend>
               </div>
               <button type="button" onClick={() => setConfirm(true)} className="mt-5 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-sm font-semibold shadow-lg shadow-emerald-500/20 transition hover:brightness-110">
-                <CheckCircle2 className="size-4" /> Submit test
+                <CheckCircle2 className="size-4" />{' '}{tr('Submit test')}
               </button>
             </div>
           </Glass>
@@ -754,8 +756,8 @@ function Exam({ creds, paper, onFinish }: { creds: Creds; paper: Paper; onFinish
         <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm animate-in fade-in" onClick={() => !submitting && setConfirm(false)}>
           <Glass className="w-full max-w-md bg-[#151b30]/95 p-6 animate-in zoom-in-95">
             <div onClick={(e) => e.stopPropagation()}>
-              <h2 className="text-xl font-bold">Submit your test?</h2>
-              <p className="mt-1 text-sm text-white/60">You can't change your answers after submitting.</p>
+              <h2 className="text-xl font-bold">{tr('Submit your test?')}</h2>
+              <p className="mt-1 text-sm text-white/60">{tr('You can\'t change your answers after submitting.')}</p>
               {submitError && (
                 <p className="mt-3 flex items-center gap-2 rounded-xl bg-rose-500/15 px-3 py-2 text-sm text-rose-200">
                   <AlertTriangle className="size-4 shrink-0" /> {submitError}
@@ -768,7 +770,7 @@ function Exam({ creds, paper, onFinish }: { creds: Creds; paper: Paper; onFinish
               </div>
               <div className="mt-6 flex gap-3">
                 <button type="button" disabled={submitting} onClick={() => setConfirm(false)} className="h-12 flex-1 rounded-xl border border-white/10 bg-white/5 text-sm font-medium hover:bg-white/10">
-                  Keep working
+                  {tr('Keep working')}
                 </button>
                 <button
                   type="button"
@@ -776,7 +778,7 @@ function Exam({ creds, paper, onFinish }: { creds: Creds; paper: Paper; onFinish
                   onClick={() => void submit(false)}
                   className="flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-sm font-semibold shadow-lg shadow-emerald-500/30 disabled:opacity-60"
                 >
-                  {submitting ? <Loader2 className="size-4 animate-spin" /> : <CheckCircle2 className="size-4" />} Submit
+                  {submitting ? <Loader2 className="size-4 animate-spin" /> : <CheckCircle2 className="size-4" />}{' '}{tr('Submit')}
                 </button>
               </div>
             </div>
@@ -787,7 +789,7 @@ function Exam({ creds, paper, onFinish }: { creds: Creds; paper: Paper; onFinish
       {submitting && !confirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm">
           <div className="flex items-center gap-3 rounded-2xl bg-white/10 px-5 py-4">
-            <Loader2 className="size-5 animate-spin" /> Time's up. Submitting your answers…
+            <Loader2 className="size-5 animate-spin" />{' '}{tr('Time\'s up. Submitting your answers…')}
           </div>
         </div>
       )}
@@ -839,10 +841,10 @@ function Done({ intro, timeUp, onExit }: { intro: Intro; timeUp: boolean; onExit
         </div>
         <h1 className="relative mt-5 text-2xl font-bold">{timeUp ? "Time's up. Test submitted" : 'Test submitted'}</h1>
         <p className="relative mt-2 text-sm text-white/70">
-          Well done, {intro.candidate.fullname.split(' ')[0]}. Your answers for <strong>{intro.vacancyTitle}</strong> have been sent to {intro.school.schoolName}. The school will email you your result.
+          {tr('Well done, {{value}}. Your answers for', { value: intro.candidate.fullname.split(' ')[0] })}{' '}<strong>{intro.vacancyTitle}</strong>{' '}{tr('have been sent to {{schoolName}}. The school will email you your result.', { schoolName: intro.school.schoolName })}
         </p>
         <button type="button" onClick={onExit} className="relative mt-6 text-sm text-white/50 hover:text-white">
-          Close
+          {tr('Close')}
         </button>
       </Glass>
     </div>

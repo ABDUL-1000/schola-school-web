@@ -33,6 +33,8 @@ import { format } from 'date-fns'
 import type { AssignmentStatus } from '@/types'
 import { ClassSelect } from '@/components/pickers'
 
+import { tr } from '@/lib/i18n'
+
 export const Route = createFileRoute('/_authenticated/dashboard/assignments')({
   component: AssignmentsPage,
 })
@@ -155,7 +157,7 @@ function AssignmentsPage() {
     },
     {
       id: 'actions',
-      header: () => <div className="text-right">Actions</div>,
+      header: () => <div className="text-end">{tr('Actions')}</div>,
       cell: ({ row }) => (
         <div className="flex items-center justify-end gap-1">
           <Button
@@ -163,7 +165,7 @@ function AssignmentsPage() {
             size="icon"
             className="size-8"
             asChild
-            title="View details"
+            title={tr('View details')}
           >
             <Link to={`/dashboard/assignments/${row.original.id}`}>
               <Eye className="size-4 text-muted-foreground hover:text-foreground" />
@@ -178,7 +180,7 @@ function AssignmentsPage() {
                  setViewingAssignmentId(row.original.id)
                  setApproveConfirmOpen(true)
                }}
-               title="Approve assignment"
+               title={tr('Approve assignment')}
              >
                <CheckCircle2 className="size-4 hover:text-green-700" />
              </Button>
@@ -193,13 +195,13 @@ function AssignmentsPage() {
 
     approveMutation.mutate(viewingAssignmentId, {
       onSuccess: () => {
-        toast.success('Assignment approved successfully')
+        toast.success(tr('Assignment approved successfully'))
         setApproveConfirmOpen(false)
         setViewDrawerOpen(false)
         setViewingAssignmentId(null)
       },
       onError: (err: any) => {
-        toast.error(err?.message || 'Failed to approve assignment')
+        toast.error(err?.message || tr('Failed to approve assignment'))
         setApproveConfirmOpen(false)
       },
     })
@@ -209,9 +211,9 @@ function AssignmentsPage() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Assignments</h1>
+        <h1 className="text-2xl font-bold tracking-tight">{tr('Assignments')}</h1>
         <p className="text-muted-foreground text-sm">
-          Monitor and approve staff assignments across the school.
+          {tr('Monitor and approve staff assignments across the school.')}
         </p>
       </div>
       
@@ -220,21 +222,21 @@ function AssignmentsPage() {
         <div className="border rounded-xl p-4 flex flex-col gap-1 shadow-sm">
           <div className="flex items-center gap-2 text-muted-foreground">
             <ClipboardList className="size-4" />
-            <span className="text-sm font-medium">Total Assignments</span>
+            <span className="text-sm font-medium">{tr('Total Assignments')}</span>
           </div>
           <span className="text-2xl font-bold">{metrics?.totalAssignments || 0}</span>
         </div>
         <div className="border rounded-xl p-4 flex flex-col gap-1 shadow-sm border-amber-200 bg-amber-50/30">
           <div className="flex items-center gap-2 text-amber-700">
             <Clock className="size-4" />
-            <span className="text-sm font-medium">Pending Approval</span>
+            <span className="text-sm font-medium">{tr('Pending Approval')}</span>
           </div>
           <span className="text-2xl font-bold text-amber-700">{metrics?.pendingApproval || 0}</span>
         </div>
         <div className="border rounded-xl p-4 flex flex-col gap-1 shadow-sm border-green-200 bg-green-50/30">
           <div className="flex items-center gap-2 text-green-700">
             <CheckCircle2 className="size-4" />
-            <span className="text-sm font-medium">Approved</span>
+            <span className="text-sm font-medium">{tr('Approved')}</span>
           </div>
           <span className="text-2xl font-bold text-green-700">{metrics?.approvedAssignments || 0}</span>
         </div>
@@ -309,13 +311,13 @@ function AssignmentsPage() {
       <AlertDialog open={approveConfirmOpen} onOpenChange={setApproveConfirmOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Approve Assignment?</AlertDialogTitle>
+            <AlertDialogTitle>{tr('Approve Assignment?')}</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to approve this assignment? Once approved, it will be visible to students in the designated class.
+              {tr('Are you sure you want to approve this assignment? Once approved, it will be visible to students in the designated class.')}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{tr('Cancel')}</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleApprove}
               className="bg-green-600 text-white hover:bg-green-700"
@@ -330,8 +332,8 @@ function AssignmentsPage() {
       <AppDrawer
         open={viewDrawerOpen}
         onOpenChange={setViewDrawerOpen}
-        title="Assignment Details"
-        description="View assignment configuration and approval status."
+        title={tr('Assignment Details')}
+        description={tr('View assignment configuration and approval status.')}
         footer={
           <div className="flex items-center gap-2 w-full">
             {!detailedAssignment?.isVerified && detailedAssignment?.status === 'PUBLISHED' && (
@@ -339,7 +341,7 @@ function AssignmentsPage() {
                 className="flex-1 bg-green-600 hover:bg-green-700"
                 onClick={() => setApproveConfirmOpen(true)}
               >
-                Approve Assignment
+                {tr('Approve Assignment')}
               </Button>
             )}
             <Button
@@ -347,7 +349,7 @@ function AssignmentsPage() {
               className="flex-1"
               onClick={() => setViewDrawerOpen(false)}
             >
-              Close
+              {tr('Close')}
             </Button>
           </div>
         }
@@ -360,27 +362,27 @@ function AssignmentsPage() {
           <div className="space-y-6 pb-8">
             <div className="space-y-1">
               <p className="text-sm font-medium text-muted-foreground">
-                Title
+                {tr('Title')}
               </p>
               <p className="text-base font-medium">{detailedAssignment.title}</p>
             </div>
             
             <div className="space-y-1">
               <p className="text-sm font-medium text-muted-foreground">
-                Description
+                {tr('Description')}
               </p>
-              <p className="text-sm">{detailedAssignment.description || 'No description provided.'}</p>
+              <p className="text-sm">{detailedAssignment.description || tr('No description provided.')}</p>
             </div>
             
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1">
-                <p className="text-sm font-medium text-muted-foreground">Status</p>
+                <p className="text-sm font-medium text-muted-foreground">{tr('Status')}</p>
                 <Badge variant={STATUS_COLORS[detailedAssignment.status as AssignmentStatus]}>
                   {detailedAssignment.status}
                 </Badge>
               </div>
               <div className="space-y-1">
-                <p className="text-sm font-medium text-muted-foreground">Verification</p>
+                <p className="text-sm font-medium text-muted-foreground">{tr('Verification')}</p>
                 <Badge 
                   variant="outline" 
                   className={detailedAssignment.isVerified ? 'text-green-600 border-green-600 bg-green-50' : 'text-amber-600 border-amber-600 bg-amber-50'}
@@ -391,29 +393,29 @@ function AssignmentsPage() {
             </div>
             
             <div className="space-y-1">
-              <p className="text-sm font-medium text-muted-foreground">Type</p>
+              <p className="text-sm font-medium text-muted-foreground">{tr('Type')}</p>
               <p className="text-sm capitalize">{detailedAssignment.type.toLowerCase()}</p>
             </div>
             
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1">
-                <p className="text-sm font-medium text-muted-foreground">Class</p>
+                <p className="text-sm font-medium text-muted-foreground">{tr('Class')}</p>
                 <p className="text-sm">{detailedAssignment.class?.name || '—'}</p>
               </div>
               <div className="space-y-1">
-                <p className="text-sm font-medium text-muted-foreground">Subject</p>
+                <p className="text-sm font-medium text-muted-foreground">{tr('Subject')}</p>
                 <p className="text-sm">{detailedAssignment.subject?.name || '—'}</p>
               </div>
             </div>
             
             <div className="space-y-1">
-              <p className="text-sm font-medium text-muted-foreground">Teacher</p>
+              <p className="text-sm font-medium text-muted-foreground">{tr('Teacher')}</p>
               <p className="text-sm">{detailedAssignment.teacher?.fullname || '—'}</p>
             </div>
             
             {detailedAssignment.dueDate && (
                <div className="space-y-1">
-                 <p className="text-sm font-medium text-muted-foreground">Due Date</p>
+                 <p className="text-sm font-medium text-muted-foreground">{tr('Due Date')}</p>
                  <p className="text-sm">{format(new Date(detailedAssignment.dueDate), 'PPP p')}</p>
                </div>
             )}
@@ -422,7 +424,7 @@ function AssignmentsPage() {
               <div className="space-y-1 rounded-lg border p-3 bg-muted/50">
                 <p className="text-xs font-medium text-muted-foreground flex items-center gap-1">
                   <BookOpen className="size-3" />
-                  Sections
+                  {tr('Sections')}
                 </p>
                 <p className="text-xl font-bold">
                   {detailedAssignment.sections?.length || 0}
@@ -431,7 +433,7 @@ function AssignmentsPage() {
               <div className="space-y-1 rounded-lg border p-3 bg-muted/50">
                 <p className="text-xs font-medium text-muted-foreground flex items-center gap-1">
                    <ClipboardList className="size-3" />
-                   Total Questions
+                   {tr('Total Questions')}
                 </p>
                 <p className="text-xl font-bold">
                   {detailedAssignment.sections?.reduce((acc: number, sec: any) => acc + (sec.questions?.length || 0), 0) || 0}
@@ -441,7 +443,7 @@ function AssignmentsPage() {
           </div>
         ) : (
            <p className="text-center text-sm text-muted-foreground py-10">
-             Failed to load assignment details.
+             {tr('Failed to load assignment details.')}
            </p>
         )}
       </AppDrawer>

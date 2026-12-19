@@ -3,6 +3,8 @@ import { Link, useLocation } from '@tanstack/react-router'
 import { Lock } from 'lucide-react'
 import { usePlanQuery, type ModuleKey } from '@/hooks/queries/plan.queries'
 
+import { tr } from '@/lib/i18n'
+
 /** Which plan module each dashboard page belongs to (pages not listed are in every plan). */
 export const PAGE_MODULE: Array<[prefix: string, module: ModuleKey]> = [
   ['/dashboard/id-cards', 'documents'],
@@ -51,19 +53,18 @@ export function ModuleLockGate({ children }: { children: React.ReactNode }) {
       <span className="mb-4 flex size-12 items-center justify-center rounded-full bg-amber-100 text-amber-700 dark:bg-amber-900/60 dark:text-amber-300">
         <Lock className="size-6" />
       </span>
-      <h2 className="text-lg font-semibold">{info?.label ?? 'This page'} is locked</h2>
+      <h2 className="text-lg font-semibold">{tr('{{value}} is locked', { value: info?.label ?? tr('This page') })}</h2>
       <p className="mt-2 text-sm text-amber-900/80 dark:text-amber-200/80">
-        {switchedOff
-          ? 'It is switched off for your school. Contact Schola to switch it back on.'
+        {tr('{{value}} Anything you made here before is kept and comes back when you upgrade. Staff, students and parents don\'t see it either.', { value: switchedOff
+          ? tr('It is switched off for your school. Contact Schola to switch it back on.')
           : needed
-            ? `It comes with the ${needed.name} plan. Upgrade to use it.`
-            : "It isn't in your plan. Upgrade to use it."}{' '}
-        Anything you made here before is kept and comes back when you upgrade. Staff, students and parents don't see it either.
+            ? tr('It comes with the {{name}} plan. Upgrade to use it.', { name: needed.name })
+            : tr('It isn\'t in your plan. Upgrade to use it.') })}
       </p>
       {info?.description && <p className="mt-3 text-xs text-amber-900/70 dark:text-amber-200/70">{info.description}</p>}
       {!switchedOff && (
         <Link to="/dashboard/plan" className="mt-6 rounded-md bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700">
-          See plans
+          {tr('See plans')}
         </Link>
       )}
     </div>

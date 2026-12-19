@@ -18,6 +18,8 @@ import {
 import { toast } from '@/lib/toast'
 import { useState } from 'react'
 
+import { tr } from '@/lib/i18n'
+
 export const Route = createFileRoute(
   '/_authenticated/dashboard/lesson-notes/$id/',
 )({
@@ -35,21 +37,21 @@ function ViewLessonNotePage() {
   const handleDelete = () => {
     deleteMutation.mutate([id], {
       onSuccess: () => {
-        toast.success('Lesson note deleted')
+        toast.success(tr('Lesson note deleted'))
         navigate({ to: '/dashboard/lesson-notes' })
       },
-      onError: (err: any) => toast.error(err?.message || 'Failed to delete'),
+      onError: (err: any) => toast.error(err?.message || tr('Failed to delete')),
     })
   }
 
   if (isLoading) {
-    return <div className="p-8 text-center animate-pulse">Loading lesson note...</div>
+    return <div className="p-8 text-center animate-pulse">{tr('Loading lesson note...')}</div>
   }
 
   if (!note) {
     return (
       <div className="p-8 text-center text-muted-foreground">
-        Lesson note not found.
+        {tr('Lesson note not found.')}
       </div>
     )
   }
@@ -71,7 +73,7 @@ function ViewLessonNotePage() {
               {note.topic}
             </h1>
             <p className="text-sm text-muted-foreground">
-              Lesson Note Details
+              {tr('Lesson Note Details')}
             </p>
           </div>
         </div>
@@ -80,18 +82,18 @@ function ViewLessonNotePage() {
           <AlertDialogTrigger asChild>
             <Button variant="destructive" className="gap-2">
               <Trash2 className="w-4 h-4" />
-              Delete Note
+              {tr('Delete Note')}
             </Button>
           </AlertDialogTrigger>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+              <AlertDialogTitle>{tr('Are you absolutely sure?')}</AlertDialogTitle>
               <AlertDialogDescription>
-                This action cannot be undone. This will permanently delete this lesson note.
+                {tr('This action cannot be undone. This will permanently delete this lesson note.')}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogCancel>{tr('Cancel')}</AlertDialogCancel>
               <AlertDialogAction
                 onClick={handleDelete}
                 disabled={deleteMutation.isPending}
@@ -107,13 +109,13 @@ function ViewLessonNotePage() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-card rounded-xl p-6 shadow-sm border">
         <div className="space-y-1">
           <p className="text-sm font-bold text-muted-foreground uppercase tracking-wider">
-            Teacher
+            {tr('Teacher')}
           </p>
           <p className="text-base font-medium">{note.teacher?.fullname || '—'}</p>
         </div>
         <div className="space-y-1">
           <p className="text-sm font-bold text-muted-foreground uppercase tracking-wider">
-            Class & Subject
+            {tr('Class & Subject')}
           </p>
           <p className="text-base font-medium">
             {note.class?.name || '—'} - {note.subject?.name || '—'}
@@ -121,13 +123,13 @@ function ViewLessonNotePage() {
         </div>
         <div className="space-y-1">
           <p className="text-sm font-bold text-muted-foreground uppercase tracking-wider">
-            Branch
+            {tr('Branch')}
           </p>
           <p className="text-base font-medium">{note.branch?.name || '—'}</p>
         </div>
         <div className="space-y-1">
           <p className="text-sm font-bold text-muted-foreground uppercase tracking-wider">
-            Date
+            {tr('Date')}
           </p>
           <p className="text-base font-medium">
             {format(new Date(note.date), 'MMMM d, yyyy')}
@@ -136,8 +138,8 @@ function ViewLessonNotePage() {
       </div>
 
       <div className="space-y-3 pt-4">
-        <p className="text-sm font-bold text-muted-foreground uppercase tracking-wider pl-1">
-          Content
+        <p className="text-sm font-bold text-muted-foreground uppercase tracking-wider ps-1">
+          {tr('Content')}
         </p>
         <div className="bg-card rounded-xl shadow-sm border p-1">
           <RichTextEditor

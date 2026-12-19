@@ -33,6 +33,8 @@ import type { CertificateContext, CertificateDesign, CertificateRecord, Certific
 import { certKeys, errorText } from '@/components/certificate/school-data'
 import type { TemplatesResponse } from '@/components/certificate/school-data'
 
+import { tr } from '@/lib/i18n'
+
 type TabKey = 'given' | 'templates'
 
 export const Route = createFileRoute('/_authenticated/dashboard/certificates/')({
@@ -62,20 +64,20 @@ function CertificatesPage() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight">
-            <Award className="size-6 text-primary" /> Certificates
+            <Award className="size-6 text-primary" />{' '}{tr('Certificates')}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Graduation certificates, testimonials, club and society certificates (MSSN, FCS…) and awards. Students see theirs on their portal.
+            {tr('Graduation certificates, testimonials, club and society certificates (MSSN, FCS…) and awards. Students see theirs on their portal.')}
           </p>
         </div>
         <div className="flex gap-2">
           <Button variant="outline" className="gap-1.5" onClick={() => setCreating(true)}>
-            <Plus className="size-4" /> New certificate
+            <Plus className="size-4" />{' '}{tr('New certificate')}
           </Button>
           {templates.length > 0 && (
             <Button className="gap-1.5" asChild>
               <Link to="/dashboard/certificates/issue">
-                <Send className="size-4" /> Give certificates
+                <Send className="size-4" />{' '}{tr('Give certificates')}
               </Link>
             </Button>
           )}
@@ -91,8 +93,8 @@ function CertificatesPage() {
       ) : (
         <Tabs value={tab} onValueChange={(v) => void navigate({ search: { tab: v as TabKey, templateId: search.templateId } })}>
           <TabsList>
-            <TabsTrigger value="given">Certificates given</TabsTrigger>
-            <TabsTrigger value="templates">Templates ({templates.length})</TabsTrigger>
+            <TabsTrigger value="given">{tr('Certificates given')}</TabsTrigger>
+            <TabsTrigger value="templates">{tr('Templates ({{length}})', { length: templates.length })}</TabsTrigger>
           </TabsList>
           <TabsContent value="given" className="mt-4">
             <GivenTab data={data} templateId={search.templateId} />
@@ -106,8 +108,8 @@ function CertificatesPage() {
       <Dialog open={creating} onOpenChange={setCreating}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-5xl">
           <DialogHeader>
-            <DialogTitle>New certificate</DialogTitle>
-            <DialogDescription>Pick a starting point. You can change the wording, colours and look next.</DialogDescription>
+            <DialogTitle>{tr('New certificate')}</DialogTitle>
+            <DialogDescription>{tr('Pick a starting point. You can change the wording, colours and look next.')}</DialogDescription>
           </DialogHeader>
           {data && <PresetPicker data={data} onDone={() => setCreating(false)} embedded />}
         </DialogContent>
@@ -139,8 +141,8 @@ function PresetPicker({ data, onDone, embedded }: { data: TemplatesResponse; onD
     <div className={cn(!embedded && 'rounded-2xl border bg-gradient-to-b from-muted/40 to-background p-6')}>
       {!embedded && (
         <div className="mb-5 text-center">
-          <h2 className="text-lg font-semibold">Set up your first certificate</h2>
-          <p className="text-sm text-muted-foreground">Start from one of these. Every word, colour and signature can be changed.</p>
+          <h2 className="text-lg font-semibold">{tr('Set up your first certificate')}</h2>
+          <p className="text-sm text-muted-foreground">{tr('Start from one of these. Every word, colour and signature can be changed.')}</p>
         </div>
       )}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -152,7 +154,7 @@ function PresetPicker({ data, onDone, embedded }: { data: TemplatesResponse; onD
               type="button"
               disabled={create.isPending}
               onClick={() => create.mutate(p)}
-              className="group flex flex-col items-center gap-3 rounded-xl border bg-card p-3 text-left transition-all animate-in fade-in slide-in-from-bottom-2 hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-lg disabled:opacity-60"
+              className="group flex flex-col items-center gap-3 rounded-xl border bg-card p-3 text-start transition-all animate-in fade-in slide-in-from-bottom-2 hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-lg disabled:opacity-60"
               style={{ animationDelay: `${i * 40}ms`, animationFillMode: 'backwards' }}
             >
               <div className="flex h-[150px] items-center justify-center">
@@ -210,12 +212,12 @@ function TemplatesTab({ data, onNew }: { data: TemplatesResponse; onNew: () => v
               <div className="mt-auto flex gap-2 pt-2">
                 <Button variant="outline" size="sm" className="flex-1 gap-1.5" asChild>
                   <Link to="/dashboard/certificates/$templateId" params={{ templateId: t.id }}>
-                    <Pencil className="size-3.5" /> Edit design
+                    <Pencil className="size-3.5" />{' '}{tr('Edit design')}
                   </Link>
                 </Button>
                 <Button size="sm" className="flex-1 gap-1.5" asChild>
                   <Link to="/dashboard/certificates/issue" search={{ templateId: t.id }}>
-                    <Send className="size-3.5" /> Give
+                    <Send className="size-3.5" />{' '}{tr('Give')}
                   </Link>
                 </Button>
               </div>
@@ -229,7 +231,7 @@ function TemplatesTab({ data, onNew }: { data: TemplatesResponse; onNew: () => v
         className="flex min-h-[300px] flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed text-muted-foreground transition-colors hover:border-primary/50 hover:text-primary"
       >
         <Plus className="size-6" />
-        <span className="text-sm font-medium">New certificate</span>
+        <span className="text-sm font-medium">{tr('New certificate')}</span>
       </button>
     </div>
   )
@@ -281,7 +283,7 @@ function GivenTab({ data, templateId: initialTemplate }: { data: TemplatesRespon
   const remove = useMutation({
     mutationFn: async (ids: Array<string>) => (await api.post('/school/certificates/remove', { ids })).data.data as { deleted: number },
     onSuccess: (r) => {
-      toast.success(`${r.deleted} certificate${r.deleted === 1 ? '' : 's'} removed`)
+      toast.success(tr('{{deleted}} certificate{{value}} removed', { deleted: r.deleted, value: r.deleted === 1 ? '' : 's' }))
       setSelected(new Set())
       void qc.invalidateQueries({ queryKey: ['certificates'] })
     },
@@ -302,10 +304,10 @@ function GivenTab({ data, templateId: initialTemplate }: { data: TemplatesRespon
       <div className="flex flex-wrap items-center gap-3">
         <Select value={templateId} onValueChange={setTemplateId}>
           <SelectTrigger className="w-[220px]">
-            <SelectValue placeholder="All certificates" />
+            <SelectValue placeholder={tr('All certificates')} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All certificates</SelectItem>
+            <SelectItem value="all">{tr('All certificates')}</SelectItem>
             {data.templates.map((t) => (
               <SelectItem key={t.id} value={t.id}>
                 {t.name}
@@ -315,10 +317,10 @@ function GivenTab({ data, templateId: initialTemplate }: { data: TemplatesRespon
         </Select>
         <Select value={className} onValueChange={setClassName}>
           <SelectTrigger className="w-[170px]">
-            <SelectValue placeholder="All classes" />
+            <SelectValue placeholder={tr('All classes')} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All classes</SelectItem>
+            <SelectItem value="all">{tr('All classes')}</SelectItem>
             {(issued?.classNames ?? []).map((c) => (
               <SelectItem key={c} value={c}>
                 {c}
@@ -327,8 +329,8 @@ function GivenTab({ data, templateId: initialTemplate }: { data: TemplatesRespon
           </SelectContent>
         </Select>
         <div className="relative w-full max-w-xs">
-          <Search className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input value={searchText} onChange={(e) => setSearchText(e.target.value)} placeholder="Name, reg number or serial" className="pl-8" />
+          <Search className="absolute start-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input value={searchText} onChange={(e) => setSearchText(e.target.value)} placeholder={tr('Name, reg number or serial')} className="ps-8" />
         </div>
         {isFetching && <Loader2 className="size-4 animate-spin text-muted-foreground" />}
       </div>
@@ -339,12 +341,12 @@ function GivenTab({ data, templateId: initialTemplate }: { data: TemplatesRespon
             <Checkbox checked={allChecked} onCheckedChange={(v) => setSelected(v ? new Set(certs.map((c) => c.id)) : new Set())} />
             {picked.length ? `${picked.length} selected` : `${certs.length} certificate${certs.length === 1 ? '' : 's'}`}
           </label>
-          <div className="ml-auto flex flex-wrap gap-2">
-            <CertificatePrintButton items={forPrint} ctx={issued} mode="pdf" variant="default" label={`Download ${label} PDF`} title={fileTitle} />
-            <CertificatePrintButton items={forPrint} ctx={issued} label="Print" title={fileTitle} />
+          <div className="ms-auto flex flex-wrap gap-2">
+            <CertificatePrintButton items={forPrint} ctx={issued} mode="pdf" variant="default" label={tr('Download {{label}} PDF', { label: label })} title={fileTitle} />
+            <CertificatePrintButton items={forPrint} ctx={issued} label={tr('Print')} title={fileTitle} />
             {picked.length > 0 && (
               <Button variant="outline" size="sm" className="gap-1.5 text-destructive hover:text-destructive" onClick={() => setConfirmRemove(true)}>
-                <Trash2 className="size-4" /> Remove
+                <Trash2 className="size-4" />{' '}{tr('Remove')}
               </Button>
             )}
           </div>
@@ -359,7 +361,7 @@ function GivenTab({ data, templateId: initialTemplate }: { data: TemplatesRespon
         <div className="rounded-xl border border-dashed p-12 text-center text-sm text-muted-foreground">
           {search || className !== 'all' || templateId !== 'all' ? 'No certificates match.' : 'No certificates given yet.'}{' '}
           <Link to="/dashboard/certificates/issue" className="font-medium text-primary hover:underline">
-            Give certificates
+            {tr('Give certificates')}
           </Link>
         </div>
       ) : (
@@ -377,7 +379,7 @@ function GivenTab({ data, templateId: initialTemplate }: { data: TemplatesRespon
                   )}
                   style={{ animationDelay: `${Math.min(i, 20) * 30}ms`, animationFillMode: 'backwards' }}
                 >
-                  <Checkbox checked={selected.has(c.id)} onCheckedChange={() => toggle(c.id)} className="absolute left-3 top-3 z-10 bg-background" aria-label={`Select ${c.recipientName}`} />
+                  <Checkbox checked={selected.has(c.id)} onCheckedChange={() => toggle(c.id)} className="absolute start-3 top-3 z-10 bg-background" aria-label={tr('Select {{recipientName}}', { recipientName: c.recipientName })} />
                   <button type="button" onClick={() => setOpen(i)} className="flex h-44 items-center justify-center rounded-lg bg-muted/40">
                     <MiniCert design={item.design} cert={c} ctx={issued!} width={item.design.orientation === 'landscape' ? 230 : 122} />
                   </button>
@@ -399,7 +401,7 @@ function GivenTab({ data, templateId: initialTemplate }: { data: TemplatesRespon
           {shown < certs.length && (
             <div className="flex justify-center">
               <Button variant="outline" onClick={() => setShown((s) => s + PAGE)}>
-                Show more ({certs.length - shown} left)
+                {tr('Show more ({{value}} left)', { value: certs.length - shown })}
               </Button>
             </div>
           )}
@@ -413,15 +415,15 @@ function GivenTab({ data, templateId: initialTemplate }: { data: TemplatesRespon
       <AlertDialog open={confirmRemove} onOpenChange={setConfirmRemove}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Remove {picked.length} certificate{picked.length === 1 ? '' : 's'}?</AlertDialogTitle>
+            <AlertDialogTitle>{tr('Remove {{length}} certificate{{value}}?', { length: picked.length, value: picked.length === 1 ? '' : 's' })}</AlertDialogTitle>
             <AlertDialogDescription>
-              They disappear from the students’ portals. Use this for certificates given by mistake.
+              {tr('They disappear from the students’ portals. Use this for certificates given by mistake.')}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{tr('Cancel')}</AlertDialogCancel>
             <AlertDialogAction className="bg-destructive text-white hover:bg-destructive/90" onClick={() => remove.mutate(picked.map((c) => c.id))}>
-              Remove
+              {tr('Remove')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -460,7 +462,7 @@ function CertificateDialog({
   const save = useMutation({
     mutationFn: async () => (await api.patch(`/school/certificates/${cert.id}`, { recipientName: name.trim(), values })).data.data,
     onSuccess: () => {
-      toast.success('Certificate updated')
+      toast.success(tr('Certificate updated'))
       void qc.invalidateQueries({ queryKey: ['certificates', 'issued'] })
     },
     onError: (e) => toast.error(errorText(e, 'Could not save the changes')),
@@ -477,7 +479,7 @@ function CertificateDialog({
         <DialogHeader>
           <DialogTitle>{cert.recipientName}</DialogTitle>
           <DialogDescription>
-            {template?.name ?? 'Certificate'} · {cert.className ?? '—'} · No. {cert.serial}
+            {tr('{{value}} · {{value2}} · No. {{serial}}', { value: template?.name ?? tr('Certificate'), value2: cert.className ?? '—', serial: cert.serial })}
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
@@ -493,27 +495,27 @@ function CertificateDialog({
               maxHeight={480}
               actions={
                 <>
-                  <CertificatePrintButton items={[{ cert: live, design }]} ctx={ctx} mode="pdf" label="Download PDF" title={`${cert.recipientName} - ${template?.name ?? 'Certificate'}`} />
-                  <CertificatePrintButton items={[{ cert: live, design }]} ctx={ctx} label="Print" title={`${cert.recipientName} - ${template?.name ?? 'Certificate'}`} />
+                  <CertificatePrintButton items={[{ cert: live, design }]} ctx={ctx} mode="pdf" label={tr('Download PDF')} title={`${cert.recipientName} - ${template?.name ?? 'Certificate'}`} />
+                  <CertificatePrintButton items={[{ cert: live, design }]} ctx={ctx} label={tr('Print')} title={`${cert.recipientName} - ${template?.name ?? 'Certificate'}`} />
                 </>
               }
             />
             <div className="mt-3 flex items-center justify-between">
               <Button variant="ghost" size="sm" className="gap-1" disabled={index === 0} onClick={() => go(-1)}>
-                <ChevronLeft className="size-4" /> Previous
+                <ChevronLeft className="size-4" />{' '}{tr('Previous')}
               </Button>
               <span className="text-xs text-muted-foreground">
-                {index + 1} of {certs.length}
+                {tr('{{value}} of {{length}}', { value: index + 1, length: certs.length })}
               </span>
               <Button variant="ghost" size="sm" className="gap-1" disabled={index === certs.length - 1} onClick={() => go(1)}>
-                Next <ChevronRight className="size-4" />
+                {tr('Next')}{' '}<ChevronRight className="size-4" />
               </Button>
             </div>
           </div>
           <div className="space-y-4 rounded-xl border bg-muted/20 p-4">
-            <div className="text-sm font-semibold">Edit this certificate</div>
+            <div className="text-sm font-semibold">{tr('Edit this certificate')}</div>
             <div className="space-y-1.5">
-              <Label className="text-xs">Name on the certificate</Label>
+              <Label className="text-xs">{tr('Name on the certificate')}</Label>
               <Input value={name} onChange={(e) => setName(e.target.value)} />
             </div>
             {design.fields.map((f) => (
@@ -523,15 +525,15 @@ function CertificateDialog({
               </div>
             ))}
             <Button className="w-full gap-1.5" disabled={!dirty || save.isPending || !name.trim()} onClick={() => save.mutate()}>
-              {save.isPending ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />} Save changes
+              {save.isPending ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}{' '}{tr('Save changes')}
             </Button>
             <p className="text-[11px] leading-relaxed text-muted-foreground">
-              Changes show on the student’s portal straight away. To change the wording or look for everyone, edit the template.
+              {tr('Changes show on the student’s portal straight away. To change the wording or look for everyone, edit the template.')}
             </p>
             {template && (
               <Button variant="outline" size="sm" className="w-full gap-1.5" asChild>
                 <Link to="/dashboard/certificates/$templateId" params={{ templateId: template.id }}>
-                  <Pencil className="size-3.5" /> Edit template
+                  <Pencil className="size-3.5" />{' '}{tr('Edit template')}
                 </Link>
               </Button>
             )}

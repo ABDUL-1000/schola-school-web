@@ -31,6 +31,8 @@ import {
 import { useProfileQuery } from '@/hooks/queries/profile.queries'
 import { useInstitution } from '@/components/tertiary/api'
 
+import { tr } from '@/lib/i18n'
+
 const data = {
   navMain: [
     {
@@ -316,17 +318,17 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-white shrink-0">
             <Image
               src="/logo.png?v=2"
-              alt="Schola Logo"
+              alt={tr('Schola Logo')}
               className="size-6 object-contain"
               width={24}
               height={24}
             />
           </div>
           <div className="flex flex-1 items-center justify-between overflow-hidden transition-all duration-300 group-data-[collapsible=icon]:w-0 group-data-[collapsible=icon]:flex-none group-data-[collapsible=icon]:opacity-0">
-            <div className="grid flex-1 text-left text-sm leading-tight text-white">
-              <span className="truncate font-bold tracking-wider text-base group-data-[collapsible=icon]:hidden">Schola</span>
+            <div className="grid flex-1 text-start text-sm leading-tight text-white">
+              <span className="truncate font-bold tracking-wider text-base group-data-[collapsible=icon]:hidden">{tr('Schola')}</span>
               <span className="truncate text-[10px] uppercase tracking-wider text-white/70">
-                School Dashboard
+                {tr('School Dashboard')}
               </span>
             </div>
             <ModeToggle />

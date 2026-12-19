@@ -12,6 +12,8 @@ import { api } from '@/lib/api'
 import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 
+import { tr } from '@/lib/i18n'
+
 /**
  * Settings → Billing: the school's Schola subscription, and the bank account its
  * online fee payments settle into (Paystack pays the school directly).
@@ -101,8 +103,8 @@ function SubscriptionCard() {
   return (
     <Section
       icon={CreditCard}
-      title="Schola subscription"
-      hint="Your plan for each term, paid to Schola."
+      title={tr('Schola subscription')}
+      hint={tr('Your plan for each term, paid to Schola.')}
       aside={
         <span className={cn('rounded-full px-2.5 py-1 text-xs font-semibold', active ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-amber-500/15 text-amber-700 dark:text-amber-300')}>
           {data.plan.label}
@@ -113,7 +115,7 @@ function SubscriptionCard() {
       {data.bill ? (
         <div className="flex flex-wrap items-center gap-4 rounded-xl bg-muted/40 p-4">
           <div className="min-w-0 flex-1">
-            <div className="text-sm text-muted-foreground">This term{data.plan.current ? ` on ${data.plan.current.name}` : ''}</div>
+            <div className="text-sm text-muted-foreground">{tr('This term{{value}}', { value: data.plan.current ? tr('on {{name}}', { name: data.plan.current.name }) : '' })}</div>
             <div className="text-3xl font-bold">{naira(data.bill.total)}</div>
             <div className="text-xs text-muted-foreground">
               {data.bill.flatFee
@@ -123,16 +125,16 @@ function SubscriptionCard() {
           </div>
           <Button asChild className="gap-1.5">
             <Link to="/dashboard/plan">
-              <CreditCard className="size-4" /> Renew or change plan
+              <CreditCard className="size-4" />{' '}{tr('Renew or change plan')}
             </Link>
           </Button>
         </div>
       ) : (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-muted/40 p-4">
-          <p className="text-sm text-muted-foreground">Choose Basic, Pro or Elite to pay for your school's plan.</p>
+          <p className="text-sm text-muted-foreground">{tr('Choose Basic, Pro or Elite to pay for your school\'s plan.')}</p>
           <Button asChild className="gap-1.5">
             <Link to="/dashboard/plan">
-              <CreditCard className="size-4" /> See plans
+              <CreditCard className="size-4" />{' '}{tr('See plans')}
             </Link>
           </Button>
         </div>
@@ -140,13 +142,13 @@ function SubscriptionCard() {
       {data.history.length > 0 && (
         <div className="mt-5 overflow-x-auto">
           <table className="w-full min-w-[520px] text-sm">
-            <thead className="text-left text-xs text-muted-foreground">
+            <thead className="text-start text-xs text-muted-foreground">
               <tr>
-                <th className="pb-2 font-medium">Date</th>
-                <th className="pb-2 font-medium">Term</th>
-                <th className="pb-2 font-medium">Amount</th>
-                <th className="pb-2 font-medium">Method</th>
-                <th className="pb-2 font-medium">Status</th>
+                <th className="pb-2 font-medium">{tr('Date')}</th>
+                <th className="pb-2 font-medium">{tr('Term')}</th>
+                <th className="pb-2 font-medium">{tr('Amount')}</th>
+                <th className="pb-2 font-medium">{tr('Method')}</th>
+                <th className="pb-2 font-medium">{tr('Status')}</th>
               </tr>
             </thead>
             <tbody>
@@ -183,9 +185,9 @@ function PayoutsCard() {
   return (
     <Section
       icon={Landmark}
-      title="Online fee payments"
-      hint="Parents and students pay school fees online; Paystack pays the money straight into your bank account, usually the next working day. Schola never holds your money."
-      aside={a?.active ? <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300"><BadgeCheck className="size-3.5" /> Receiving payments</span> : null}
+      title={tr('Online fee payments')}
+      hint={tr('Parents and students pay school fees online; Paystack pays the money straight into your bank account, usually the next working day. Schola never holds your money.')}
+      aside={a?.active ? <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300"><BadgeCheck className="size-3.5" />{' '}{tr('Receiving payments')}</span> : null}
     >
       {!a ? (
         <div className="space-y-4">
@@ -201,7 +203,7 @@ function PayoutsCard() {
             ))}
           </ul>
           <Button className="gap-1.5" onClick={() => setDialog('account')}>
-            <Banknote className="size-4" /> Set up online payments
+            <Banknote className="size-4" />{' '}{tr('Set up online payments')}
           </Button>
         </div>
       ) : (
@@ -216,32 +218,32 @@ function PayoutsCard() {
           )}
           <div className="flex flex-wrap items-center gap-4 rounded-xl bg-muted/40 p-4">
             <div className="min-w-0 flex-1">
-              <div className="text-xs text-muted-foreground">Payments settle into</div>
+              <div className="text-xs text-muted-foreground">{tr('Payments settle into')}</div>
               <div className="font-semibold">{a.accountName}</div>
               <div className="text-sm text-muted-foreground">
                 {a.bankName} · {a.accountNumber}
               </div>
             </div>
-            <div className="text-right">
-              <div className="text-xs text-muted-foreground">Received online</div>
+            <div className="text-end">
+              <div className="text-xs text-muted-foreground">{tr('Received online')}</div>
               <div className="text-xl font-bold">{naira(data.onlineReceived.amount)}</div>
-              <div className="text-xs text-muted-foreground">{data.onlineReceived.payments} payments</div>
+              <div className="text-xs text-muted-foreground">{tr('{{payments}} payments', { payments: data.onlineReceived.payments })}</div>
             </div>
           </div>
 
           <div>
-            <h3 className="text-sm font-semibold">Who pays the payment charge?</h3>
+            <h3 className="text-sm font-semibold">{tr('Who pays the payment charge?')}</h3>
             <p className="text-xs text-muted-foreground">
-              Paystack charges about 1.5% + ₦100 per payment (at most ₦2,000). {fee}Example on a {naira(data.examples.PARENT.fee)} fee:
+              {tr('Paystack charges about 1.5% + ₦100 per payment (at most ₦2,000). {{fee}}Example on a {{value}} fee:', { fee: fee, value: naira(data.examples.PARENT.fee) })}
             </p>
             <div className="mt-2 grid gap-2 sm:grid-cols-2">
               {(['PARENT', 'SCHOOL'] as const).map((b) => (
                 <div key={b} className={cn('rounded-xl border p-3 text-sm', a.chargeBearer === b && 'border-primary bg-primary/5')}>
                   <div className="font-medium">{b === 'PARENT' ? 'Parents pay it' : 'The school pays it'}</div>
                   <div className="text-xs text-muted-foreground">
-                    Parent pays {naira(data.examples[b].parentPays)}, you receive {naira(data.examples[b].schoolReceives)}
+                    {tr('Parent pays {{value}}, you receive {{value2}}', { value: naira(data.examples[b].parentPays), value2: naira(data.examples[b].schoolReceives) })}
                   </div>
-                  {a.chargeBearer === b && <div className="mt-1 text-[11px] font-semibold text-primary">Current setting</div>}
+                  {a.chargeBearer === b && <div className="mt-1 text-[11px] font-semibold text-primary">{tr('Current setting')}</div>}
                 </div>
               ))}
             </div>
@@ -249,27 +251,27 @@ function PayoutsCard() {
 
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" size="sm" className="gap-1.5" onClick={() => setDialog('bearer')}>
-              Change who pays the charge
+              {tr('Change who pays the charge')}
             </Button>
             <Button variant="outline" size="sm" className="gap-1.5" onClick={() => setDialog('account')}>
-              <Landmark className="size-4" /> Change bank account
+              <Landmark className="size-4" />{' '}{tr('Change bank account')}
             </Button>
             <Button variant="outline" size="sm" className="gap-1.5" onClick={() => setDialog('pin')}>
-              <KeyRound className="size-4" /> Change PIN
+              <KeyRound className="size-4" />{' '}{tr('Change PIN')}
             </Button>
             <Button variant="ghost" size="sm" onClick={() => setDialog('reset')}>
-              Forgot PIN?
+              {tr('Forgot PIN?')}
             </Button>
           </div>
           {a.locked && (
             <p className="flex items-center gap-2 text-sm text-destructive">
-              <Lock className="size-4" /> Too many wrong PINs; payout changes are locked for a while.
+              <Lock className="size-4" />{' '}{tr('Too many wrong PINs; payout changes are locked for a while.')}
             </p>
           )}
           <Settlements />
           {data.events.length > 0 && (
             <details className="text-sm">
-              <summary className="cursor-pointer text-muted-foreground">Recent activity</summary>
+              <summary className="cursor-pointer text-muted-foreground">{tr('Recent activity')}</summary>
               <ul className="mt-2 space-y-1 text-xs">
                 {data.events.map((e, i) => (
                   <li key={i} className="flex gap-2">
@@ -314,11 +316,11 @@ function Settlements() {
   if (!data) return null
   return (
     <div>
-      <h3 className="text-sm font-semibold">Paid into your bank</h3>
+      <h3 className="text-sm font-semibold">{tr('Paid into your bank')}</h3>
       {data.error ? (
         <p className="text-xs text-muted-foreground">{data.error}</p>
       ) : !data.settlements.length ? (
-        <p className="text-xs text-muted-foreground">No payouts yet. They appear here after your first online payments.</p>
+        <p className="text-xs text-muted-foreground">{tr('No payouts yet. They appear here after your first online payments.')}</p>
       ) : (
         <ul className="mt-2 divide-y rounded-xl border text-sm">
           {data.settlements.map((s) => (
@@ -358,7 +360,7 @@ export function PinInput({ label, value, onChange, autoFocus, error }: { label: 
   return (
     <div className="space-y-1.5">
       <Label>{label}</Label>
-      <Input type="password" inputMode="numeric" autoComplete="off" maxLength={6} value={value} onChange={(e) => onChange(e.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="6 digits" aria-invalid={!!error} className={cn('font-mono tracking-[0.4em]', error && 'border-destructive')} autoFocus={autoFocus} />
+      <Input type="password" inputMode="numeric" autoComplete="off" maxLength={6} value={value} onChange={(e) => onChange(e.target.value.replace(/\D/g, '').slice(0, 6))} placeholder={tr('6 digits')} aria-invalid={!!error} className={cn('font-mono tracking-[0.4em]', error && 'border-destructive')} autoFocus={autoFocus} />
       <FieldNote error={error} hint={digitsHint(value)} />
     </div>
   )
@@ -376,15 +378,15 @@ function EmailCode({ purpose, value, onChange, error }: { purpose: 'PAYOUT_SETUP
   })
   return (
     <div className="space-y-1.5">
-      <Label>Code from your school email</Label>
+      <Label>{tr('Code from your school email')}</Label>
       <div className="flex gap-2">
-        <Input inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={value} onChange={(e) => onChange(e.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="6-digit code" aria-invalid={!!error} className={cn('font-mono tracking-widest', error && 'border-destructive')} />
+        <Input inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={value} onChange={(e) => onChange(e.target.value.replace(/\D/g, '').slice(0, 6))} placeholder={tr('6-digit code')} aria-invalid={!!error} className={cn('font-mono tracking-widest', error && 'border-destructive')} />
         <Button type="button" variant="outline" className="shrink-0 gap-1.5" disabled={send.isPending} onClick={() => send.mutate()}>
           {send.isPending ? <Loader2 className="size-4 animate-spin" /> : <Mail className="size-4" />} {sent ? 'Resend' : 'Send code'}
         </Button>
       </div>
-      {sent && <p className="text-xs text-muted-foreground">Sent to {sent}. It expires in 10 minutes.</p>}
-      <FieldNote error={error} hint={sent ? digitsHint(value) : 'Click “Send code” and we’ll email you a 6-digit code.'} />
+      {sent && <p className="text-xs text-muted-foreground">{tr('Sent to {{sent}}. It expires in 10 minutes.', { sent: sent })}</p>}
+      <FieldNote error={error} hint={sent ? digitsHint(value) : tr('Click “Send code” and we’ll email you a 6-digit code.')} />
     </div>
   )
 }
@@ -458,7 +460,7 @@ function AccountDialog({ first, onClose }: { first: boolean; onClose: () => void
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{first ? 'Set up online payments' : 'Change bank account'}</DialogTitle>
-          <DialogDescription>Fees paid online will settle into this account. The account name comes from your bank.</DialogDescription>
+          <DialogDescription>{tr('Fees paid online will settle into this account. The account name comes from your bank.')}</DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
           <div className="space-y-1.5">
@@ -466,8 +468,8 @@ function AccountDialog({ first, onClose }: { first: boolean; onClose: () => void
             <FieldNote error={show(errors.bank)} />
           </div>
           <div className="space-y-1.5">
-            <Label>Account number</Label>
-            <Input inputMode="numeric" maxLength={10} value={accountNumber} onChange={(e) => setAccountNumber(e.target.value.replace(/\D/g, '').slice(0, 10))} placeholder="10 digits" aria-invalid={!!show(errors.account)} className={cn('font-mono', show(errors.account) && !resolveError && 'border-destructive')} />
+            <Label>{tr('Account number')}</Label>
+            <Input inputMode="numeric" maxLength={10} value={accountNumber} onChange={(e) => setAccountNumber(e.target.value.replace(/\D/g, '').slice(0, 10))} placeholder={tr('10 digits')} aria-invalid={!!show(errors.account)} className={cn('font-mono', show(errors.account) && !resolveError && 'border-destructive')} />
             {resolved && (
               <p className="flex items-center gap-1.5 text-sm font-medium text-emerald-700 dark:text-emerald-300">
                 <CheckCircle2 className="size-4" /> {resolved.accountName}
@@ -476,37 +478,37 @@ function AccountDialog({ first, onClose }: { first: boolean; onClose: () => void
             {resolveError && <p className="text-sm text-destructive">{resolveError}</p>}
             {bankCode && accountNumber.length === 10 && !resolved && !resolveError && (
               <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                <Loader2 className="size-3 animate-spin" /> Checking with the bank…
+                <Loader2 className="size-3 animate-spin" />{' '}{tr('Checking with the bank…')}
               </p>
             )}
             {!resolveError && !(bankCode && accountNumber.length === 10) && (
               <FieldNote
                 error={show(errors.account)}
-                hint={accountNumber.length > 0 && accountNumber.length < 10 ? `${accountNumber.length} of 10 digits` : !bankCode && accountNumber.length === 10 ? 'Choose the bank so we can check the account name' : undefined}
+                hint={accountNumber.length > 0 && accountNumber.length < 10 ? tr('{{length}} of 10 digits', { length: accountNumber.length }) : !bankCode && accountNumber.length === 10 ? tr('Choose the bank so we can check the account name') : undefined}
               />
             )}
           </div>
           <EmailCode purpose={first ? 'PAYOUT_SETUP' : 'PAYOUT_CHANGE'} value={code} onChange={setCode} error={show(errors.code)} />
           {first ? (
             <div className="grid grid-cols-2 items-start gap-3">
-              <PinInput label="New payout PIN" value={pin} onChange={setPin} error={show(errors.pin)} />
-              <PinInput label="Repeat PIN" value={pin2} onChange={setPin2} error={show(errors.pin2) ?? (pin2.length === 6 && pin.length === 6 && pin !== pin2 ? 'The PINs don’t match' : undefined)} />
+              <PinInput label={tr('New payout PIN')} value={pin} onChange={setPin} error={show(errors.pin)} />
+              <PinInput label={tr('Repeat PIN')} value={pin2} onChange={setPin2} error={show(errors.pin2) ?? (pin2.length === 6 && pin.length === 6 && pin !== pin2 ? 'The PINs don’t match' : undefined)} />
             </div>
           ) : (
-            <PinInput label="Payout PIN" value={pin} onChange={setPin} error={show(errors.pin)} />
+            <PinInput label={tr('Payout PIN')} value={pin} onChange={setPin} error={show(errors.pin)} />
           )}
           <p className="flex gap-1.5 text-xs text-muted-foreground">
-            <ShieldCheck className="size-3.5 shrink-0" /> {first ? 'Choose a 6-digit PIN. ' : ''}The PIN is needed to change this account later. Keep it private; Schola will never ask for it.
+            <ShieldCheck className="size-3.5 shrink-0" />{' '}{tr('{{value}}The PIN is needed to change this account later. Keep it private; Schola will never ask for it.', { value: first ? tr('Choose a 6-digit PIN.') : '' })}
           </p>
           {tried && problems > 0 && (
             <p className="rounded-lg bg-destructive/10 px-3 py-2 text-xs font-medium text-destructive">
-              {problems === 1 ? 'One thing still needs fixing' : `${problems} things still need fixing`}. See the red notes above.
+              {tr('{{value}}. See the red notes above.', { value: problems === 1 ? tr('One thing still needs fixing') : tr('{{problems}} things still need fixing', { problems: problems }) })}
             </p>
           )}
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose} disabled={save.isPending}>
-            Cancel
+            {tr('Cancel')}
           </Button>
           <Button disabled={save.isPending} onClick={submit} className="gap-1.5">
             {save.isPending && <Loader2 className="size-4 animate-spin" />} {first ? 'Set up' : 'Change account'}
@@ -530,7 +532,7 @@ function BearerDialog({ current, onClose }: { current: Bearer; onClose: () => vo
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-sm">
         <DialogHeader>
-          <DialogTitle>Who pays the payment charge?</DialogTitle>
+          <DialogTitle>{tr('Who pays the payment charge?')}</DialogTitle>
         </DialogHeader>
         <div className="space-y-3">
           {(['PARENT', 'SCHOOL'] as const).map((b) => (
@@ -539,14 +541,14 @@ function BearerDialog({ current, onClose }: { current: Bearer; onClose: () => vo
               {b === 'PARENT' ? 'Parents pay it (added at checkout)' : 'The school pays it (taken from the fee)'}
             </label>
           ))}
-          <PinInput label="Payout PIN" value={pin} onChange={setPin} autoFocus error={tried ? pinError(pin) : undefined} />
+          <PinInput label={tr('Payout PIN')} value={pin} onChange={setPin} autoFocus error={tried ? pinError(pin) : undefined} />
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
-            Cancel
+            {tr('Cancel')}
           </Button>
           <Button disabled={save.isPending} onClick={submit}>
-            Save
+            {tr('Save')}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -569,19 +571,19 @@ function PinDialog({ onClose }: { onClose: () => void }) {
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-sm">
         <DialogHeader>
-          <DialogTitle>Change payout PIN</DialogTitle>
+          <DialogTitle>{tr('Change payout PIN')}</DialogTitle>
         </DialogHeader>
         <div className="space-y-3">
-          <PinInput label="Current PIN" value={pin} onChange={setPin} autoFocus error={tried ? errs.pin : undefined} />
-          <PinInput label="New PIN" value={next} onChange={setNext} error={tried ? errs.next : undefined} />
-          <PinInput label="Repeat new PIN" value={next2} onChange={setNext2} error={tried || (next2.length === 6 && next.length === 6) ? errs.next2 : undefined} />
+          <PinInput label={tr('Current PIN')} value={pin} onChange={setPin} autoFocus error={tried ? errs.pin : undefined} />
+          <PinInput label={tr('New PIN')} value={next} onChange={setNext} error={tried ? errs.next : undefined} />
+          <PinInput label={tr('Repeat new PIN')} value={next2} onChange={setNext2} error={tried || (next2.length === 6 && next.length === 6) ? errs.next2 : undefined} />
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
-            Cancel
+            {tr('Cancel')}
           </Button>
           <Button disabled={save.isPending} onClick={submit}>
-            Change PIN
+            {tr('Change PIN')}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -611,20 +613,20 @@ function ResetPinDialog({ onClose }: { onClose: () => void }) {
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-sm">
         <DialogHeader>
-          <DialogTitle>Reset payout PIN</DialogTitle>
-          <DialogDescription>We’ll send a code to your school email.</DialogDescription>
+          <DialogTitle>{tr('Reset payout PIN')}</DialogTitle>
+          <DialogDescription>{tr('We’ll send a code to your school email.')}</DialogDescription>
         </DialogHeader>
         <div className="space-y-3">
           <EmailCode purpose="PIN_RESET" value={code} onChange={setCode} error={tried ? errs.code : undefined} />
-          <PinInput label="New PIN" value={next} onChange={setNext} error={tried ? errs.next : undefined} />
-          <PinInput label="Repeat new PIN" value={next2} onChange={setNext2} error={tried || (next2.length === 6 && next.length === 6) ? errs.next2 : undefined} />
+          <PinInput label={tr('New PIN')} value={next} onChange={setNext} error={tried ? errs.next : undefined} />
+          <PinInput label={tr('Repeat new PIN')} value={next2} onChange={setNext2} error={tried || (next2.length === 6 && next.length === 6) ? errs.next2 : undefined} />
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
-            Cancel
+            {tr('Cancel')}
           </Button>
           <Button disabled={save.isPending} onClick={submit}>
-            Reset PIN
+            {tr('Reset PIN')}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -10,6 +10,8 @@ import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 
+import { tr } from '@/lib/i18n'
+
 type TermView = { id: string; name: string; startDate: string; endDate: string; isCurrent: boolean; startedAt?: string | null; startedBy?: string | null }
 interface Calendar {
   session: { id: string; name: string } | null
@@ -45,10 +47,10 @@ export function AcademicCalendarCard() {
   const toggleAuto = useMutation({
     mutationFn: async (autoAdvanceTerm: boolean) => (await api.patch('/school/academic/settings', { autoAdvanceTerm })).data,
     onSuccess: (r: any) => {
-      toast.success(r?.message || 'Saved')
+      toast.success(r?.message || tr('Saved'))
       refresh()
     },
-    onError: (e: any) => toast.error(e?.message || 'Could not save'),
+    onError: (e: any) => toast.error(e?.message || tr('Could not save')),
   })
   const start = useMutation({
     mutationFn: async (termId: string) => (await api.post(`/school/academic/terms/${termId}/start`, { copySetup })).data,
@@ -57,11 +59,11 @@ export function AcademicCalendarCard() {
       const parts = c
         ? [c.feeStructures && `${c.feeStructures} fee structure${c.feeStructures === 1 ? '' : 's'}`, c.assessmentSetups && `${c.assessmentSetups} subject assessment setups`, c.gradingModes && `${c.gradingModes} CBT settings`].filter(Boolean)
         : []
-      toast.success(r?.message || 'Term started', parts.length ? `Copied from last term: ${parts.join(', ')}.` : undefined)
+      toast.success(r?.message || tr('Term started'), parts.length ? `Copied from last term: ${parts.join(', ')}.` : undefined)
       setTarget(null)
       refresh()
     },
-    onError: (e: any) => toast.error(e?.message || 'Could not start the term'),
+    onError: (e: any) => toast.error(e?.message || tr('Could not start the term')),
   })
 
   if (isLoading) {
@@ -74,7 +76,7 @@ export function AcademicCalendarCard() {
   if (!cal?.currentTerm || !cal.session) {
     return (
       <div className="rounded-xl border p-5 text-sm text-muted-foreground">
-        No academic session yet. Create one on the Sessions page to start your first term.
+        {tr('No academic session yet. Create one on the Sessions page to start your first term.')}
       </div>
     )
   }
@@ -96,17 +98,17 @@ export function AcademicCalendarCard() {
             <CalendarClock className="size-5" />
           </div>
           <div>
-            <div className="text-xs uppercase tracking-wide text-muted-foreground">{cal.session.name} session</div>
-            <div className="text-lg font-semibold">Current: {cur.name}</div>
+            <div className="text-xs uppercase tracking-wide text-muted-foreground">{tr('{{name}} session', { name: cal.session.name })}</div>
+            <div className="text-lg font-semibold">{tr('Current: {{name}}', { name: cur.name })}</div>
             <div className="text-sm text-muted-foreground">
               {day(cur.startDate)} – {day(cur.endDate)}
-              {cal.phase === 'holiday' && ' · holiday (term has ended)'}
+              {cal.phase === 'holiday' && tr('· holiday (term has ended)')}
             </div>
           </div>
         </div>
         {next && (
           <Button onClick={() => setTarget(next)} className="gap-2 sm:shrink-0">
-            <PlayCircle className="size-4" /> Start {next.name} now
+            <PlayCircle className="size-4" />{' '}{tr('Start {{name}} now', { name: next.name })}
           </Button>
         )}
       </div>
@@ -122,9 +124,9 @@ export function AcademicCalendarCard() {
                   type="button"
                   disabled={t.isCurrent}
                   onClick={() => setTarget(t)}
-                  title={t.isCurrent ? 'Current term' : `Make ${t.name} the current term`}
+                  title={t.isCurrent ? tr('Current term') : tr('Make {{name}} the current term', { name: t.name })}
                   className={cn(
-                    'w-full rounded-lg border px-3 py-2 text-left transition-colors',
+                    'w-full rounded-lg border px-3 py-2 text-start transition-colors',
                     t.isCurrent ? 'border-primary bg-primary/5 font-medium text-primary' : 'hover:border-primary/50 hover:bg-muted/50',
                     past && !t.isCurrent && 'text-muted-foreground',
                   )}
@@ -138,29 +140,29 @@ export function AcademicCalendarCard() {
             )
           })}
         </ol>
-        <p className="text-xs text-muted-foreground">Tap a term to make it the current term.</p>
+        <p className="text-xs text-muted-foreground">{tr('Tap a term to make it the current term.')}</p>
       </div>
 
       {next ? (
         <p className="text-sm">
           {cal.autoAdvanceTerm ? (
             <>
-              <b>{next.name}</b> starts automatically on <b>{day(next.startDate)}</b>
+              <b>{next.name}</b>{' '}{tr('starts automatically on')}{' '}<b>{day(next.startDate)}</b>
               {daysToNext !== null && daysToNext > 0 ? ` (in ${daysToNext} day${daysToNext === 1 ? '' : 's'})` : ''}.
             </>
           ) : (
             <>
-              <b>{next.name}</b> is planned for {day(next.startDate)}. Start it when you're ready.
+              <b>{next.name}</b>{' '}{tr('is planned for {{value}}. Start it when you\'re ready.', { value: day(next.startDate) })}
             </>
           )}
         </p>
       ) : (
         <div className="flex flex-col gap-2 rounded-lg border border-primary/30 bg-primary/5 p-3 text-sm sm:flex-row sm:items-center sm:justify-between">
           <span>
-            This is the last term of {cal.session.name}. The next session starts with <b>promotion</b>: students move to their next class and final classes graduate.
+            {tr('This is the last term of {{name}}. The next session starts with', { name: cal.session.name })}{' '}<b>promotion</b>{tr(': students move to their next class and final classes graduate.')}
           </span>
           <Button asChild size="sm" className="shrink-0">
-            <Link to="/dashboard/promotion">Review promotion</Link>
+            <Link to="/dashboard/promotion">{tr('Review promotion')}</Link>
           </Button>
         </div>
       )}
@@ -173,15 +175,15 @@ export function AcademicCalendarCard() {
           className="mt-0.5"
         />
         <span>
-          Move to the next term automatically on its start date
-          <span className="block text-xs text-muted-foreground">The holiday after a term still counts as that term, so teachers can finish scores and report cards.</span>
+          {tr('Move to the next term automatically on its start date')}
+          <span className="block text-xs text-muted-foreground">{tr('The holiday after a term still counts as that term, so teachers can finish scores and report cards.')}</span>
         </span>
       </label>
 
       {next && reports && fees && (
         <ul className="space-y-1.5 rounded-lg bg-muted/40 p-3 text-sm">
           <Check ok={reports.classes > 0 && reports.publishedClasses >= reports.classes}>
-            {cur.name} report sheets published for {reports.publishedClasses} of {reports.classes} class{reports.classes === 1 ? '' : 'es'}
+            {tr('{{name}} report sheets published for {{publishedClasses}} of {{classes}} class{{value}}', { name: cur.name, publishedClasses: reports.publishedClasses, classes: reports.classes, value: reports.classes === 1 ? '' : 'es' })}
           </Check>
           <Check ok={fees.nextTerm > 0 || fees.currentTerm === 0}>
             {fees.nextTerm > 0
@@ -190,7 +192,7 @@ export function AcademicCalendarCard() {
                 ? `${next.name} fees will be copied from ${cur.name} when it starts`
                 : 'No term fees set up'}
           </Check>
-          <Check ok>Subjects, teachers, timetable and form masters stay the same</Check>
+          <Check ok>{tr('Subjects, teachers, timetable and form masters stay the same')}</Check>
         </ul>
       )}
 
@@ -199,7 +201,7 @@ export function AcademicCalendarCard() {
           <DialogHeader>
             <DialogTitle>{forward ? `Start ${target?.name} now?` : `Go back to ${target?.name}?`}</DialogTitle>
             <DialogDescription>
-              {target?.name} becomes the current term for everyone: attendance, CBT, assignments and scores will go into {target?.name}.
+              {target?.name}{' '}{tr('becomes the current term for everyone: attendance, CBT, assignments and scores will go into')}{' '}{target?.name}.
               {forward && target && parseISO(target.startDate.slice(0, 10)) > today ? ` It was planned for ${day(target.startDate)}.` : ''}
               {!forward && cal.autoAdvanceTerm ? ' It stays current until the next term’s start date comes round again.' : ''}
             </DialogDescription>
@@ -208,7 +210,7 @@ export function AcademicCalendarCard() {
             <div className="flex gap-2 rounded-md bg-amber-50 p-3 text-xs text-amber-900 dark:bg-amber-500/10 dark:text-amber-200">
               <AlertTriangle className="size-4 shrink-0" />
               <span>
-                {cur.name} report sheets are published for only {reports.publishedClasses} of {reports.classes} classes. Teachers can still finish them after.
+                {tr('{{name}} report sheets are published for only {{publishedClasses}} of {{classes}} classes. Teachers can still finish them after.', { name: cur.name, publishedClasses: reports.publishedClasses, classes: reports.classes })}
               </span>
             </div>
           )}
@@ -216,17 +218,17 @@ export function AcademicCalendarCard() {
           <label className="flex items-start gap-2.5 text-sm">
             <Checkbox checked={copySetup} onCheckedChange={(v) => setCopySetup(v === true)} className="mt-0.5" />
             <span>
-              Copy the previous term's setup
-              <span className="block text-xs text-muted-foreground">Fees (with new due dates), subject assessment setups and CBT settings. Anything {target?.name} already has is kept.</span>
+              {tr('Copy the previous term\'s setup')}
+              <span className="block text-xs text-muted-foreground">{tr('Fees (with new due dates), subject assessment setups and CBT settings. Anything')}{' '}{target?.name}{' '}{tr('already has is kept.')}</span>
             </span>
           </label>
           )}
           <DialogFooter className="gap-2 sm:gap-0">
             <Button variant="outline" onClick={() => setTarget(null)}>
-              Cancel
+              {tr('Cancel')}
             </Button>
             <Button onClick={() => target && start.mutate(target.id)} disabled={start.isPending}>
-              {start.isPending && <Loader2 className="mr-2 size-4 animate-spin" />}
+              {start.isPending && <Loader2 className="me-2 size-4 animate-spin" />}
               {forward ? `Start ${target?.name}` : `Go back to ${target?.name}`}
             </Button>
           </DialogFooter>

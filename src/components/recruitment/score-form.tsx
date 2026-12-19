@@ -5,6 +5,8 @@ import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/utils'
 import type { Criterion } from './recruitment'
 
+import { tr } from '@/lib/i18n'
+
 /**
  * Score one candidate's interview against the vacancy's criteria.
  * Used in the candidate panel and on the staff "Interviews" page.
@@ -65,8 +67,8 @@ export function ScoreForm({
                     step={0.5}
                     value={v}
                     onChange={(e) => setScores((s) => ({ ...s, [c.id]: e.target.value === '' ? '' : Math.min(c.max, Math.max(0, Number(e.target.value))) }))}
-                    className="h-8 w-16 rounded-md border bg-background px-2 text-right tabular-nums outline-none focus:ring-2 focus:ring-primary/30"
-                    aria-label={`${c.label} score`}
+                    className="h-8 w-16 rounded-md border bg-background px-2 text-end tabular-nums outline-none focus:ring-2 focus:ring-primary/30"
+                    aria-label={tr('{{label}} score', { label: c.label })}
                   />
                   <span className="text-muted-foreground">/ {c.max}</span>
                 </div>
@@ -79,14 +81,14 @@ export function ScoreForm({
                 value={v === '' ? 0 : v}
                 onChange={(e) => setScores((s) => ({ ...s, [c.id]: Number(e.target.value) }))}
                 className={cn('h-2 w-full cursor-pointer accent-primary', v === '' && 'opacity-40')}
-                aria-label={`${c.label} slider`}
+                aria-label={tr('{{label}} slider', { label: c.label })}
               />
             </div>
           )
         })}
       </div>
 
-      <Textarea rows={3} value={comment} onChange={(e) => setComment(e.target.value)} placeholder="Comments (optional): strengths, concerns, how the demo went…" maxLength={3000} />
+      <Textarea rows={3} value={comment} onChange={(e) => setComment(e.target.value)} placeholder={tr('Comments (optional): strengths, concerns, how the demo went…')} maxLength={3000} />
       <Button type="submit" className="w-full gap-1.5" disabled={pending || !complete}>
         {pending ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />} {submitLabel}
       </Button>

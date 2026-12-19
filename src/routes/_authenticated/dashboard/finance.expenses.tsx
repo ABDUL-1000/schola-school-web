@@ -13,6 +13,8 @@ import { useExpenses, useLogExpense, useDeleteExpense } from '@/hooks/queries/fi
 import { toast } from '@/lib/toast'
 import { confirmDialog } from '@/components/ui/confirm-dialog'
 
+import { tr } from '@/lib/i18n'
+
 export const Route = createFileRoute('/_authenticated/dashboard/finance/expenses')({
   component: OperationalExpensesPage,
 })
@@ -45,7 +47,7 @@ export function OperationalExpensesPage() {
 
   const handleCreate = () => {
     if (!title || !amount || Number(amount) <= 0) {
-      toast.error('Please enter a title and a valid amount')
+      toast.error(tr('Please enter a title and a valid amount'))
       return
     }
 
@@ -60,7 +62,7 @@ export function OperationalExpensesPage() {
       },
       {
         onSuccess: () => {
-          toast.success('Operational expense logged successfully!')
+          toast.success(tr('Operational expense logged successfully!'))
           setOpenCreate(false)
           setTitle('')
           setAmount('')
@@ -68,7 +70,7 @@ export function OperationalExpensesPage() {
           setDescription('')
         },
         onError: (err: any) => {
-          toast.error(err?.response?.data?.message || 'Failed to log expense')
+          toast.error(err?.response?.data?.message || tr('Failed to log expense'))
         },
       }
     )
@@ -77,7 +79,7 @@ export function OperationalExpensesPage() {
   const handleDelete = async (id: string) => {
     if (await confirmDialog({ title: 'Remove this expense record?', description: 'This cannot be undone.', confirmText: 'Remove', danger: true })) {
       deleteExpense(id, {
-        onSuccess: () => toast.success('Expense removed'),
+        onSuccess: () => toast.success(tr('Expense removed')),
       })
     }
   }
@@ -90,9 +92,9 @@ export function OperationalExpensesPage() {
     <div className="flex-1 space-y-6 p-4 md:p-8 pt-6">
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-          <h2 className="text-3xl font-bold tracking-tight">Operational Expenses</h2>
+          <h2 className="text-3xl font-bold tracking-tight">{tr('Operational Expenses')}</h2>
           <p className="text-muted-foreground text-sm">
-            Track school running costs, facility maintenance, diesel, utilities, and exam printing supplies.
+            {tr('Track school running costs, facility maintenance, diesel, utilities, and exam printing supplies.')}
           </p>
         </div>
 
@@ -100,19 +102,19 @@ export function OperationalExpensesPage() {
           <Dialog open={openCreate} onOpenChange={setOpenCreate}>
             <DialogTrigger asChild>
               <Button className="gap-2">
-                <Plus className="h-4 w-4" /> Log Expense
+                <Plus className="h-4 w-4" />{' '}{tr('Log Expense')}
               </Button>
             </DialogTrigger>
             <DialogContent className="max-w-md">
               <DialogHeader>
-                <DialogTitle>Log Operational School Expense</DialogTitle>
+                <DialogTitle>{tr('Log Operational School Expense')}</DialogTitle>
               </DialogHeader>
 
               <div className="space-y-4 pt-2">
                 <div className="space-y-1.5">
-                  <Label className="text-xs">Expense Title *</Label>
+                  <Label className="text-xs">{tr('Expense Title *')}</Label>
                   <Input
-                    placeholder="e.g. 500L Generator Diesel Supply"
+                    placeholder={tr('e.g. 500L Generator Diesel Supply')}
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                   />
@@ -120,19 +122,19 @@ export function OperationalExpensesPage() {
 
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1.5">
-                    <Label className="text-xs">Category *</Label>
+                    <Label className="text-xs">{tr('Category *')}</Label>
                     <CustomSelect
-                      placeholder="Category"
+                      placeholder={tr('Category')}
                       items={categories}
                       value={category}
                       onValueChange={(val: string) => setCategory(val)}
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <Label className="text-xs">Amount (₦) *</Label>
+                    <Label className="text-xs">{tr('Amount (₦) *')}</Label>
                     <Input
                       type="number"
-                      placeholder="Amount"
+                      placeholder={tr('Amount')}
                       value={amount}
                       onChange={(e) => setAmount(e.target.value ? Number(e.target.value) : '')}
                     />
@@ -141,7 +143,7 @@ export function OperationalExpensesPage() {
 
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1.5">
-                    <Label className="text-xs">Date *</Label>
+                    <Label className="text-xs">{tr('Date *')}</Label>
                     <Input
                       type="date"
                       value={expenseDate}
@@ -149,9 +151,9 @@ export function OperationalExpensesPage() {
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <Label className="text-xs">Vendor / Payee</Label>
+                    <Label className="text-xs">{tr('Vendor / Payee')}</Label>
                     <Input
-                      placeholder="e.g. TotalEnergies VI"
+                      placeholder={tr('e.g. TotalEnergies VI')}
                       value={vendorOrPayee}
                       onChange={(e) => setVendorOrPayee(e.target.value)}
                     />
@@ -159,9 +161,9 @@ export function OperationalExpensesPage() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label className="text-xs">Description / Notes</Label>
+                  <Label className="text-xs">{tr('Description / Notes')}</Label>
                   <Textarea
-                    placeholder="Provide details or purpose of expenditure..."
+                    placeholder={tr('Provide details or purpose of expenditure...')}
                     rows={2}
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
@@ -186,7 +188,7 @@ export function OperationalExpensesPage() {
             </div>
             <div>
               <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                Total Operational Outflows
+                {tr('Total Operational Outflows')}
               </div>
               <div className="text-2xl font-bold text-rose-600">{formatCurrency(totalExpenseAmount)}</div>
             </div>
@@ -194,7 +196,7 @@ export function OperationalExpensesPage() {
 
           <div className="w-48">
             <CustomSelect
-              placeholder="All Categories"
+              placeholder={tr('All Categories')}
               items={[{ label: 'All Categories', value: '' }, ...categories]}
               value={filterCategory}
               onValueChange={(val: string) => setFilterCategory(val)}
@@ -206,25 +208,25 @@ export function OperationalExpensesPage() {
       {/* Expenses Table */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-base font-semibold">Expense Log</CardTitle>
-          <CardDescription>Historical school expenses and debit records</CardDescription>
+          <CardTitle className="text-base font-semibold">{tr('Expense Log')}</CardTitle>
+          <CardDescription>{tr('Historical school expenses and debit records')}</CardDescription>
         </CardHeader>
         <CardContent>
           {isLoading ? (
-            <p className="text-sm text-muted-foreground py-8 text-center">Loading expenses...</p>
+            <p className="text-sm text-muted-foreground py-8 text-center">{tr('Loading expenses...')}</p>
           ) : expenses.length === 0 ? (
-            <p className="text-sm text-muted-foreground py-8 text-center">No operational expenses logged.</p>
+            <p className="text-sm text-muted-foreground py-8 text-center">{tr('No operational expenses logged.')}</p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm text-left">
+              <table className="w-full text-sm text-start">
                 <thead className="text-xs uppercase bg-secondary/60 text-muted-foreground border-b">
                   <tr>
-                    <th className="px-4 py-3">Expense Title</th>
-                    <th className="px-4 py-3">Category</th>
-                    <th className="px-4 py-3">Vendor / Payee</th>
-                    <th className="px-4 py-3">Date</th>
-                    <th className="px-4 py-3 text-right">Amount</th>
-                    <th className="px-4 py-3 text-right">Action</th>
+                    <th className="px-4 py-3">{tr('Expense Title')}</th>
+                    <th className="px-4 py-3">{tr('Category')}</th>
+                    <th className="px-4 py-3">{tr('Vendor / Payee')}</th>
+                    <th className="px-4 py-3">{tr('Date')}</th>
+                    <th className="px-4 py-3 text-end">{tr('Amount')}</th>
+                    <th className="px-4 py-3 text-end">{tr('Action')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y">
@@ -243,10 +245,10 @@ export function OperationalExpensesPage() {
                       <td className="px-4 py-3.5 text-xs text-muted-foreground">
                         {new Date(exp.expenseDate).toLocaleDateString()}
                       </td>
-                      <td className="px-4 py-3.5 text-right font-bold text-rose-600">
+                      <td className="px-4 py-3.5 text-end font-bold text-rose-600">
                         {formatCurrency(exp.amount)}
                       </td>
-                      <td className="px-4 py-3.5 text-right">
+                      <td className="px-4 py-3.5 text-end">
                         <Button
                           variant="ghost"
                           size="icon"

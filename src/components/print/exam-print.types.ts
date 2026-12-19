@@ -15,6 +15,8 @@ export interface PrintableQuestion {
   marks: number | null
   options: Array<string>
   answer: string | null
+  /** Pictures/diagrams for the question. */
+  images?: Array<string>
 }
 
 export interface PrintableSection {

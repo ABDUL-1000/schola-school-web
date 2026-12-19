@@ -5,6 +5,8 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { planKeys, usePlanQuery } from '@/hooks/queries/plan.queries'
 
+import { tr } from '@/lib/i18n'
+
 /**
  * Shared by the school and staff portals (keep both copies in step).
  * Opens whenever the API says the school's plan doesn't allow something
@@ -67,17 +69,17 @@ export function UpgradeDialog({ plansHref, isStaff }: { plansHref?: string; isSt
 
         {isStaff ? (
           <p className="rounded-md bg-muted px-3 py-2 text-center text-sm text-muted-foreground">
-            Please let your school's administrator know. They can upgrade the school's plan.
+            {tr('Please let your school\'s administrator know. They can upgrade the school\'s plan.')}
           </p>
         ) : (
           <div className="space-y-3">
             <p className="text-center text-sm text-muted-foreground">
-              Choose a plan and pay online, or talk to the Schola team. Everything you've already added stays as it is.
+              {tr('Choose a plan and pay online, or talk to the Schola team. Everything you\'ve already added stays as it is.')}
             </p>
             {plansHref && (
               <Button asChild className="w-full">
                 <a href={plansHref} onClick={() => setDetail(null)}>
-                  See plans and prices
+                  {tr('See plans and prices')}
                 </a>
               </Button>
             )}
@@ -85,14 +87,14 @@ export function UpgradeDialog({ plansHref, isStaff }: { plansHref?: string; isSt
               {whatsapp && (
                 <Button asChild variant="outline" className="gap-1.5">
                   <a href={whatsapp} target="_blank" rel="noreferrer">
-                    <MessageCircle className="size-4" /> Chat on WhatsApp
+                    <MessageCircle className="size-4" />{' '}{tr('Chat on WhatsApp')}
                   </a>
                 </Button>
               )}
               {email && (
                 <Button asChild variant="outline" className="gap-1.5">
                   <a href={email}>
-                    <Mail className="size-4" /> Email us
+                    <Mail className="size-4" />{' '}{tr('Email us')}
                   </a>
                 </Button>
               )}

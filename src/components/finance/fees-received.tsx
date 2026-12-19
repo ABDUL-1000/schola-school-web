@@ -12,6 +12,8 @@ import { useSessionsQuery } from '@/hooks/queries/academic.queries'
 import { useClassesQuery } from '@/hooks/queries/class.queries'
 import { ClassSelect, SessionSelect, TermSelect } from '@/components/pickers'
 
+import { tr } from '@/lib/i18n'
+
 interface Received {
   online: { amount: number; count: number; toBank: number }
   offline: { amount: number; count: number }
@@ -79,12 +81,12 @@ export function FeesReceived({ base = '/school/finance', paymentsLink }: { base?
       <CardHeader className="gap-3">
         <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <CardTitle>Fees received</CardTitle>
-            <CardDescription>Confirmed fee payments, online and offline.{filtered ? '' : ' Showing everything so far.'}</CardDescription>
+            <CardTitle>{tr('Fees received')}</CardTitle>
+            <CardDescription>{tr('Confirmed fee payments, online and offline.{{value}}', { value: filtered ? '' : tr('Showing everything so far.') })}</CardDescription>
           </div>
           {paymentsLink ? (
             <Link to={paymentsLink} className="text-sm font-medium text-primary hover:underline">
-              See payments
+              {tr('See payments')}
             </Link>
           ) : null}
         </div>
@@ -100,15 +102,15 @@ export function FeesReceived({ base = '/school/finance', paymentsLink }: { base?
           />
           <TermSelect allowAll className="w-full" sessionId={sessionId || undefined} disabled={!sessionId} value={termId} onChange={setTermId} />
           <ClassSelect allowAll className="w-full" value={classId} onChange={setClassId} />
-          <Input type="date" aria-label="From" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} />
-          <Input type="date" aria-label="To" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} />
+          <Input type="date" aria-label={tr('From')} value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} />
+          <Input type="date" aria-label={tr('To')} value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} />
           <Button variant="ghost" onClick={clear} disabled={!filtered}>
-            <X className="mr-1 h-4 w-4" /> Clear
+            <X className="me-1 h-4 w-4" />{' '}{tr('Clear')}
           </Button>
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
-        {isError ? <p className="text-sm text-destructive">Couldn't load the fees received. Try again shortly.</p> : null}
+        {isError ? <p className="text-sm text-destructive">{tr('Couldn\'t load the fees received. Try again shortly.')}</p> : null}
         <div className="grid gap-4 md:grid-cols-3">
           {cards.map((c) => (
             <div key={c.title} className="rounded-xl border p-4">

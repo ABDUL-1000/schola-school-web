@@ -12,6 +12,8 @@ import { useLessonPlanComplianceQuery, useLessonPlanSettingsMutation, useReviewL
 import { toast } from '@/lib/toast'
 import { PlanStatusBadge, shiftWeek, weekLabel } from '@/components/lesson-plans/plan-utils'
 
+import { tr } from '@/lib/i18n'
+
 export const Route = createFileRoute('/_authenticated/dashboard/lesson-plans/')({
   component: LessonPlanReviewPage,
 })
@@ -20,14 +22,14 @@ function LessonPlanReviewPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Lesson Plans"
-        description="Teachers submit a lesson plan for each class and subject every week. Approve them or send them back with comments."
+        title={tr('Lesson Plans')}
+        description={tr('Teachers submit a lesson plan for each class and subject every week. Approve them or send them back with comments.')}
         actions={<DueDaySetting />}
       />
       <Tabs defaultValue="queue">
         <TabsList>
-          <TabsTrigger value="queue">Review queue</TabsTrigger>
-          <TabsTrigger value="week">Submissions by week</TabsTrigger>
+          <TabsTrigger value="queue">{tr('Review queue')}</TabsTrigger>
+          <TabsTrigger value="week">{tr('Submissions by week')}</TabsTrigger>
         </TabsList>
         <TabsContent value="queue" className="pt-4"><Queue /></TabsContent>
         <TabsContent value="week" className="pt-4"><Compliance /></TabsContent>
@@ -47,9 +49,9 @@ function Queue() {
     <div className="space-y-4">
       {data && (
         <div className="grid grid-cols-3 gap-3">
-          <StatTile label="Awaiting review" value={data.counts.submitted} tone={data.counts.submitted ? 'warn' : undefined} />
-          <StatTile label="Changes requested" value={data.counts.changesRequested} />
-          <StatTile label="Approved" value={data.counts.approved} tone="good" />
+          <StatTile label={tr('Awaiting review')} value={data.counts.submitted} tone={data.counts.submitted ? 'warn' : undefined} />
+          <StatTile label={tr('Changes requested')} value={data.counts.changesRequested} />
+          <StatTile label={tr('Approved')} value={data.counts.approved} tone="good" />
         </div>
       )}
       <div className="flex flex-col gap-2 sm:flex-row">
@@ -65,8 +67,8 @@ function Queue() {
           ]}
         />
         <div className="relative max-w-sm flex-1">
-          <Search className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
-          <Input className="pl-8" placeholder="Search teacher or topic" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1) }} />
+          <Search className="absolute start-2.5 top-2.5 size-4 text-muted-foreground" />
+          <Input className="ps-8" placeholder={tr('Search teacher or topic')} value={search} onChange={(e) => { setSearch(e.target.value); setPage(1) }} />
         </div>
       </div>
       <Card>
@@ -77,12 +79,12 @@ function Queue() {
             <table className="w-full text-sm">
               <thead className="bg-muted/50 text-xs text-muted-foreground">
                 <tr>
-                  <th className="px-4 py-2 text-left font-medium">Teacher</th>
-                  <th className="px-4 py-2 text-left font-medium">Class & subject</th>
-                  <th className="px-4 py-2 text-left font-medium">Week</th>
-                  <th className="px-4 py-2 text-left font-medium">Topic</th>
-                  <th className="px-4 py-2 text-left font-medium">Submitted</th>
-                  <th className="px-4 py-2 text-left font-medium">Status</th>
+                  <th className="px-4 py-2 text-start font-medium">{tr('Teacher')}</th>
+                  <th className="px-4 py-2 text-start font-medium">{tr('Class & subject')}</th>
+                  <th className="px-4 py-2 text-start font-medium">{tr('Week')}</th>
+                  <th className="px-4 py-2 text-start font-medium">{tr('Topic')}</th>
+                  <th className="px-4 py-2 text-start font-medium">{tr('Submitted')}</th>
+                  <th className="px-4 py-2 text-start font-medium">{tr('Status')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -101,7 +103,7 @@ function Queue() {
                   </tr>
                 ))}
                 {plans.length === 0 && (
-                  <tr><td colSpan={6} className="px-4 py-8 text-center text-muted-foreground">Nothing here.</td></tr>
+                  <tr><td colSpan={6} className="px-4 py-8 text-center text-muted-foreground">{tr('Nothing here.')}</td></tr>
                 )}
               </tbody>
             </table>
@@ -110,9 +112,9 @@ function Queue() {
       </Card>
       {data && data.pagination?.totalPages > 1 && (
         <div className="flex items-center justify-between">
-          <Button variant="outline" size="sm" disabled={!data.pagination.hasPrevPage} onClick={() => setPage((p) => p - 1)}>Previous</Button>
-          <span className="text-sm text-muted-foreground">Page {data.pagination.page} of {data.pagination.totalPages}</span>
-          <Button variant="outline" size="sm" disabled={!data.pagination.hasNextPage} onClick={() => setPage((p) => p + 1)}>Next</Button>
+          <Button variant="outline" size="sm" disabled={!data.pagination.hasPrevPage} onClick={() => setPage((p) => p - 1)}>{tr('Previous')}</Button>
+          <span className="text-sm text-muted-foreground">{tr('Page')}{' '}{data.pagination.page} of {data.pagination.totalPages}</span>
+          <Button variant="outline" size="sm" disabled={!data.pagination.hasNextPage} onClick={() => setPage((p) => p + 1)}>{tr('Next')}</Button>
         </div>
       )}
     </div>
@@ -131,14 +133,14 @@ function Compliance() {
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0">
         <div>
           <CardTitle className="text-base">{shown ? `Week of ${weekLabel(shown)}` : 'Week'}</CardTitle>
-          {data && <p className="text-xs text-muted-foreground">Due {format(new Date(data.dueAt), 'EEE d MMM, h:mm a')}</p>}
+          {data && <p className="text-xs text-muted-foreground">{tr('Due {{value}}', { value: format(new Date(data.dueAt), 'EEE d MMM, h:mm a') })}</p>}
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Button size="sm" variant={onlyMissing ? 'default' : 'outline'} onClick={() => setOnlyMissing((v) => !v)}>
-            Not submitted only
+            {tr('Not submitted only')}
           </Button>
           <Button size="icon" variant="outline" disabled={!shown} onClick={() => setWeekStart(shiftWeek(shown, -1))}><ChevronLeft className="size-4" /></Button>
-          {data && <Button size="sm" variant="ghost" onClick={() => setWeekStart(data.schedule.nextWeek)}>Next week</Button>}
+          {data && <Button size="sm" variant="ghost" onClick={() => setWeekStart(data.schedule.nextWeek)}>{tr('Next week')}</Button>}
           <Button size="icon" variant="outline" disabled={!shown} onClick={() => setWeekStart(shiftWeek(shown, 1))}><ChevronRight className="size-4" /></Button>
         </div>
       </CardHeader>
@@ -148,19 +150,19 @@ function Compliance() {
         ) : (
           <>
             <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-              <StatTile label="Expected" value={data.summary.expected} hint="class × subject assignments" />
-              <StatTile label="Not submitted" value={data.summary.missing} tone={data.summary.missing ? 'bad' : 'good'} />
-              <StatTile label="Awaiting review" value={data.summary.submitted} />
-              <StatTile label="Approved" value={data.summary.approved} tone="good" />
+              <StatTile label={tr('Expected')} value={data.summary.expected} hint={tr('class × subject assignments')} />
+              <StatTile label={tr('Not submitted')} value={data.summary.missing} tone={data.summary.missing ? 'bad' : 'good'} />
+              <StatTile label={tr('Awaiting review')} value={data.summary.submitted} />
+              <StatTile label={tr('Approved')} value={data.summary.approved} tone="good" />
             </div>
             <div className="overflow-x-auto rounded-lg border">
               <table className="w-full text-sm">
                 <thead className="bg-muted/50 text-xs text-muted-foreground">
                   <tr>
-                    <th className="px-4 py-2 text-left font-medium">Teacher</th>
-                    <th className="px-4 py-2 text-left font-medium">Class</th>
-                    <th className="px-4 py-2 text-left font-medium">Subject</th>
-                    <th className="px-4 py-2 text-left font-medium">Status</th>
+                    <th className="px-4 py-2 text-start font-medium">{tr('Teacher')}</th>
+                    <th className="px-4 py-2 text-start font-medium">{tr('Class')}</th>
+                    <th className="px-4 py-2 text-start font-medium">{tr('Subject')}</th>
+                    <th className="px-4 py-2 text-start font-medium">{tr('Status')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -181,7 +183,7 @@ function Compliance() {
                     </tr>
                   ))}
                   {rows.length === 0 && (
-                    <tr><td colSpan={4} className="px-4 py-8 text-center text-muted-foreground">Everyone has submitted.</td></tr>
+                    <tr><td colSpan={4} className="px-4 py-8 text-center text-muted-foreground">{tr('Everyone has submitted.')}</td></tr>
                   )}
                 </tbody>
               </table>
@@ -202,7 +204,7 @@ function DueDaySetting() {
   if (!data) return null
   return (
     <div className="flex items-center gap-2 text-sm">
-      <span className="text-muted-foreground">Due every</span>
+      <span className="text-muted-foreground">{tr('Due every')}</span>
       <CustomSelect
         className="w-[150px]"
         value={String(data.schedule.dueDay)}
@@ -211,12 +213,12 @@ function DueDaySetting() {
             const res = await save.mutateAsync({ lessonPlanDueDay: Number(v) })
             toast.success(`Lesson plans now due ${res.dueDayName} of the week before`)
           } catch (e: any) {
-            toast.error(e?.message || 'Could not update')
+            toast.error(e?.message || tr('Could not update'))
           }
         }}
         items={DAYS.map((d, i) => ({ label: d, value: String(i) }))}
       />
-      <span className="text-muted-foreground">for the next week</span>
+      <span className="text-muted-foreground">{tr('for the next week')}</span>
     </div>
   )
 }

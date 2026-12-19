@@ -14,6 +14,8 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { printA4 } from '@/lib/print-a4'
 import { toast } from '@/lib/toast'
 
+import { tr } from '@/lib/i18n'
+
 const DAYS: Array<WeekDay> = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY']
 const DAY_NAMES: Record<string, string> = { MONDAY: 'Monday', TUESDAY: 'Tuesday', WEDNESDAY: 'Wednesday', THURSDAY: 'Thursday', FRIDAY: 'Friday', SATURDAY: 'Saturday', SUNDAY: 'Sunday' }
 
@@ -57,7 +59,7 @@ export function PrintSheet({
         {e.note && <div className="text-[9px] text-gray-500">{e.note}</div>}
       </>
     ) : isFreePeriod(e) ? (
-      <span className="italic text-gray-500">Free</span>
+      <span className="italic text-gray-500">{tr('Free')}</span>
     ) : null
   return (
     <div className="bg-white p-2 font-sans text-black">
@@ -67,7 +69,7 @@ export function PrintSheet({
           <div className="text-lg font-black uppercase tracking-wide">{school?.schoolName}</div>
           <div className="text-xs text-gray-600">{branchName}</div>
         </div>
-        <div className="text-right">
+        <div className="text-end">
           <div className="text-base font-bold">{heading}</div>
           <div className="text-xs text-gray-600">{by === 'class' ? 'Class timetable' : 'Teacher timetable'}</div>
         </div>
@@ -75,7 +77,7 @@ export function PrintSheet({
       <table className="w-full table-fixed border-collapse text-[11px]">
         <thead>
           <tr className="bg-gray-200">
-            <th className="w-20 border border-black p-1 text-left">Day</th>
+            <th className="w-20 border border-black p-1 text-start">{tr('Day')}</th>
             {columns.map((i) => {
               const p = periods.at(i)
               if (!p) return <th key={`x${i}`} className="border border-black p-1" />
@@ -169,7 +171,7 @@ export function TimetableDownloadMenu({
       const items = only ? data.items.filter((x) => x.id === only.id) : data.items
       if (only && !items.length) items.push({ id: only.id, name: only.name, timetable: emptyWeek(data) })
       if (!items.length) {
-        toast.error(by === 'class' ? 'No classes in this branch yet.' : 'No teacher has lessons on the timetable yet.')
+        toast.error(by === 'class' ? tr('No classes in this branch yet.') : tr('No teacher has lessons on the timetable yet.'))
         return
       }
       const title = only
@@ -177,7 +179,7 @@ export function TimetableDownloadMenu({
         : `Timetable - ${by === 'class' ? 'all classes' : 'all teachers'} - ${data.branch.name}`
       setJob({ data: { ...data, items }, by, title })
     } catch (e: any) {
-      toast.error(e?.response?.data?.message || e?.message || 'Could not load the timetable')
+      toast.error(e?.response?.data?.message || e?.message || tr('Could not load the timetable'))
     } finally {
       setBusy(false)
     }
@@ -196,7 +198,7 @@ export function TimetableDownloadMenu({
         <DropdownMenuTrigger asChild>
           <Button variant="outline" className="gap-2" disabled={busy}>
             {busy ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}
-            Download PDF
+            {tr('Download PDF')}
             <ChevronDown className="size-3.5 opacity-60" />
           </Button>
         </DropdownMenuTrigger>
@@ -204,19 +206,19 @@ export function TimetableDownloadMenu({
           {current && (
             <>
               <DropdownMenuItem onClick={() => run(current.by, current)}>
-                This {current.by === 'class' ? 'class' : 'teacher'}: {current.name}
+                {tr('This {{value}}: {{name}}', { value: current.by === 'class' ? 'class' : 'teacher', name: current.name })}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
             </>
           )}
-          <DropdownMenuItem onClick={() => run('class')}>Whole timetable (every class)</DropdownMenuItem>
-          <DropdownMenuItem onClick={() => run('teacher')}>Every teacher’s timetable</DropdownMenuItem>
+          <DropdownMenuItem onClick={() => run('class')}>{tr('Whole timetable (every class)')}</DropdownMenuItem>
+          <DropdownMenuItem onClick={() => run('teacher')}>{tr('Every teacher’s timetable')}</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
 
       {/* Off-screen sheets that get copied into the printout. */}
       {job && (
-        <div aria-hidden className="pointer-events-none fixed top-0 -left-[20000px] w-[1100px]">
+        <div aria-hidden className="pointer-events-none fixed top-0 -start-[20000px] w-[1100px]">
           <div ref={boxRef}>
             {job.data.items.map((item) => (
               <PrintSheet

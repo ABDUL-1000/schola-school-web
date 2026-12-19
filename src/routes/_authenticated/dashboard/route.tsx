@@ -14,6 +14,8 @@ import { useOnboardingStatusQuery } from '@/hooks/queries/onboarding.queries'
 import { PlanBanner } from '@/components/plan/plan-banner'
 import { ModuleLockGate } from '@/components/plan/module-routes'
 import { UpgradeDialog } from '@/components/plan/upgrade-dialog'
+import { useTranslation } from 'react-i18next'
+import { useLanguage } from '@/lib/i18n'
 import { usePlanLiveUpdates } from '@/hooks/queries/plan.queries'
 
 export const Route = createFileRoute('/_authenticated/dashboard')({
@@ -21,6 +23,9 @@ export const Route = createFileRoute('/_authenticated/dashboard')({
 })
 
 function RouteComponent() {
+  // The language the school or the owner picked (Arabic puts the menu on the right).
+  useLanguage('/school')
+  const { i18n } = useTranslation()
   // Not approved yet → the "application under review" page. Approved but setup not
   // finished (profile, branches, academic session) → the next setup step.
   const { data: status, isLoading } = useOnboardingStatusQuery()
@@ -38,12 +43,12 @@ function RouteComponent() {
 
   return (
     <SidebarProvider>
-      <AppSidebar />
+      <AppSidebar side={i18n.language === 'ar' ? 'right' : 'left'} />
       <SidebarInset>
         <header className="sticky top-0 z-10 flex h-16 shrink-0 items-center justify-between gap-2 border-b bg-background/95 px-4 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12 backdrop-blur">
           <div className="flex items-center gap-2">
-            <SidebarTrigger className="-ml-1" />
-            <Separator orientation="vertical" className="mr-2 h-4" />
+            <SidebarTrigger className="-ms-1" />
+            <Separator orientation="vertical" className="me-2 h-4" />
           </div>
           <div className="flex items-center gap-4">
             <NotificationBell base="/school" />

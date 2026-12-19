@@ -43,6 +43,8 @@ import { CustomSelect } from '@/components/ui/custom-select'
 import { levelOfName, parseClassName, STAGE_LABEL } from '@/lib/class-names'
 import { BranchSelect } from '@/components/pickers'
 
+import { tr } from '@/lib/i18n'
+
 export const Route = createFileRoute('/_authenticated/dashboard/classes/')({
   component: ClassesPage,
 })
@@ -125,14 +127,14 @@ function ClassesPage() {
         <Checkbox
           checked={table.getIsAllPageRowsSelected()}
           onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-          aria-label="Select all"
+          aria-label={tr('Select all')}
         />
       ),
       cell: ({ row }) => (
         <Checkbox
           checked={row.getIsSelected()}
           onCheckedChange={(value) => row.toggleSelected(!!value)}
-          aria-label="Select row"
+          aria-label={tr('Select row')}
         />
       ),
       enableSorting: false,
@@ -166,14 +168,14 @@ function ClassesPage() {
     },
     {
       id: 'students',
-      header: () => <div className="text-center">Students</div>,
+      header: () => <div className="text-center">{tr('Students')}</div>,
       cell: ({ row }) => (
         <div className="text-center">{row.original._count?.students ?? 0}</div>
       ),
     },
     {
       id: 'subjects',
-      header: () => <div className="text-center">Subjects</div>,
+      header: () => <div className="text-center">{tr('Subjects')}</div>,
       cell: ({ row }) => {
         const n = (row.original as any)._count?.subjectAssignments ?? 0
         return (
@@ -183,7 +185,7 @@ function ClassesPage() {
               className={n ? 'font-medium text-primary hover:underline' : 'text-muted-foreground hover:underline'}
               onClick={() => setSubjectsClassId(row.original.id)}
             >
-              {n || 'Add'}
+              {n || tr('Add')}
             </button>
           </div>
         )
@@ -199,7 +201,7 @@ function ClassesPage() {
     },
     {
       id: 'actions',
-      header: () => <div className="text-right">Actions</div>,
+      header: () => <div className="text-end">{tr('Actions')}</div>,
       cell: ({ row }) => (
         <div className="flex items-center justify-end gap-1">
           <Button
@@ -207,7 +209,7 @@ function ClassesPage() {
             size="icon"
             className="size-8"
             onClick={() => openView(row.original)}
-            title="View details"
+            title={tr('View details')}
           >
             <Eye className="size-4 text-muted-foreground hover:text-foreground" />
           </Button>
@@ -216,7 +218,7 @@ function ClassesPage() {
             size="icon"
             className="size-8"
             onClick={() => openEdit(row.original)}
-            title="Edit class"
+            title={tr('Edit class')}
           >
             <Pencil className="size-4 text-muted-foreground hover:text-foreground" />
           </Button>
@@ -225,8 +227,8 @@ function ClassesPage() {
             size="icon"
             className="size-8"
             onClick={() => setSubjectsClassId(row.original.id)}
-            title="Subjects and teachers"
-            aria-label="Subjects and teachers"
+            title={tr('Subjects and teachers')}
+            aria-label={tr('Subjects and teachers')}
           >
             <BookOpen className="size-4 text-muted-foreground hover:text-foreground" />
           </Button>
@@ -235,8 +237,8 @@ function ClassesPage() {
             size="icon"
             className="size-8"
             onClick={() => openTeachers(row.original)}
-            title="Form master"
-            aria-label="Form master"
+            title={tr('Form master')}
+            aria-label={tr('Form master')}
           >
             <Users className="size-4 text-muted-foreground hover:text-foreground" />
           </Button>
@@ -281,20 +283,20 @@ function ClassesPage() {
         { classId: editingClass.id, data: form },
         {
           onSuccess: () => {
-            toast.success('Class updated')
+            toast.success(tr('Class updated'))
             setDrawerOpen(false)
           },
           onError: (err: any) =>
-            toast.error(err?.message || 'Failed to update'),
+            toast.error(err?.message || tr('Failed to update')),
         },
       )
     } else {
       createMutation.mutate(form, {
         onSuccess: () => {
-          toast.success('Class created')
+          toast.success(tr('Class created'))
           setDrawerOpen(false)
         },
-        onError: (err: any) => toast.error(err?.message || 'Failed to create'),
+        onError: (err: any) => toast.error(err?.message || tr('Failed to create')),
       })
     }
   }
@@ -304,12 +306,12 @@ function ClassesPage() {
 
     deleteMutation.mutate(selectedIds, {
       onSuccess: () => {
-        toast.success(`${selectedIds.length} class(es) deleted`)
+        toast.success(tr('{{length}} class(es) deleted', { length: selectedIds.length }))
         setSelectedIds([])
         setDeleteConfirmOpen(false)
       },
       onError: (err: any) => {
-        toast.error(err?.message || 'Failed to delete')
+        toast.error(err?.message || tr('Failed to delete'))
         setDeleteConfirmOpen(false)
       },
     })
@@ -318,11 +320,11 @@ function ClassesPage() {
   const handleDeleteSingle = (classId: string) => {
     deleteMutation.mutate([classId], {
       onSuccess: () => {
-        toast.success('Class deleted')
+        toast.success(tr('Class deleted'))
         setSelectedIds((prev) => prev.filter((id) => id !== classId))
         setViewDrawerOpen(false)
       },
-      onError: (err: any) => toast.error(err?.message || 'Failed to delete'),
+      onError: (err: any) => toast.error(err?.message || tr('Failed to delete')),
     })
   }
 
@@ -333,10 +335,10 @@ function ClassesPage() {
       { classId: managingClassId, staffId: assignStaffId },
       {
         onSuccess: () => {
-          toast.success('Teacher assigned')
+          toast.success(tr('Teacher assigned'))
           setAssignStaffId('')
         },
-        onError: (err: any) => toast.error(err?.message || 'Failed to assign'),
+        onError: (err: any) => toast.error(err?.message || tr('Failed to assign')),
       },
     )
   }
@@ -348,12 +350,12 @@ function ClassesPage() {
       { classId: managingClassId, staffId: teacherToRemove },
       {
         onSuccess: () => {
-          toast.success('Teacher removed')
+          toast.success(tr('Teacher removed'))
           setRemoveTeacherConfirmOpen(false)
           setTeacherToRemove(null)
         },
         onError: (err: any) => {
-          toast.error(err?.message || 'Failed to remove')
+          toast.error(err?.message || tr('Failed to remove'))
           setRemoveTeacherConfirmOpen(false)
           setTeacherToRemove(null)
         },
@@ -392,9 +394,9 @@ function ClassesPage() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Classes</h1>
+        <h1 className="text-2xl font-bold tracking-tight">{tr('Classes')}</h1>
         <p className="text-muted-foreground text-sm">
-          Manage classes, levels, and class teacher assignments
+          {tr('Manage classes, levels, and class teacher assignments')}
         </p>
       </div>
 
@@ -420,7 +422,7 @@ function ClassesPage() {
             ]}
           />
           <Input
-            placeholder="Search classes..."
+            placeholder={tr('Search classes...')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="h-9 w-[200px]"
@@ -445,25 +447,24 @@ function ClassesPage() {
               </AlertDialogTrigger>
               <AlertDialogContent>
                 <AlertDialogHeader>
-                  <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                  <AlertDialogTitle>{tr('Are you absolutely sure?')}</AlertDialogTitle>
                   <AlertDialogDescription>
-                    This will permanently delete {selectedIds.length} class(es)
-                    and remove associated data from our servers.
+                    {tr('This will permanently delete {{length}} class(es) and remove associated data from our servers.', { length: selectedIds.length })}
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
-                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogCancel>{tr('Cancel')}</AlertDialogCancel>
                   <AlertDialogAction
                     onClick={handleBatchDelete}
                     className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                   >
-                    Delete Classes
+                    {tr('Delete Classes')}
                   </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>
             </AlertDialog>
           )}
-          <Button onClick={openCreate}>+ Add Class</Button>
+          <Button onClick={openCreate}>{tr('+ Add Class')}</Button>
         </div>
       </div>
 
@@ -483,11 +484,11 @@ function ClassesPage() {
       <AppDrawer
         open={drawerOpen}
         onOpenChange={setDrawerOpen}
-        title={editingClass ? 'Edit Class' : 'New Class'}
+        title={editingClass ? tr('Edit Class') : tr('New Class')}
         description={
           editingClass
-            ? 'Update class details.'
-            : 'Fill in the details to create a new class.'
+            ? tr('Update class details.')
+            : tr('Fill in the details to create a new class.')
         }
         footer={
           <>
@@ -502,7 +503,7 @@ function ClassesPage() {
                   : 'Create Class'}
             </Button>
             <Button variant="outline" onClick={() => setDrawerOpen(false)}>
-              Cancel
+              {tr('Cancel')}
             </Button>
           </>
         }
@@ -511,7 +512,7 @@ function ClassesPage() {
           <BranchSelect
             label={
               <>
-                Branch <span className="text-destructive">*</span>
+                {tr('Branch')}{' '}<span className="text-destructive">*</span>
               </>
             }
             className="w-full"
@@ -522,10 +523,10 @@ function ClassesPage() {
 
         <div className="space-y-2 mt-5">
           <Label>
-            Name <span className="text-destructive">*</span>
+            {tr('Name')}{' '}<span className="text-destructive">*</span>
           </Label>
           <Input
-            placeholder="e.g. JSS 1A, Basic 7 Gold, Middle Basic 2"
+            placeholder={tr('e.g. JSS 1A, Basic 7 Gold, Middle Basic 2')}
             value={form.name}
             onChange={(e) => updateField('name', e.target.value)}
           />
@@ -540,7 +541,7 @@ function ClassesPage() {
 
         <div className="space-y-2 mt-5">
           <CustomSelect
-            label="Level"
+            label={tr('Level')}
             value={form.level}
             onValueChange={(value) => updateField('level', value)}
             items={[
@@ -555,11 +556,11 @@ function ClassesPage() {
       <AppDrawer
         open={teacherDrawerOpen}
         onOpenChange={setTeacherDrawerOpen}
-        title="Form master"
-        description={`A class has one form master, and a teacher can be form master of only one class.`}
+        title={tr('Form master')}
+        description={tr('A class has one form master, and a teacher can be form master of only one class.')}
         footer={
           <Button variant="outline" onClick={() => setTeacherDrawerOpen(false)}>
-            Close
+            {tr('Close')}
           </Button>
         }
       >
@@ -567,7 +568,7 @@ function ClassesPage() {
         {!(classLeads && classLeads.length > 0) && (
         <div className="space-y-2">
           <CustomSelect
-            label={`Form master of ${managingClassName}`}
+            label={tr('Form master of {{managingClassName}}', { managingClassName: managingClassName })}
             value={assignStaffId}
             onValueChange={setAssignStaffId}
             items={[
@@ -582,7 +583,7 @@ function ClassesPage() {
             ]}
           />
           {branchStaffs.some((s: Staff) => (s as any).teaching?.formClass && (s as any).teaching.formClass.id !== managingClassId) && (
-            <p className="text-xs text-muted-foreground">Teachers who are already form master of another class aren't listed.</p>
+            <p className="text-xs text-muted-foreground">{tr('Teachers who are already form master of another class aren\'t listed.')}</p>
           )}
           <div className="flex gap-2 justify-end">
             <Button
@@ -599,7 +600,7 @@ function ClassesPage() {
 
         {/* Current teachers list */}
         <div className="space-y-2 mt-8">
-          <Label>Current form master</Label>
+          <Label>{tr('Current form master')}</Label>
           {classLeads && classLeads.length > 0 ? (
             <div className="space-y-2">
               {classLeads.map((teacher: ClassTeacher) => (
@@ -637,24 +638,23 @@ function ClassesPage() {
                         className="h-7 text-xs text-destructive hover:text-destructive"
                         disabled={removeTeacherMutation.isPending}
                       >
-                        Remove
+                        {tr('Remove')}
                       </Button>
                     </AlertDialogTrigger>
                     <AlertDialogContent>
                       <AlertDialogHeader>
-                        <AlertDialogTitle>Remove Teacher?</AlertDialogTitle>
+                        <AlertDialogTitle>{tr('Remove Teacher?')}</AlertDialogTitle>
                         <AlertDialogDescription>
-                          Are you sure you want to remove{' '}
-                          {teacher.staff.fullname} from {managingClassName}?
+                          {tr('Are you sure you want to remove {{fullname}} from {{managingClassName}}?', { fullname: teacher.staff.fullname, managingClassName: managingClassName })}
                         </AlertDialogDescription>
                       </AlertDialogHeader>
                       <AlertDialogFooter>
-                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogCancel>{tr('Cancel')}</AlertDialogCancel>
                         <AlertDialogAction
                           onClick={handleRemoveTeacher}
                           className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                         >
-                          Remove Teacher
+                          {tr('Remove Teacher')}
                         </AlertDialogAction>
                       </AlertDialogFooter>
                     </AlertDialogContent>
@@ -664,7 +664,7 @@ function ClassesPage() {
             </div>
           ) : (
             <p className="text-muted-foreground rounded-md border border-dashed px-3 py-6 text-center text-sm">
-              No class teachers assigned yet.
+              {tr('No class teachers assigned yet.')}
             </p>
           )}
         </div>
@@ -674,33 +674,33 @@ function ClassesPage() {
       <AppDrawer
         open={viewDrawerOpen}
         onOpenChange={setViewDrawerOpen}
-        title="Class Details"
+        title={tr('Class Details')}
         description={`Full information for ${viewingClass?.name}`}
         footer={
           <div className="flex items-center gap-2 w-full">
             <AlertDialog>
               <AlertDialogTrigger asChild>
                 <Button variant="destructive" className="flex-1">
-                  Delete Class
+                  {tr('Delete Class')}
                 </Button>
               </AlertDialogTrigger>
               <AlertDialogContent>
                 <AlertDialogHeader>
-                  <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                  <AlertDialogTitle>{tr('Are you absolutely sure?')}</AlertDialogTitle>
                   <AlertDialogDescription>
-                    This action cannot be undone. This will permanently delete{' '}
-                    {viewingClass?.name} and remove their data from our servers.
+                    {tr('This action cannot be undone. This will permanently delete')}
+                    {viewingClass?.name}{' '}{tr('and remove their data from our servers.')}
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
-                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogCancel>{tr('Cancel')}</AlertDialogCancel>
                   <AlertDialogAction
                     onClick={() =>
                       viewingClass && handleDeleteSingle(viewingClass.id)
                     }
                     className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                   >
-                    Delete Class
+                    {tr('Delete Class')}
                   </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>
@@ -710,7 +710,7 @@ function ClassesPage() {
               className="flex-1"
               onClick={() => setViewDrawerOpen(false)}
             >
-              Close
+              {tr('Close')}
             </Button>
           </div>
         }
@@ -719,12 +719,12 @@ function ClassesPage() {
           <div className="space-y-6 pb-8">
             <div className="space-y-1">
               <p className="text-sm font-medium text-muted-foreground">
-                Class Name
+                {tr('Class Name')}
               </p>
               <p className="text-base font-medium">{viewingClass.name}</p>
             </div>
             <div className="space-y-1">
-              <p className="text-sm font-medium text-muted-foreground">Level</p>
+              <p className="text-sm font-medium text-muted-foreground">{tr('Level')}</p>
               {viewingClass.level ? (
                 <Badge variant="secondary">{viewingClass.level}</Badge>
               ) : (
@@ -733,14 +733,14 @@ function ClassesPage() {
             </div>
             <div className="space-y-1">
               <p className="text-sm font-medium text-muted-foreground">
-                Branch
+                {tr('Branch')}
               </p>
               <p className="text-sm">{viewingClass.branch?.name || '—'}</p>
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1 rounded-lg border p-3">
                 <p className="text-xs font-medium text-muted-foreground">
-                  Students
+                  {tr('Students')}
                 </p>
                 <p className="text-2xl font-bold">
                   {viewingClass._count?.students ?? 0}
@@ -748,7 +748,7 @@ function ClassesPage() {
               </div>
               <div className="space-y-1 rounded-lg border p-3">
                 <p className="text-xs font-medium text-muted-foreground">
-                  Teachers
+                  {tr('Teachers')}
                 </p>
                 <p className="text-2xl font-bold">
                   {viewingClass._count?.classLeads ?? 0}

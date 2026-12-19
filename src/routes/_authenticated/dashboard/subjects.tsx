@@ -44,6 +44,8 @@ import { Pencil, Eye, BookOpen, Sparkles, Loader2 } from 'lucide-react'
 import { LEVELS, LEVEL_LABEL, useAddDefaultSubjects, type LevelKey } from '@/hooks/queries/curriculum.queries'
 import { BranchSelect } from '@/components/pickers'
 
+import { tr } from '@/lib/i18n'
+
 export const Route = createFileRoute('/_authenticated/dashboard/subjects')({
   component: SubjectsPage,
 })
@@ -122,14 +124,14 @@ function SubjectsPage() {
         <Checkbox
           checked={table.getIsAllPageRowsSelected()}
           onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-          aria-label="Select all"
+          aria-label={tr('Select all')}
         />
       ),
       cell: ({ row }) => (
         <Checkbox
           checked={row.getIsSelected()}
           onCheckedChange={(value) => row.toggleSelected(!!value)}
-          aria-label="Select row"
+          aria-label={tr('Select row')}
         />
       ),
       enableSorting: false,
@@ -161,13 +163,13 @@ function SubjectsPage() {
             ))}
           </div>
         ) : (
-          <span className="text-xs text-muted-foreground">Any level</span>
+          <span className="text-xs text-muted-foreground">{tr('Any level')}</span>
         )
       },
     },
     {
       id: 'assignedTeachers',
-      header: () => <div className="text-center">Classes</div>,
+      header: () => <div className="text-center">{tr('Classes')}</div>,
       cell: ({ row }) => (
         <div className="text-center">
           <Badge variant="secondary">
@@ -178,7 +180,7 @@ function SubjectsPage() {
     },
     {
       id: 'actions',
-      header: () => <div className="text-right">Actions</div>,
+      header: () => <div className="text-end">{tr('Actions')}</div>,
       cell: ({ row }) => (
         <div className="flex items-center justify-end gap-1">
           <Button
@@ -186,7 +188,7 @@ function SubjectsPage() {
             size="icon"
             className="size-8"
             onClick={() => openView(row.original)}
-            title="View details"
+            title={tr('View details')}
           >
             <Eye className="size-4 text-muted-foreground hover:text-foreground" />
           </Button>
@@ -195,7 +197,7 @@ function SubjectsPage() {
             size="icon"
             className="size-8"
             onClick={() => openEdit(row.original)}
-            title="Edit subject"
+            title={tr('Edit subject')}
           >
             <Pencil className="size-4 text-muted-foreground hover:text-foreground" />
           </Button>
@@ -204,7 +206,7 @@ function SubjectsPage() {
             size="icon"
             className="size-8"
             onClick={() => openAssignments(row.original)}
-            title="Assign Teachers"
+            title={tr('Assign Teachers')}
           >
             <BookOpen className="size-4 text-muted-foreground hover:text-foreground" />
           </Button>
@@ -248,20 +250,20 @@ function SubjectsPage() {
         { subjectId: editingSubject.id, data: form },
         {
           onSuccess: () => {
-            toast.success('Subject updated')
+            toast.success(tr('Subject updated'))
             setDrawerOpen(false)
           },
           onError: (err: any) =>
-            toast.error(err?.message || 'Failed to update'),
+            toast.error(err?.message || tr('Failed to update')),
         },
       )
     } else {
       createMutation.mutate(form, {
         onSuccess: () => {
-          toast.success('Subject created')
+          toast.success(tr('Subject created'))
           setDrawerOpen(false)
         },
-        onError: (err: any) => toast.error(err?.message || 'Failed to create'),
+        onError: (err: any) => toast.error(err?.message || tr('Failed to create')),
       })
     }
   }
@@ -271,12 +273,12 @@ function SubjectsPage() {
 
     deleteMutation.mutate(selectedIds, {
       onSuccess: () => {
-        toast.success(`${selectedIds.length} subject(s) deleted`)
+        toast.success(tr('{{length}} subject(s) deleted', { length: selectedIds.length }))
         setSelectedIds([])
         setDeleteConfirmOpen(false)
       },
       onError: (err: any) => {
-        toast.error(err?.message || 'Failed to delete')
+        toast.error(err?.message || tr('Failed to delete'))
         setDeleteConfirmOpen(false)
       },
     })
@@ -285,11 +287,11 @@ function SubjectsPage() {
   const handleDeleteSingle = (subjectId: string) => {
     deleteMutation.mutate([subjectId], {
       onSuccess: () => {
-        toast.success('Subject deleted')
+        toast.success(tr('Subject deleted'))
         setSelectedIds((prev) => prev.filter((id) => id !== subjectId))
         setViewDrawerOpen(false)
       },
-      onError: (err: any) => toast.error(err?.message || 'Failed to delete'),
+      onError: (err: any) => toast.error(err?.message || tr('Failed to delete')),
     })
   }
 
@@ -307,12 +309,12 @@ function SubjectsPage() {
       },
       {
         onSuccess: () => {
-          toast.success('Teacher assigned')
+          toast.success(tr('Teacher assigned'))
           setAssignStaffId('')
           setAssignClassId('')
           setAssignDays([])
         },
-        onError: (err: any) => toast.error(err?.message || 'Failed to assign'),
+        onError: (err: any) => toast.error(err?.message || tr('Failed to assign')),
       },
     )
   }
@@ -321,8 +323,8 @@ function SubjectsPage() {
     removeMutation.mutate(
       { subjectId: managingSubjectId, assignmentId },
       {
-        onSuccess: () => toast.success('Assignment removed'),
-        onError: (err: any) => toast.error(err?.message || 'Failed to remove'),
+        onSuccess: () => toast.success(tr('Assignment removed')),
+        onError: (err: any) => toast.error(err?.message || tr('Failed to remove')),
       },
     )
   }
@@ -354,9 +356,9 @@ function SubjectsPage() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Subjects</h1>
+        <h1 className="text-2xl font-bold tracking-tight">{tr('Subjects')}</h1>
         <p className="text-muted-foreground text-sm">
-          Manage subjects and assign teachers to classes
+          {tr('Manage subjects and assign teachers to classes')}
         </p>
       </div>
 
@@ -373,7 +375,7 @@ function SubjectsPage() {
             }}
           />
           <Input
-            placeholder="Search subjects..."
+            placeholder={tr('Search subjects...')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="h-9 w-[220px]"
@@ -398,19 +400,18 @@ function SubjectsPage() {
               </AlertDialogTrigger>
               <AlertDialogContent>
                 <AlertDialogHeader>
-                  <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                  <AlertDialogTitle>{tr('Are you absolutely sure?')}</AlertDialogTitle>
                   <AlertDialogDescription>
-                    This will permanently delete {selectedIds.length} subject(s)
-                    and remove associated data from our servers.
+                    {tr('This will permanently delete {{length}} subject(s) and remove associated data from our servers.', { length: selectedIds.length })}
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
-                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogCancel>{tr('Cancel')}</AlertDialogCancel>
                   <AlertDialogAction
                     onClick={handleBatchDelete}
                     className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                   >
-                    Delete Subjects
+                    {tr('Delete Subjects')}
                   </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>
@@ -424,17 +425,17 @@ function SubjectsPage() {
               addDefaults.mutate(
                 {},
                 {
-                  onSuccess: (res) => toast.success(res.message || 'Default subjects added'),
-                  onError: (e: any) => toast.error(e?.message || 'Could not add the default subjects'),
+                  onSuccess: (res) => toast.success(res.message || tr('Default subjects added')),
+                  onError: (e: any) => toast.error(e?.message || tr('Could not add the default subjects')),
                 },
               )
             }
-            title="Add the standard Nigerian subjects for Nursery, Primary, JSS and SSS (only the ones you don't have)"
+            title={tr('Add the standard Nigerian subjects for Nursery, Primary, JSS and SSS (only the ones you don\'t have)')}
           >
             {addDefaults.isPending ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4 text-amber-500" />}
-            Add default subjects
+            {tr('Add default subjects')}
           </Button>
-          <Button onClick={openCreate}>+ Add Subject</Button>
+          <Button onClick={openCreate}>{tr('+ Add Subject')}</Button>
         </div>
       </div>
 
@@ -454,11 +455,11 @@ function SubjectsPage() {
       <AppDrawer
         open={drawerOpen}
         onOpenChange={setDrawerOpen}
-        title={editingSubject ? 'Edit Subject' : 'New Subject'}
+        title={editingSubject ? tr('Edit Subject') : tr('New Subject')}
         description={
           editingSubject
-            ? 'Update subject details.'
-            : 'Create a new subject for a branch.'
+            ? tr('Update subject details.')
+            : tr('Create a new subject for a branch.')
         }
         footer={
           <>
@@ -473,7 +474,7 @@ function SubjectsPage() {
                   : 'Create Subject'}
             </Button>
             <Button variant="outline" onClick={() => setDrawerOpen(false)}>
-              Cancel
+              {tr('Cancel')}
             </Button>
           </>
         }
@@ -482,7 +483,7 @@ function SubjectsPage() {
           <BranchSelect
             label={
               <>
-                Branch <span className="text-destructive">*</span>
+                {tr('Branch')}{' '}<span className="text-destructive">*</span>
               </>
             }
             className="w-full"
@@ -495,10 +496,10 @@ function SubjectsPage() {
 
         <div className="space-y-2 mt-5">
           <Label>
-            Name <span className="text-destructive">*</span>
+            {tr('Name')}{' '}<span className="text-destructive">*</span>
           </Label>
           <Input
-            placeholder="e.g. Mathematics"
+            placeholder={tr('e.g. Mathematics')}
             value={form.name}
             onChange={(e) =>
               setForm((prev) => ({ ...prev, name: e.target.value }))
@@ -506,7 +507,7 @@ function SubjectsPage() {
           />
         </div>
         <div className="space-y-2">
-          <Label>Taught at</Label>
+          <Label>{tr('Taught at')}</Label>
           <div className="grid grid-cols-2 gap-2">
             {LEVELS.map((l) => {
               const on = (form.levels || []).includes(l.key)
@@ -526,7 +527,7 @@ function SubjectsPage() {
               )
             })}
           </div>
-          <p className="text-xs text-muted-foreground">Used to show the right subjects when setting up a class. Leave empty for any level.</p>
+          <p className="text-xs text-muted-foreground">{tr('Used to show the right subjects when setting up a class. Leave empty for any level.')}</p>
         </div>
       </AppDrawer>
 
@@ -534,22 +535,22 @@ function SubjectsPage() {
       <AppDrawer
         open={assignDrawerOpen}
         onOpenChange={setAssignDrawerOpen}
-        title="Teacher Assignments"
-        description={`Manage teacher assignments for ${managingSubjectName}`}
+        title={tr('Teacher Assignments')}
+        description={tr('Manage teacher assignments for {{managingSubjectName}}', { managingSubjectName: managingSubjectName })}
         footer={
           <Button variant="outline" onClick={() => setAssignDrawerOpen(false)}>
-            Close
+            {tr('Close')}
           </Button>
         }
       >
         <div className="space-y-6">
           {/* Assign form */}
           <div className="space-y-4 rounded-md border p-4">
-            <p className="text-sm font-medium">Assign a Teacher</p>
+            <p className="text-sm font-medium">{tr('Assign a Teacher')}</p>
 
             <div className="space-y-2">
               <CustomSelect
-                label="Teacher"
+                label={tr('Teacher')}
                 value={assignStaffId}
                 onValueChange={setAssignStaffId}
                 items={[
@@ -564,7 +565,7 @@ function SubjectsPage() {
 
             <div className="space-y-2">
               <CustomSelect
-                label="Class"
+                label={tr('Class')}
                 value={assignClassId}
                 onValueChange={setAssignClassId}
                 items={[
@@ -578,7 +579,7 @@ function SubjectsPage() {
             </div>
 
             <div className="space-y-2">
-              <Label>Days</Label>
+              <Label>{tr('Days')}</Label>
               <div className="flex flex-wrap gap-2">
                 {WEEKDAYS.map((day) => (
                   <button
@@ -615,8 +616,7 @@ function SubjectsPage() {
           {/* Current assigned teachers */}
           <div className="space-y-2">
             <p className="text-sm font-medium">
-              Current Assigned Teachers (
-              {subjectDetail?.subjectAssignments.length ?? 0})
+              {tr('Current Assigned Teachers ({{value}})', { value: subjectDetail?.subjectAssignments.length ?? 0 })}
             </p>
 
             {subjectDetail?.subjectAssignments &&
@@ -630,7 +630,7 @@ function SubjectsPage() {
                     >
                       <div className="space-y-0.5">
                         <div className="text-sm font-medium">
-                          {assignment.teacher?.fullname ?? <span className="text-muted-foreground">No teacher yet</span>}
+                          {assignment.teacher?.fullname ?? <span className="text-muted-foreground">{tr('No teacher yet')}</span>}
                         </div>
                         <div className="text-muted-foreground text-xs">
                           {assignment.class.name}
@@ -656,7 +656,7 @@ function SubjectsPage() {
                         onClick={() => handleRemoveAssignment(assignment.id)}
                         disabled={removeMutation.isPending}
                       >
-                        Remove
+                        {tr('Remove')}
                       </Button>
                     </div>
                   ),
@@ -664,7 +664,7 @@ function SubjectsPage() {
               </div>
             ) : (
               <p className="text-muted-foreground rounded-md border border-dashed px-3 py-6 text-center text-sm">
-                No teacher assignments yet.
+                {tr('No teacher assignments yet.')}
               </p>
             )}
           </div>
@@ -675,34 +675,33 @@ function SubjectsPage() {
       <AppDrawer
         open={viewDrawerOpen}
         onOpenChange={setViewDrawerOpen}
-        title="Subject Details"
+        title={tr('Subject Details')}
         description={`Full information for ${viewingSubject?.name}`}
         footer={
           <div className="flex items-center gap-2 w-full">
             <AlertDialog>
               <AlertDialogTrigger asChild>
                 <Button variant="destructive" className="flex-1">
-                  Delete Subject
+                  {tr('Delete Subject')}
                 </Button>
               </AlertDialogTrigger>
               <AlertDialogContent>
                 <AlertDialogHeader>
-                  <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                  <AlertDialogTitle>{tr('Are you absolutely sure?')}</AlertDialogTitle>
                   <AlertDialogDescription>
-                    This action cannot be undone. This will permanently delete{' '}
-                    {viewingSubject?.name} and remove their data from our
-                    servers.
+                    {tr('This action cannot be undone. This will permanently delete')}
+                    {viewingSubject?.name}{' '}{tr('and remove their data from our servers.')}
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
-                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogCancel>{tr('Cancel')}</AlertDialogCancel>
                   <AlertDialogAction
                     onClick={() =>
                       viewingSubject && handleDeleteSingle(viewingSubject.id)
                     }
                     className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                   >
-                    Delete Subject
+                    {tr('Delete Subject')}
                   </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>
@@ -712,7 +711,7 @@ function SubjectsPage() {
               className="flex-1"
               onClick={() => setViewDrawerOpen(false)}
             >
-              Close
+              {tr('Close')}
             </Button>
           </div>
         }
@@ -721,19 +720,19 @@ function SubjectsPage() {
           <div className="space-y-6 pb-8">
             <div className="space-y-1">
               <p className="text-sm font-medium text-muted-foreground">
-                Subject Name
+                {tr('Subject Name')}
               </p>
               <p className="text-base font-medium">{viewingSubject.name}</p>
             </div>
             <div className="space-y-1">
               <p className="text-sm font-medium text-muted-foreground">
-                Branch
+                {tr('Branch')}
               </p>
               <p className="text-sm">{viewingSubject.branch?.name || '—'}</p>
             </div>
             <div className="space-y-1 rounded-lg border p-3">
               <p className="text-xs font-medium text-muted-foreground">
-                Active Assigned Teachers
+                {tr('Active Assigned Teachers')}
               </p>
               <p className="text-2xl font-bold">
                 {viewingSubject._count?.subjectAssignments ?? 0}

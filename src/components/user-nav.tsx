@@ -13,9 +13,13 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Button } from '@/components/ui/button'
 import { useProfileQuery } from '@/hooks/queries/profile.queries'
+import { useTranslation } from 'react-i18next'
 import { toast } from '@/lib/toast'
 
+import { tr } from '@/lib/i18n'
+
 export function UserNav() {
+  const { t } = useTranslation()
   const { data: profile, isLoading } = useProfileQuery()
   const logout = useAuthStore((state) => state.logout)
 
@@ -43,7 +47,7 @@ export function UserNav() {
       .slice(0, 2) || 'SC'
 
   const handleLogout = () => {
-    toast.success('Logging out...', {
+    toast.success(tr('Logging out...'), {
       description: 'You will be redirected to the login page shortly.',
     })
 
@@ -86,14 +90,14 @@ export function UserNav() {
         <DropdownMenuGroup>
           <DropdownMenuItem asChild className="cursor-pointer">
             <Link to="/dashboard/settings" search={{ tab: 'profile' }}>
-              <User className="mr-2 h-4 w-4" />
-              <span>Profile</span>
+              <User className="me-2 h-4 w-4" />
+              <span>{t('Profile')}</span>
             </Link>
           </DropdownMenuItem>
           <DropdownMenuItem asChild className="cursor-pointer">
             <Link to="/dashboard/settings">
-              <Settings className="mr-2 h-4 w-4" />
-              <span>Settings</span>
+              <Settings className="me-2 h-4 w-4" />
+              <span>{t('Settings')}</span>
             </Link>
           </DropdownMenuItem>
         </DropdownMenuGroup>
@@ -102,8 +106,8 @@ export function UserNav() {
           onClick={handleLogout}
           className="text-destructive focus:bg-destructive/10 focus:text-destructive cursor-pointer"
         >
-          <LogOut className="mr-2 h-4 w-4" />
-          <span>Log out</span>
+          <LogOut className="me-2 h-4 w-4" />
+          <span>{t('Log out')}</span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

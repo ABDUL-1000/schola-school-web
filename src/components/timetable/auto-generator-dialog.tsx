@@ -14,6 +14,8 @@ import { useGenerateTimetableMutation } from '@/hooks/queries/timetable.queries'
 import { toast } from '@/lib/toast'
 import type { GenerateTimetableResponse } from '@/hooks/api/timetable.api'
 
+import { tr } from '@/lib/i18n'
+
 interface AutoGeneratorDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -65,18 +67,18 @@ export function AutoGeneratorDialog({
           setLastResult(data)
           if (commit) {
             toast.success(
-              `Timetable generated! ${data.totalSlotsAllocated} slots committed across ${data.statistics.totalClasses} classes.`,
+              tr('Timetable generated! {{totalSlotsAllocated}} slots committed across {{totalClasses}} classes.', { totalSlotsAllocated: data.totalSlotsAllocated, totalClasses: data.statistics.totalClasses }),
             )
             onGenerated()
           } else {
             toast.info(
-              `Preview ready: ${data.totalSlotsAllocated} slots schedulable (${data.statistics.utilizationRate} utilization).`,
+              tr('Preview ready: {{totalSlotsAllocated}} slots schedulable ({{utilizationRate}} utilization).', { totalSlotsAllocated: data.totalSlotsAllocated, utilizationRate: data.statistics.utilizationRate }),
             )
           }
         },
         onError: (err: any) => {
           toast.error(
-            err?.response?.data?.message || 'Failed to auto-generate timetable',
+            err?.response?.data?.message || tr('Failed to auto-generate timetable'),
           )
         },
       },
@@ -88,30 +90,29 @@ export function AutoGeneratorDialog({
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-xl">
-            <span>⚡</span> Automated Timetable Generator
+            <span>⚡</span>{' '}{tr('Automated Timetable Generator')}
           </DialogTitle>
           <DialogDescription>
-            Generate a conflict-free bell schedule using teacher workload allocations,
-            availability constraints, and Nigerian secondary school standards.
+            {tr('Generate a conflict-free bell schedule using teacher workload allocations, availability constraints, and Nigerian secondary school standards.')}
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-6 py-2">
           {/* Scope Selector */}
           <div className="space-y-2">
-            <Label className="font-semibold text-sm">Target Scope</Label>
+            <Label className="font-semibold text-sm">{tr('Target Scope')}</Label>
             <div className="grid grid-cols-2 gap-3">
               <button
                 type="button"
                 onClick={() => setScope('CURRENT')}
                 disabled={!currentClassId}
-                className={`flex flex-col items-start rounded-lg border p-3 text-left transition-all ${
+                className={`flex flex-col items-start rounded-lg border p-3 text-start transition-all ${
                   scope === 'CURRENT'
                     ? 'border-primary bg-primary/5 ring-2 ring-primary/20'
                     : 'border-border hover:bg-muted/40'
                 } ${!currentClassId ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
               >
-                <span className="font-medium text-sm">Current Class</span>
+                <span className="font-medium text-sm">{tr('Current Class')}</span>
                 <span className="text-muted-foreground text-xs">
                   {currentClassName || 'Select a class first'}
                 </span>
@@ -120,15 +121,15 @@ export function AutoGeneratorDialog({
               <button
                 type="button"
                 onClick={() => setScope('ALL')}
-                className={`flex flex-col items-start rounded-lg border p-3 text-left transition-all cursor-pointer ${
+                className={`flex flex-col items-start rounded-lg border p-3 text-start transition-all cursor-pointer ${
                   scope === 'ALL'
                     ? 'border-primary bg-primary/5 ring-2 ring-primary/20'
                     : 'border-border hover:bg-muted/40'
                 }`}
               >
-                <span className="font-medium text-sm">All Classes in Branch</span>
+                <span className="font-medium text-sm">{tr('All Classes in Branch')}</span>
                 <span className="text-muted-foreground text-xs">
-                  {classes.length} Classes total
+                  {tr('{{length}} Classes total', { length: classes.length })}
                 </span>
               </button>
             </div>
@@ -136,7 +137,7 @@ export function AutoGeneratorDialog({
 
           {/* Nigerian Standard Optimization Rules */}
           <div className="space-y-3">
-            <Label className="font-semibold text-sm">Educational Heuristics & Rules</Label>
+            <Label className="font-semibold text-sm">{tr('Educational Heuristics & Rules')}</Label>
             <div className="space-y-2.5 rounded-lg border bg-muted/20 p-4">
               <label className="flex items-start gap-3 text-sm cursor-pointer">
                 <input
@@ -146,9 +147,9 @@ export function AutoGeneratorDialog({
                   className="mt-0.5 size-4"
                 />
                 <div>
-                  <div className="font-medium">Prioritize Morning Core Subjects (Periods 1–4)</div>
+                  <div className="font-medium">{tr('Prioritize Morning Core Subjects (Periods 1–4)')}</div>
                   <div className="text-muted-foreground text-xs">
-                    Schedules Mathematics, English Language, Basic Science, Chemistry, Physics, and Biology before midday.
+                    {tr('Schedules Mathematics, English Language, Basic Science, Chemistry, Physics, and Biology before midday.')}
                   </div>
                 </div>
               </label>
@@ -161,9 +162,9 @@ export function AutoGeneratorDialog({
                   className="mt-0.5 size-4"
                 />
                 <div>
-                  <div className="font-medium">Spread Lessons Across Weekdays</div>
+                  <div className="font-medium">{tr('Spread Lessons Across Weekdays')}</div>
                   <div className="text-muted-foreground text-xs">
-                    Distributes a subject across different days to prevent student lesson overload.
+                    {tr('Distributes a subject across different days to prevent student lesson overload.')}
                   </div>
                 </div>
               </label>
@@ -176,9 +177,9 @@ export function AutoGeneratorDialog({
                   className="mt-0.5 size-4"
                 />
                 <div>
-                  <div className="font-medium">Consecutive Double Periods for Practicals</div>
+                  <div className="font-medium">{tr('Consecutive Double Periods for Practicals')}</div>
                   <div className="text-muted-foreground text-xs">
-                    Pairs 2 adjacent academic periods for lab and practical subjects without crossing break/assembly.
+                    {tr('Pairs 2 adjacent academic periods for lab and practical subjects without crossing break/assembly.')}
                   </div>
                 </div>
               </label>
@@ -191,9 +192,9 @@ export function AutoGeneratorDialog({
                   className="mt-0.5 size-4"
                 />
                 <div>
-                  <div className="font-medium">Preserve Locked Slots 🔒</div>
+                  <div className="font-medium">{tr('Preserve Locked Slots 🔒')}</div>
                   <div className="text-muted-foreground text-xs">
-                    Manually pinned/locked lessons will NOT be replaced; the engine schedules around them.
+                    {tr('Manually pinned/locked lessons will NOT be replaced; the engine schedules around them.')}
                   </div>
                 </div>
               </label>
@@ -214,25 +215,25 @@ export function AutoGeneratorDialog({
                     </span>
                   </div>
                   <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-background border">
-                    {lastResult.statistics.utilizationRate} Slot Capacity
+                    {tr('{{utilizationRate}} Slot Capacity', { utilizationRate: lastResult.statistics.utilizationRate })}
                   </span>
                 </div>
 
                 <div className="grid grid-cols-3 gap-2 text-xs text-center py-1">
                   <div className="rounded border bg-background/80 p-2">
-                    <div className="text-muted-foreground">Allocated</div>
+                    <div className="text-muted-foreground">{tr('Allocated')}</div>
                     <div className="text-base font-bold text-primary">
                       {lastResult.totalSlotsAllocated} / {lastResult.totalSlotsNeeded}
                     </div>
                   </div>
                   <div className="rounded border bg-background/80 p-2">
-                    <div className="text-muted-foreground">Teachers Scheduled</div>
+                    <div className="text-muted-foreground">{tr('Teachers Scheduled')}</div>
                     <div className="text-base font-bold">
                       {lastResult.statistics.totalTeachers}
                     </div>
                   </div>
                   <div className="rounded border bg-background/80 p-2">
-                    <div className="text-muted-foreground">Conflicts</div>
+                    <div className="text-muted-foreground">{tr('Conflicts')}</div>
                     <div className={`text-base font-bold ${lastResult.conflictsCount > 0 ? 'text-destructive' : 'text-emerald-600'}`}>
                       {lastResult.conflictsCount}
                     </div>
@@ -242,7 +243,7 @@ export function AutoGeneratorDialog({
                 {lastResult.conflictsCount > 0 && (
                   <div className="space-y-1.5 mt-2">
                     <div className="text-xs font-semibold text-destructive">
-                      Unscheduled Allocations ({lastResult.conflictsCount}):
+                      {tr('Unscheduled Allocations ({{conflictsCount}}):', { conflictsCount: lastResult.conflictsCount })}
                     </div>
                     <div className="max-h-32 overflow-y-auto space-y-1 text-xs">
                       {lastResult.conflicts.map((c, idx) => (

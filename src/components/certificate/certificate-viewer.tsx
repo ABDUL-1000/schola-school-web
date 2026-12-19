@@ -7,6 +7,8 @@ import { shade } from '../id-card/template'
 import { certSize } from './template'
 import type { CertificateOrientation } from './template'
 
+import { tr } from '@/lib/i18n'
+
 /**
  * A certificate in 3D: it rises off the desk when it appears, a gold shimmer
  * runs across it, and confetti falls for graduations. Drag to turn it (it keeps
@@ -408,7 +410,7 @@ export function CertificateViewer({
         ref={stageRef}
         role="img"
         tabIndex={0}
-        aria-label={`Certificate, showing the ${side}. Drag to turn, press Enter to flip.`}
+        aria-label={tr('Certificate, showing the {{side}}. Drag to turn, press Enter to flip.', { side: side })}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
@@ -455,7 +457,7 @@ export function CertificateViewer({
           </div>
         </div>
         <canvas ref={confettiRef} className="pointer-events-none absolute inset-0 h-full w-full" />
-        <p className="pointer-events-none absolute inset-x-0 bottom-1.5 text-center text-[11px] text-muted-foreground">Drag to turn · tap to flip</p>
+        <p className="pointer-events-none absolute inset-x-0 bottom-1.5 text-center text-[11px] text-muted-foreground">{tr('Drag to turn · tap to flip')}</p>
       </div>
 
       <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
@@ -471,7 +473,7 @@ export function CertificateViewer({
             </button>
           ))}
         </div>
-        <div className="inline-flex items-center rounded-lg border bg-muted/40 p-0.5 text-xs font-medium" title="Show it in a frame">
+        <div className="inline-flex items-center rounded-lg border bg-muted/40 p-0.5 text-xs font-medium" title={tr('Show it in a frame')}>
           <Frame className="mx-1.5 size-3.5 text-muted-foreground" />
           {(['none', 'gold', 'wood'] as const).map((f) => (
             <button
@@ -485,17 +487,17 @@ export function CertificateViewer({
           ))}
         </div>
         <Button variant="outline" size="sm" className="gap-1.5" onClick={flip}>
-          <Repeat2 className="size-4" /> Flip
+          <Repeat2 className="size-4" />{' '}{tr('Flip')}
         </Button>
         <Button variant="outline" size="sm" className="gap-1.5" onClick={spin}>
           <Rotate3d className="size-4" /> 360°
         </Button>
         <Button variant="ghost" size="sm" className="gap-1.5" onClick={reset}>
-          <RotateCcw className="size-4" /> Reset
+          <RotateCcw className="size-4" />{' '}{tr('Reset')}
         </Button>
         {celebrate && (
           <Button variant="ghost" size="sm" className="gap-1.5" onClick={burst}>
-            <PartyPopper className="size-4" /> Celebrate
+            <PartyPopper className="size-4" />{' '}{tr('Celebrate')}
           </Button>
         )}
         {actions}

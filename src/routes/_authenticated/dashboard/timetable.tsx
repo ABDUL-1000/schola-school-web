@@ -21,6 +21,8 @@ import { TimetableDownloadMenu } from '@/components/timetable/timetable-print'
 import { SwapFormButton } from '@/components/timetable/swap-form'
 import { BranchSelect } from '@/components/pickers'
 
+import { tr } from '@/lib/i18n'
+
 export const Route = createFileRoute('/_authenticated/dashboard/timetable')({
   component: TimetablePage,
 })
@@ -78,9 +80,9 @@ function TimetablePage() {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Timetable</h1>
+          <h1 className="text-2xl font-bold tracking-tight">{tr('Timetable')}</h1>
           <p className="text-muted-foreground text-sm">
-            Click a slot to put a subject and teacher in it — the class’s subjects and teachers update to match. School day defaults to 8:00–14:00 with a break at 10:00.
+            {tr('Click a slot to put a subject and teacher in it — the class’s subjects and teachers update to match. School day defaults to 8:00–14:00 with a break at 10:00.')}
           </p>
         </div>
         <div className="flex shrink-0 flex-wrap gap-2">
@@ -104,7 +106,7 @@ function TimetablePage() {
               onClick={() => setAutoGenOpen(true)}
               className="flex items-center gap-2 bg-primary text-primary-foreground shadow-xs font-semibold"
             >
-              <span>⚡</span> Auto-Generate Timetable
+              <span>⚡</span>{' '}{tr('Auto-Generate Timetable')}
             </Button>
           )}
         </div>
@@ -114,8 +116,8 @@ function TimetablePage() {
       <div className="flex flex-col gap-4">
         <Tabs value={viewMode} onValueChange={(v) => setViewMode(v as 'CLASS' | 'TEACHER')} className="w-fit">
           <TabsList>
-            <TabsTrigger value="CLASS">Class Timetable</TabsTrigger>
-            <TabsTrigger value="TEACHER">Teacher Timetable</TabsTrigger>
+            <TabsTrigger value="CLASS">{tr('Class Timetable')}</TabsTrigger>
+            <TabsTrigger value="TEACHER">{tr('Teacher Timetable')}</TabsTrigger>
           </TabsList>
         </Tabs>
 
@@ -123,7 +125,7 @@ function TimetablePage() {
         {/* Branch selector */}
         <div className="w-[220px] space-y-1.5">
           <BranchSelect
-            label="Branch"
+            label={tr('Branch')}
             className="w-full"
             value={selectedBranchId}
             onChange={handleBranchChange}
@@ -134,7 +136,7 @@ function TimetablePage() {
         {viewMode === 'CLASS' && (
           <div className="w-[220px] space-y-1.5">
             <CustomSelect
-              label="Class"
+              label={tr('Class')}
               disabled={!selectedBranchId}
               value={selectedClassId}
               onValueChange={handleClassChange}
@@ -162,7 +164,7 @@ function TimetablePage() {
         {viewMode === 'TEACHER' && (
           <div className="w-[220px] space-y-1.5">
             <CustomSelect
-              label="Teacher"
+              label={tr('Teacher')}
               disabled={!selectedBranchId}
               value={selectedStaffId}
               onValueChange={setSelectedStaffId}
@@ -209,8 +211,7 @@ function TimetablePage() {
             <Card>
               <CardContent className="py-12 text-center">
                 <p className="text-muted-foreground">
-                  No periods defined for this branch. Add periods first to build
-                  the timetable.
+                  {tr('No periods defined for this branch. Add periods first to build the timetable.')}
                 </p>
               </CardContent>
             </Card>
@@ -237,7 +238,7 @@ function TimetablePage() {
         <Card>
           <CardContent className="py-12 text-center">
             <p className="text-muted-foreground">
-              Select a branch and class to view or edit the timetable.
+              {tr('Select a branch and class to view or edit the timetable.')}
             </p>
           </CardContent>
         </Card>

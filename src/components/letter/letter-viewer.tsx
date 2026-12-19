@@ -6,6 +6,8 @@ import { cn } from '@/lib/utils'
 import { LETTER_H, LETTER_W, LetterPage } from './letter-page'
 import type { LetterContent } from './letter'
 
+import { tr } from '@/lib/i18n'
+
 /**
  * Opening a letter: the envelope drops in, the wax seal breaks, the flap opens
  * and the letter slides out, then unfolds to full size. After that it can be
@@ -100,7 +102,7 @@ export function LetterViewer({
           </div>
         </div>
       ) : (
-        <div className="relative mx-auto select-none" style={{ width: ew, height: eh + eh * 1.05, perspective: 1200 }} aria-label="Opening the letter">
+        <div className="relative mx-auto select-none" style={{ width: ew, height: eh + eh * 1.05, perspective: 1200 }} aria-label={tr('Opening the letter')}>
           <div
             className={cn('absolute inset-x-0 bottom-0 transition-all duration-700', phase === 'drop' && 'animate-in fade-in slide-in-from-top-24 zoom-in-90 duration-700')}
             style={{ height: eh, transformStyle: 'preserve-3d' }}
@@ -179,7 +181,7 @@ export function LetterViewer({
       <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
         {envelope && (
           <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setRun((n) => n + 1)} disabled={phase !== 'read'}>
-            <MailOpen className="size-4" /> Open again
+            <MailOpen className="size-4" />{' '}{tr('Open again')}
           </Button>
         )}
         {actions}

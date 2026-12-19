@@ -174,8 +174,8 @@ export function QuestionBankBrowser({
           />
         )}
         <div className="relative">
-          <Search className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
-          <Input className="pl-8" placeholder="Search title" value={search} onChange={(e) => reset(setSearch)(e.target.value)} />
+          <Search className="absolute start-2.5 top-2.5 size-4 text-muted-foreground" />
+          <Input className="ps-8" placeholder="Search title" value={search} onChange={(e) => reset(setSearch)(e.target.value)} />
         </div>
       </div>
 
@@ -201,11 +201,11 @@ export function QuestionBankBrowser({
           <table className="w-full text-sm">
             <thead className="bg-muted/50 text-xs text-muted-foreground">
               <tr>
-                <th className="px-4 py-2 text-left font-medium">Title</th>
-                <th className="px-4 py-2 text-left font-medium">Subject · Class</th>
-                <th className="px-4 py-2 text-left font-medium">Session · Term</th>
-                <th className="px-4 py-2 text-left font-medium">Set by</th>
-                <th className="px-4 py-2 text-left font-medium">Status</th>
+                <th className="px-4 py-2 text-start font-medium">Title</th>
+                <th className="px-4 py-2 text-start font-medium">Subject · Class</th>
+                <th className="px-4 py-2 text-start font-medium">Session · Term</th>
+                <th className="px-4 py-2 text-start font-medium">Set by</th>
+                <th className="px-4 py-2 text-start font-medium">Status</th>
                 <th className="px-4 py-2" />
               </tr>
             </thead>
@@ -213,7 +213,7 @@ export function QuestionBankBrowser({
               {items.map((item) => (
                 <tr key={`${item.kind}-${item.id}`} className="border-t hover:bg-muted/30">
                   <td className="px-4 py-2">
-                    <button type="button" className="text-left font-medium hover:text-primary" onClick={() => onOpen(item)}>
+                    <button type="button" className="text-start font-medium hover:text-primary" onClick={() => onOpen(item)}>
                       {item.title}
                     </button>
                     <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -243,12 +243,12 @@ export function QuestionBankBrowser({
                       {STATUS[item.status].label}
                     </span>
                   </td>
-                  <td className="whitespace-nowrap px-4 py-2 text-right">
+                  <td className="whitespace-nowrap px-4 py-2 text-end">
                     <Button size="sm" variant="ghost" onClick={() => onOpen(item)}>
-                      <Eye className="mr-1 size-3.5" /> View / print
+                      <Eye className="me-1 size-3.5" /> View / print
                     </Button>
                     <Button size="sm" variant="ghost" onClick={() => download(item)} disabled={downloading === item.id}>
-                      {downloading === item.id ? <Loader2 className="mr-1 size-3.5 animate-spin" /> : <Download className="mr-1 size-3.5" />}
+                      {downloading === item.id ? <Loader2 className="me-1 size-3.5 animate-spin" /> : <Download className="me-1 size-3.5" />}
                       PDF
                     </Button>
                   </td>

@@ -12,6 +12,8 @@ import {
 } from '@/hooks/queries/timetable.queries'
 import { toast } from '@/lib/toast'
 
+import { tr } from '@/lib/i18n'
+
 interface TimetableEntryDrawerProps {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -100,7 +102,7 @@ export function TimetableEntryDrawer({
 
   const handleSave = () => {
     if (!isFree && !subjectId) {
-      toast.error('Choose a subject, or mark this slot as a free period.')
+      toast.error(tr('Choose a subject, or mark this slot as a free period.'))
       return
     }
     setEntryMutation.mutate(
@@ -110,7 +112,7 @@ export function TimetableEntryDrawer({
       {
         onSuccess: (res: any) => {
           const msg: string = res?.message || ''
-          toast.success(isFree ? 'Free period set' : msg.startsWith('Saved.') ? msg : 'Lesson saved')
+          toast.success(isFree ? tr('Free period set') : msg.startsWith('Saved.') ? msg : tr('Lesson saved'))
           onOpenChange(false)
           onSaved()
         },
@@ -123,7 +125,7 @@ export function TimetableEntryDrawer({
     if (!existingEntryId) return
     removeEntryMutation.mutate(existingEntryId, {
       onSuccess: () => {
-        toast.success('Slot cleared')
+        toast.success(tr('Slot cleared'))
         onOpenChange(false)
         onSaved()
       },
@@ -137,7 +139,7 @@ export function TimetableEntryDrawer({
     <AppDrawer
       open={open}
       onOpenChange={onOpenChange}
-      title={`${existingEntryId ? 'Edit' : 'Add'} lesson`}
+      title={tr('{{value}} lesson', { value: existingEntryId ? tr('Edit') : tr('Add') })}
       description={`${dayLabel} · ${periodLabel}`}
       footer={
         <>
@@ -150,7 +152,7 @@ export function TimetableEntryDrawer({
             </Button>
           )}
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancel
+            {tr('Cancel')}
           </Button>
         </>
       }
@@ -159,8 +161,8 @@ export function TimetableEntryDrawer({
       <label className="flex cursor-pointer items-center gap-3 rounded-md border p-3 text-sm">
         <input type="checkbox" checked={isFree} onChange={(e) => setIsFree(e.target.checked)} className="size-4" />
         <div>
-          <div className="font-medium">Free period</div>
-          <div className="text-xs text-muted-foreground">No lesson in this slot. Auto-generate leaves it free.</div>
+          <div className="font-medium">{tr('Free period')}</div>
+          <div className="text-xs text-muted-foreground">{tr('No lesson in this slot. Auto-generate leaves it free.')}</div>
         </div>
       </label>
 
@@ -168,22 +170,22 @@ export function TimetableEntryDrawer({
         <>
           <CustomSelect
             fieldClassName="mt-5"
-            label="Subject"
+            label={tr('Subject')}
             value={subjectId}
             onValueChange={chooseSubject}
             items={subjectItems}
             description={
               subjects.length === 0
-                ? 'No subjects found for this branch.'
+                ? tr('No subjects found for this branch.')
                 : subjectId && !offered.has(subjectId)
-                  ? 'Saving adds this subject to the class.'
+                  ? tr('Saving adds this subject to the class.')
                   : undefined
             }
           />
 
           <CustomSelect
             fieldClassName="mt-5"
-            label="Teacher"
+            label={tr('Teacher')}
             value={staffId}
             onValueChange={setStaffId}
             items={[
@@ -195,9 +197,9 @@ export function TimetableEntryDrawer({
             ]}
             description={
               staffId && subjectId && currentTeacher && staffId !== currentTeacher
-                ? 'Saving makes this teacher the subject’s teacher in this class.'
+                ? tr('Saving makes this teacher the subject’s teacher in this class.')
                 : staffId && subjectId && !currentTeacher
-                  ? 'Saving assigns this teacher to the subject in this class.'
+                  ? tr('Saving assigns this teacher to the subject in this class.')
                   : undefined
             }
           />
@@ -205,8 +207,8 @@ export function TimetableEntryDrawer({
           <label className="mt-5 flex cursor-pointer items-center gap-3 rounded-md border p-3 text-sm">
             <input type="checkbox" checked={isSport} onChange={(e) => setIsSport(e.target.checked)} className="size-4" />
             <div>
-              <div className="font-medium">Sports / P.E. period</div>
-              <div className="text-xs text-muted-foreground">Marks this lesson as a sports activity (⚽)</div>
+              <div className="font-medium">{tr('Sports / P.E. period')}</div>
+              <div className="text-xs text-muted-foreground">{tr('Marks this lesson as a sports activity (⚽)')}</div>
             </div>
           </label>
 
@@ -214,15 +216,15 @@ export function TimetableEntryDrawer({
             <input type="checkbox" checked={isLocked} onChange={(e) => setIsLocked(e.target.checked)} className="size-4" />
             <div>
               <div className="flex items-center gap-1.5 font-medium">
-                <span>🔒</span> Lock this slot
+                <span>🔒</span>{' '}{tr('Lock this slot')}
               </div>
-              <div className="text-xs text-muted-foreground">Auto-generate won’t move or replace this lesson</div>
+              <div className="text-xs text-muted-foreground">{tr('Auto-generate won’t move or replace this lesson')}</div>
             </div>
           </label>
 
           <div className="mt-4 space-y-2">
-            <Label>Note / room (optional)</Label>
-            <Input placeholder="e.g. Science Lab 2, Double Period" value={note} onChange={(e) => setNote(e.target.value)} />
+            <Label>{tr('Note / room (optional)')}</Label>
+            <Input placeholder={tr('e.g. Science Lab 2, Double Period')} value={note} onChange={(e) => setNote(e.target.value)} />
           </div>
         </>
       )}

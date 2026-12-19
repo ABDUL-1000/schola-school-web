@@ -8,6 +8,8 @@ import { cn } from '@/lib/utils'
 import { uploadApi } from '@/hooks/api/upload.api'
 import { SchoolBadge, fieldClass } from '@/components/apply/apply-layout'
 
+import { tr } from '@/lib/i18n'
+
 interface JobInfo {
   school: { schoolName: string; slug: string; logo: string | null; address: string | null; city: string | null; state: string | null; email: string | null; phone: string | null }
   vacancy: {
@@ -48,7 +50,7 @@ export function JobApply({ code }: { code: string }) {
           <SchoolBadge name={data?.school.schoolName} logo={data?.school.logo} />
           <div className="min-w-0 leading-tight">
             <div className="truncate text-sm font-bold">{data?.school.schoolName || 'Careers'}</div>
-            <div className="truncate text-[11px] text-gray-500">Careers</div>
+            <div className="truncate text-[11px] text-gray-500">{tr('Careers')}</div>
           </div>
         </div>
       </header>
@@ -56,12 +58,12 @@ export function JobApply({ code }: { code: string }) {
       {isLoading ? (
         <Loader2 className="mx-auto mt-24 size-7 animate-spin text-[#1a56ff]" />
       ) : isError || !data ? (
-        <Status tone="error" title="Job not found" text="This job link is not valid or has been removed. Please check the link the school shared." />
+        <Status tone="error" title={tr('Job not found')} text={tr('This job link is not valid or has been removed. Please check the link the school shared.')} />
       ) : done ? (
         <Status
           tone="success"
-          title="Application sent!"
-          text={`Thank you, ${done}. ${data.school.schoolName} has received your application for ${data.vacancy.title}. We've sent you a confirmation email, and the school will contact shortlisted candidates by email.`}
+          title={tr('Application sent!')}
+          text={tr('Thank you, {{done}}. {{schoolName}} has received your application for {{title}}. We\'ve sent you a confirmation email, and the school will contact shortlisted candidates by email.', { done: done, schoolName: data.school.schoolName, title: data.vacancy.title })}
         />
       ) : (
         <main className="mx-auto max-w-5xl px-4 pb-16">
@@ -71,8 +73,8 @@ export function JobApply({ code }: { code: string }) {
             {data.closed ? (
               <div className="rounded-2xl border border-black/5 bg-white p-8 text-center shadow-sm">
                 <XCircle className="mx-auto size-10 text-gray-400" />
-                <h2 className="mt-3 text-lg font-bold">Applications are closed</h2>
-                <p className="mt-1 text-sm text-gray-600">This vacancy is no longer taking applications.{data.school.email ? ` Contact ${data.school.email} for help.` : ''}</p>
+                <h2 className="mt-3 text-lg font-bold">{tr('Applications are closed')}</h2>
+                <p className="mt-1 text-sm text-gray-600">{tr('This vacancy is no longer taking applications.{{value}}', { value: data.school.email ? tr('Contact {{email}} for help.', { email: data.school.email }) : '' })}</p>
               </div>
             ) : (
               <ApplyForm info={data} code={code} onDone={setDone} />
@@ -81,7 +83,7 @@ export function JobApply({ code }: { code: string }) {
         </main>
       )}
       <footer className="border-t border-black/5 py-5 text-center text-[11px] text-gray-500">
-        © {new Date().getFullYear()} {data?.school.schoolName || 'Schola'}. Powered by Schola.
+        {tr('© {{getFullYear}} {{value}}. Powered by Schola.', { getFullYear: new Date().getFullYear(), value: data?.school.schoolName || tr('Schola') })}
       </footer>
     </div>
   )
@@ -92,19 +94,19 @@ function Hero({ info }: { info: JobInfo }) {
   const place = [info.school.city, info.school.state].filter(Boolean).join(', ')
   return (
     <div className="relative mt-6 overflow-hidden rounded-3xl bg-gradient-to-br from-[#1a56ff] via-[#3b4fe0] to-[#7c3aed] p-6 text-white shadow-lg sm:p-8">
-      <div className="pointer-events-none absolute -right-16 -top-16 size-64 rounded-full bg-white/10 blur-2xl" />
-      <div className="pointer-events-none absolute -bottom-20 left-1/3 size-56 rounded-full bg-fuchsia-400/20 blur-3xl" />
+      <div className="pointer-events-none absolute -end-16 -top-16 size-64 rounded-full bg-white/10 blur-2xl" />
+      <div className="pointer-events-none absolute -bottom-20 start-1/3 size-56 rounded-full bg-fuchsia-400/20 blur-3xl" />
       <div className="relative">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-medium backdrop-blur">
-          <Briefcase className="size-3.5" /> We're hiring
+          <Briefcase className="size-3.5" />{' '}{tr('We\'re hiring')}
         </span>
         <h1 className="mt-3 text-2xl font-bold leading-tight sm:text-4xl">{v.title}</h1>
-        <p className="mt-1 text-sm text-white/80">at {info.school.schoolName}</p>
+        <p className="mt-1 text-sm text-white/80">{tr('at {{schoolName}}', { schoolName: info.school.schoolName })}</p>
         <div className="mt-4 flex flex-wrap gap-2 text-xs">
           <Chip icon={Building2}>{v.roleLabel}</Chip>
           {v.employmentType && <Chip icon={Briefcase}>{v.employmentType}</Chip>}
           {(v.branchName || place) && <Chip icon={MapPin}>{[v.branchName, place].filter(Boolean).join(' · ')}</Chip>}
-          {v.closingDate && <Chip icon={CalendarClock}>Closes {fmt(v.closingDate)}</Chip>}
+          {v.closingDate && <Chip icon={CalendarClock}>{tr('Closes {{value}}', { value: fmt(v.closingDate) })}</Chip>}
         </div>
       </div>
     </div>
@@ -129,13 +131,13 @@ function JobDetails({ info }: { info: JobInfo }) {
     <div className="space-y-4 lg:sticky lg:top-4">
       {v.description && (
         <section className="rounded-2xl border border-black/5 bg-white p-5 shadow-sm">
-          <h2 className="text-sm font-bold">About the job</h2>
+          <h2 className="text-sm font-bold">{tr('About the job')}</h2>
           <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-gray-700">{v.description}</p>
         </section>
       )}
       {reqs.length > 0 && (
         <section className="rounded-2xl border border-black/5 bg-white p-5 shadow-sm">
-          <h2 className="text-sm font-bold">What we're looking for</h2>
+          <h2 className="text-sm font-bold">{tr('What we\'re looking for')}</h2>
           <ul className="mt-2 space-y-2">
             {reqs.map((r, i) => (
               <li key={i} className="flex gap-2 text-sm text-gray-700">
@@ -146,7 +148,7 @@ function JobDetails({ info }: { info: JobInfo }) {
         </section>
       )}
       <section className="rounded-2xl border border-black/5 bg-white p-5 text-sm shadow-sm">
-        <h2 className="text-sm font-bold">How it works</h2>
+        <h2 className="text-sm font-bold">{tr('How it works')}</h2>
         <ol className="mt-3 space-y-2.5">
           {['Apply with your CV', 'Shortlisted candidates are invited by email', 'You may sit a short computer-based test and an interview', 'Successful candidates receive their offer'].map((s, i) => (
             <li key={i} className="flex items-center gap-3 text-gray-700">
@@ -221,16 +223,16 @@ function ApplyForm({ info, code, onDone }: { info: JobInfo; code: string; onDone
       onSubmit={(e) => {
         e.preventDefault()
         if (validate()) submit.mutate()
-        else toast.error('Please check the highlighted fields')
+        else toast.error(tr('Please check the highlighted fields'))
       }}
       className="rounded-2xl border border-black/5 bg-white p-5 shadow-sm sm:p-6"
     >
-      <h2 className="text-lg font-bold">Apply for this job</h2>
-      <p className="mt-0.5 text-xs text-gray-500">Fields marked * are required. It takes about 5 minutes.</p>
+      <h2 className="text-lg font-bold">{tr('Apply for this job')}</h2>
+      <p className="mt-0.5 text-xs text-gray-500">{tr('Fields marked * are required. It takes about 5 minutes.')}</p>
 
-      <Group title="Your details">
+      <Group title={tr('Your details')}>
         <div className="grid gap-3 sm:grid-cols-[110px_1fr]">
-          <Field label="Title">
+          <Field label={tr('Title')}>
             <select className={fieldClass} value={f.title} onChange={(e) => set('title', e.target.value)}>
               <option value="">—</option>
               {['Mr', 'Mrs', 'Miss', 'Ms', 'Dr', 'Prof'].map((t) => (
@@ -238,19 +240,19 @@ function ApplyForm({ info, code, onDone }: { info: JobInfo; code: string; onDone
               ))}
             </select>
           </Field>
-          <Field label="Full name" required error={errors.fullname}>
+          <Field label={tr('Full name')} required error={errors.fullname}>
             <input className={fieldClass} value={f.fullname} onChange={(e) => set('fullname', e.target.value)} autoComplete="name" />
           </Field>
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="Email" required error={errors.email}>
+          <Field label={tr('Email')} required error={errors.email}>
             <input type="email" className={fieldClass} value={f.email} onChange={(e) => set('email', e.target.value)} autoComplete="email" />
           </Field>
-          <Field label="Phone" required error={errors.phone}>
+          <Field label={tr('Phone')} required error={errors.phone}>
             <input type="tel" className={fieldClass} value={f.phone} onChange={(e) => set('phone', e.target.value)} autoComplete="tel" />
           </Field>
         </div>
-        <Field label="Gender">
+        <Field label={tr('Gender')}>
           <div className="flex gap-2">
             {['Male', 'Female'].map((g) => (
               <button
@@ -266,27 +268,27 @@ function ApplyForm({ info, code, onDone }: { info: JobInfo; code: string; onDone
         </Field>
       </Group>
 
-      <Group title="Experience">
+      <Group title={tr('Experience')}>
         <div className="grid gap-3 sm:grid-cols-[1fr_140px]">
-          <Field label="Highest qualification">
-            <input className={fieldClass} value={f.qualification} onChange={(e) => set('qualification', e.target.value)} placeholder="e.g. B.Ed Mathematics" />
+          <Field label={tr('Highest qualification')}>
+            <input className={fieldClass} value={f.qualification} onChange={(e) => set('qualification', e.target.value)} placeholder={tr('e.g. B.Ed Mathematics')} />
           </Field>
-          <Field label="Years of experience">
+          <Field label={tr('Years of experience')}>
             <input type="number" min={0} max={60} className={fieldClass} value={f.experienceYears} onChange={(e) => set('experienceYears', e.target.value)} />
           </Field>
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="Current / last school or employer">
+          <Field label={tr('Current / last school or employer')}>
             <input className={fieldClass} value={f.previousSchool} onChange={(e) => set('previousSchool', e.target.value)} />
           </Field>
-          <Field label="Subjects you can teach">
-            <input className={fieldClass} value={f.subjects} onChange={(e) => set('subjects', e.target.value)} placeholder="e.g. Mathematics, Further Maths" />
+          <Field label={tr('Subjects you can teach')}>
+            <input className={fieldClass} value={f.subjects} onChange={(e) => set('subjects', e.target.value)} placeholder={tr('e.g. Mathematics, Further Maths')} />
           </Field>
         </div>
       </Group>
 
       {info.vacancy.questions.length > 0 && (
-        <Group title="A few questions">
+        <Group title={tr('A few questions')}>
           {info.vacancy.questions.map((q) => (
             <Field key={q.id} label={q.label} required={q.required} error={errors[`q-${q.id}`]}>
               <textarea
@@ -303,12 +305,12 @@ function ApplyForm({ info, code, onDone }: { info: JobInfo; code: string; onDone
         </Group>
       )}
 
-      <Group title="Documents">
-        <Field label="CV" required error={errors.cv}>
+      <Group title={tr('Documents')}>
+        <Field label={tr('CV')} required error={errors.cv}>
           <UploadBox
             accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
             icon={FileText}
-            hint="PDF or Word, up to 10MB"
+            hint={tr('PDF or Word, up to 10MB')}
             value={cv}
             onChange={(x) => {
               setCv(x)
@@ -317,34 +319,34 @@ function ApplyForm({ info, code, onDone }: { info: JobInfo; code: string; onDone
           />
         </Field>
         <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="Passport photo">
-            <UploadBox accept="image/*" icon={ImageUp} hint="JPG or PNG" value={photo} onChange={setPhoto} image />
+          <Field label={tr('Passport photo')}>
+            <UploadBox accept="image/*" icon={ImageUp} hint={tr('JPG or PNG')} value={photo} onChange={setPhoto} image />
           </Field>
-          <Field label="Other documents" hint="certificates, up to 3">
+          <Field label={tr('Other documents')} hint={tr('certificates, up to 3')}>
             <div className="space-y-2">
               {docs.map((d, i) => (
                 <div key={i} className="flex items-center gap-2 rounded-lg border border-black/10 bg-gray-50 px-3 py-2 text-xs">
                   <Paperclip className="size-3.5 text-gray-500" />
                   <span className="min-w-0 flex-1 truncate">{d.name}</span>
-                  <button type="button" onClick={() => setDocs(docs.filter((_, j) => j !== i))} aria-label="Remove">
+                  <button type="button" onClick={() => setDocs(docs.filter((_, j) => j !== i))} aria-label={tr('Remove')}>
                     <X className="size-3.5 text-gray-500" />
                   </button>
                 </div>
               ))}
-              {docs.length < 3 && <UploadBox accept="image/*,.pdf,.doc,.docx" icon={Paperclip} hint="Add a document" value={null} onChange={(x) => x && setDocs([...docs, x])} compact />}
+              {docs.length < 3 && <UploadBox accept="image/*,.pdf,.doc,.docx" icon={Paperclip} hint={tr('Add a document')} value={null} onChange={(x) => x && setDocs([...docs, x])} compact />}
             </div>
           </Field>
         </div>
       </Group>
 
-      <Group title="Cover letter">
+      <Group title={tr('Cover letter')}>
         <textarea
           rows={5}
           className={cn(fieldClass, 'h-auto py-2.5')}
           value={f.coverLetter}
           onChange={(e) => set('coverLetter', e.target.value)}
           maxLength={5000}
-          placeholder="Tell the school why you're a great fit (optional)"
+          placeholder={tr('Tell the school why you\'re a great fit (optional)')}
         />
       </Group>
 
@@ -359,7 +361,7 @@ function ApplyForm({ info, code, onDone }: { info: JobInfo; code: string; onDone
           }}
         />
         <span>
-          <ShieldCheck className="mr-1 inline size-3.5 text-[#1a56ff]" />I agree that {info.school.schoolName} may keep my details and CV to consider my application. If I'm not successful, my CV and documents are deleted a month after the decision.
+          <ShieldCheck className="me-1 inline size-3.5 text-[#1a56ff]" />{tr('I agree that {{schoolName}} may keep my details and CV to consider my application. If I\'m not successful, my CV and documents are deleted a month after the decision.', { schoolName: info.school.schoolName })}
         </span>
       </label>
 
@@ -369,7 +371,7 @@ function ApplyForm({ info, code, onDone }: { info: JobInfo; code: string; onDone
         className="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#1a56ff] to-[#6d4aff] text-sm font-semibold text-white shadow-md shadow-[#1a56ff]/25 transition hover:brightness-110 disabled:opacity-60"
       >
         {submit.isPending && <Loader2 className="size-4 animate-spin" />}
-        Send application
+        {tr('Send application')}
       </button>
     </form>
   )
@@ -389,8 +391,8 @@ function Field({ label, required, hint, error, children }: { label: string; requ
     <div>
       <div className="mb-1.5 text-xs font-medium text-gray-700">
         {label}
-        {required && <span className="ml-0.5 text-red-500">*</span>}
-        {hint && <span className="ml-1 text-[10px] font-normal text-gray-400">({hint})</span>}
+        {required && <span className="ms-0.5 text-red-500">*</span>}
+        {hint && <span className="ms-1 text-[10px] font-normal text-gray-400">({hint})</span>}
       </div>
       {children}
       {error && <p className="mt-1 text-[11px] text-red-600">{error}</p>}
@@ -419,7 +421,7 @@ function UploadBox({
   const [busy, setBusy] = useState(false)
   const pick = async (file: File | undefined) => {
     if (!file) return
-    if (file.size > 10 * 1024 * 1024) return toast.error('That file is larger than 10MB')
+    if (file.size > 10 * 1024 * 1024) return toast.error(tr('That file is larger than 10MB'))
     setBusy(true)
     try {
       const url = await uploadApi.uploadFile(file)
@@ -438,7 +440,7 @@ function UploadBox({
         <div className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-2.5">
           {image ? <img src={value.url} alt="" className="size-10 rounded-lg object-cover" /> : <Icon className="size-5 text-emerald-600" />}
           <span className="min-w-0 flex-1 truncate text-xs font-medium text-emerald-900">{value.name}</span>
-          <button type="button" className="rounded p-1 text-emerald-700 hover:bg-emerald-100" onClick={() => onChange(null)} aria-label="Remove file">
+          <button type="button" className="rounded p-1 text-emerald-700 hover:bg-emerald-100" onClick={() => onChange(null)} aria-label={tr('Remove file')}>
             <X className="size-4" />
           </button>
         </div>

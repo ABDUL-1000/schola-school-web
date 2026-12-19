@@ -31,6 +31,8 @@ import {
 } from '@/components/auth/password-strength-indicator'
 import { Loader2 } from 'lucide-react'
 
+import { tr } from '@/lib/i18n'
+
 export const Route = createFileRoute('/_auth/register')({
   validateSearch: (search: Record<string, unknown>) => ({
     email: typeof search.email === 'string' ? search.email : undefined,
@@ -129,9 +131,9 @@ function RegistrationPage() {
         formData.password !== formData.confirmPassword &&
         Object.keys(newErrors).length === 1
       ) {
-        toast.error('Passwords do not match')
+        toast.error(tr('Passwords do not match'))
       } else {
-        toast.error('Please fill in all required fields', {
+        toast.error(tr('Please fill in all required fields'), {
           description: 'Missing fields are highlighted in red.',
         })
       }
@@ -207,7 +209,7 @@ function RegistrationPage() {
     if (resendCountdown > 0 || isRequestingOtp) return
     const targetEmail = formData.email || search.email
     if (!targetEmail) {
-      toast.error('Email address is missing')
+      toast.error(tr('Email address is missing'))
       return
     }
 
@@ -289,13 +291,13 @@ function RegistrationPage() {
     <AuthLayout
       title={
         step === 1
-          ? 'Create Account'
-          : 'Check your email'
+          ? tr('Create Account')
+          : tr('Check your email')
       }
       description={
         step === 1
-          ? 'Join Schola today'
-          : `We've sent a verification code to ${formData.email}`
+          ? tr('Join Schola today')
+          : tr('We\'ve sent a verification code to {{email}}', { email: formData.email })
       }
       stepperSteps={STEPS}
       currentStep={step}
@@ -304,11 +306,11 @@ function RegistrationPage() {
         <form onSubmit={handleRequestOtp} className="space-y-8" noValidate>
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="firstName">Full Name</Label>
+              <Label htmlFor="firstName">{tr('Full Name')}</Label>
               <Input
                 id="firstName"
                 name="firstName"
-                placeholder="e.g Haruna Ahmed"
+                placeholder={tr('e.g Haruna Ahmed')}
                 required
                 value={formData.firstName}
                 onChange={handleInputChange}
@@ -321,11 +323,11 @@ function RegistrationPage() {
             </div>
             
             <div className="space-y-2">
-              <Label htmlFor="schoolName">School Name</Label>
+              <Label htmlFor="schoolName">{tr('School Name')}</Label>
               <Input
                 id="schoolName"
                 name="schoolName"
-                placeholder="Global Academy"
+                placeholder={tr('Global Academy')}
                 required
                 value={formData.schoolName}
                 onChange={handleInputChange}
@@ -338,12 +340,12 @@ function RegistrationPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="email">Email Address</Label>
+              <Label htmlFor="email">{tr('Email Address')}</Label>
               <Input
                 id="email"
                 name="email"
                 type="email"
-                placeholder="you@example.com"
+                placeholder={tr('you@example.com')}
                 required
                 value={formData.email}
                 onChange={handleInputChange}
@@ -356,7 +358,7 @@ function RegistrationPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="phone">Phone Number</Label>
+              <Label htmlFor="phone">{tr('Phone Number')}</Label>
               <Input
                 id="phone"
                 name="phone"
@@ -375,9 +377,9 @@ function RegistrationPage() {
             <div className="space-y-4 pt-2">
               <AuthPasswordField
                 id="password"
-                label="Password"
+                label={tr('Password')}
                 value={formData.password}
-                placeholder="Enter your password"
+                placeholder={tr('Enter your password')}
                 error={errors.password}
                 onChange={handleInputChange}
                 rightElement={
@@ -393,9 +395,9 @@ function RegistrationPage() {
             <div className="space-y-2">
               <AuthPasswordField
                 id="confirmPassword"
-                label="Confirm Password"
+                label={tr('Confirm Password')}
                 value={formData.confirmPassword}
-                placeholder="Confirm your password"
+                placeholder={tr('Confirm your password')}
                 error={errors.confirmPassword}
                 onChange={handleInputChange}
               />
@@ -411,12 +413,12 @@ function RegistrationPage() {
           </Button>
 
           <p className="text-center text-sm text-muted-foreground pt-4">
-            Already have an account?{' '}
+            {tr('Already have an account?')}
             <Link
               to="/login"
               className="text-primary font-bold hover:underline"
             >
-              Sign In
+              {tr('Sign In')}
             </Link>
           </p>
         </form>
@@ -426,7 +428,7 @@ function RegistrationPage() {
         <form onSubmit={handleVerifyOtp} className="space-y-8" noValidate>
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="otp">Verification Code</Label>
+              <Label htmlFor="otp">{tr('Verification Code')}</Label>
               <div className="flex justify-center pt-2">
                 <InputOTP
                   maxLength={6}
@@ -458,12 +460,12 @@ function RegistrationPage() {
 
             {/* Resend OTP Section */}
             <div className="flex items-center justify-center text-sm pt-2">
-              <span className="text-muted-foreground mr-1.5">
-                Didn&apos;t receive the code?
+              <span className="text-muted-foreground me-1.5">
+                {tr('Didn\'t receive the code?')}
               </span>
               {resendCountdown > 0 ? (
                 <span className="text-muted-foreground font-medium">
-                  Resend in{' '}
+                  {tr('Resend in')}
                   <span className="text-primary font-semibold">
                     {resendCountdown}s
                   </span>
@@ -478,7 +480,7 @@ function RegistrationPage() {
                   {isRequestingOtp && (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
                   )}
-                  Resend Code
+                  {tr('Resend Code')}
                 </button>
               )}
             </div>
@@ -499,7 +501,7 @@ function RegistrationPage() {
                 onClick={() => setStep(1)}
                 className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors cursor-pointer"
               >
-                ← Back to details
+                {tr('← Back to details')}
               </button>
             </div>
             <div>
@@ -507,7 +509,7 @@ function RegistrationPage() {
                 to="/login"
                 className="text-xs text-muted-foreground hover:text-primary transition-colors"
               >
-                Already verified? Sign In
+                {tr('Already verified? Sign In')}
               </Link>
             </div>
           </div>

@@ -3,7 +3,9 @@ import { z } from 'zod'
 import { cn } from '@/lib/utils'
 import { ProfileTab } from '@/components/settings/profile-tab'
 import { SecurityTab } from '@/components/settings/security-tab'
-import { User, ShieldCheck, EyeOff, CreditCard, Zap, Building2, CalendarClock, Sparkles, Hash } from 'lucide-react'
+import { User, ShieldCheck, EyeOff, CreditCard, Zap, Building2, CalendarClock, Sparkles, Hash, Languages } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+import { LanguageTab } from '@/components/settings/language-tab'
 import { AcademicCalendarCard } from '@/components/academic/academic-calendar-card'
 import { BranchManager } from '@/components/branches/branch-manager'
 import { ComingSoon } from '@/components/coming-soon'
@@ -12,10 +14,11 @@ import { BillingTab } from '@/components/settings/billing-tab'
 import { RegNumberTab } from '@/components/settings/reg-number-tab'
 import { CapabilitiesTab } from '@/components/settings/capabilities-tab'
 
+import { tr as tr_ } from '@/lib/i18n'
 // Define the valid tabs we support
 const tabsSchema = z.object({
   tab: z
-    .enum(['profile', 'branches', 'academic', 'student-numbers', 'ai-tutor', 'security', 'billing', 'privacy', 'capabilities'])
+    .enum(['profile', 'branches', 'academic', 'student-numbers', 'ai-tutor', 'language', 'security', 'billing', 'privacy', 'capabilities'])
     .catch('profile'),
 })
 
@@ -30,6 +33,7 @@ const SETTINGS_TABS = [
   { id: 'academic', label: 'Academic year', icon: CalendarClock },
   { id: 'student-numbers', label: 'Student numbers', icon: Hash },
   { id: 'ai-tutor', label: 'AI Tutor', icon: Sparkles },
+  { id: 'language', label: 'Language', icon: Languages },
 
   { id: 'security', label: 'Security', icon: ShieldCheck },
   { id: 'privacy', label: 'Privacy', icon: EyeOff },
@@ -38,6 +42,7 @@ const SETTINGS_TABS = [
 ] as const
 
 function SettingsPage() {
+  const { t: tr } = useTranslation()
   const { tab } = Route.useSearch()
   const navigate = useNavigate({ from: Route.fullPath })
 
@@ -50,7 +55,7 @@ function SettingsPage() {
       <div className="flex flex-col gap-2">
         <div>
           <h1 className="text-3xl font-bold tracking-tight text-foreground">
-            Settings
+            {tr('Settings')}
           </h1>
         </div>
 
@@ -68,7 +73,7 @@ function SettingsPage() {
           >
             <nav
               className="flex items-center min-w-max pb-px"
-              aria-label="Settings Tabs"
+              aria-label={tr_('Settings Tabs')}
             >
               {SETTINGS_TABS.map((t) => {
                 const isActive = tab === t.id
@@ -84,9 +89,9 @@ function SettingsPage() {
                     )}
                   >
                     <t.icon className="size-4" />
-                    <span>{t.label}</span>
+                    <span>{tr(t.label)}</span>
                     {isActive && (
-                      <span className="absolute -bottom-px left-0 right-0 h-0.5 bg-primary" />
+                      <span className="absolute -bottom-px start-0 end-0 h-0.5 bg-primary" />
                     )}
                   </button>
                 )
@@ -102,6 +107,7 @@ function SettingsPage() {
         {tab === 'academic' && <AcademicCalendarCard />}
         {tab === 'student-numbers' && <RegNumberTab />}
         {tab === 'ai-tutor' && <AiTutorTab />}
+        {tab === 'language' && <LanguageTab />}
         {tab === 'security' && <SecurityTab />}
         {tab === 'billing' && <BillingTab />}
         {tab === 'capabilities' && <CapabilitiesTab />}
@@ -109,7 +115,7 @@ function SettingsPage() {
         {/* Placeholders for future tabs */}
         {tab === 'privacy' && (
           <ComingSoon
-            title="Coming Soon"
+            title={tr_('Coming Soon')}
             description={`The ${tab} settings are currently under development. Check back later.`}
           />
         )}

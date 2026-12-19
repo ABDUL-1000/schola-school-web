@@ -17,6 +17,8 @@ import {
 } from '@/hooks/queries/assessment.queries'
 import { TermSelect } from '@/components/pickers'
 
+import { tr } from '@/lib/i18n'
+
 export const Route = createFileRoute('/_authenticated/dashboard/academics/assessments-config')({
   component: AssessmentsConfigRoute,
 })
@@ -140,9 +142,9 @@ function AssessmentsConfigRoute() {
             : ''
 
   const save = async () => {
-    if (components.some((c) => !String(c.name).trim())) return toast.error('Give every component a name.')
+    if (components.some((c) => !String(c.name).trim())) return toast.error(tr('Give every component a name.'))
     if (problem) return toast.error(problem)
-    if (total !== 100) return toast.error(`The total must be exactly 100. It is ${total} now.`)
+    if (total !== 100) return toast.error(tr('The total must be exactly 100. It is {{total}} now.', { total: total }))
     try {
       const res = await upsert.mutateAsync({
         termId,
@@ -152,9 +154,9 @@ function AssessmentsConfigRoute() {
           components: components.map((c) => ({ name: String(c.name).trim(), maxScore: Number(c.maxScore), type: c.type })),
         },
       })
-      toast.success(res.message || 'Assessment setup saved')
+      toast.success(res.message || tr('Assessment setup saved'))
     } catch (e: any) {
-      toast.error(e?.message || 'Could not save the assessment setup.')
+      toast.error(e?.message || tr('Could not save the assessment setup.'))
     }
   }
 
@@ -164,16 +166,16 @@ function AssessmentsConfigRoute() {
   return (
     <div className="max-w-4xl space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Assessment Configuration</h1>
+        <h1 className="text-2xl font-bold tracking-tight">{tr('Assessment Configuration')}</h1>
         <p className="mt-1 text-muted-foreground">
-          Set how many CAs and exams make up a subject's 100 marks. Set it once for every subject, then change any subject that is different.
+          {tr('Set how many CAs and exams make up a subject\'s 100 marks. Set it once for every subject, then change any subject that is different.')}
         </p>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>What are you setting up?</CardTitle>
-          <CardDescription>Most schools use one setup for all subjects.</CardDescription>
+          <CardTitle>{tr('What are you setting up?')}</CardTitle>
+          <CardDescription>{tr('Most schools use one setup for all subjects.')}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-5">
           <div className="grid gap-3 sm:grid-cols-2">
@@ -188,7 +190,7 @@ function AssessmentsConfigRoute() {
                 type="button"
                 onClick={() => setScope(o.value)}
                 className={cn(
-                  'rounded-lg border p-4 text-left transition-colors',
+                  'rounded-lg border p-4 text-start transition-colors',
                   scope === o.value ? 'border-primary bg-primary/5 ring-1 ring-primary' : 'hover:bg-muted/50',
                 )}
               >
@@ -200,15 +202,15 @@ function AssessmentsConfigRoute() {
 
           <div className={cn('grid gap-4', scope === 'one' && 'sm:grid-cols-2')}>
             <div className="space-y-2">
-              <Label>Term</Label>
+              <Label>{tr('Term')}</Label>
               <TermSelect className="w-full" value={termId} onChange={setTermId} />
             </div>
             {scope === 'one' && (
               <div className="space-y-2">
-                <Label>Subject</Label>
+                <Label>{tr('Subject')}</Label>
                 <select className={selectClass} value={subjectId} onChange={(e) => setSubjectId(e.target.value)}>
                   <option value="" disabled>
-                    Select subject
+                    {tr('Select subject')}
                   </option>
                   {subjects.map((s) => {
                     const cfg = configBySubject.get(s.id)
@@ -230,8 +232,8 @@ function AssessmentsConfigRoute() {
             <label className="flex items-start gap-2.5 text-sm">
               <Checkbox checked={allTerms} onCheckedChange={(v) => setAllTerms(v === true)} className="mt-0.5" />
               <span>
-                Use this for every term in {term.sessionName}
-                <span className="block text-xs text-muted-foreground">Otherwise it only applies to {term.name}.</span>
+                {tr('Use this for every term in {{sessionName}}', { sessionName: term.sessionName })}
+                <span className="block text-xs text-muted-foreground">{tr('Otherwise it only applies to {{name}}.', { name: term.name })}</span>
               </span>
             </label>
           )}
@@ -243,8 +245,8 @@ function AssessmentsConfigRoute() {
           <CardHeader>
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <CardTitle>Grading components</CardTitle>
-                <CardDescription>CAs and exams. The total must be 100.</CardDescription>
+                <CardTitle>{tr('Grading components')}</CardTitle>
+                <CardDescription>{tr('CAs and exams. The total must be 100.')}</CardDescription>
               </div>
               <Button variant="outline" size="sm" onClick={() =>
                   setComponents((c) => {
@@ -255,7 +257,7 @@ function AssessmentsConfigRoute() {
                   })
                 }
                 disabled={caCount >= MAX_CAS}>
-                <Plus className="mr-2 size-4" /> Add component
+                <Plus className="me-2 size-4" />{' '}{tr('Add component')}
               </Button>
             </div>
           </CardHeader>
@@ -269,23 +271,23 @@ function AssessmentsConfigRoute() {
                 {components.map((comp, i) => (
                   <div key={i} className="flex items-end gap-3 rounded-lg border bg-muted/40 p-3">
                     <div className="min-w-0 flex-1 space-y-1">
-                      <Label className="text-xs">Name</Label>
-                      <Input value={comp.name} onChange={(e) => update(i, 'name', e.target.value)} placeholder="e.g. CA 1, Mid-term, Exam" />
+                      <Label className="text-xs">{tr('Name')}</Label>
+                      <Input value={comp.name} onChange={(e) => update(i, 'name', e.target.value)} placeholder={tr('e.g. CA 1, Mid-term, Exam')} />
                     </div>
                     <div className="w-[88px] space-y-1">
-                      <Label className="text-xs">Type</Label>
+                      <Label className="text-xs">{tr('Type')}</Label>
                       <select
                         className={selectClass + ' h-9 px-2'}
                         value={comp.type}
                         onChange={(e) => setType(i, e.target.value as ComponentType)}
-                        aria-label="Component type"
+                        aria-label={tr('Component type')}
                       >
-                        <option value="CA">CA</option>
-                        <option value="EXAM">Exam</option>
+                        <option value="CA">{tr('CA')}</option>
+                        <option value="EXAM">{tr('Exam')}</option>
                       </select>
                     </div>
                     <div className="w-20 space-y-1 sm:w-28">
-                      <Label className="text-xs">Max score</Label>
+                      <Label className="text-xs">{tr('Max score')}</Label>
                       <Input type="number" min={0} value={comp.maxScore} onChange={(e) => update(i, 'maxScore', e.target.value)} />
                     </div>
                     <Button
@@ -293,7 +295,7 @@ function AssessmentsConfigRoute() {
                       size="icon"
                       className="text-destructive hover:text-destructive/90"
                       onClick={() => setComponents((c) => c.filter((_, j) => j !== i))}
-                      aria-label="Remove component"
+                      aria-label={tr('Remove component')}
                     >
                       <Trash2 className="size-4" />
                     </Button>
@@ -303,7 +305,7 @@ function AssessmentsConfigRoute() {
                 <div className="mt-4 flex flex-col gap-3 border-t pt-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="space-y-0.5">
                     <div className="text-sm font-medium">
-                      Total: <span className={total === 100 ? 'text-green-600' : 'text-destructive'}>{total} / 100</span>
+                      {tr('Total:')}{' '}<span className={total === 100 ? 'text-green-600' : 'text-destructive'}>{total} / 100</span>
                     </div>
                     {problem && <p className="text-xs text-destructive">{problem}</p>}
                     {scope === 'all' && subjects.length > 0 && (
@@ -315,7 +317,7 @@ function AssessmentsConfigRoute() {
                     )}
                   </div>
                   <Button onClick={save} disabled={upsert.isPending || !components.length}>
-                    {upsert.isPending && <Loader2 className="mr-2 size-4 animate-spin" />}
+                    {upsert.isPending && <Loader2 className="me-2 size-4 animate-spin" />}
                     {scope === 'all' ? 'Save for all subjects' : 'Save for this subject'}
                   </Button>
                 </div>

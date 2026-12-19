@@ -16,6 +16,8 @@ import { cn } from '@/lib/utils'
 import { format } from 'date-fns'
 import { levelOfName, restyleClassName, type NamingStyle } from '@/lib/class-names'
 
+import { tr } from '@/lib/i18n'
+
 const NAMING_STYLES: Array<{ value: NamingStyle; label: string }> = [
   { value: 'standard', label: 'Nursery 1 · Primary 1 · JSS 1 · SSS 1' },
   { value: 'basic', label: 'Nursery 1 · Basic 1 · Basic 7 · SSS 1' },
@@ -87,12 +89,12 @@ function AcademicStep() {
     e.preventDefault()
     
     if (!formData.sessionName || !formData.sessionStartDate || !formData.sessionEndDate) {
-      toast.error('Please complete session details')
+      toast.error(tr('Please complete session details'))
       return
     }
 
     if (!tertiary && formData.classes.length === 0) {
-      toast.error('Please select at least one class')
+      toast.error(tr('Please select at least one class'))
       return
     }
 
@@ -154,10 +156,10 @@ function AcademicStep() {
   return (
     <form onSubmit={handleNext} className="space-y-6">
       <div className="space-y-4">
-        <h3 className="font-semibold text-lg border-b pb-2">Academic Session</h3>
+        <h3 className="font-semibold text-lg border-b pb-2">{tr('Academic Session')}</h3>
         <div className="grid grid-cols-2 gap-4">
           <div className="space-y-2 col-span-2 md:col-span-1">
-            <Label>Session Name</Label>
+            <Label>{tr('Session Name')}</Label>
             <Input
               placeholder="e.g 2026/2027"
               value={formData.sessionName}
@@ -168,12 +170,12 @@ function AcademicStep() {
           <div className="hidden md:block"></div>
           
           <div className="space-y-2 col-span-2">
-            <Label>Session dates</Label>
+            <Label>{tr('Session dates')}</Label>
             <DateRangeField
               start={formData.sessionStartDate}
               end={formData.sessionEndDate}
               onChange={(start, end) => updateFormData({ sessionStartDate: start, sessionEndDate: end })}
-              aria-label="Session start and end dates"
+              aria-label={tr('Session start and end dates')}
             />
           </div>
         </div>
@@ -181,17 +183,17 @@ function AcademicStep() {
 
       {tertiary ? (
         <div className="space-y-2 rounded-lg border bg-muted/30 p-4 text-sm">
-          <h3 className="font-semibold">Semesters</h3>
+          <h3 className="font-semibold">{tr('Semesters')}</h3>
           <p className="text-muted-foreground">
-            We’ll create a <b>First Semester</b> and <b>Second Semester</b> in this session. You can set their exact dates, add a summer semester, and open course registration later under Academic setup → Semesters.
+            {tr('We’ll create a')}{' '}<b>{tr('First Semester')}</b> and <b>{tr('Second Semester')}</b>{' '}{tr('in this session. You can set their exact dates, add a summer semester, and open course registration later under Academic setup → Semesters.')}
           </p>
-          <p className="text-muted-foreground">Next, you’ll add your faculties, departments, programmes and courses.</p>
+          <p className="text-muted-foreground">{tr('Next, you’ll add your faculties, departments, programmes and courses.')}</p>
         </div>
       ) : (
       <>
       <div className="space-y-4">
-        <h3 className="font-semibold text-lg border-b pb-2">Terms / Semesters</h3>
-        <p className="text-sm text-muted-foreground">You can set exact dates later.</p>
+        <h3 className="font-semibold text-lg border-b pb-2">{tr('Terms / Semesters')}</h3>
+        <p className="text-sm text-muted-foreground">{tr('You can set exact dates later.')}</p>
         <div className="space-y-3">
           {formData.terms.map((term, idx) => (
             <div key={idx} className="flex items-center gap-4">
@@ -210,10 +212,10 @@ function AcademicStep() {
       </div>
 
       <div className="space-y-4">
-        <h3 className="font-semibold text-lg border-b pb-2">Initial Classes</h3>
-        <p className="text-sm text-muted-foreground">Select the classes your school currently offers. (You can add more later)</p>
+        <h3 className="font-semibold text-lg border-b pb-2">{tr('Initial Classes')}</h3>
+        <p className="text-sm text-muted-foreground">{tr('Select the classes your school currently offers. (You can add more later)')}</p>
         <div className="space-y-2">
-          <Label>How does your school name its classes?</Label>
+          <Label>{tr('How does your school name its classes?')}</Label>
           <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
             {NAMING_STYLES.map((s) => (
               <label key={s.value} className={cn('flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm', naming === s.value && 'border-primary bg-primary/5')}>
@@ -222,7 +224,7 @@ function AcademicStep() {
               </label>
             ))}
           </div>
-          <p className="text-xs text-muted-foreground">You can rename any class later. Imports and promotion understand every style, so "JSS 1" in a spreadsheet finds your "Basic 7".</p>
+          <p className="text-xs text-muted-foreground">{tr('You can rename any class later. Imports and promotion understand every style, so "JSS 1" in a spreadsheet finds your "Basic 7".')}</p>
         </div>
         
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -248,7 +250,7 @@ function AcademicStep() {
 
       <div className="flex gap-4 pt-4">
         <Button type="button" variant="outline" className="flex-1 h-11 md:h-12" onClick={() => navigate({ to: '/onboarding/branch' })}>
-          Back
+          {tr('Back')}
         </Button>
         <Button type="submit" className="flex-1 h-11 md:h-12" disabled={isPending}>
           {isPending ? 'Completing...' : 'Complete Registration'}

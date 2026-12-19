@@ -2,6 +2,8 @@ import { addDays, format, parseISO } from 'date-fns'
 import { cn } from '@/lib/utils'
 import type { LessonPlanStatus, PlanFields } from '@/hooks/queries/lesson-plan.queries'
 
+import { tr } from '@/lib/i18n'
+
 /** "9 – 13 Nov 2026" for a Monday-based teaching week (Mon–Fri). */
 export const weekLabel = (weekStart: string) => {
   const start = parseISO(weekStart)
@@ -31,7 +33,7 @@ export function PlanStatusBadge({ status, late }: { status: LessonPlanStatus | '
   return (
     <span className="inline-flex items-center gap-1">
       <span className={cn('rounded-full px-2 py-0.5 text-xs font-medium', s.className)}>{s.label}</span>
-      {late && <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700 dark:bg-red-500/15 dark:text-red-300">Late</span>}
+      {late && <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700 dark:bg-red-500/15 dark:text-red-300">{tr('Late')}</span>}
     </span>
   )
 }

@@ -6,6 +6,8 @@ import { CINZEL, MONO, SANS, SCRIPT, SERIF } from './fonts'
 import { certSize, certificateVars, fillWording, fmtLongDate } from './template'
 import type { CertificateContext, CertificateDesign, CertificateRecord, Signatory } from './template'
 
+import { tr } from '@/lib/i18n'
+
 /**
  * The front and back of a certificate, drawn at real A4 size (1123 × 794 px landscape)
  * with inline styles only, so it prints and turns into a PDF exactly as on screen.
@@ -216,7 +218,7 @@ export function CertificateFront({ design: d, cert, ctx }: FaceProps) {
 
   const sigs = d.signatories.filter((s) => s.title || s.name || s.signatureUrl)
   const row: Array<ReactNode> = sigs.map((s, i) => <SignatureBlock key={i} s={s} ink={k.ink} soft={k.soft} line={k.line} font={k.bodyFont} />)
-  if (d.showSeal) row.splice(Math.floor(sigs.length / 2), 0, <Seal key="seal" color={d.accentColor} text={d.sealText || 'Excellence'} initials={school.initials} size={L ? 112 : 118} />)
+  if (d.showSeal) row.splice(Math.floor(sigs.length / 2), 0, <Seal key="seal" color={d.accentColor} text={d.sealText || tr('Excellence')} initials={school.initials} size={L ? 112 : 118} />)
 
   const pad = L ? 64 : 58
   const modernBand = d.style === 'modern'
@@ -338,7 +340,7 @@ export function CertificateFront({ design: d, cert, ctx }: FaceProps) {
             <img src={cert.photo} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
           ) : (
             <div style={{ width: '100%', height: '100%', background: '#e5e7eb', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: SANS, fontSize: 11, color: '#6b7280' }}>
-              Photo
+              {tr('Photo')}
             </div>
           )}
         </div>
@@ -479,8 +481,8 @@ export function CertificateFront({ design: d, cert, ctx }: FaceProps) {
             letterSpacing: '0.04em',
           }}
         >
-          <span>{d.showSerial ? <>No. <span style={{ fontFamily: MONO, fontWeight: 700 }}>{cert.serial}</span></> : ''}</span>
-          <span>Given on {fmtLongDate(cert.issuedAt)}</span>
+          <span>{d.showSerial ? <>{tr('No.')}{' '}<span style={{ fontFamily: MONO, fontWeight: 700 }}>{cert.serial}</span></> : ''}</span>
+          <span>{tr('Given on {{value}}', { value: fmtLongDate(cert.issuedAt) })}</span>
         </div>
       </div>
     </div>
@@ -531,33 +533,33 @@ export function CertificateBack({ design: d, cert, ctx, name }: FaceProps) {
         <Logo src={school.logo} initials={school.initials} size={56} color={dark ? d.accentColor : d.primaryColor} />
         <div style={{ fontFamily: CINZEL, fontWeight: 700, fontSize: 20, letterSpacing: '0.08em', textTransform: 'uppercase', color: dark ? d.accentColor : d.primaryColor }}>{school.schoolName}</div>
         <div style={{ width: 80, height: 1, background: d.accentColor }} />
-        <div style={{ fontFamily: SANS, fontSize: 11, letterSpacing: '0.3em', textTransform: 'uppercase', color: soft }}>Certificate number</div>
+        <div style={{ fontFamily: SANS, fontSize: 11, letterSpacing: '0.3em', textTransform: 'uppercase', color: soft }}>{tr('Certificate number')}</div>
         <div style={{ fontFamily: MONO, fontSize: 24, fontWeight: 700, letterSpacing: '0.08em' }}>{cert.serial}</div>
         <div style={{ background: '#fff', padding: '8px 14px', borderRadius: 6 }}>
           <Barcode value={cert.serial} height={46} color="#111827" />
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'auto auto', columnGap: 18, rowGap: 4, fontFamily: SANS, fontSize: 13, textAlign: 'left', marginTop: 6 }}>
-          <span style={{ color: soft }}>Given to</span>
+          <span style={{ color: soft }}>{tr('Given to')}</span>
           <span style={{ fontWeight: 600 }}>{cert.recipientName}</span>
           {name && (
             <>
-              <span style={{ color: soft }}>Certificate</span>
+              <span style={{ color: soft }}>{tr('Certificate')}</span>
               <span style={{ fontWeight: 600 }}>{name}</span>
             </>
           )}
           {cert.className && (
             <>
-              <span style={{ color: soft }}>Class</span>
+              <span style={{ color: soft }}>{tr('Class')}</span>
               <span style={{ fontWeight: 600 }}>{cert.className}</span>
             </>
           )}
           {cert.sessionName && (
             <>
-              <span style={{ color: soft }}>Session</span>
+              <span style={{ color: soft }}>{tr('Session')}</span>
               <span style={{ fontWeight: 600 }}>{cert.sessionName}</span>
             </>
           )}
-          <span style={{ color: soft }}>Date</span>
+          <span style={{ color: soft }}>{tr('Date')}</span>
           <span style={{ fontWeight: 600 }}>{fmtLongDate(cert.issuedAt)}</span>
         </div>
         {d.backNote && <p style={{ fontSize: 15, fontStyle: 'italic', lineHeight: 1.45, color: soft, maxWidth: 560, margin: '6px 0 0' }}>{d.backNote}</p>}

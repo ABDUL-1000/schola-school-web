@@ -11,6 +11,8 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { planKeys, usePlanQuery } from '@/hooks/queries/plan.queries'
 import type { PlanChoice, PlanResource, SchoolPlan } from '@/hooks/queries/plan.queries'
 
+import { tr } from '@/lib/i18n'
+
 export const Route = createFileRoute('/_authenticated/dashboard/plan')({
   component: PlanRoute,
 })
@@ -73,17 +75,16 @@ function PlanRoute() {
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6 pb-16 animate-in fade-in duration-500">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Plan & Upgrade</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Pick the plan that fits your school. You only pay for what you use, per student, per term.</p>
+        <h1 className="text-2xl font-bold tracking-tight">{tr('Plan & Upgrade')}</h1>
+        <p className="mt-1 text-sm text-muted-foreground">{tr('Pick the plan that fits your school. You only pay for what you use, per student, per term.')}</p>
       </div>
 
       <CurrentPlan plan={plan} label={label} />
 
       <div>
-        <h2 className="mb-1 text-lg font-semibold">Choose a plan</h2>
+        <h2 className="mb-1 text-lg font-semibold">{tr('Choose a plan')}</h2>
         <p className="mb-4 text-sm text-muted-foreground">
-          Every plan includes students, staff, classes, attendance, score entry, fees and the parent app. Prices below are for your{' '}
-          {plan.usage.students} active students.
+          {tr('Every plan includes students, staff, classes, attendance, score entry, fees and the parent app. Prices below are for your {{students}} active students.', { students: plan.usage.students })}
         </p>
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           {plan.plans.map((p) => (
@@ -95,14 +96,14 @@ function PlanRoute() {
       <Card>
         <CardContent className="flex flex-col items-start gap-4 pt-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <div className="font-semibold">Prefer bank transfer, or need something different?</div>
-            <p className="text-sm text-muted-foreground">Talk to the Schola team. We can set up your plan the same day.</p>
+            <div className="font-semibold">{tr('Prefer bank transfer, or need something different?')}</div>
+            <p className="text-sm text-muted-foreground">{tr('Talk to the Schola team. We can set up your plan the same day.')}</p>
           </div>
           <div className="flex flex-wrap gap-2">
             {whatsapp && (
               <Button asChild className="gap-1.5">
                 <a href={whatsapp} target="_blank" rel="noreferrer">
-                  <MessageCircle className="size-4" /> Chat on WhatsApp
+                  <MessageCircle className="size-4" />{' '}{tr('Chat on WhatsApp')}
                 </a>
               </Button>
             )}
@@ -141,10 +142,10 @@ function CurrentPlan({ plan, label }: { plan: SchoolPlan; label: (k: string) => 
           {plan.state === 'TRIAL' &&
             `Your free trial ends on ${fmt(plan.endsAt)} (${plan.daysLeft} day${plan.daysLeft === 1 ? '' : 's'} left). Choose a plan before then, or you'll move to Free. Nothing you've added is removed.`}
           {plan.state === 'PAID' &&
-            (plan.endsAt ? `Paid until ${fmt(plan.endsAt)}.` : 'Thank you for using Schola.') +
-              (plan.bill ? ` Your term bill: ${naira(plan.bill.total)}.` : '')}
+            (plan.endsAt ? tr('Paid until {{value}}.', { value: fmt(plan.endsAt) }) : tr('Thank you for using Schola.')) +
+              (plan.bill ? tr('Your term bill: {{value}}.', { value: naira(plan.bill.total) }) : '')}
           {plan.state === 'FREE' &&
-            "Everyone you've added keeps working, and what you made before stays readable. Choose a plan to unlock more."}
+            tr('Everyone you\'ve added keeps working, and what you made before stays readable. Choose a plan to unlock more.')}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -166,19 +167,19 @@ function CurrentPlan({ plan, label }: { plan: SchoolPlan; label: (k: string) => 
                     <div className={cn('h-full rounded-full', over ? 'bg-destructive' : pct >= 80 ? 'bg-amber-500' : 'bg-primary')} style={{ width: `${over ? 100 : pct}%` }} />
                   </div>
                 )}
-                {over && <p className="mt-1.5 text-[11px] text-destructive">Over the limit: you can't add more until you upgrade.</p>}
+                {over && <p className="mt-1.5 text-[11px] text-destructive">{tr('Over the limit: you can\'t add more until you upgrade.')}</p>}
               </div>
             )
           })}
         </div>
         {!!plan.removed?.length && (
           <p className="rounded-lg bg-muted px-3 py-2 text-sm text-muted-foreground">
-            Switched off for your school by Schola: {plan.removed.map(label).join(', ')}. Contact Schola to switch them back on.
+            {tr('Switched off for your school by Schola: {{join}}. Contact Schola to switch them back on.', { join: plan.removed.map(label).join(', ') })}
           </p>
         )}
         {plan.extras.length > 0 && (
           <p className="flex items-center gap-2 rounded-lg bg-primary/5 px-3 py-2 text-sm">
-            <Gift className="size-4 text-primary" /> Also switched on for your school by Schola: {plan.extras.map(label).join(', ')}.
+            <Gift className="size-4 text-primary" />{' '}{tr('Also switched on for your school by Schola: {{join}}.', { join: plan.extras.map(label).join(', ') })}
           </p>
         )}
       </CardContent>
@@ -205,7 +206,7 @@ function PlanCard({ p, plan, label, onChoose }: { p: PlanChoice; plan: SchoolPla
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 text-lg">
           {p.name}
-          {p.current && <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">Current</span>}
+          {p.current && <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">{tr('Current')}</span>}
         </CardTitle>
         {p.tagline && <CardDescription>{p.tagline}</CardDescription>}
       </CardHeader>
@@ -213,16 +214,16 @@ function PlanCard({ p, plan, label, onChoose }: { p: PlanChoice; plan: SchoolPla
         <div>
           <div className="text-2xl font-bold tabular-nums">
             {p.free ? 'Free' : naira(p.pricePerStudent)}
-            {!p.free && <span className="text-sm font-normal text-muted-foreground"> / student / term</span>}
+            {!p.free && <span className="text-sm font-normal text-muted-foreground">{' '}{tr('/ student / term')}</span>}
           </div>
           {p.bill && (
             <div className="mt-1 text-sm">
-              <span className="font-semibold">{naira(p.bill.total)}</span> a term for your school
+              <span className="font-semibold">{naira(p.bill.total)}</span>{' '}{tr('a term for your school')}
               <span className="block text-xs text-muted-foreground">{note}</span>
             </div>
           )}
           {!p.free && p.billedStudentCap > 0 && (
-            <div className="mt-1 text-xs text-muted-foreground">Never more than {naira(p.billedStudentCap * p.pricePerStudent)} a term, however many students you have.</div>
+            <div className="mt-1 text-xs text-muted-foreground">{tr('Never more than {{value}} a term, however many students you have.', { value: naira(p.billedStudentCap * p.pricePerStudent) })}</div>
           )}
         </div>
         <ul className="space-y-1 text-sm text-muted-foreground">
@@ -246,7 +247,7 @@ function PlanCard({ p, plan, label, onChoose }: { p: PlanChoice; plan: SchoolPla
             <Button className="w-full gap-1.5" variant={p.current ? 'outline' : 'default'} onClick={onChoose} disabled={!!cheaper}>
               <CreditCard className="size-4" /> {p.current ? 'Renew' : `Choose ${p.name}`}
             </Button>
-            {cheaper && <p className="mt-1.5 text-center text-xs text-muted-foreground">Available when your current plan ends on {fmt(plan.endsAt)}.</p>}
+            {cheaper && <p className="mt-1.5 text-center text-xs text-muted-foreground">{tr('Available when your current plan ends on {{value}}.', { value: fmt(plan.endsAt) })}</p>}
           </div>
         )}
       </CardContent>
@@ -285,7 +286,7 @@ function PayDialog({ choice, onClose }: { choice: PlanChoice; onClose: () => voi
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{choice.current ? `Renew ${choice.name}` : `Switch to ${choice.name}`}</DialogTitle>
-          <DialogDescription>One term, paid online with Paystack. Your plan switches as soon as the payment is confirmed.</DialogDescription>
+          <DialogDescription>{tr('One term, paid online with Paystack. Your plan switches as soon as the payment is confirmed.')}</DialogDescription>
         </DialogHeader>
         {isLoading ? (
           <div className="flex justify-center py-6">
@@ -297,18 +298,18 @@ function PayDialog({ choice, onClose }: { choice: PlanChoice; onClose: () => voi
           <div className="space-y-2 rounded-lg bg-muted/40 p-4 text-sm">
             <div className="flex justify-between">
               <span className="text-muted-foreground">
-                {q.bill.billedStudents} students × {naira(q.bill.rate)}
+                {tr('{{billedStudents}} students × {{value}}', { billedStudents: q.bill.billedStudents, value: naira(q.bill.rate) })}
               </span>
               <span className="tabular-nums">{naira(q.bill.total)}</span>
             </div>
             {q.credit > 0 && (
               <div className="flex justify-between text-green-700 dark:text-green-400">
-                <span>Unused days of your current plan</span>
+                <span>{tr('Unused days of your current plan')}</span>
                 <span className="tabular-nums">−{naira(q.credit)}</span>
               </div>
             )}
             <div className="flex justify-between border-t pt-2 text-base font-semibold">
-              <span>To pay now</span>
+              <span>{tr('To pay now')}</span>
               <span className="tabular-nums">{naira(q.amount)}</span>
             </div>
             <p className="text-xs text-muted-foreground">
@@ -321,11 +322,11 @@ function PayDialog({ choice, onClose }: { choice: PlanChoice; onClose: () => voi
         )}
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
-            Cancel
+            {tr('Cancel')}
           </Button>
           <Button onClick={() => pay.mutate()} disabled={!q || pay.isPending} className="gap-1.5">
             {pay.isPending ? <Loader2 className="size-4 animate-spin" /> : <CreditCard className="size-4" />}
-            Pay {q ? naira(q.amount) : ''}
+            {tr('Pay {{value}}', { value: q ? naira(q.amount) : '' })}
           </Button>
         </DialogFooter>
       </DialogContent>

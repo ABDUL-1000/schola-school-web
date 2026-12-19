@@ -128,7 +128,7 @@ export function MathText({
   }, [text])
 
   return (
-    <span className={className} style={{ display: inline ? 'inline' : 'block', whiteSpace: 'pre-wrap', ...style }}>
+    <span dir="auto" className={className} style={{ display: inline ? 'inline' : 'block', whiteSpace: 'pre-wrap', unicodeBidi: 'plaintext', ...style }}>
       {blocks.map((b, i) =>
         b.kind === 'text' ? (
           <Inline key={i} text={b.value} />
