@@ -141,6 +141,14 @@ const data = {
           url: '/dashboard/attendance/students',
         },
         {
+          title: 'Attendance Analysis',
+          url: '/dashboard/attendance/analysis',
+        },
+        {
+          title: 'Holidays & Register',
+          url: '/dashboard/attendance/calendar',
+        },
+        {
           title: 'Staff Attendance',
           url: '/dashboard/attendance/staff',
         },

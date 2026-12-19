@@ -56,6 +56,8 @@ import { Route as AuthenticatedOnboardingBranchRouteImport } from './routes/_aut
 import { Route as AuthenticatedOnboardingProfileRouteImport } from './routes/_authenticated/onboarding/profile'
 import { Route as AuthenticatedDashboardAcademicsAssessmentsConfigRouteImport } from './routes/_authenticated/dashboard/academics.assessments-config'
 import { Route as AuthenticatedDashboardAcademicsReportCardDesignRouteImport } from './routes/_authenticated/dashboard/academics.report-card-design'
+import { Route as AuthenticatedDashboardAttendanceAnalysisRouteImport } from './routes/_authenticated/dashboard/attendance/analysis'
+import { Route as AuthenticatedDashboardAttendanceCalendarRouteImport } from './routes/_authenticated/dashboard/attendance/calendar'
 import { Route as AuthenticatedDashboardAttendanceStaffRouteImport } from './routes/_authenticated/dashboard/attendance/staff'
 import { Route as AuthenticatedDashboardAttendanceStudentsRouteImport } from './routes/_authenticated/dashboard/attendance/students'
 import { Route as AuthenticatedDashboardCertificatesIndexRouteImport } from './routes/_authenticated/dashboard/certificates.index'
@@ -354,6 +356,18 @@ const AuthenticatedDashboardAcademicsReportCardDesignRoute =
     path: '/academics/report-card-design',
     getParentRoute: () => AuthenticatedDashboardRouteRoute,
   } as any)
+const AuthenticatedDashboardAttendanceAnalysisRoute =
+  AuthenticatedDashboardAttendanceAnalysisRouteImport.update({
+    id: '/attendance/analysis',
+    path: '/attendance/analysis',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
+const AuthenticatedDashboardAttendanceCalendarRoute =
+  AuthenticatedDashboardAttendanceCalendarRouteImport.update({
+    id: '/attendance/calendar',
+    path: '/attendance/calendar',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
 const AuthenticatedDashboardAttendanceStaffRoute =
   AuthenticatedDashboardAttendanceStaffRouteImport.update({
     id: '/attendance/staff',
@@ -593,6 +607,8 @@ export interface FileRoutesByFullPath {
   '/dashboard/': typeof AuthenticatedDashboardIndexRoute
   '/dashboard/academics/assessments-config': typeof AuthenticatedDashboardAcademicsAssessmentsConfigRoute
   '/dashboard/academics/report-card-design': typeof AuthenticatedDashboardAcademicsReportCardDesignRoute
+  '/dashboard/attendance/analysis': typeof AuthenticatedDashboardAttendanceAnalysisRoute
+  '/dashboard/attendance/calendar': typeof AuthenticatedDashboardAttendanceCalendarRoute
   '/dashboard/attendance/staff': typeof AuthenticatedDashboardAttendanceStaffRoute
   '/dashboard/attendance/students': typeof AuthenticatedDashboardAttendanceStudentsRoute
   '/dashboard/certificates/$templateId': typeof AuthenticatedDashboardCertificatesTemplateIdRoute
@@ -671,6 +687,8 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AuthenticatedDashboardIndexRoute
   '/dashboard/academics/assessments-config': typeof AuthenticatedDashboardAcademicsAssessmentsConfigRoute
   '/dashboard/academics/report-card-design': typeof AuthenticatedDashboardAcademicsReportCardDesignRoute
+  '/dashboard/attendance/analysis': typeof AuthenticatedDashboardAttendanceAnalysisRoute
+  '/dashboard/attendance/calendar': typeof AuthenticatedDashboardAttendanceCalendarRoute
   '/dashboard/attendance/staff': typeof AuthenticatedDashboardAttendanceStaffRoute
   '/dashboard/attendance/students': typeof AuthenticatedDashboardAttendanceStudentsRoute
   '/dashboard/certificates/$templateId': typeof AuthenticatedDashboardCertificatesTemplateIdRoute
@@ -753,6 +771,8 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/': typeof AuthenticatedDashboardIndexRoute
   '/_authenticated/dashboard/academics/assessments-config': typeof AuthenticatedDashboardAcademicsAssessmentsConfigRoute
   '/_authenticated/dashboard/academics/report-card-design': typeof AuthenticatedDashboardAcademicsReportCardDesignRoute
+  '/_authenticated/dashboard/attendance/analysis': typeof AuthenticatedDashboardAttendanceAnalysisRoute
+  '/_authenticated/dashboard/attendance/calendar': typeof AuthenticatedDashboardAttendanceCalendarRoute
   '/_authenticated/dashboard/attendance/staff': typeof AuthenticatedDashboardAttendanceStaffRoute
   '/_authenticated/dashboard/attendance/students': typeof AuthenticatedDashboardAttendanceStudentsRoute
   '/_authenticated/dashboard/certificates/$templateId': typeof AuthenticatedDashboardCertificatesTemplateIdRoute
@@ -834,6 +854,8 @@ export interface FileRouteTypes {
     | '/dashboard/'
     | '/dashboard/academics/assessments-config'
     | '/dashboard/academics/report-card-design'
+    | '/dashboard/attendance/analysis'
+    | '/dashboard/attendance/calendar'
     | '/dashboard/attendance/staff'
     | '/dashboard/attendance/students'
     | '/dashboard/certificates/$templateId'
@@ -912,6 +934,8 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/dashboard/academics/assessments-config'
     | '/dashboard/academics/report-card-design'
+    | '/dashboard/attendance/analysis'
+    | '/dashboard/attendance/calendar'
     | '/dashboard/attendance/staff'
     | '/dashboard/attendance/students'
     | '/dashboard/certificates/$templateId'
@@ -993,6 +1017,8 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/'
     | '/_authenticated/dashboard/academics/assessments-config'
     | '/_authenticated/dashboard/academics/report-card-design'
+    | '/_authenticated/dashboard/attendance/analysis'
+    | '/_authenticated/dashboard/attendance/calendar'
     | '/_authenticated/dashboard/attendance/staff'
     | '/_authenticated/dashboard/attendance/students'
     | '/_authenticated/dashboard/certificates/$templateId'
@@ -1373,6 +1399,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardAcademicsReportCardDesignRouteImport
       parentRoute: typeof AuthenticatedDashboardRouteRoute
     }
+    '/_authenticated/dashboard/attendance/analysis': {
+      id: '/_authenticated/dashboard/attendance/analysis'
+      path: '/attendance/analysis'
+      fullPath: '/dashboard/attendance/analysis'
+      preLoaderRoute: typeof AuthenticatedDashboardAttendanceAnalysisRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
+    '/_authenticated/dashboard/attendance/calendar': {
+      id: '/_authenticated/dashboard/attendance/calendar'
+      path: '/attendance/calendar'
+      fullPath: '/dashboard/attendance/calendar'
+      preLoaderRoute: typeof AuthenticatedDashboardAttendanceCalendarRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
     '/_authenticated/dashboard/attendance/staff': {
       id: '/_authenticated/dashboard/attendance/staff'
       path: '/attendance/staff'
@@ -1661,6 +1701,8 @@ interface AuthenticatedDashboardRouteRouteChildren {
   AuthenticatedDashboardIndexRoute: typeof AuthenticatedDashboardIndexRoute
   AuthenticatedDashboardAcademicsAssessmentsConfigRoute: typeof AuthenticatedDashboardAcademicsAssessmentsConfigRoute
   AuthenticatedDashboardAcademicsReportCardDesignRoute: typeof AuthenticatedDashboardAcademicsReportCardDesignRoute
+  AuthenticatedDashboardAttendanceAnalysisRoute: typeof AuthenticatedDashboardAttendanceAnalysisRoute
+  AuthenticatedDashboardAttendanceCalendarRoute: typeof AuthenticatedDashboardAttendanceCalendarRoute
   AuthenticatedDashboardAttendanceStaffRoute: typeof AuthenticatedDashboardAttendanceStaffRoute
   AuthenticatedDashboardAttendanceStudentsRoute: typeof AuthenticatedDashboardAttendanceStudentsRoute
   AuthenticatedDashboardCertificatesTemplateIdRoute: typeof AuthenticatedDashboardCertificatesTemplateIdRoute
@@ -1729,6 +1771,10 @@ const AuthenticatedDashboardRouteRouteChildren: AuthenticatedDashboardRouteRoute
       AuthenticatedDashboardAcademicsAssessmentsConfigRoute,
     AuthenticatedDashboardAcademicsReportCardDesignRoute:
       AuthenticatedDashboardAcademicsReportCardDesignRoute,
+    AuthenticatedDashboardAttendanceAnalysisRoute:
+      AuthenticatedDashboardAttendanceAnalysisRoute,
+    AuthenticatedDashboardAttendanceCalendarRoute:
+      AuthenticatedDashboardAttendanceCalendarRoute,
     AuthenticatedDashboardAttendanceStaffRoute:
       AuthenticatedDashboardAttendanceStaffRoute,
     AuthenticatedDashboardAttendanceStudentsRoute:
