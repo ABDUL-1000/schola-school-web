@@ -56,6 +56,8 @@ export interface StudentRow {
 export interface ClassAnalysis {
   class: { id: string; name: string; formMaster: string | null }
   term: TermInfo | null
+  /** The current term is over and no term covers today (next term not set up yet). */
+  termEnded?: boolean
   from: string
   to: string
   group: Group
@@ -70,6 +72,8 @@ export interface ClassAnalysis {
 
 export interface SchoolAnalysis {
   term: TermInfo | null
+  /** The current term is over and no term covers today (next term not set up yet). */
+  termEnded?: boolean
   from: string
   to: string
   group: Group

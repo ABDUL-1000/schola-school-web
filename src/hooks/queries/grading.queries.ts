@@ -131,3 +131,18 @@ export const useDeleteLevelReportTemplateMutation = () => {
     },
   });
 };
+
+/** The principal's and form master's remarks on one student's report sheet. */
+export const useSaveReportRemarksMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ reportSheetId, ...body }: { reportSheetId: string; principalRemark?: string; formTeacherRemark?: string }) => {
+      const { data } = await api.put(`/school/grading/report-sheets/${reportSheetId}/remarks`, body);
+      return data?.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["singleReportSheet"] });
+      queryClient.invalidateQueries({ queryKey: ["classBroadsheet"] });
+    },
+  });
+};

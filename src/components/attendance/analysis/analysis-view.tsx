@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { cn } from '@/lib/utils'
 import { tr } from '@/lib/i18n'
-import type { Bucket, ClassAnalysis, Group, Roll, StudentRow, Tally } from './types'
+import type { Bucket, ClassAnalysis, Group, Roll, StudentRow, Tally, TermInfo } from './types'
 
 /** Shared pieces for the student attendance analysis (school and staff portals use the same copy). */
 
@@ -204,9 +204,26 @@ export function ClosedDays({ closed }: { closed: Array<{ date: string; reason: s
 }
 
 /** A whole class's analysis: cards, the week/month table and the students. */
+/** Shown when the current term has ended and the next one isn't set up, so today's registers can't be taken or counted. */
+export function TermEndedNotice({ term }: { term: TermInfo | null }) {
+  if (!term) return null
+  return (
+    <div className="flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
+      <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+      <p>
+        {tr('{{term}} ended on {{date}}, and the next term isn’t set up in Schola yet. Registers can’t be taken until the school adds the new session and its terms under Sessions. This page shows {{term}}.', {
+          term: term.name,
+          date: fmtDay(term.endDate),
+        })}
+      </p>
+    </div>
+  )
+}
+
 export function ClassAnalysisView({ data, group, onGroup }: { data: ClassAnalysis; group: Group; onGroup: (g: Group) => void }) {
   return (
     <div className="space-y-5">
+      {data.termEnded ? <TermEndedNotice term={data.term} /> : null}
       <SexCards roll={data.roll} total={data.total} sessionsPerDay={data.sessionsPerDay} />
       <ClosedDays closed={data.closed} />
       <div className="flex flex-wrap items-center justify-between gap-3">
