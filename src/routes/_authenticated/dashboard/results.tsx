@@ -12,6 +12,9 @@ import {
   useUpdateGradingConfigMutation,
 } from '@/hooks/queries/grading.queries'
 import { Button } from '@/components/ui/button'
+import { GradeScaleEditor, scaleProblem } from '@/components/grading/grade-scale-editor'
+import { ReportRemarks } from '@/components/grading/report-remarks'
+import type { GradeBand, ScaleType } from '@/components/grading/grade-scale-editor'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
@@ -113,6 +116,8 @@ function ResultsIndexRoute() {
     cbtMode: 'MANUAL_ONLY',
     nextTermBegins: '',
     positionDisplay: 'ALL',
+    gradingScaleType: 'WAEC' as ScaleType,
+    gradeBands: [] as Array<GradeBand>,
   })
   const assessmentColumns: Array<{ name: string; maxScore: number }> = gradingConfig?.assessmentColumns || []
 
@@ -124,15 +129,23 @@ function ResultsIndexRoute() {
           ? new Date(gradingConfig.nextTermBegins).toISOString().split('T')[0]
           : '',
         positionDisplay: gradingConfig.positionDisplay || 'ALL',
+        gradingScaleType: (['WAEC', 'LETTER', 'CUSTOM'].includes(gradingConfig.gradingScaleType) ? gradingConfig.gradingScaleType : 'WAEC') as ScaleType,
+        gradeBands: Array.isArray(gradingConfig.gradeBands) ? gradingConfig.gradeBands : [],
       })
     }
     setIsSettingsOpen(true)
   }
 
   const handleSaveSettings = async () => {
+    const problem = settingsForm.gradingScaleType === 'CUSTOM' ? scaleProblem(settingsForm.gradeBands) : null
+    if (problem) {
+      toast.error(problem)
+      return
+    }
     try {
-      await updateConfigMutation.mutateAsync(settingsForm)
-      toast.success(tr('Grading configuration updated successfully'))
+      const { gradeBands, ...rest } = settingsForm
+      const res: any = await updateConfigMutation.mutateAsync(rest.gradingScaleType === 'CUSTOM' ? { ...rest, gradeBands } : rest)
+      toast.success(typeof res?.message === 'string' && res.message.includes('re-graded') ? res.message : tr('Grading configuration updated successfully'))
       setIsSettingsOpen(false)
     } catch (err: any) {
       toast.error(err?.message || tr('Failed to update configuration'))
@@ -602,10 +615,13 @@ function ResultsIndexRoute() {
               <Loader2 className="w-8 h-8 animate-spin text-primary" />
             </div>
           ) : singleReportData ? (
-            <NigerianReportSheet
-              data={singleReportData}
-              onClose={() => setViewingStudentId(null)}
-            />
+            <div className="space-y-4">
+              <NigerianReportSheet
+                data={singleReportData}
+                onClose={() => setViewingStudentId(null)}
+              />
+              <ReportRemarks key={singleReportData.reportSheet?.id ?? 'none'} sheet={singleReportData.reportSheet} />
+            </div>
           ) : (
             <div className="p-8 text-center text-muted-foreground">
               {tr('Unable to load student report sheet.')}
@@ -616,7 +632,7 @@ function ResultsIndexRoute() {
 
       {/* Grading Configuration Dialog */}
       <Dialog open={isSettingsOpen} onOpenChange={setIsSettingsOpen}>
-        <DialogContent className="max-w-lg">
+        <DialogContent className="max-h-[90vh] max-w-lg overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Settings className="w-5 h-5 text-primary" />
@@ -656,6 +672,13 @@ function ResultsIndexRoute() {
                 </Link>
               </p>
             </div>
+
+            <GradeScaleEditor
+              type={settingsForm.gradingScaleType}
+              bands={settingsForm.gradeBands}
+              onType={(t) => setSettingsForm({ ...settingsForm, gradingScaleType: t })}
+              onBands={(b) => setSettingsForm((f) => ({ ...f, gradeBands: b }))}
+            />
 
             <div className="space-y-1.5">
               <Label className="text-xs font-semibold">{tr('Positions on report cards')}</Label>
