@@ -68,7 +68,7 @@ function AcademicStep() {
     }
     
     if (!tertiary && formData.classes.length === 0 && formData.schoolCategory && formData.schoolCategory.length > 0) {
-      let combinedTemplates: string[] = []
+      let combinedTemplates: Array<string> = []
       formData.schoolCategory.forEach(category => {
         const template = CLASS_TEMPLATES[category as keyof typeof CLASS_TEMPLATES]
         if (template) {

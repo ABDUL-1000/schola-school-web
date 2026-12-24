@@ -56,8 +56,8 @@ interface BulkImportModalProps {
   availableClasses?: Array<ClassInfo>
   schoolName?: string
   defaultBranchId?: string
-  onImportStudents?: (payload: { branchId: string; students: any[] }) => Promise<any>
-  onImportStaff?: (payload: { branchId: string; staffMembers: any[] }) => Promise<any>
+  onImportStudents?: (payload: { branchId: string; students: Array<any> }) => Promise<any>
+  onImportStaff?: (payload: { branchId: string; staffMembers: Array<any> }) => Promise<any>
 }
 
 interface ParsedRow {

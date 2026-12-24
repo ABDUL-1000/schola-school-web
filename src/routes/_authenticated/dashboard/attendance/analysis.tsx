@@ -4,7 +4,7 @@ import { AlertTriangle, ArrowLeft, CalendarDays, ChevronRight, Loader2 } from 'l
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { BucketsTable, ClassAnalysisView, ClosedDays, GroupTabs, SexCards, fmtDay, fmtPct, pctTone } from '@/components/attendance/analysis/analysis-view'
+import { BucketsTable, ClassAnalysisView, ClosedDays, GroupTabs, SexCards, TermEndedNotice, fmtDay, fmtPct, pctTone } from '@/components/attendance/analysis/analysis-view'
 import { PrintRegisterButton } from '@/components/attendance/analysis/register-sheet'
 import type { Group } from '@/components/attendance/analysis/types'
 import { fetchRegisterSheet, useClassAnalysisQuery, useSchoolAnalysisQuery } from '@/hooks/queries/attendance-analysis.queries'
@@ -85,6 +85,7 @@ function AttendanceAnalysisPage() {
         <Loader2 className="mx-auto mt-10 size-6 animate-spin text-primary" />
       ) : (
         <div className="space-y-6">
+          {data.termEnded ? <TermEndedNotice term={data.term} /> : null}
           <SexCards roll={data.roll} total={data.total} sessionsPerDay={data.sessionsPerDay} daysOpen={data.daysOpen} />
           <ClosedDays closed={data.closed} />
           <div className="flex flex-wrap items-center justify-between gap-3">

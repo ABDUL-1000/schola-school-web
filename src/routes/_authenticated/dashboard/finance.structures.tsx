@@ -95,7 +95,7 @@ export function FeeStructuresPage() {
   const [dueDate, setDueDate] = useState('')
   const [gracePeriodDays, setGracePeriodDays] = useState(7)
   const [warningNotice, setWarningNotice] = useState('')
-  const [items, setItems] = useState<FeeItem[]>([
+  const [items, setItems] = useState<Array<FeeItem>>([
     { name: 'Tuition Fee', amount: 50000 },
     { name: 'Development Levy', amount: 15000 },
     { name: 'ICT / Computer Lab', amount: 10000 },

@@ -42,7 +42,7 @@ export const attendanceApi = {
 
   getClassAttendanceRecords: async (classId: string, date?: string) => {
     const params = date ? { date } : {}
-    const response = await api.get<ApiResponse<AttendanceRecord[]>>(
+    const response = await api.get<ApiResponse<Array<AttendanceRecord>>>(
       `/school/attendance/class/${classId}/records`,
       { params }
     )
@@ -120,7 +120,7 @@ export const attendanceApi = {
   },
 
   bulkMarkStaffAttendance: async (payload: {
-    staffIds: string[]
+    staffIds: Array<string>
     date: string
     status: AttendanceType
     remark?: string
@@ -171,7 +171,7 @@ export const attendanceApi = {
         month: number
         year: number
       }
-      records: any[]
+      records: Array<any>
     }>>(`/school/attendance/staff/${staffId}/history`, { params })
     return response.data.data
   },

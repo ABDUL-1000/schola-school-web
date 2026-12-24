@@ -98,8 +98,8 @@ export interface SetEntryDTO {
 
 export interface GenerateTimetableDTO {
   branchId: string
-  classIds?: string[]
-  academicDays?: WeekDay[]
+  classIds?: Array<string>
+  academicDays?: Array<WeekDay>
   preferMorningCoreSubjects?: boolean
   spreadSubjectsAcrossDays?: boolean
   respectDoublePeriods?: boolean
@@ -275,8 +275,8 @@ export const timetableApi = {
     const response = await api.post<any>(`${TT_PATHS.timetable}/validate-slot`, data)
     return response.data.data as {
       valid: boolean
-      errors: string[]
-      warnings: string[]
+      errors: Array<string>
+      warnings: Array<string>
     }
   },
 
