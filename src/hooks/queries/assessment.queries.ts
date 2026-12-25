@@ -20,7 +20,7 @@ export const useAssessmentConfigQuery = (
   })
 }
 
-type AssessmentComponent = { name: string; maxScore: number; type?: 'CA' | 'EXAM' }
+type AssessmentComponent = { name: string; maxScore: number; type?: 'CA' | 'EXAM'; mode?: 'MANUAL' | 'CBT' | 'HYBRID'; cbtMax?: number }
 
 /** Every subject's setup for a term, plus the school's "All subjects" setup. */
 export const useTermAssessmentConfigsQuery = (termId: string) => {
@@ -43,7 +43,7 @@ export interface UpsertAssessmentConfigBody {
   allSubjects?: boolean
   allTermsInSession?: boolean
   classId?: string
-  components: Array<{ name: string; maxScore: number; type?: 'CA' | 'EXAM' }>
+  components: Array<AssessmentComponent>
 }
 
 export const useUpsertAssessmentConfigMutation = () => {

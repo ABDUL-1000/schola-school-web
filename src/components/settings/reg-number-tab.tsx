@@ -26,11 +26,11 @@ const PARTS: Array<{ token: string; means: string }> = [
   { token: '{SCHOOL}', means: "Your school's short code" },
   { token: '{YEAR}', means: 'Year of admission, e.g. 2026' },
   { token: '{YY}', means: 'Last two digits of the year, e.g. 26' },
-  { token: '{LEVEL}', means: 'NUR, PRY, JSS or SSS (from the class)' },
+  { token: '{LEVEL}', means: 'NUR, PRY, JSS or SSS, from the class at admission. It stays the same after promotion.' },
   { token: '{SEQ4}', means: 'Running number with 4 digits: 0001 (also {SEQ3}, {SEQ5}, or {SEQ} with no zeros)' },
 ]
 
-const PRESETS = ['{SCHOOL}/{YY}/{SEQ4}', '{SCHOOL}/{YEAR}/{SEQ3}', '{LEVEL}/{YEAR}/{SEQ4}', '{SCHOOL}{YY}{SEQ4}']
+const PRESETS = ['{SCHOOL}/{YY}/{SEQ4}', '{SCHOOL}/{YEAR}/{SEQ3}', '{SCHOOL}{YY}{SEQ4}']
 
 /** Settings → Student numbers: how Schola makes registration numbers for new students. */
 export function RegNumberTab() {
@@ -86,6 +86,7 @@ export function RegNumberTab() {
           <li>{tr('A number only has to be unique in your school. Another school can use the same number.')}</li>
           <li>{tr('Capital letters and spaces don\'t matter:')}{' '}<span className="font-mono">ghs/045</span>{' '}{tr('is the same as')}{' '}<span className="font-mono">{tr('GHS/045')}</span>.</li>
           <li>{tr('New numbers carry on after the highest one you already have, and a number is never given out twice.')}</li>
+          <li>{tr('A student keeps the same number from admission to graduation. Promotion never changes it, so leave the class (JSS1, SS2…) out of the number.')}</li>
           <li>{tr('Students sign in with their number (or email). If you change a student\'s number, we email them and their parents.')}</li>
         </ul>
       </div>

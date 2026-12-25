@@ -38,6 +38,8 @@ interface Setup {
   currentTerm: { id: string; name: string; isLastTerm: boolean } | null
   suggestedNextSession: { name: string; startDate: string; endDate: string } | null
   lastBatch: Batch | null
+  /** Why promoting now would move students up twice (null = fine). */
+  blocked?: string | null
 }
 interface Batch {
   id: string
@@ -193,6 +195,13 @@ function PromotionPage() {
               {undo.isPending ? <Loader2 className="size-4 animate-spin" /> : <Undo2 className="size-4" />}{' '}{tr('Undo promotion')}
             </Button>
           )}
+        </div>
+      )}
+
+      {setup.blocked && (
+        <div className="flex gap-2 rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">
+          <AlertTriangle className="size-4 shrink-0" />
+          <span>{tr(setup.blocked)}</span>
         </div>
       )}
 
@@ -466,7 +475,7 @@ function PromotionPage() {
             <Button variant="outline" onClick={() => setConfirming(false)}>
               {tr('Cancel')}
             </Button>
-            <Button onClick={() => apply.mutate()} disabled={apply.isPending}>
+            <Button onClick={() => apply.mutate()} disabled={apply.isPending || !!setup.blocked}>
               {apply.isPending && <Loader2 className="me-2 size-4 animate-spin" />}
               {tr('Promote now')}
             </Button>

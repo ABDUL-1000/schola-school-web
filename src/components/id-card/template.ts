@@ -24,6 +24,15 @@ export type IdCardField =
   | 'signature'
   | 'validUntil'
   | 'address'
+  | 'qr'
+
+/** Staff cards' own look (anything left out follows the student card). */
+export interface StaffLook {
+  design?: IdCardDesign
+  orientation?: IdCardOrientation
+  primaryColor?: string
+  accentColor?: string
+}
 
 export interface IdCardTemplate {
   design: IdCardDesign
@@ -40,6 +49,8 @@ export interface IdCardTemplate {
   /** YYYY-MM-DD. Empty = the end of the current session. */
   validUntil: string | null
   fields: Record<IdCardField, boolean>
+  /** null = staff cards look like student cards (only the title differs). */
+  staffLook: StaffLook | null
 }
 
 export interface IdCardSchool {
@@ -70,6 +81,8 @@ export interface IdCardPerson {
   emergencyPhone: string | null
   branch: string | null
   locked: boolean
+  /** Code in the card's QR (verifyBase + verifyCode = the verify link). */
+  verifyCode?: string
 }
 
 /** What the API sends with every card (school, session, design, plan). */
@@ -78,6 +91,8 @@ export interface IdCardContext {
   session: { name: string; endDate: string | null } | null
   template: Partial<IdCardTemplate> | null
   plan: { state: 'TRIAL' | 'PAID' | 'FREE'; limits: { students: number | null; staff: number | null } }
+  /** Start of the verify link printed as a QR code. */
+  verifyBase?: string
 }
 
 export const DEFAULT_ID_TEMPLATE: IdCardTemplate = {
@@ -108,7 +123,9 @@ export const DEFAULT_ID_TEMPLATE: IdCardTemplate = {
     signature: true,
     validUntil: true,
     address: true,
+    qr: true,
   },
+  staffLook: null,
 }
 
 export function normalizeIdTemplate(raw?: Partial<IdCardTemplate> | null): IdCardTemplate {
@@ -142,6 +159,7 @@ export const FIELD_INFO: Array<{ key: IdCardField; label: string; side: 'front' 
   { key: 'emergency', label: 'Emergency contact', side: 'back' },
   { key: 'address', label: 'School address & contacts', side: 'back' },
   { key: 'barcode', label: 'Barcode', side: 'back' },
+  { key: 'qr', label: 'QR code (scan to verify)', side: 'back' },
   { key: 'signature', label: 'Signature', side: 'back' },
 ]
 
@@ -192,6 +210,23 @@ export const fmtDate = (d: string | null | undefined) =>
 /** The date printed as "Valid until". */
 export const validUntilOf = (t: IdCardTemplate, ctx: Pick<IdCardContext, 'session'>) => t.validUntil || ctx.session?.endDate || null
 
+/** The design a person's card uses: staff cards can have their own look. */
+export function lookFor(t: IdCardTemplate, kind: IdCardKind): IdCardTemplate {
+  if (kind !== 'staff' || !t.staffLook) return t
+  const l = t.staffLook
+  return {
+    ...t,
+    design: l.design ?? t.design,
+    orientation: l.orientation ?? t.orientation,
+    primaryColor: l.primaryColor ?? t.primaryColor,
+    accentColor: l.accentColor ?? t.accentColor,
+  }
+}
+
+/** The link a card's QR code opens (null when the server didn't send one). */
+export const verifyUrlOf = (ctx: { verifyBase?: string }, person: { verifyCode?: string }) =>
+  ctx.verifyBase && person.verifyCode ? ctx.verifyBase + person.verifyCode : null
+
 export const titleFor = (t: IdCardTemplate, kind: IdCardKind) => (kind === 'staff' ? t.staffTitle : t.studentTitle)
 
 export const initialsOf = (name: string) =>
@@ -221,6 +256,7 @@ export const SAMPLE_PEOPLE: Record<IdCardKind, IdCardPerson> = {
     emergencyPhone: '0803 123 4567',
     branch: null,
     locked: false,
+    verifyCode: 'SAMPLE',
   },
   staff: {
     id: 'sample-staff',
@@ -239,5 +275,6 @@ export const SAMPLE_PEOPLE: Record<IdCardKind, IdCardPerson> = {
     emergencyPhone: '0805 987 6543',
     branch: null,
     locked: false,
+    verifyCode: 'SAMPLE',
   },
 }

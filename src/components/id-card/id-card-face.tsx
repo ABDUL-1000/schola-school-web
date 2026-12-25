@@ -1,6 +1,8 @@
+import { createContext, useContext } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { Barcode } from './barcode'
-import { cardSize, fmtDate, initialsOf, shade, textOn, titleFor, validUntilOf } from './template'
+import { cardSize, fmtDate, initialsOf, lookFor, shade, textOn, titleFor, validUntilOf, verifyUrlOf } from './template'
+import { QrCode } from './qr'
 import type { IdCardContext, IdCardPerson, IdCardTemplate } from './template'
 
 import { tr } from '@/lib/i18n'
@@ -14,7 +16,7 @@ export type IdCardSide = 'front' | 'back'
 
 export interface IdCardFaceProps {
   template: IdCardTemplate
-  ctx: Pick<IdCardContext, 'school' | 'session'>
+  ctx: Pick<IdCardContext, 'school' | 'session' | 'verifyBase'>
   person: IdCardPerson
 }
 
@@ -25,23 +27,57 @@ export function IdCardFace({ side, ...props }: IdCardFaceProps & { side: IdCardS
   return side === 'front' ? <IdCardFront {...props} /> : <IdCardBack {...props} />
 }
 
-export function IdCardFront(props: IdCardFaceProps) {
-  switch (props.template.design) {
-    case 'wave':
-      return <WaveFront {...props} />
-    case 'minimal':
-      return <MinimalFront {...props} />
-    case 'bold':
-      return <BoldFront {...props} />
-    default:
-      return <ClassicFront {...props} />
-  }
+export function IdCardFront(raw: IdCardFaceProps) {
+  // Staff cards use the staff look (if set) and always carry a STAFF ribbon.
+  const props = { ...raw, template: lookFor(raw.template, raw.person.kind) }
+  const face = (() => {
+    switch (props.template.design) {
+      case 'wave':
+        return <WaveFront {...props} />
+      case 'minimal':
+        return <MinimalFront {...props} />
+      case 'bold':
+        return <BoldFront {...props} />
+      default:
+        return <ClassicFront {...props} />
+    }
+  })()
+  return props.person.kind === 'staff' ? <StaffMark.Provider value={props.template.accentColor}>{face}</StaffMark.Provider> : face
+}
+
+/** Accent colour of the STAFF ribbon on the front of a staff card (null = student card). */
+const StaffMark = createContext<string | null>(null)
+
+function StaffRibbon({ color }: { color: string }) {
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        top: 9,
+        right: -24,
+        width: 92,
+        transform: 'rotate(45deg)',
+        background: color,
+        color: textOn(color),
+        textAlign: 'center',
+        fontSize: 6.5,
+        fontWeight: 800,
+        letterSpacing: '0.24em',
+        padding: '2px 0',
+        boxShadow: '0 1px 3px rgba(0,0,0,.25)',
+        zIndex: 5,
+      }}
+    >
+      STAFF
+    </div>
+  )
 }
 
 // ---------- shared bits ----------
 
 function Card({ template, children, style }: { template: IdCardTemplate; children: ReactNode; style?: CSSProperties }) {
   const { w, h } = cardSize(template.orientation)
+  const staff = useContext(StaffMark)
   return (
     <div
       data-id-card-face
@@ -60,6 +96,7 @@ function Card({ template, children, style }: { template: IdCardTemplate; childre
       }}
     >
       {children}
+      {staff && <StaffRibbon color={staff} />}
     </div>
   )
 }
@@ -592,7 +629,8 @@ function BoldFront(props: IdCardFaceProps) {
 
 // ---------- Back (same layout for every design, in its colours) ----------
 
-export function IdCardBack(props: IdCardFaceProps) {
+export function IdCardBack(raw: IdCardFaceProps) {
+  const props = { ...raw, template: lookFor(raw.template, raw.person.kind) }
   const { template: t, person, ctx } = props
   const { school } = ctx
   const p = t.primaryColor
@@ -652,6 +690,15 @@ export function IdCardBack(props: IdCardFaceProps) {
     </div>
   )
 
+  // Scan to open the school's page confirming who the card belongs to.
+  const verifyUrl = f.qr ? verifyUrlOf(ctx, person) : null
+  const qr = verifyUrl && (
+    <div style={{ background: '#fff', borderRadius: 6, padding: 2, textAlign: 'center' }}>
+      <QrCode value={verifyUrl} size={portrait ? 52 : 46} />
+      {portrait && <div style={{ fontSize: 5, fontWeight: 700, color: '#374151', letterSpacing: '0.06em', marginTop: 1 }}>SCAN TO VERIFY</div>}
+    </div>
+  )
+
   const noteEl = <div style={{ fontSize: 6.6, color: ink, lineHeight: 1.4, textAlign: portrait ? 'center' : 'left' }}>{note}</div>
 
   const bottomStripe = <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 5, background: dark ? a : `linear-gradient(90deg, ${p}, ${a})` }} />
@@ -671,7 +718,14 @@ export function IdCardBack(props: IdCardFaceProps) {
           {emergency && <div style={{ width: '100%' }}>{emergency}</div>}
         </div>
         <div style={{ position: 'absolute', left: 0, right: 0, bottom: 14, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
-          {signature}
+          {qr ? (
+            <div style={{ display: 'flex', alignItems: 'flex-end', gap: 12 }}>
+              {qr}
+              {signature}
+            </div>
+          ) : (
+            signature
+          )}
           {barcode}
         </div>
         {bottomStripe}
@@ -692,6 +746,7 @@ export function IdCardBack(props: IdCardFaceProps) {
       </div>
       <div style={{ position: 'absolute', left: 14, right: 14, bottom: 12, display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 10 }}>
         {barcode || <span />}
+        {qr}
         {signature}
       </div>
       {bottomStripe}

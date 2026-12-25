@@ -1,7 +1,8 @@
 import { useId } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { Barcode } from '../id-card/barcode'
-import { shade } from '../id-card/template'
+import { QrCode } from '../id-card/qr'
+import { shade, verifyUrlOf } from '../id-card/template'
 import { CINZEL, MONO, SANS, SCRIPT, SERIF } from './fonts'
 import { certSize, certificateVars, fillWording, fmtLongDate } from './template'
 import type { CertificateContext, CertificateDesign, CertificateRecord, Signatory } from './template'
@@ -473,6 +474,7 @@ export function CertificateFront({ design: d, cert, ctx }: FaceProps) {
           style={{
             display: 'flex',
             justifyContent: 'space-between',
+            alignItems: 'flex-end',
             width: '100%',
             marginTop: 10,
             fontFamily: SANS,
@@ -481,7 +483,11 @@ export function CertificateFront({ design: d, cert, ctx }: FaceProps) {
             letterSpacing: '0.04em',
           }}
         >
-          <span>{d.showSerial ? <>{tr('No.')}{' '}<span style={{ fontFamily: MONO, fontWeight: 700 }}>{cert.serial}</span></> : ''}</span>
+          <span style={{ display: 'flex', alignItems: 'flex-end', gap: 8 }}>
+            {/* Scan to confirm the certificate is genuine (school's verify page). */}
+            {verifyUrlOf(ctx, cert) && <QrCode value={verifyUrlOf(ctx, cert)!} size={46} />}
+            <span>{d.showSerial ? <>{tr('No.')}{' '}<span style={{ fontFamily: MONO, fontWeight: 700 }}>{cert.serial}</span></> : ''}</span>
+          </span>
           <span>{tr('Given on {{value}}', { value: fmtLongDate(cert.issuedAt) })}</span>
         </div>
       </div>
@@ -535,8 +541,16 @@ export function CertificateBack({ design: d, cert, ctx, name }: FaceProps) {
         <div style={{ width: 80, height: 1, background: d.accentColor }} />
         <div style={{ fontFamily: SANS, fontSize: 11, letterSpacing: '0.3em', textTransform: 'uppercase', color: soft }}>{tr('Certificate number')}</div>
         <div style={{ fontFamily: MONO, fontSize: 24, fontWeight: 700, letterSpacing: '0.08em' }}>{cert.serial}</div>
-        <div style={{ background: '#fff', padding: '8px 14px', borderRadius: 6 }}>
-          <Barcode value={cert.serial} height={46} color="#111827" />
+        <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+          <div style={{ background: '#fff', padding: '8px 14px', borderRadius: 6 }}>
+            <Barcode value={cert.serial} height={46} color="#111827" />
+          </div>
+          {verifyUrlOf(ctx, cert) && (
+            <div style={{ background: '#fff', padding: 4, borderRadius: 6, textAlign: 'center' }}>
+              <QrCode value={verifyUrlOf(ctx, cert)!} size={84} />
+              <div style={{ fontFamily: SANS, fontSize: 8, fontWeight: 700, color: '#374151', letterSpacing: '0.08em' }}>{tr('SCAN TO VERIFY')}</div>
+            </div>
+          )}
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'auto auto', columnGap: 18, rowGap: 4, fontFamily: SANS, fontSize: 13, textAlign: 'left', marginTop: 6 }}>
           <span style={{ color: soft }}>{tr('Given to')}</span>

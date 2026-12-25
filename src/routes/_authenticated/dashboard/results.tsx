@@ -119,7 +119,8 @@ function ResultsIndexRoute() {
     gradingScaleType: 'WAEC' as ScaleType,
     gradeBands: [] as Array<GradeBand>,
   })
-  const assessmentColumns: Array<{ name: string; maxScore: number }> = gradingConfig?.assessmentColumns || []
+  const assessmentColumns: Array<{ name: string; maxScore: number; mode?: 'MANUAL' | 'CBT' | 'HYBRID'; cbtMax?: number }> =
+    gradingConfig?.assessmentColumns || []
 
   const openSettings = () => {
     if (gradingConfig) {
@@ -652,7 +653,7 @@ function ResultsIndexRoute() {
                 <option value="CBT_ONLY">{tr('100% CBT Automated')}</option>
               </select>
               <p className="text-[11px] text-muted-foreground">
-                {tr('Determines whether exam scores are automated, manual, or split between CBT and essay.')}
+                {tr('Used for the exam unless you set how it is scored in Assessment Configuration, where each CA and the exam can be CBT only, written only, or CBT + written with your own marks.')}
               </p>
             </div>
 
@@ -662,6 +663,9 @@ function ResultsIndexRoute() {
                 {assessmentColumns.map((c) => (
                   <span key={c.name} className="rounded-full bg-background px-2 py-0.5 text-xs ring-1 ring-border">
                     {c.name} · {c.maxScore}
+                    {c.mode === 'CBT' && ` · ${tr('CBT')}`}
+                    {c.mode === 'MANUAL' && ` · ${tr('written')}`}
+                    {c.mode === 'HYBRID' && ` · ${tr('CBT {{cbt}} + written {{essay}}', { cbt: c.cbtMax ?? 0, essay: Math.round((c.maxScore - (c.cbtMax ?? 0)) * 100) / 100 })}`}
                   </span>
                 ))}
               </div>

@@ -90,11 +90,15 @@ export interface CertificateRecord {
   photo: string | null
   level: string | null
   admissionYear: number | null
+  /** Code in the certificate's QR (verifyBase + verifyCode = the verify link). */
+  verifyCode?: string
 }
 
 export interface CertificateContext {
   school: CertificateSchool
   session: { id: string; name: string } | null
+  /** Start of the verify link printed as a QR code. */
+  verifyBase?: string
 }
 
 export const KIND_INFO: Record<CertificateKind, { name: string; blurb: string }> = {
@@ -128,7 +132,7 @@ const BASE: CertificateDesign = {
   ],
   sealText: 'Excellence',
   footer: '',
-  backNote: 'This certificate was issued by the school named on the front. To confirm it is genuine, contact the school with the serial number above.',
+  backNote: 'This certificate was issued by the school named on the front. To confirm it is genuine, scan the QR code or contact the school with the serial number above.',
   showLogo: true,
   showPhoto: false,
   showSeal: true,
@@ -370,6 +374,7 @@ export const SAMPLE_CERT: CertificateRecord = {
   id: 'sample',
   templateId: 'sample',
   serial: 'GHS/GRD/2027/7K3QXA',
+  verifyCode: 'SAMPLE',
   studentId: 'sample',
   recipientName: 'Amina Chukwuemeka Bello',
   className: 'SS 3 Gold',
