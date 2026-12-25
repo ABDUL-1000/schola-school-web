@@ -2,7 +2,7 @@ import { IdCard, Lock } from 'lucide-react'
 import { IdCardViewer } from './id-card-viewer'
 import { IdCardBack, IdCardFront } from './id-card-face'
 import { IdCardPrintButton } from './id-card-print'
-import { fmtDate, normalizeIdTemplate, titleFor, validUntilOf } from './template'
+import { fmtDate, lookFor, normalizeIdTemplate, titleFor, validUntilOf } from './template'
 import type { IdCardContext, IdCardPerson } from './template'
 
 import { tr } from '@/lib/i18n'
@@ -12,7 +12,7 @@ import { tr } from '@/lib/i18n'
  * Shared by the school, staff and student portals (keep the copies in step).
  */
 export function MyIdCard({ data }: { data: IdCardContext & { person: IdCardPerson; message: string | null } }) {
-  const template = normalizeIdTemplate(data.template)
+  const template = lookFor(normalizeIdTemplate(data.template), data.person.kind)
   const { person, school } = data
   const until = validUntilOf(template, data)
 

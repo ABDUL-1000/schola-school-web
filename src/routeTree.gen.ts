@@ -26,6 +26,7 @@ import { Route as AuthenticatedPendingApprovalRouteImport } from './routes/_auth
 import { Route as JobsCodeRouteImport } from './routes/jobs.$code'
 import { Route as JobsTestRouteImport } from './routes/jobs.test'
 import { Route as StaffRegisterRouteImport } from './routes/staff.register'
+import { Route as VerifyCodeRouteImport } from './routes/verify.$code'
 import { Route as SchoolSlugStaffRegisterRouteImport } from './routes/$schoolSlug.staff.register'
 import { Route as AuthenticatedDashboardIndexRouteImport } from './routes/_authenticated/dashboard/index'
 import { Route as AuthenticatedDashboardActivityRouteImport } from './routes/_authenticated/dashboard/activity'
@@ -175,6 +176,11 @@ const JobsTestRoute = JobsTestRouteImport.update({
 const StaffRegisterRoute = StaffRegisterRouteImport.update({
   id: '/staff/register',
   path: '/staff/register',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VerifyCodeRoute = VerifyCodeRouteImport.update({
+  id: '/verify/$code',
+  path: '/verify/$code',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SchoolSlugStaffRegisterRoute = SchoolSlugStaffRegisterRouteImport.update({
@@ -577,6 +583,7 @@ export interface FileRoutesByFullPath {
   '/jobs/$code': typeof JobsCodeRoute
   '/jobs/test': typeof JobsTestRoute
   '/staff/register': typeof StaffRegisterRoute
+  '/verify/$code': typeof VerifyCodeRoute
   '/$schoolSlug/staff/register': typeof SchoolSlugStaffRegisterRoute
   '/dashboard/activity': typeof AuthenticatedDashboardActivityRoute
   '/dashboard/alumni': typeof AuthenticatedDashboardAlumniRoute
@@ -657,6 +664,7 @@ export interface FileRoutesByTo {
   '/jobs/$code': typeof JobsCodeRoute
   '/jobs/test': typeof JobsTestRoute
   '/staff/register': typeof StaffRegisterRoute
+  '/verify/$code': typeof VerifyCodeRoute
   '/$schoolSlug/staff/register': typeof SchoolSlugStaffRegisterRoute
   '/dashboard/activity': typeof AuthenticatedDashboardActivityRoute
   '/dashboard/alumni': typeof AuthenticatedDashboardAlumniRoute
@@ -741,6 +749,7 @@ export interface FileRoutesById {
   '/jobs/$code': typeof JobsCodeRoute
   '/jobs/test': typeof JobsTestRoute
   '/staff/register': typeof StaffRegisterRoute
+  '/verify/$code': typeof VerifyCodeRoute
   '/$schoolSlug/staff/register': typeof SchoolSlugStaffRegisterRoute
   '/_authenticated/dashboard/activity': typeof AuthenticatedDashboardActivityRoute
   '/_authenticated/dashboard/alumni': typeof AuthenticatedDashboardAlumniRoute
@@ -824,6 +833,7 @@ export interface FileRouteTypes {
     | '/jobs/$code'
     | '/jobs/test'
     | '/staff/register'
+    | '/verify/$code'
     | '/$schoolSlug/staff/register'
     | '/dashboard/activity'
     | '/dashboard/alumni'
@@ -904,6 +914,7 @@ export interface FileRouteTypes {
     | '/jobs/$code'
     | '/jobs/test'
     | '/staff/register'
+    | '/verify/$code'
     | '/$schoolSlug/staff/register'
     | '/dashboard/activity'
     | '/dashboard/alumni'
@@ -987,6 +998,7 @@ export interface FileRouteTypes {
     | '/jobs/$code'
     | '/jobs/test'
     | '/staff/register'
+    | '/verify/$code'
     | '/$schoolSlug/staff/register'
     | '/_authenticated/dashboard/activity'
     | '/_authenticated/dashboard/alumni'
@@ -1065,6 +1077,7 @@ export interface RootRouteChildren {
   JobsCodeRoute: typeof JobsCodeRoute
   JobsTestRoute: typeof JobsTestRoute
   StaffRegisterRoute: typeof StaffRegisterRoute
+  VerifyCodeRoute: typeof VerifyCodeRoute
   SchoolSlugStaffRegisterRoute: typeof SchoolSlugStaffRegisterRoute
 }
 
@@ -1187,6 +1200,13 @@ declare module '@tanstack/react-router' {
       path: '/staff/register'
       fullPath: '/staff/register'
       preLoaderRoute: typeof StaffRegisterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/verify/$code': {
+      id: '/verify/$code'
+      path: '/verify/$code'
+      fullPath: '/verify/$code'
+      preLoaderRoute: typeof VerifyCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/$schoolSlug/staff/register': {
@@ -1886,6 +1906,7 @@ const rootRouteChildren: RootRouteChildren = {
   JobsCodeRoute: JobsCodeRoute,
   JobsTestRoute: JobsTestRoute,
   StaffRegisterRoute: StaffRegisterRoute,
+  VerifyCodeRoute: VerifyCodeRoute,
   SchoolSlugStaffRegisterRoute: SchoolSlugStaffRegisterRoute,
 }
 export const routeTree = rootRouteImport

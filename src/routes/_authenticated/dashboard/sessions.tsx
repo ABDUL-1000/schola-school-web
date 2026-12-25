@@ -2,7 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { format, parseISO } from 'date-fns'
-import { CalendarDays, CheckCircle2, Circle, Loader2, Pencil, Plus } from 'lucide-react'
+import { CalendarDays, CheckCircle2, Circle, Loader2, Pencil, Plus, Trash2 } from 'lucide-react'
 import { api } from '@/lib/api'
 import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
@@ -42,6 +42,20 @@ function AcademicSessionsPage() {
   const qc = useQueryClient()
   const { data: sessions = [], isLoading } = useSessionsQuery()
   const activateSession = useActivateSessionMutation()
+
+  // Delete a session made by mistake (only empty, non-current ones; the server checks).
+  const [deleting, setDeleting] = useState<{ id: string; name: string } | null>(null)
+  const remove = useMutation({
+    mutationFn: async (id: string) => (await api.delete(`/school/academic/sessions/${id}`)).data,
+    onSuccess: (res: any) => {
+      toast.success(res?.message || tr('Session deleted'))
+      setDeleting(null)
+      void qc.invalidateQueries({ queryKey: ['academic-sessions'] })
+      void qc.invalidateQueries({ queryKey: ['academic-calendar'] })
+      void qc.invalidateQueries()
+    },
+    onError: (e: any) => toast.error(e?.message || tr('Could not delete the session.')),
+  })
 
   // Create
   const [creating, setCreating] = useState(false)
@@ -162,6 +176,16 @@ function AcademicSessionsPage() {
                       <Circle className="size-4" />{' '}{tr('Set as Active')}
                     </Button>
                   )}
+                  {!session.isCurrent && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="gap-2 text-destructive hover:text-destructive"
+                      onClick={() => setDeleting({ id: session.id, name: session.name })}
+                    >
+                      <Trash2 className="size-4" />{' '}{tr('Delete')}
+                    </Button>
+                  )}
                 </div>
               </CardHeader>
               <CardContent>
@@ -239,6 +263,27 @@ function AcademicSessionsPage() {
             <Button onClick={() => save.mutate()} disabled={save.isPending || !editName.trim() || !!termProblem(editTerms)}>
               {save.isPending && <Loader2 className="me-2 size-4 animate-spin" />}
               {tr('Save dates')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete an empty session */}
+      <Dialog open={!!deleting} onOpenChange={(o) => !o && setDeleting(null)}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>{tr('Delete {{name}}?', { name: deleting?.name ?? '' })}</DialogTitle>
+            <DialogDescription>
+              {tr('Use this for a session created by mistake. It only works if nothing has been recorded in it (attendance, scores, report sheets, fee payments …) and no promotion moved students into or out of it. Unpaid fees set up for it are removed too.')}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button variant="outline" onClick={() => setDeleting(null)}>
+              {tr('Cancel')}
+            </Button>
+            <Button variant="destructive" onClick={() => deleting && remove.mutate(deleting.id)} disabled={remove.isPending}>
+              {remove.isPending && <Loader2 className="me-2 size-4 animate-spin" />}
+              {tr('Delete session')}
             </Button>
           </DialogFooter>
         </DialogContent>

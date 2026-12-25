@@ -24,7 +24,34 @@ export const Route = createFileRoute('/_authenticated/dashboard/academics/assess
 })
 
 type ComponentType = 'CA' | 'EXAM'
-type Component = { name: string; maxScore: number | string; type: ComponentType }
+/** '' = the older behaviour (school CBT mode for the exam; a linked CBT test fills a CA). */
+type ScoreMode = '' | 'MANUAL' | 'CBT' | 'HYBRID'
+type Component = { name: string; maxScore: number | string; type: ComponentType; mode?: ScoreMode; cbtMax?: number | string }
+
+const MODE_OPTIONS: Array<{ value: ScoreMode; label: string }> = [
+  { value: '', label: 'Default' },
+  { value: 'MANUAL', label: 'Written only (typed)' },
+  { value: 'CBT', label: 'CBT only' },
+  { value: 'HYBRID', label: 'CBT + written' },
+]
+const modeHint = (c: Component) => {
+  const max = Number(c.maxScore) || 0
+  const cbt = Number(c.cbtMax) || 0
+  switch (c.mode) {
+    case 'MANUAL':
+      return tr('Teachers type the whole score. CBT results are not used.')
+    case 'CBT':
+      return c.type === 'EXAM'
+        ? tr('The whole score comes from the CBT exam. Teachers can\'t type it.')
+        : tr('The whole score comes from the CBT test set for this CA. Teachers can\'t type it.')
+    case 'HYBRID':
+      return tr('CBT (objectives) {{cbt}} + written (essay/theory) {{essay}} typed by the teacher.', { cbt, essay: Math.max(0, Math.round((max - cbt) * 100) / 100) })
+    default:
+      return c.type === 'EXAM'
+        ? tr('Follows the School CBT Mode in Grading Config.')
+        : tr('A CBT test set for this CA fills it; teachers can still type it.')
+  }
+}
 type Scope = 'all' | 'one'
 
 /** Every school starts with CA 1 + CA 2 + Exam. */
@@ -42,6 +69,8 @@ const withTypes = (list: Array<Partial<Component>> | null | undefined): Array<Co
         name: String(c.name ?? ''),
         maxScore: c.maxScore ?? 0,
         type: c.type === 'EXAM' || c.type === 'CA' ? c.type : /exam/i.test(String(c.name ?? '')) ? 'EXAM' : 'CA',
+        mode: c.mode === 'MANUAL' || c.mode === 'CBT' || c.mode === 'HYBRID' ? c.mode : '',
+        cbtMax: c.cbtMax ?? '',
       }))
     : null
 
@@ -50,7 +79,9 @@ const selectClass =
 
 /** Stable fingerprint of a setup, to compare subjects. */
 const signature = (c: Array<Component>) =>
-  JSON.stringify((withTypes(c) || []).map((x) => [String(x.name).trim().toLowerCase(), Number(x.maxScore), x.type]))
+  JSON.stringify(
+    (withTypes(c) || []).map((x) => [String(x.name).trim().toLowerCase(), Number(x.maxScore), x.type, x.mode || '', x.mode === 'HYBRID' ? Number(x.cbtMax) : 0]),
+  )
 
 function AssessmentsConfigRoute() {
   const [scope, setScope] = useState<Scope>('all')
@@ -139,7 +170,10 @@ function AssessmentsConfigRoute() {
           ? `You can have at most ${MAX_CAS} CAs plus the exam.`
           : components.some((c) => !(Number(c.maxScore) > 0))
             ? 'Every component needs a max score above 0.'
-            : ''
+            : (() => {
+                const bad = components.find((c) => c.mode === 'HYBRID' && !(Number(c.cbtMax) > 0 && Number(c.cbtMax) < Number(c.maxScore)))
+                return bad ? `${bad.name || 'A component'}: the CBT part must be more than 0 and less than ${Number(bad.maxScore) || 0}.` : ''
+              })()
 
   const save = async () => {
     if (components.some((c) => !String(c.name).trim())) return toast.error(tr('Give every component a name.'))
@@ -151,7 +185,13 @@ function AssessmentsConfigRoute() {
         data: {
           ...(scope === 'all' ? { allSubjects: true } : { subjectId }),
           allTermsInSession: allTerms,
-          components: components.map((c) => ({ name: String(c.name).trim(), maxScore: Number(c.maxScore), type: c.type })),
+          components: components.map((c) => ({
+            name: String(c.name).trim(),
+            maxScore: Number(c.maxScore),
+            type: c.type,
+            ...(c.mode ? { mode: c.mode } : {}),
+            ...(c.mode === 'HYBRID' ? { cbtMax: Number(c.cbtMax) } : {}),
+          })),
         },
       })
       toast.success(res.message || tr('Assessment setup saved'))
@@ -269,7 +309,8 @@ function AssessmentsConfigRoute() {
             ) : (
               <>
                 {components.map((comp, i) => (
-                  <div key={i} className="flex items-end gap-3 rounded-lg border bg-muted/40 p-3">
+                  <div key={i} className="space-y-3 rounded-lg border bg-muted/40 p-3">
+                  <div className="flex items-end gap-3">
                     <div className="min-w-0 flex-1 space-y-1">
                       <Label className="text-xs">{tr('Name')}</Label>
                       <Input value={comp.name} onChange={(e) => update(i, 'name', e.target.value)} placeholder={tr('e.g. CA 1, Mid-term, Exam')} />
@@ -300,7 +341,44 @@ function AssessmentsConfigRoute() {
                       <Trash2 className="size-4" />
                     </Button>
                   </div>
+                  <div className="flex flex-wrap items-end gap-3">
+                    <div className="w-full space-y-1 sm:w-56">
+                      <Label className="text-xs">{tr('How it is scored')}</Label>
+                      <select
+                        className={selectClass + ' h-9 px-2'}
+                        value={comp.mode || ''}
+                        onChange={(e) => {
+                          const mode = e.target.value as ScoreMode
+                          setComponents((cur) =>
+                            cur.map((c, j) =>
+                              j === i
+                                ? { ...c, mode, cbtMax: mode === 'HYBRID' && !(Number(c.cbtMax) > 0) ? Math.round((Number(c.maxScore) || 0) / 2) : c.cbtMax }
+                                : c,
+                            ),
+                          )
+                        }}
+                        aria-label={tr('How it is scored')}
+                      >
+                        {MODE_OPTIONS.map((o) => (
+                          <option key={o.value} value={o.value}>
+                            {tr(o.label)}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    {comp.mode === 'HYBRID' && (
+                      <div className="w-28 space-y-1">
+                        <Label className="text-xs">{tr('CBT marks')}</Label>
+                        <Input type="number" min={0} value={comp.cbtMax ?? ''} onChange={(e) => update(i, 'cbtMax', e.target.value)} />
+                      </div>
+                    )}
+                    <p className="min-w-0 flex-1 pb-2 text-xs text-muted-foreground">{modeHint(comp)}</p>
+                  </div>
+                  </div>
                 ))}
+                <p className="text-xs text-muted-foreground">
+                  {tr('CBT tests are linked to a CA when a teacher creates them (1st CA, 2nd CA …). Their scores fill that CA, or its CBT part, as soon as they are marked.')}
+                </p>
 
                 <div className="mt-4 flex flex-col gap-3 border-t pt-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="space-y-0.5">

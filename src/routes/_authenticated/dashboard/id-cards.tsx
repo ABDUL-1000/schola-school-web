@@ -27,6 +27,7 @@ import {
   FIELD_INFO,
   SAMPLE_PEOPLE,
   cardSize,
+  lookFor,
   normalizeIdTemplate,
 } from '@/components/id-card/template'
 import type {
@@ -36,6 +37,7 @@ import type {
   IdCardOrientation,
   IdCardPerson,
   IdCardTemplate,
+  StaffLook,
 } from '@/components/id-card/template'
 
 import { tr } from '@/lib/i18n'
@@ -114,7 +116,7 @@ function IdCardsPage() {
           <PeopleTab kind="student" template={draft} dirty={dirty} />
         </TabsContent>
         <TabsContent value="staff" className="mt-4">
-          <PeopleTab kind="staff" template={draft} dirty={dirty} />
+          <PeopleTab kind="staff" template={lookFor(draft, 'staff')} dirty={dirty} />
         </TabsContent>
       </Tabs>
     </div>
@@ -135,10 +137,56 @@ function DesignTab({
   const [sample, setSample] = useState<IdCardKind>('student')
   const set = <TKey extends keyof IdCardTemplate>(k: TKey, v: IdCardTemplate[TKey]) => setDraft((d) => ({ ...d, [k]: v }))
   const person = SAMPLE_PEOPLE[sample]
+  // Shape, design and colours can differ for staff cards; everything else is shared.
+  const [target, setTarget] = useState<IdCardKind>('student')
+  const look = lookFor(draft, target)
+  const setLook = (patch: StaffLook) =>
+    setDraft((d) => (target === 'student' ? { ...d, ...patch } : { ...d, staffLook: { ...(d.staffLook ?? {}), ...patch } }))
+  const shown = lookFor(draft, sample)
 
   return (
     <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_460px]">
       <div className="space-y-6">
+        <Card>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base">{tr('Student and staff cards')}</CardTitle>
+            <CardDescription>
+              {tr('Give staff cards their own shape, design and colours so they are easy to tell apart. Staff cards always carry a STAFF ribbon.')}
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div className="inline-flex rounded-lg border bg-muted/40 p-0.5 text-sm font-medium">
+              {(['student', 'staff'] as Array<IdCardKind>).map((k) => (
+                <button
+                  key={k}
+                  type="button"
+                  onClick={() => {
+                    setTarget(k)
+                    setSample(k)
+                  }}
+                  className={cn('rounded-md px-4 py-1.5', target === k ? 'bg-background shadow-sm' : 'text-muted-foreground')}
+                >
+                  {k === 'student' ? tr('Student card') : tr('Staff card')}
+                </button>
+              ))}
+            </div>
+            {target === 'staff' && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+                <span>
+                  {draft.staffLook
+                    ? tr('Staff cards have their own look. Shape, design and colours below apply to staff only.')
+                    : tr('Staff cards use the student card\'s look. Change the shape, design or colours below to give them their own.')}
+                </span>
+                {draft.staffLook && (
+                  <Button variant="outline" size="sm" className="h-7 text-xs" onClick={() => set('staffLook', null)}>
+                    {tr('Use the student look')}
+                  </Button>
+                )}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="text-base">{tr('Shape')}</CardTitle>
@@ -149,16 +197,16 @@ function DesignTab({
               <button
                 key={o}
                 type="button"
-                onClick={() => set('orientation', o)}
+                onClick={() => setLook({ orientation: o })}
                 className={cn(
                   'flex items-center gap-4 rounded-xl border-2 p-4 text-start transition-all hover:border-primary/60',
-                  draft.orientation === o ? 'border-primary bg-primary/5' : 'border-border',
+                  look.orientation === o ? 'border-primary bg-primary/5' : 'border-border',
                 )}
               >
                 <div
                   className={cn(
                     'shrink-0 rounded-md border-2 transition-transform',
-                    draft.orientation === o ? 'border-primary bg-primary/15 scale-105' : 'border-muted-foreground/40 bg-muted',
+                    look.orientation === o ? 'border-primary bg-primary/15 scale-105' : 'border-muted-foreground/40 bg-muted',
                     o === 'portrait' ? 'h-14 w-9' : 'h-9 w-14',
                   )}
                 />
@@ -178,27 +226,28 @@ function DesignTab({
           </CardHeader>
           <CardContent className="grid grid-cols-2 gap-3 md:grid-cols-4">
             {(Object.keys(DESIGN_INFO) as Array<IdCardDesign>).map((d) => {
-              const t = { ...draft, design: d }
+              // Previews show the card being edited, without its own staff look applied twice.
+              const t = { ...look, staffLook: null, design: d }
               const { w, h } = cardSize(t.orientation)
-              const zoom = draft.orientation === 'portrait' ? 0.5 : 0.42
+              const zoom = look.orientation === 'portrait' ? 0.5 : 0.42
               return (
                 <button
                   key={d}
                   type="button"
-                  onClick={() => set('design', d)}
+                  onClick={() => setLook({ design: d })}
                   className={cn(
                     'group relative flex flex-col items-center gap-2 rounded-xl border-2 p-3 transition-all hover:-translate-y-0.5 hover:shadow-md',
-                    draft.design === d ? 'border-primary bg-primary/5' : 'border-border',
+                    look.design === d ? 'border-primary bg-primary/5' : 'border-border',
                   )}
                 >
-                  {draft.design === d && (
+                  {look.design === d && (
                     <span className="absolute end-2 top-2 z-10 flex size-5 items-center justify-center rounded-full bg-primary text-primary-foreground">
                       <Check className="size-3" />
                     </span>
                   )}
                   <div className="pointer-events-none overflow-hidden rounded-lg shadow-sm" style={{ width: w * zoom, height: h * zoom }}>
                     <div style={{ zoom }}>
-                      <IdCardFront template={t} ctx={ctx} person={person} />
+                      <IdCardFront template={t} ctx={ctx} person={SAMPLE_PEOPLE[target]} />
                     </div>
                   </div>
                   <div className="text-center">
@@ -219,13 +268,13 @@ function DesignTab({
           <CardContent className="space-y-4">
             <div className="flex flex-wrap gap-2">
               {COLOR_PRESETS.map((c) => {
-                const on = draft.primaryColor === c.primary && draft.accentColor === c.accent
+                const on = look.primaryColor === c.primary && look.accentColor === c.accent
                 return (
                   <button
                     key={c.name}
                     type="button"
                     title={c.name}
-                    onClick={() => setDraft((d) => ({ ...d, primaryColor: c.primary, accentColor: c.accent }))}
+                    onClick={() => setLook({ primaryColor: c.primary, accentColor: c.accent })}
                     className={cn('flex items-center gap-1.5 rounded-full border px-2 py-1 text-xs transition-all hover:shadow', on && 'border-primary ring-2 ring-primary/30')}
                   >
                     <span className="flex">
@@ -238,8 +287,8 @@ function DesignTab({
               })}
             </div>
             <div className="grid grid-cols-2 gap-4">
-              <ColorField label={tr('Main colour')} value={draft.primaryColor} onChange={(v) => set('primaryColor', v)} />
-              <ColorField label={tr('Accent colour')} value={draft.accentColor} onChange={(v) => set('accentColor', v)} />
+              <ColorField label={tr('Main colour')} value={look.primaryColor} onChange={(v) => setLook({ primaryColor: v })} />
+              <ColorField label={tr('Accent colour')} value={look.accentColor} onChange={(v) => setLook({ accentColor: v })} />
             </div>
           </CardContent>
         </Card>
@@ -331,12 +380,12 @@ function DesignTab({
           </CardHeader>
           <CardContent className="bg-gradient-to-b from-muted/30 to-background pt-2">
             <IdCardViewer
-              replayKey={`${sample}-${draft.orientation}-${draft.design}`}
+              replayKey={`${sample}-${shown.orientation}-${shown.design}`}
               front={<IdCardFront template={draft} ctx={ctx} person={person} />}
               back={<IdCardBack template={draft} ctx={ctx} person={person} />}
-              orientation={draft.orientation}
-              primaryColor={draft.primaryColor}
-              accentColor={draft.accentColor}
+              orientation={shown.orientation}
+              primaryColor={shown.primaryColor}
+              accentColor={shown.accentColor}
               strapText={`${ctx.school.schoolName} · `.repeat(3)}
               maxScale={1.35}
             />

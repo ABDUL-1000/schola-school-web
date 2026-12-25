@@ -5,7 +5,7 @@ import { printA4 } from '@/lib/print-a4'
 import { toast } from '@/lib/toast'
 import { downloadSheetsPdf } from './card-pdf'
 import { IdCardBack, IdCardFront } from './id-card-face'
-import { cardSize } from './template'
+import { cardSize, lookFor } from './template'
 import type { IdCardContext, IdCardPerson, IdCardTemplate } from './template'
 
 import { tr } from '@/lib/i18n'
@@ -52,7 +52,7 @@ function Sheet({
 
 export function IdCardPrintButton({
   people,
-  template,
+  template: rawTemplate,
   ctx,
   label = 'Print',
   title = 'ID cards',
@@ -72,6 +72,8 @@ export function IdCardPrintButton({
   /** 'print' opens the print dialog; 'pdf' downloads a PDF file straight away. */
   mode?: 'print' | 'pdf'
 }) {
+  // Staff cards can have their own shape and colours.
+  const template = lookFor(rawTemplate, people.at(0)?.kind ?? 'student')
   const ref = useRef<HTMLDivElement>(null)
   const [pages, setPages] = useState<Array<Array<IdCardPerson | null>> | null>(null)
   const [progress, setProgress] = useState<string | null>(null)
