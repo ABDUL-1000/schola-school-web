@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Download, Eye, EyeOff, FileText, Loader2, Printer } from 'lucide-react'
+import { Download, Eye, EyeOff, FileText, Loader2, Printer, School, Type } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { api } from '@/lib/api'
 import { toast } from '@/lib/toast'
 import { ExamPaperSheet } from './exam-paper-sheet'
-import type { PrintableExam } from './exam-print.types'
-import { pdfFileName } from './exam-print.types'
+import type { PrintOptions, PrintableExam } from './exam-print.types'
+import { defaultPrintOptions, pdfFileName } from './exam-print.types'
 
 export function usePrintableExam(basePath: string, kind: string, id: string, answers: boolean) {
   return useQuery({
@@ -40,6 +40,9 @@ export function PrintableExamView({ basePath, kind, id }: { basePath: string; ki
   const [downloading, setDownloading] = useState(false)
   const [wording, setWording] = useState(false)
   const { data, isLoading, error } = usePrintableExam(basePath, kind, id, answers)
+  // Layout switches: unset until the teacher changes them, so each paper starts with its own defaults.
+  const [picked, setPicked] = useState<Partial<PrintOptions>>({})
+  const options: PrintOptions | null = data ? { ...defaultPrintOptions(data), ...picked } : null
 
   const print = () => {
     if (!data) return
@@ -55,7 +58,7 @@ export function PrintableExamView({ basePath, kind, id }: { basePath: string; ki
     setDownloading(true)
     try {
       const { downloadExamPdf } = await import('./exam-paper-pdf')
-      await downloadExamPdf(data)
+      await downloadExamPdf(data, options ?? undefined)
     } catch (e: any) {
       toast.error('Could not create the PDF', e?.message || 'Use Print → Save as PDF instead.')
     } finally {
@@ -68,7 +71,7 @@ export function PrintableExamView({ basePath, kind, id }: { basePath: string; ki
     setWording(true)
     try {
       const { downloadExamDocx } = await import('./exam-paper-docx')
-      await downloadExamDocx(data)
+      await downloadExamDocx(data, options ?? undefined)
     } catch (e: any) {
       toast.error('Could not create the Word file', e?.message || 'Please try again.')
     } finally {
@@ -77,13 +80,33 @@ export function PrintableExamView({ basePath, kind, id }: { basePath: string; ki
   }
 
   if (isLoading) return <Loader2 className="mx-auto mt-12 size-6 animate-spin text-primary" />
-  if (error || !data) {
+  if (error || !data || !options) {
     return <p className="text-sm text-muted-foreground">{(error as any)?.message || 'This exam could not be loaded.'}</p>
   }
 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-end gap-2 print:hidden">
+        <Button
+          variant={options.large ? 'default' : 'outline'}
+          size="sm"
+          className="sm:h-9 sm:px-4"
+          onClick={() => setPicked((p) => ({ ...p, large: !options.large }))}
+          title="14 pt text and 16 pt headings, for nursery and lower primary"
+          aria-pressed={options.large}
+        >
+          <Type className="me-1.5 size-4" /> Large print
+        </Button>
+        <Button
+          variant={options.schoolHeader ? 'default' : 'outline'}
+          size="sm"
+          className="sm:h-9 sm:px-4"
+          onClick={() => setPicked((p) => ({ ...p, schoolHeader: !options.schoolHeader }))}
+          title="The school's name, logo and address at the top"
+          aria-pressed={options.schoolHeader}
+        >
+          <School className="me-1.5 size-4" /> School header
+        </Button>
         {data.paper.canShowAnswers && (
           <Button variant="outline" size="sm" className="sm:h-9 sm:px-4" onClick={() => setAnswers((a) => !a)}>
             {answers ? <EyeOff className="me-1.5 size-4" /> : <Eye className="me-1.5 size-4" />}
@@ -104,7 +127,7 @@ export function PrintableExamView({ basePath, kind, id }: { basePath: string; ki
       </div>
       {/* On phones the A4 sheet keeps its shape; swipe sideways if it's wider than the screen. */}
       <div className="-mx-2 overflow-x-auto rounded-lg bg-muted/40 p-2 sm:mx-0 sm:p-4 print:mx-0 print:overflow-visible print:bg-transparent print:p-0">
-        <ExamPaperSheet data={data} />
+        <ExamPaperSheet data={data} options={options} />
       </div>
     </div>
   )
