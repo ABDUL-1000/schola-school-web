@@ -15,12 +15,15 @@ export function useExamsQuery(params: {
   status?: string
   type?: string
   isVerified?: boolean
+  sessionId?: string
+  termId?: string
   page?: number
   limit?: number
-}) {
+}, opts: { enabled?: boolean } = {}) {
   return useQuery({
     queryKey: examKeys.lists(params),
     queryFn: () => examApi.getExams(params),
+    enabled: opts.enabled ?? true,
   })
 }
 

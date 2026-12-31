@@ -70,16 +70,19 @@ export function QuestionBankBrowser({
   })
   const sessions: Array<any> = filters?.sessions || []
   // Start on the current session and term (the lists still offer "All").
+  // The list waits for this, so it doesn't show every session's papers first.
   const defaulted = useRef(false)
+  const [ready, setReady] = useState(false)
   useEffect(() => {
-    if (defaulted.current || !sessions.length) return
+    if (defaulted.current || !filters) return
     defaulted.current = true
+    setReady(true)
     const cur = sessions.find((x) => x.isCurrent)
     if (!cur) return
     setSessionId(cur.id)
     const term = (cur.terms || []).find((t: any) => t.isCurrent)
     if (term) setTermId(term.id)
-  }, [sessions])
+  }, [sessions, filters])
   const terms: Array<any> = useMemo(
     () => (sessionId ? sessions.find((s) => s.id === sessionId)?.terms || [] : []),
     [sessions, sessionId],
@@ -94,6 +97,7 @@ export function QuestionBankBrowser({
   const { data, isLoading } = useQuery({
     queryKey: ['question-bank', basePath, params],
     queryFn: async () => (await api.get(basePath, { params })).data?.data,
+    enabled: ready,
   })
   const items: Array<BankItem> = data?.items || []
   const canSeeAll = !!data?.canSeeAll
@@ -192,7 +196,7 @@ export function QuestionBankBrowser({
         )}
       </div>
 
-      {isLoading ? (
+      {isLoading || !ready ? (
         <Loader2 className="mx-auto size-5 animate-spin text-primary" />
       ) : items.length === 0 ? (
         <div className="rounded-lg border bg-card/50 py-12 text-center text-sm text-muted-foreground">No exams or tests match these filters.</div>
