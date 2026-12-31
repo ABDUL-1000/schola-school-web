@@ -15,6 +15,8 @@ export const examApi = {
     status?: string
     type?: string
     isVerified?: boolean
+    sessionId?: string
+    termId?: string
     page?: number
     limit?: number
   }): Promise<PaginatedResponse<Exam>> => {

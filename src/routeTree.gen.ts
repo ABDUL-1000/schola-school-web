@@ -30,6 +30,7 @@ import { Route as VerifyCodeRouteImport } from './routes/verify.$code'
 import { Route as SchoolSlugStaffRegisterRouteImport } from './routes/$schoolSlug.staff.register'
 import { Route as AuthenticatedDashboardIndexRouteImport } from './routes/_authenticated/dashboard/index'
 import { Route as AuthenticatedDashboardActivityRouteImport } from './routes/_authenticated/dashboard/activity'
+import { Route as AuthenticatedDashboardAiTeachersRouteImport } from './routes/_authenticated/dashboard/ai-teachers'
 import { Route as AuthenticatedDashboardAlumniRouteImport } from './routes/_authenticated/dashboard/alumni'
 import { Route as AuthenticatedDashboardAnnouncementsRouteImport } from './routes/_authenticated/dashboard/announcements'
 import { Route as AuthenticatedDashboardAssignmentsRouteImport } from './routes/_authenticated/dashboard/assignments'
@@ -198,6 +199,12 @@ const AuthenticatedDashboardActivityRoute =
   AuthenticatedDashboardActivityRouteImport.update({
     id: '/activity',
     path: '/activity',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
+const AuthenticatedDashboardAiTeachersRoute =
+  AuthenticatedDashboardAiTeachersRouteImport.update({
+    id: '/ai-teachers',
+    path: '/ai-teachers',
     getParentRoute: () => AuthenticatedDashboardRouteRoute,
   } as any)
 const AuthenticatedDashboardAlumniRoute =
@@ -586,6 +593,7 @@ export interface FileRoutesByFullPath {
   '/verify/$code': typeof VerifyCodeRoute
   '/$schoolSlug/staff/register': typeof SchoolSlugStaffRegisterRoute
   '/dashboard/activity': typeof AuthenticatedDashboardActivityRoute
+  '/dashboard/ai-teachers': typeof AuthenticatedDashboardAiTeachersRoute
   '/dashboard/alumni': typeof AuthenticatedDashboardAlumniRoute
   '/dashboard/announcements': typeof AuthenticatedDashboardAnnouncementsRoute
   '/dashboard/assignments': typeof AuthenticatedDashboardAssignmentsRouteWithChildren
@@ -667,6 +675,7 @@ export interface FileRoutesByTo {
   '/verify/$code': typeof VerifyCodeRoute
   '/$schoolSlug/staff/register': typeof SchoolSlugStaffRegisterRoute
   '/dashboard/activity': typeof AuthenticatedDashboardActivityRoute
+  '/dashboard/ai-teachers': typeof AuthenticatedDashboardAiTeachersRoute
   '/dashboard/alumni': typeof AuthenticatedDashboardAlumniRoute
   '/dashboard/announcements': typeof AuthenticatedDashboardAnnouncementsRoute
   '/dashboard/assignments': typeof AuthenticatedDashboardAssignmentsRouteWithChildren
@@ -752,6 +761,7 @@ export interface FileRoutesById {
   '/verify/$code': typeof VerifyCodeRoute
   '/$schoolSlug/staff/register': typeof SchoolSlugStaffRegisterRoute
   '/_authenticated/dashboard/activity': typeof AuthenticatedDashboardActivityRoute
+  '/_authenticated/dashboard/ai-teachers': typeof AuthenticatedDashboardAiTeachersRoute
   '/_authenticated/dashboard/alumni': typeof AuthenticatedDashboardAlumniRoute
   '/_authenticated/dashboard/announcements': typeof AuthenticatedDashboardAnnouncementsRoute
   '/_authenticated/dashboard/assignments': typeof AuthenticatedDashboardAssignmentsRouteWithChildren
@@ -836,6 +846,7 @@ export interface FileRouteTypes {
     | '/verify/$code'
     | '/$schoolSlug/staff/register'
     | '/dashboard/activity'
+    | '/dashboard/ai-teachers'
     | '/dashboard/alumni'
     | '/dashboard/announcements'
     | '/dashboard/assignments'
@@ -917,6 +928,7 @@ export interface FileRouteTypes {
     | '/verify/$code'
     | '/$schoolSlug/staff/register'
     | '/dashboard/activity'
+    | '/dashboard/ai-teachers'
     | '/dashboard/alumni'
     | '/dashboard/announcements'
     | '/dashboard/assignments'
@@ -1001,6 +1013,7 @@ export interface FileRouteTypes {
     | '/verify/$code'
     | '/$schoolSlug/staff/register'
     | '/_authenticated/dashboard/activity'
+    | '/_authenticated/dashboard/ai-teachers'
     | '/_authenticated/dashboard/alumni'
     | '/_authenticated/dashboard/announcements'
     | '/_authenticated/dashboard/assignments'
@@ -1228,6 +1241,13 @@ declare module '@tanstack/react-router' {
       path: '/activity'
       fullPath: '/dashboard/activity'
       preLoaderRoute: typeof AuthenticatedDashboardActivityRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
+    '/_authenticated/dashboard/ai-teachers': {
+      id: '/_authenticated/dashboard/ai-teachers'
+      path: '/ai-teachers'
+      fullPath: '/dashboard/ai-teachers'
+      preLoaderRoute: typeof AuthenticatedDashboardAiTeachersRouteImport
       parentRoute: typeof AuthenticatedDashboardRouteRoute
     }
     '/_authenticated/dashboard/alumni': {
@@ -1696,6 +1716,7 @@ const AuthenticatedDashboardAssignmentsRouteWithChildren =
 
 interface AuthenticatedDashboardRouteRouteChildren {
   AuthenticatedDashboardActivityRoute: typeof AuthenticatedDashboardActivityRoute
+  AuthenticatedDashboardAiTeachersRoute: typeof AuthenticatedDashboardAiTeachersRoute
   AuthenticatedDashboardAlumniRoute: typeof AuthenticatedDashboardAlumniRoute
   AuthenticatedDashboardAnnouncementsRoute: typeof AuthenticatedDashboardAnnouncementsRoute
   AuthenticatedDashboardAssignmentsRoute: typeof AuthenticatedDashboardAssignmentsRouteWithChildren
@@ -1758,6 +1779,8 @@ interface AuthenticatedDashboardRouteRouteChildren {
 const AuthenticatedDashboardRouteRouteChildren: AuthenticatedDashboardRouteRouteChildren =
   {
     AuthenticatedDashboardActivityRoute: AuthenticatedDashboardActivityRoute,
+    AuthenticatedDashboardAiTeachersRoute:
+      AuthenticatedDashboardAiTeachersRoute,
     AuthenticatedDashboardAlumniRoute: AuthenticatedDashboardAlumniRoute,
     AuthenticatedDashboardAnnouncementsRoute:
       AuthenticatedDashboardAnnouncementsRoute,

@@ -13,6 +13,7 @@ import {
   Briefcase,
   Landmark,
   Crown,
+  Sparkles,
   School,
 } from 'lucide-react'
 
@@ -255,6 +256,11 @@ const data = {
       name: 'Plan & Upgrade',
       url: '/dashboard/plan',
       icon: Crown,
+    },
+    {
+      name: 'AI for Teachers',
+      url: '/dashboard/ai-teachers',
+      icon: Sparkles,
     },
   ],
 }

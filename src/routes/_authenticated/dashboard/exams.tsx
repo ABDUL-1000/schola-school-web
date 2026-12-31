@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { PeriodFilter, usePeriodFilter } from '@/components/period-filter'
 import { createFileRoute } from '@tanstack/react-router'
 import {
   useExamsQuery,
@@ -73,7 +74,9 @@ function ExamsPage() {
   const { data: classes } = useClassesQuery(filterBranchId || undefined)
   const { data: subjects } = useSubjectsQuery(filterBranchId || undefined)
 
-  const { data: paginatedExams, isLoading } = useExamsQuery({
+  const period = usePeriodFilter()
+  const { data: paginatedExams, isLoading: loadingExams } = useExamsQuery({
+    ...period.params,
     page,
     limit: pageSize,
     classId: filterClassId || undefined,
@@ -85,7 +88,8 @@ function ExamsPage() {
         : filterVerified === 'false'
           ? false
           : undefined,
-  })
+  }, { enabled: period.ready })
+  const isLoading = loadingExams || !period.ready
 
   const { data: fullExam, isLoading: isLoadingExam } = useExamByIdQuery(
     viewingExamId || undefined,
@@ -144,7 +148,7 @@ function ExamsPage() {
       accessorKey: 'status',
       header: 'Status',
       cell: ({ row }) => {
-        const status = row.getValue('status') as string
+        const status = row.getValue<string>('status')
         const colors: Record<string, string> = {
           DRAFT: 'bg-gray-100 text-gray-700',
           PUBLISHED: 'bg-blue-100 text-blue-700',
@@ -338,6 +342,7 @@ function ExamsPage() {
       {/* Filters */}
       <Card className="bg-muted/30 border-dashed">
         <CardContent className="p-4 flex flex-wrap items-center gap-3">
+          <PeriodFilter value={period.period} onChange={(p) => { period.setPeriod(p); setPage(1) }} className="contents" />
           <BranchSelect
             allowAll
             className="w-[180px]"
@@ -505,7 +510,7 @@ function ExamsPage() {
                 </p>
               )}
               <p className="text-xs text-muted-foreground">
-                {tr('Exam:')}{' '}<strong className="text-foreground">{resultsModalTarget?.exam?.title}</strong>
+                {tr('Exam:')}{' '}<strong className="text-foreground">{resultsModalTarget?.exam.title}</strong>
               </p>
             </AlertDialogDescription>
           </AlertDialogHeader>
