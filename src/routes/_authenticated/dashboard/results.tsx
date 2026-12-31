@@ -57,12 +57,15 @@ import { ClassSelect, TermSelect } from '@/components/pickers'
 import { tr } from '@/lib/i18n'
 
 export const Route = createFileRoute('/_authenticated/dashboard/results')({
+  /** ?classId= opens the page on that class (from the class folder in the grid view). */
+  validateSearch: (s: Record<string, unknown>): { classId?: string } => (typeof s.classId === 'string' && s.classId ? { classId: s.classId } : {}),
   component: ResultsIndexRoute,
 })
 
 function ResultsIndexRoute() {
   const [selectedTermId, setSelectedTermId] = useState<string>('')
-  const [selectedClassId, setSelectedClassId] = useState<string>('')
+  const { classId: classFromLink } = Route.useSearch()
+  const [selectedClassId, setSelectedClassId] = useState<string>(classFromLink ?? '')
   const [selectedSubjectId, setSelectedSubjectId] = useState<string>('all')
 
   // Selected student for Report Sheet modal

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import {
   useSubjectsQuery,
   useSubjectByIdQuery,
@@ -40,7 +40,8 @@ import {
 } from '@/components/ui/alert-dialog'
 import { CustomSelect } from '@/components/ui/custom-select'
 import { toast } from '@/lib/toast'
-import { Pencil, Eye, BookOpen, Sparkles, Loader2 } from 'lucide-react'
+import { Pencil, Eye, BookOpen, Sparkles, Loader2, Users, Library, NotebookPen, BarChart3, FileText } from 'lucide-react'
+import { EntityCard } from '@/components/entity-card'
 import { LEVELS, LEVEL_LABEL, useAddDefaultSubjects, type LevelKey } from '@/hooks/queries/curriculum.queries'
 import { BranchSelect } from '@/components/pickers'
 
@@ -58,6 +59,7 @@ const emptyForm: CreateSubjectDTO = {
 }
 
 function SubjectsPage() {
+  const navigateTo = useNavigate()
   const [search, setSearch] = useState('')
   const [filterBranchId, setFilterBranchId] = useState('')
   const [selectedIds, setSelectedIds] = useState<Array<string>>([])
@@ -219,6 +221,34 @@ function SubjectsPage() {
     setEditingSubject(null)
     setForm({ ...emptyForm, branchId: filterBranchId || '' })
     setDrawerOpen(true)
+  }
+
+  /** The subject as a book: its classes, teachers and teaching materials one tap away. */
+  const subjectBook = (subject: SubjectItem) => {
+    const sub = subject as any
+    const words = String(sub.name || '').trim().split(/\s+/).filter(Boolean)
+    const cover: string = sub.code || (words.length > 1 ? words.map((w: string) => w[0]).join('').slice(0, 4).toUpperCase() : String(sub.name || '').slice(0, 5))
+    const classes = sub._count?.subjectAssignments ?? 0
+    const levels = ((sub.levels || []) as Array<LevelKey>).map((l) => LEVEL_LABEL[l] || l)
+    const go = (to: string) => () => navigateTo({ to } as never)
+    return (
+      <EntityCard
+        kind="book"
+        title={sub.name}
+        label={cover}
+        subtitle={levels.length ? levels.join(', ') : tr('Any level')}
+        meta={[{ icon: <Users />, label: tr('{{n}} classes', { n: classes }) }]}
+        actions={[
+          { label: tr('View details'), icon: <Eye />, onSelect: () => openView(subject) },
+          { label: tr('Classes & teachers'), icon: <BookOpen />, onSelect: () => openAssignments(subject) },
+          { label: tr('Question bank'), icon: <Library />, onSelect: go('/dashboard/question-bank'), separated: true },
+          { label: tr('Lesson plans'), icon: <NotebookPen />, onSelect: go('/dashboard/lesson-plans') },
+          { label: tr('Lesson notes'), icon: <FileText />, onSelect: go('/dashboard/lesson-notes') },
+          { label: tr('Results'), icon: <BarChart3 />, onSelect: go('/dashboard/results') },
+          { label: tr('Edit subject'), icon: <Pencil />, onSelect: () => openEdit(subject), separated: true },
+        ]}
+      />
+    )
   }
 
   const openEdit = (subject: SubjectItem) => {
@@ -449,6 +479,7 @@ function SubjectsPage() {
         onPageSizeChange={setPageSize}
         selectedRowIds={selectedIds}
         onRowSelectionChange={setSelectedIds}
+        grid={{ storageKey: 'school-subjects', render: subjectBook }}
       />
 
       {/* Create/Edit Drawer */}

@@ -51,6 +51,8 @@ import { BranchSelect } from '@/components/pickers'
 import { tr } from '@/lib/i18n'
 
 export const Route = createFileRoute('/_authenticated/dashboard/exams')({
+  /** ?classId= opens the page on that class (from the class folder in the grid view). */
+  validateSearch: (s: Record<string, unknown>): { classId?: string } => (typeof s.classId === 'string' && s.classId ? { classId: s.classId } : {}),
   component: ExamsPage,
 })
 
@@ -58,7 +60,8 @@ function ExamsPage() {
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(10)
   const [filterBranchId, setFilterBranchId] = useState('')
-  const [filterClassId, setFilterClassId] = useState('')
+  const { classId: classFromLink } = Route.useSearch()
+  const [filterClassId, setFilterClassId] = useState(classFromLink ?? '')
   const [filterSubjectId, setFilterSubjectId] = useState('')
   const [filterStatus, setFilterStatus] = useState('')
   const [filterVerified, setFilterVerified] = useState('')

@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router'
+import { Children, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { format } from 'date-fns'
 import {
@@ -43,9 +44,12 @@ const toneClass: Record<Tone, string> = {
 
 const naira = (v: number) => `₦${Number(v || 0).toLocaleString('en-NG', { maximumFractionDigits: 0 })}`
 
+/** Each tile in the row: most of the screen width on phones, a grid cell from sm up. */
+export const slide = 'w-[82%] shrink-0 snap-start sm:w-auto'
+
 function TodayTile({ to, icon, label, value, note, tone, search }: { to: string; icon: ReactNode; label: string; value: string; note?: string; tone: Tone; search?: Record<string, unknown> }) {
   return (
-    <Link to={to} search={search} className="group rounded-xl border bg-card p-4 transition-colors hover:border-primary/40 hover:bg-accent/40">
+    <Link to={to} search={search} className={cn(slide, 'group rounded-xl border bg-card p-4 transition-colors hover:border-primary/40 hover:bg-accent/40')}>
       <div className="flex items-center gap-3">
         <div className={cn('flex size-10 shrink-0 items-center justify-center rounded-lg', toneClass[tone])}>{icon}</div>
         <div className="min-w-0">
@@ -55,6 +59,87 @@ function TodayTile({ to, icon, label, value, note, tone, search }: { to: string;
       </div>
       {note ? <p className="mt-2 text-xs text-muted-foreground">{note}</p> : null}
     </Link>
+  )
+}
+
+/**
+ * Phones: a sideways row that slides to the next tile every few seconds
+ * (stops while touched or hovered, and when the phone asks for less motion),
+ * with dots underneath. sm and up: a normal grid.
+ */
+/** How far a tile sits from the row's start edge (works left-to-right and right-to-left). */
+function offsetFromStart(row: HTMLElement, tile: HTMLElement) {
+  const r = row.getBoundingClientRect()
+  const t = tile.getBoundingClientRect()
+  const pad = parseFloat(getComputedStyle(row).scrollPaddingInlineStart) || 0
+  return getComputedStyle(row).direction === 'rtl' ? r.right - pad - t.right : t.left - r.left - pad
+}
+
+function slideTo(row: HTMLElement | null, i: number) {
+  const tile = row?.children[i] as HTMLElement | undefined
+  if (!row || !tile) return
+  const by = offsetFromStart(row, tile)
+  row.scrollBy({ left: getComputedStyle(row).direction === 'rtl' ? -by : by, behavior: 'smooth' })
+}
+
+export function TileRow({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const [active, setActive] = useState(0)
+  const [held, setHeld] = useState(false)
+  const count = Children.toArray(children).filter(Boolean).length
+
+  // Which tile is in view, as the row scrolls (by hand or by itself).
+  useEffect(() => {
+    const row = ref.current
+    if (!row) return
+    const onScroll = () => {
+      const gaps = Array.from(row.children, (t) => Math.abs(offsetFromStart(row, t as HTMLElement)))
+      setActive(gaps.indexOf(Math.min(...gaps)))
+    }
+    row.addEventListener('scroll', onScroll, { passive: true })
+    return () => row.removeEventListener('scroll', onScroll)
+  }, [count])
+
+  useEffect(() => {
+    const row = ref.current
+    if (!row || held || count < 2) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const timer = window.setInterval(() => {
+      if (document.hidden || row.scrollWidth <= row.clientWidth + 4) return // tab hidden, or grid layout
+      slideTo(row, (active + 1) % count)
+    }, 3500)
+    return () => window.clearInterval(timer)
+  }, [active, held, count])
+
+  // Let go: wait a moment before sliding again.
+  const release = () => window.setTimeout(() => setHeld(false), 4000)
+
+  return (
+    <div>
+      <div
+        ref={ref}
+        onTouchStart={() => setHeld(true)}
+        onTouchEnd={release}
+        onMouseEnter={() => setHeld(true)}
+        onMouseLeave={() => setHeld(false)}
+        className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4 [&::-webkit-scrollbar]:hidden"
+      >
+        {children}
+      </div>
+      {count > 1 ? (
+        <div className="mt-2 flex justify-center gap-1.5 sm:hidden">
+          {Array.from({ length: count }, (_, i) => (
+            <button
+              key={i}
+              type="button"
+              aria-label={tr('Show card {{n}}', { n: i + 1 })}
+              onClick={() => slideTo(ref.current, i)}
+              className={cn('h-1.5 rounded-full transition-all duration-300', i === active ? 'w-5 bg-primary' : 'w-1.5 bg-muted-foreground/30')}
+            />
+          ))}
+        </div>
+      ) : null}
+    </div>
   )
 }
 
@@ -113,9 +198,9 @@ export function TodayOverview() {
       </div>
 
       {isError ? null : (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <TileRow>
           {isLoading || !data || !s || !st ? (
-            [1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-[88px] rounded-xl" />)
+            [1, 2, 3, 4].map((i) => <Skeleton key={i} className={cn(slide, 'h-[88px] rounded-xl')} />)
           ) : (
             <>
               <TodayTile
@@ -158,7 +243,7 @@ export function TodayOverview() {
               />
             </>
           )}
-        </div>
+        </TileRow>
       )}
 
       <div className="grid gap-6 lg:grid-cols-5">

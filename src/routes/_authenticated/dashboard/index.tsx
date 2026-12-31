@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { FeesReceived } from '@/components/finance/fees-received'
 import { useDashboardMetricsQuery } from '@/hooks/queries/main.queries'
-import { TodayOverview } from '@/components/dashboard/today-overview'
+import { TileRow, TodayOverview, slide } from '@/components/dashboard/today-overview'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import {
   Users,
@@ -51,9 +51,9 @@ function DashboardPage() {
         </p>
       </div>
 
-      {/* Metrics Cards */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Card>
+      {/* Metrics: a sliding row on phones, a grid from sm up */}
+      <TileRow>
+        <Card className={slide}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">{tr('Total Branches')}</CardTitle>
             <Building2 className="h-4 w-4 text-muted-foreground" />
@@ -69,7 +69,7 @@ function DashboardPage() {
             </p>
           </CardContent>
         </Card>
-        <Card>
+        <Card className={slide}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">{tr('Total Staff')}</CardTitle>
             <Users className="h-4 w-4 text-muted-foreground" />
@@ -85,7 +85,7 @@ function DashboardPage() {
             </p>
           </CardContent>
         </Card>
-        <Card>
+        <Card className={slide}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">{tr('Total Classes')}</CardTitle>
             <BookOpen className="h-4 w-4 text-muted-foreground" />
@@ -101,7 +101,7 @@ function DashboardPage() {
             </p>
           </CardContent>
         </Card>
-        <Card>
+        <Card className={slide}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">{tr('Total Students')}</CardTitle>
             <GraduationCap className="h-4 w-4 text-muted-foreground" />
@@ -117,7 +117,7 @@ function DashboardPage() {
             </p>
           </CardContent>
         </Card>
-        <Card>
+        <Card className={slide}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">{tr('Total Subjects')}</CardTitle>
             <BookOpen className="h-4 w-4 text-muted-foreground" />
@@ -133,7 +133,7 @@ function DashboardPage() {
             </p>
           </CardContent>
         </Card>
-        <Card>
+        <Card className={slide}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">{tr('Total Assignments')}</CardTitle>
             <FileText className="h-4 w-4 text-muted-foreground" />
@@ -149,7 +149,7 @@ function DashboardPage() {
             </p>
           </CardContent>
         </Card>
-        <Card>
+        <Card className={slide}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">{tr('Total Lesson Notes')}</CardTitle>
             <FileText className="h-4 w-4 text-muted-foreground" />
@@ -165,7 +165,7 @@ function DashboardPage() {
             </p>
           </CardContent>
         </Card>
-        <Card>
+        <Card className={slide}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">{tr('Total Exams')}</CardTitle>
             <CalendarDays className="h-4 w-4 text-muted-foreground" />
@@ -181,7 +181,7 @@ function DashboardPage() {
             </p>
           </CardContent>
         </Card>
-      </div>
+      </TileRow>
 
       <FeesReceived paymentsLink="/dashboard/finance/payments" />
 

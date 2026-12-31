@@ -37,7 +37,21 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog'
 import { toast } from '@/lib/toast'
-import { Pencil, Eye, Users, BookOpen } from 'lucide-react'
+import {
+  BarChart3,
+  BookOpen,
+  CalendarCheck,
+  CalendarClock,
+  Eye,
+  FileSpreadsheet,
+  FolderOpen,
+  GraduationCap,
+  MonitorPlay,
+  Pencil,
+  UserCog,
+  Users,
+} from 'lucide-react'
+import { EntityCard } from '@/components/entity-card'
 import { ClassSubjectsSheet } from '@/components/curriculum/class-subjects-sheet'
 import { CustomSelect } from '@/components/ui/custom-select'
 import { levelOfName, parseClassName, STAGE_LABEL } from '@/lib/class-names'
@@ -246,6 +260,39 @@ function ClassesPage() {
       ),
     },
   ]
+
+  /** The class as a folder: everything about the class is one tap away. */
+  const classFolder = (cls: ClassItem) => {
+    const id = cls.id
+    const lead = (cls as any).classLeads?.[0]?.staff?.fullname as string | undefined
+    const students = cls._count?.students ?? 0
+    const subjects = (cls as any)._count?.subjectAssignments ?? 0
+    const go = (to: string, q?: Record<string, unknown>) => navigateTo({ to, search: q } as never)
+    return (
+      <EntityCard
+        kind="folder"
+        title={cls.name}
+        subtitle={lead ? tr('Form master: {{name}}', { name: lead }) : cls.branch?.name}
+        meta={[
+          { icon: <GraduationCap />, label: tr('{{n}} students', { n: students }) },
+          { icon: <BookOpen />, label: tr('{{n}} subjects', { n: subjects }) },
+        ]}
+        actions={[
+          { label: tr('Open class'), icon: <FolderOpen />, onSelect: () => navigateTo({ to: '/dashboard/classes/$classId', params: { classId: id } }) },
+          { label: tr('Students'), icon: <GraduationCap />, onSelect: () => go('/dashboard/students', { branchId: cls.branchId, classId: id }) },
+          { label: tr('Subjects & teachers'), icon: <BookOpen />, onSelect: () => setSubjectsClassId(id) },
+          { label: tr('Form master'), icon: <UserCog />, onSelect: () => openTeachers(cls) },
+          { label: tr('Attendance'), icon: <CalendarCheck />, onSelect: () => go('/dashboard/attendance/students', { classId: id }), separated: true },
+          { label: tr('Results'), icon: <BarChart3 />, onSelect: () => go('/dashboard/results', { classId: id }) },
+          { label: tr('Class report sheet'), icon: <FileSpreadsheet />, onSelect: () => navigateTo({ to: '/dashboard/classes/$classId', params: { classId: id }, search: { tab: 'report' } }) },
+          { label: tr('Exams, tests & quizzes'), icon: <MonitorPlay />, onSelect: () => go('/dashboard/exams', { classId: id }) },
+          { label: tr('Timetable'), icon: <CalendarClock />, onSelect: () => go('/dashboard/timetable', { classId: id }) },
+          { label: tr('View details'), icon: <Eye />, onSelect: () => openView(cls), separated: true },
+          { label: tr('Edit class'), icon: <Pencil />, onSelect: () => openEdit(cls) },
+        ]}
+      />
+    )
+  }
 
   const openCreate = () => {
     setEditingClass(null)
@@ -478,6 +525,7 @@ function ClassesPage() {
         onPageSizeChange={setPageSize}
         selectedRowIds={selectedIds}
         onRowSelectionChange={setSelectedIds}
+        grid={{ storageKey: 'school-classes', render: classFolder }}
       />
 
       {/* Create/Edit Drawer */}

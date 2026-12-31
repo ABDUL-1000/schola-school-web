@@ -14,11 +14,14 @@ import { ClassSelector } from '@/components/class-selector'
 import { tr } from '@/lib/i18n'
 
 export const Route = createFileRoute('/_authenticated/dashboard/attendance/students')({
+  /** ?classId= opens the page on that class (from the class folder in the grid view). */
+  validateSearch: (s: Record<string, unknown>): { classId?: string } => (typeof s.classId === 'string' && s.classId ? { classId: s.classId } : {}),
   component: StudentAttendanceAdminPage,
 })
 
 function StudentAttendanceAdminPage() {
-  const [selectedClassId, setSelectedClassId] = useState<string>('')
+  const { classId: classFromLink } = Route.useSearch()
+  const [selectedClassId, setSelectedClassId] = useState<string>(classFromLink ?? '')
   const [selectedDate, setSelectedDate] = useState<string>(format(new Date(), 'yyyy-MM-dd'))
 
   const { data: overviewData, isLoading: isLoadingOverview } = useAttendanceOverviewQuery(

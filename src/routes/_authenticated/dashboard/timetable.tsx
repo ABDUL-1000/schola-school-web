@@ -24,13 +24,16 @@ import { BranchSelect } from '@/components/pickers'
 import { tr } from '@/lib/i18n'
 
 export const Route = createFileRoute('/_authenticated/dashboard/timetable')({
+  /** ?classId= opens the page on that class (from the class folder in the grid view). */
+  validateSearch: (s: Record<string, unknown>): { classId?: string } => (typeof s.classId === 'string' && s.classId ? { classId: s.classId } : {}),
   component: TimetablePage,
 })
 
 function TimetablePage() {
   const [viewMode, setViewMode] = useState<'CLASS' | 'TEACHER'>('CLASS')
   const [selectedBranchId, setSelectedBranchId] = useState('')
-  const [selectedClassId, setSelectedClassId] = useState('')
+  const { classId: classFromLink } = Route.useSearch()
+  const [selectedClassId, setSelectedClassId] = useState(classFromLink ?? '')
   const [selectedStaffId, setSelectedStaffId] = useState('')
   const [autoGenOpen, setAutoGenOpen] = useState(false)
 

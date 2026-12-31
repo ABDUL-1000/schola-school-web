@@ -33,7 +33,8 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog'
 import { toast } from '@/lib/toast'
-import { Pencil, Eye, ArrowRightLeft, FileSpreadsheet } from 'lucide-react'
+import { Pencil, Eye, ArrowRightLeft, FileSpreadsheet, Users, HeartPulse, FolderOpen, Wallet } from 'lucide-react'
+import { EntityCard } from '@/components/entity-card'
 import { CustomSelect } from '@/components/ui/custom-select'
 import { useRequireProfileCompletion } from '@/components/profile-completion-alert'
 import { useAuth } from '@/auth'
@@ -42,18 +43,23 @@ import { BranchSelect, ClassSelect } from '@/components/pickers'
 import { tr } from '@/lib/i18n'
 
 export const Route = createFileRoute('/_authenticated/dashboard/students/')({
-  validateSearch: (s: Record<string, unknown>): { tab?: 'pending' } => (s.tab === 'pending' ? { tab: 'pending' } : {}),
+  /** ?tab=pending opens the queue; ?branchId=&classId= open the list on a class (from the class folder). */
+  validateSearch: (s: Record<string, unknown>): { tab?: 'pending'; branchId?: string; classId?: string } => ({
+    ...(s.tab === 'pending' ? { tab: 'pending' as const } : {}),
+    ...(typeof s.branchId === 'string' && s.branchId ? { branchId: s.branchId } : {}),
+    ...(typeof s.classId === 'string' && s.classId ? { classId: s.classId } : {}),
+  }),
   component: StudentsPage,
 })
 
 function StudentsPage() {
   const { user } = useAuth()
   const navigate = useNavigate()
-  const { tab } = Route.useSearch()
+  const { tab, branchId: branchFromLink, classId: classFromLink } = Route.useSearch()
   const applications = useApplicationsOverview('school')
   const [search, setSearch] = useState('')
-  const [filterBranchId, setFilterBranchId] = useState('')
-  const [filterClassId, setFilterClassId] = useState('')
+  const [filterBranchId, setFilterBranchId] = useState(branchFromLink ?? '')
+  const [filterClassId, setFilterClassId] = useState(classFromLink ?? '')
   const [selectedIds, setSelectedIds] = useState<Array<string>>([])
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(10)
@@ -217,6 +223,33 @@ function StudentsPage() {
   // (those matter for printed documents); bulk upload still asks for them.
   const openCreate = () => {
     navigate({ to: '/dashboard/students/new' })
+  }
+
+  /** The student as a person card, with everything you can do for them. */
+  const studentCard = (student: StudentItem) => {
+    const st = student as any
+    const openTab = (name: 'bio-data' | 'guardians' | 'health' | 'documents' | 'payments') => () =>
+      navigate({ to: '/dashboard/students/$studentId', params: { studentId: student.id }, search: { tab: name } })
+    const parts = String(student.fullname || '').trim().split(/\s+/)
+    const shortName = parts.length > 2 ? `${parts[0]} ${parts.at(-1)}` : parts.join(' ')
+    return (
+      <EntityCard
+        kind="person"
+        title={shortName}
+        subtitle={[st.class?.name, st.regNumber].filter(Boolean).join(' · ')}
+        photo={st.profileImage ?? st.passport ?? null}
+        status={st.status === 'ACTIVE' ? 'ok' : 'off'}
+        actions={[
+          { label: tr('View profile'), icon: <Eye />, onSelect: openTab('bio-data') },
+          { label: tr('Guardians'), icon: <Users />, onSelect: openTab('guardians') },
+          { label: tr('Payments'), icon: <Wallet />, onSelect: openTab('payments') },
+          { label: tr('Health'), icon: <HeartPulse />, onSelect: openTab('health') },
+          { label: tr('Documents'), icon: <FolderOpen />, onSelect: openTab('documents') },
+          { label: tr('Move to another class'), icon: <ArrowRightLeft />, onSelect: () => openReassign(student), separated: true },
+          { label: tr('Edit student'), icon: <Pencil />, onSelect: () => navigate({ to: `/dashboard/students/${student.id}/edit` }) },
+        ]}
+      />
+    )
   }
 
   const openReassign = (student: StudentItem) => {
@@ -405,6 +438,7 @@ function StudentsPage() {
             onPageSizeChange={setPageSize}
             selectedRowIds={selectedIds}
             onRowSelectionChange={setSelectedIds}
+            grid={{ storageKey: 'school-students', render: studentCard }}
           />
         </TabsContent>
 
