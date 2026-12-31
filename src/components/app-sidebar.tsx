@@ -91,6 +91,10 @@ const data = {
           title: 'Announcements',
           url: '/dashboard/announcements',
         },
+        {
+          title: 'School calendar',
+          url: '/dashboard/calendar',
+        },
       ],
     },
     {

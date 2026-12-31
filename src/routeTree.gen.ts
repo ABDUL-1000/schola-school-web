@@ -35,6 +35,7 @@ import { Route as AuthenticatedDashboardAlumniRouteImport } from './routes/_auth
 import { Route as AuthenticatedDashboardAnnouncementsRouteImport } from './routes/_authenticated/dashboard/announcements'
 import { Route as AuthenticatedDashboardAssignmentsRouteImport } from './routes/_authenticated/dashboard/assignments'
 import { Route as AuthenticatedDashboardBranchesRouteImport } from './routes/_authenticated/dashboard/branches'
+import { Route as AuthenticatedDashboardCalendarRouteImport } from './routes/_authenticated/dashboard/calendar'
 import { Route as AuthenticatedDashboardDepartmentsRouteImport } from './routes/_authenticated/dashboard/departments'
 import { Route as AuthenticatedDashboardEnrolmentQueueRouteImport } from './routes/_authenticated/dashboard/enrolment-queue'
 import { Route as AuthenticatedDashboardExamCentresRouteImport } from './routes/_authenticated/dashboard/exam-centres'
@@ -229,6 +230,12 @@ const AuthenticatedDashboardBranchesRoute =
   AuthenticatedDashboardBranchesRouteImport.update({
     id: '/branches',
     path: '/branches',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
+const AuthenticatedDashboardCalendarRoute =
+  AuthenticatedDashboardCalendarRouteImport.update({
+    id: '/calendar',
+    path: '/calendar',
     getParentRoute: () => AuthenticatedDashboardRouteRoute,
   } as any)
 const AuthenticatedDashboardDepartmentsRoute =
@@ -598,6 +605,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/announcements': typeof AuthenticatedDashboardAnnouncementsRoute
   '/dashboard/assignments': typeof AuthenticatedDashboardAssignmentsRouteWithChildren
   '/dashboard/branches': typeof AuthenticatedDashboardBranchesRoute
+  '/dashboard/calendar': typeof AuthenticatedDashboardCalendarRoute
   '/dashboard/departments': typeof AuthenticatedDashboardDepartmentsRoute
   '/dashboard/enrolment-queue': typeof AuthenticatedDashboardEnrolmentQueueRoute
   '/dashboard/exam-centres': typeof AuthenticatedDashboardExamCentresRoute
@@ -680,6 +688,7 @@ export interface FileRoutesByTo {
   '/dashboard/announcements': typeof AuthenticatedDashboardAnnouncementsRoute
   '/dashboard/assignments': typeof AuthenticatedDashboardAssignmentsRouteWithChildren
   '/dashboard/branches': typeof AuthenticatedDashboardBranchesRoute
+  '/dashboard/calendar': typeof AuthenticatedDashboardCalendarRoute
   '/dashboard/departments': typeof AuthenticatedDashboardDepartmentsRoute
   '/dashboard/enrolment-queue': typeof AuthenticatedDashboardEnrolmentQueueRoute
   '/dashboard/exam-centres': typeof AuthenticatedDashboardExamCentresRoute
@@ -766,6 +775,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/announcements': typeof AuthenticatedDashboardAnnouncementsRoute
   '/_authenticated/dashboard/assignments': typeof AuthenticatedDashboardAssignmentsRouteWithChildren
   '/_authenticated/dashboard/branches': typeof AuthenticatedDashboardBranchesRoute
+  '/_authenticated/dashboard/calendar': typeof AuthenticatedDashboardCalendarRoute
   '/_authenticated/dashboard/departments': typeof AuthenticatedDashboardDepartmentsRoute
   '/_authenticated/dashboard/enrolment-queue': typeof AuthenticatedDashboardEnrolmentQueueRoute
   '/_authenticated/dashboard/exam-centres': typeof AuthenticatedDashboardExamCentresRoute
@@ -851,6 +861,7 @@ export interface FileRouteTypes {
     | '/dashboard/announcements'
     | '/dashboard/assignments'
     | '/dashboard/branches'
+    | '/dashboard/calendar'
     | '/dashboard/departments'
     | '/dashboard/enrolment-queue'
     | '/dashboard/exam-centres'
@@ -933,6 +944,7 @@ export interface FileRouteTypes {
     | '/dashboard/announcements'
     | '/dashboard/assignments'
     | '/dashboard/branches'
+    | '/dashboard/calendar'
     | '/dashboard/departments'
     | '/dashboard/enrolment-queue'
     | '/dashboard/exam-centres'
@@ -1018,6 +1030,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/announcements'
     | '/_authenticated/dashboard/assignments'
     | '/_authenticated/dashboard/branches'
+    | '/_authenticated/dashboard/calendar'
     | '/_authenticated/dashboard/departments'
     | '/_authenticated/dashboard/enrolment-queue'
     | '/_authenticated/dashboard/exam-centres'
@@ -1276,6 +1289,13 @@ declare module '@tanstack/react-router' {
       path: '/branches'
       fullPath: '/dashboard/branches'
       preLoaderRoute: typeof AuthenticatedDashboardBranchesRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
+    '/_authenticated/dashboard/calendar': {
+      id: '/_authenticated/dashboard/calendar'
+      path: '/calendar'
+      fullPath: '/dashboard/calendar'
+      preLoaderRoute: typeof AuthenticatedDashboardCalendarRouteImport
       parentRoute: typeof AuthenticatedDashboardRouteRoute
     }
     '/_authenticated/dashboard/departments': {
@@ -1721,6 +1741,7 @@ interface AuthenticatedDashboardRouteRouteChildren {
   AuthenticatedDashboardAnnouncementsRoute: typeof AuthenticatedDashboardAnnouncementsRoute
   AuthenticatedDashboardAssignmentsRoute: typeof AuthenticatedDashboardAssignmentsRouteWithChildren
   AuthenticatedDashboardBranchesRoute: typeof AuthenticatedDashboardBranchesRoute
+  AuthenticatedDashboardCalendarRoute: typeof AuthenticatedDashboardCalendarRoute
   AuthenticatedDashboardDepartmentsRoute: typeof AuthenticatedDashboardDepartmentsRoute
   AuthenticatedDashboardEnrolmentQueueRoute: typeof AuthenticatedDashboardEnrolmentQueueRoute
   AuthenticatedDashboardExamCentresRoute: typeof AuthenticatedDashboardExamCentresRoute
@@ -1787,6 +1808,7 @@ const AuthenticatedDashboardRouteRouteChildren: AuthenticatedDashboardRouteRoute
     AuthenticatedDashboardAssignmentsRoute:
       AuthenticatedDashboardAssignmentsRouteWithChildren,
     AuthenticatedDashboardBranchesRoute: AuthenticatedDashboardBranchesRoute,
+    AuthenticatedDashboardCalendarRoute: AuthenticatedDashboardCalendarRoute,
     AuthenticatedDashboardDepartmentsRoute:
       AuthenticatedDashboardDepartmentsRoute,
     AuthenticatedDashboardEnrolmentQueueRoute:

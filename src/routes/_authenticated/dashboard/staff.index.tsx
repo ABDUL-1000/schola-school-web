@@ -34,7 +34,8 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog'
 import { toast } from '@/lib/toast'
-import { Pencil, Eye, Mail, FileSpreadsheet, KeyRound } from 'lucide-react'
+import { Pencil, Eye, Mail, FileSpreadsheet, KeyRound, BookOpen, FileSignature, CalendarOff, Wallet } from 'lucide-react'
+import { EntityCard } from '@/components/entity-card'
 import { CustomSelect } from '@/components/ui/custom-select'
 import { useRequireProfileCompletion } from '@/components/profile-completion-alert'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -298,6 +299,35 @@ function StaffPage() {
     navigate({ to: `/dashboard/staff/${staff.id}` })
   }
 
+  /** The staff member as a person card, with everything you can do for them. */
+  const staffCard = (row: Staff) => {
+    const staff = row as any
+    const roles = initialDesignations(staff)
+    const formClass = staff.teaching?.formClass?.name as string | undefined
+    const t = staff.teaching as { subjects: number; classes: number } | undefined
+    const openTab = (name: 'details' | 'contract' | 'leaves' | 'payroll') => () =>
+      navigate({ to: '/dashboard/staff/$staffId', params: { staffId: staff.id }, search: { tab: name } })
+    return (
+      <EntityCard
+        kind="person"
+        title={staff.fullname}
+        subtitle={roles.length ? roles.map((d) => designationLabel(d)).join(', ') : formClass ? tr('Form master: {{name}}', { name: formClass }) : tr('Staff')}
+        photo={staff.profileImage}
+        status={staff.status === 'ACTIVE' ? 'ok' : staff.isVerified === false ? 'warn' : 'off'}
+        meta={t && (t.subjects || t.classes) ? [{ icon: <BookOpen />, label: tr('{{s}} subjects · {{c}} classes', { s: t.subjects, c: t.classes }) }] : []}
+        actions={[
+          { label: tr('View profile'), icon: <Eye />, onSelect: () => openView(row) },
+          { label: tr('Contract'), icon: <FileSignature />, onSelect: openTab('contract') },
+          { label: tr('Leave'), icon: <CalendarOff />, onSelect: openTab('leaves') },
+          { label: tr('Payroll'), icon: <Wallet />, onSelect: openTab('payroll') },
+          { label: tr('Sign-in details'), icon: <KeyRound />, onSelect: () => setLoginFor({ id: staff.id, fullname: staff.fullname, email: staff.email }), separated: true },
+          ...(!staff.isVerified ? [{ label: tr('Send invitation'), icon: <Mail />, onSelect: () => handleResendInvite(staff.id) }] : []),
+          { label: tr('Edit staff'), icon: <Pencil />, onSelect: () => openEdit(row) },
+        ]}
+      />
+    )
+  }
+
   const handleBatchDelete = () => {
     if (selectedIds.length === 0) return
 
@@ -431,6 +461,7 @@ function StaffPage() {
         onPageSizeChange={setPageSize}
         selectedRowIds={selectedIds}
         onRowSelectionChange={setSelectedIds}
+        grid={{ storageKey: 'school-staff', render: staffCard }}
       />
       </TabsContent>
 
