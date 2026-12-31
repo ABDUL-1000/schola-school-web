@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { FeesReceived } from '@/components/finance/fees-received'
 import { useDashboardMetricsQuery } from '@/hooks/queries/main.queries'
+import { TodayOverview } from '@/components/dashboard/today-overview'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import {
   Users,
@@ -41,9 +42,11 @@ function DashboardPage() {
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500 pb-12">
+      <TodayOverview />
+
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">{tr('Overview')}</h1>
-        <p className="text-muted-foreground mt-1">
+        <h2 className="text-xl font-semibold tracking-tight">{tr('Overview')}</h2>
+        <p className="text-muted-foreground mt-1 text-sm">
           {tr('Here\'s what\'s happening in your school right now.')}
         </p>
       </div>
