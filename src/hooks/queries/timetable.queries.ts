@@ -201,3 +201,13 @@ export function useSwapSlotsMutation() {
     },
   })
 }
+
+/** Every class's (or teacher's) timetable in a branch: the whole-school view. */
+export function useTimetableOverviewQuery(branchId: string, by: 'class' | 'teacher') {
+  return useQuery({
+    queryKey: [...timetableKeys.all, 'overview', { branchId, by }],
+    queryFn: () => timetableApi.getOverview(branchId, by),
+    enabled: !!branchId,
+    placeholderData: (prev) => prev,
+  })
+}
