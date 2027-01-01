@@ -98,10 +98,11 @@ export const classApi = {
     return response.data.data
   },
 
-  assignClassTeacher: async (classId: string, staffId: string) => {
+  /** replace: the class already has a form master; this teacher takes over. */
+  assignClassTeacher: async (classId: string, staffId: string, replace?: boolean) => {
     const response = await api.post<ApiResponse<any>>(
       `/school/class/${classId}/teachers`,
-      { staffId },
+      { staffId, replace },
     )
     return response.data.data
   },

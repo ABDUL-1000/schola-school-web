@@ -24,6 +24,7 @@ import {
 } from '@/hooks/queries/curriculum.queries'
 import { confirmDialog } from '@/components/ui/confirm-dialog'
 import { SlotPicker, keyToSlot, slotKey } from './slot-picker'
+import { askReplace, takenOf } from '@/lib/teacher-taken'
 
 import { tr } from '@/lib/i18n'
 
@@ -287,22 +288,31 @@ function AssignTeachingDialog({ open, onClose, staffId, staffName }: { open: boo
     onClose()
   }
 
-  const submit = async () => {
+  const submit = async (answer?: { replace?: boolean; skipTaken?: boolean }) => {
     try {
       const res = await assign.mutateAsync({
         subjectIds: [...subjectIds],
         classIds: [...classIds],
         ...(choosing ? { slots: [...slots].map(keyToSlot) } : { periodsPerWeek: perWeek, placeLessons: perWeek > 0 }),
+        ...answer,
       })
       const replaced = res.data.replaced
       const short = (res.data.placements || []).filter((p) => p.short > 0)
       const notes = [
+        res.data.skipped?.length ? `Left out (already taught): ${res.data.skipped.map((x) => `${x.subject} in ${x.class} (${x.teacher})`).join('; ')}` : '',
         replaced.length ? `Took over from: ${replaced.map((r) => `${r.previousTeacher} (${r.subject}, ${r.class})`).join('; ')}` : '',
         short.length ? 'Some lessons could not be placed: no period is free for both the class and the teacher. Click the class to pick periods, or free some up on the timetable.' : '',
       ].filter(Boolean)
       ;(short.length ? toast.warning : toast.success)(res.message, notes.length ? notes.join(' ') : undefined)
       close()
     } catch (e) {
+      // Another teacher has some of these: ask to replace them, or skip those.
+      const taken = takenOf(e)
+      if (taken?.length && !answer) {
+        const pick = await askReplace(taken, { newTeacher: staffName, canSkip: pairs > taken.length })
+        if (pick) await submit(pick === 'replace' ? { replace: true } : { skipTaken: true })
+        return
+      }
       const info = clashInfo(e)
       if (info?.clashes) setClashes(new Set(info.clashes.map(slotKey)))
       toast.error(errorText(e, 'Could not assign'))
@@ -439,7 +449,7 @@ function AssignTeachingDialog({ open, onClose, staffId, staffName }: { open: boo
           <Button variant="outline" onClick={close}>
             {tr('Cancel')}
           </Button>
-          <Button onClick={submit} disabled={!pairs || assign.isPending || (choosing && slots.size === 0)}>
+          <Button onClick={() => void submit()} disabled={!pairs || assign.isPending || (choosing && slots.size === 0)}>
             {assign.isPending && <Loader2 className="me-2 size-4 animate-spin" />}
             {choosing ? `Assign with ${slots.size} period${slots.size === 1 ? '' : 's'}` : 'Assign'}
           </Button>

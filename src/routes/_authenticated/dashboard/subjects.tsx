@@ -46,7 +46,9 @@ import { LEVELS, LEVEL_LABEL, useAddDefaultSubjects, type LevelKey } from '@/hoo
 import { BranchSelect } from '@/components/pickers'
 
 import { tr } from '@/lib/i18n'
+import { SharedSubjectsCard } from '@/components/curriculum/shared-subjects-card'
 import { confirmDialog } from '@/components/ui/confirm-dialog'
+import { askReplace, takenOf } from '@/lib/teacher-taken'
 
 export const Route = createFileRoute('/_authenticated/dashboard/subjects')({
   component: SubjectsPage,
@@ -326,7 +328,7 @@ function SubjectsPage() {
     })
   }
 
-  const handleAssignTeacher = () => {
+  const handleAssignTeacher = (replace?: boolean) => {
     if (!assignStaffId || !assignClassId || assignDays.length === 0) return
 
     assignMutation.mutate(
@@ -336,6 +338,7 @@ function SubjectsPage() {
           staffId: assignStaffId,
           classId: assignClassId,
           days: assignDays.join(', '),
+          replace,
         },
       },
       {
@@ -345,7 +348,15 @@ function SubjectsPage() {
           setAssignClassId('')
           setAssignDays([])
         },
-        onError: (err: any) => toast.error(err?.message || tr('Failed to assign')),
+        onError: (err: any) => {
+          // Another teacher has this subject in the class: ask before replacing them.
+          const taken = takenOf(err)
+          if (taken?.length && !replace) {
+            void askReplace(taken).then((pick) => pick === 'replace' && handleAssignTeacher(true))
+            return
+          }
+          toast.error(err?.message || tr('Failed to assign'))
+        },
       },
     )
   }
@@ -399,6 +410,9 @@ function SubjectsPage() {
           {tr('Manage subjects and assign teachers to classes')}
         </p>
       </div>
+
+      {/* Older data: class subjects with more than one teacher */}
+      <SharedSubjectsCard />
 
       {/* Controls */}
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -640,7 +654,7 @@ function SubjectsPage() {
             <Button
               size="sm"
               className="w-full"
-              onClick={handleAssignTeacher}
+              onClick={() => handleAssignTeacher()}
               disabled={
                 assignMutation.isPending ||
                 !assignStaffId ||
