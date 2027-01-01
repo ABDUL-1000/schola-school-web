@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import {
   useClassTimetableQuery,
@@ -20,6 +20,7 @@ import { AutoGeneratorDialog } from '@/components/timetable/auto-generator-dialo
 import { TimetableDownloadMenu } from '@/components/timetable/timetable-print'
 import { SwapFormButton } from '@/components/timetable/swap-form'
 import { BranchSelect } from '@/components/pickers'
+import { WholeSchoolTimetable } from '@/components/timetable/whole-school-timetable'
 
 import { tr } from '@/lib/i18n'
 
@@ -56,6 +57,13 @@ function TimetablePage() {
     isLoading: teacherTimetableLoading,
     isFetching: isTeacherFetching,
   } = useTeacherTimetableQuery(selectedStaffId)
+
+  // Open on the main branch, so the whole-school timetable shows straight away.
+  useEffect(() => {
+    if (selectedBranchId || !Array.isArray(branches) || !branches.length) return
+    const list = branches as Array<{ id: string; isHQ?: boolean }>
+    setSelectedBranchId((list.find((b) => b.isHQ) ?? list[0]).id)
+  }, [branches, selectedBranchId])
 
   const handleBranchChange = (value: string) => {
     setSelectedBranchId(value)
@@ -151,7 +159,7 @@ function TimetablePage() {
                       ? 'Select branch first'
                       : classes && classes.data.length === 0
                         ? 'No classes in this branch'
-                        : 'Select class',
+                        : 'Whole school (all classes)',
                   value: '',
                 },
                 ...(classes?.data || []).map((c: any) => ({
@@ -177,7 +185,7 @@ function TimetablePage() {
                     ? 'Select branch first'
                     : staffs && staffs.data.length === 0
                       ? 'No teachers in this branch'
-                      : 'Select teacher',
+                      : 'All teachers',
                   value: '',
                 },
                 ...(staffs?.data || []).map((s: any) => ({
@@ -198,6 +206,21 @@ function TimetablePage() {
           periods={activePeriods}
           showAsCompact={!!selectedClassId}
         />
+      )}
+
+      {/* Whole school: every class (or teacher) for one day, until one is picked */}
+      {selectedBranchId && !(viewMode === 'CLASS' ? selectedClassId : selectedStaffId) && (
+        <WholeSchoolTimetable
+          branchId={selectedBranchId}
+          by={viewMode === 'CLASS' ? 'class' : 'teacher'}
+          onOpen={(id) => (viewMode === 'CLASS' ? setSelectedClassId(id) : setSelectedStaffId(id))}
+        />
+      )}
+
+      {(viewMode === 'CLASS' ? selectedClassId : selectedStaffId) && (
+        <Button variant="ghost" size="sm" className="-mb-3 -ms-2" onClick={() => (viewMode === 'CLASS' ? setSelectedClassId('') : setSelectedStaffId(''))}>
+          <span className="rtl:rotate-180">←</span>{' '}{tr('Whole school')}
+        </Button>
       )}
 
       {/* Timetable grid */}
