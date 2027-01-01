@@ -15,6 +15,7 @@ import { BellScheduleButton } from './bell-schedule'
 import { toast } from '@/lib/toast'
 
 import { tr } from '@/lib/i18n'
+import { confirmDialog } from '@/components/ui/confirm-dialog'
 
 interface PeriodManagerProps {
   branchId: string
@@ -140,7 +141,14 @@ export function PeriodManager({
     )
   }
 
-  const handleDelete = (periodId: string) => {
+  const handleDelete = async (periodId: string) => {
+    const ok = await confirmDialog({
+      title: tr('Delete this period?'),
+      description: tr('Lessons in this period are taken off the timetable for every class.'),
+      confirmText: tr('Delete'),
+      danger: true,
+    })
+    if (!ok) return
     deletePeriods.mutate([periodId], {
       onSuccess: () => toast.success(tr('Period deleted')),
       onError: (error: any) => {

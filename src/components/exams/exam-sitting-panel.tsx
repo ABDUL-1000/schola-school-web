@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
 
 import { tr } from '@/lib/i18n'
+import { confirmDialog } from '@/components/ui/confirm-dialog'
 
 type Status = 'ABSENT' | 'WRITING' | 'WROTE'
 interface SittingRow {
@@ -205,7 +206,10 @@ export function ExamSittingPanel({ base }: { base: string }) {
                   variant="ghost"
                   className="h-7 text-xs"
                   disabled={cancel.isPending}
-                  onClick={() => cancel.mutate(r.studentId)}
+                  onClick={async () => {
+                    if (await confirmDialog({ title: tr('Cancel this make-up?'), description: tr('The student will no longer be able to write the exam.'), confirmText: tr('Cancel make-up'), cancelText: tr('Keep it'), danger: true }))
+                      cancel.mutate(r.studentId)
+                  }}
                 >
                   <X className="me-1 h-3 w-3" />
                   {tr('Cancel')}

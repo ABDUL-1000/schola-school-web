@@ -21,6 +21,7 @@ import {
 } from '@/hooks/queries/attendance-analysis.queries'
 import { toast } from '@/lib/toast'
 import { tr } from '@/lib/i18n'
+import { confirmDialog } from '@/components/ui/confirm-dialog'
 
 export const Route = createFileRoute('/_authenticated/dashboard/attendance/calendar')({
   component: AttendanceCalendarPage,
@@ -186,7 +187,7 @@ function HolidaysCard({ year, setYear }: { year: number; setYear: (y: number) =>
                       <Button variant="ghost" size="icon" onClick={() => setEditing({ mode: 'school', h })} aria-label={tr('Edit')}>
                         <Pencil className="size-4" />
                       </Button>
-                      <Button variant="ghost" size="icon" onClick={() => void run(() => remove.mutateAsync(h.id!))} aria-label={tr('Remove')}>
+                      <Button variant="ghost" size="icon" onClick={async () => { if (await confirmDialog({ title: tr('Remove {{name}}?', { name: h.name }), description: tr('The school will be open on these days again, and registers can be taken.'), confirmText: tr('Remove'), danger: true })) void run(() => remove.mutateAsync(h.id!)) }} aria-label={tr('Remove')}>
                         <Trash2 className="size-4 text-red-600" />
                       </Button>
                     </>
@@ -202,7 +203,7 @@ function HolidaysCard({ year, setYear }: { year: number; setYear: (y: number) =>
                         {h.estimated ? tr('Confirm date') : tr('Move')}
                       </Button>
                       {h.id ? (
-                        <Button variant="ghost" size="icon" onClick={() => void run(() => remove.mutateAsync(h.id!))} aria-label={tr('Back to the national date')}>
+                        <Button variant="ghost" size="icon" onClick={async () => { if (await confirmDialog({ title: tr('Go back to the national date for {{name}}?', { name: h.name }), confirmText: tr('Go back') })) void run(() => remove.mutateAsync(h.id!)) }} aria-label={tr('Back to the national date')}>
                           <RotateCcw className="size-4" />
                         </Button>
                       ) : null}

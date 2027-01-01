@@ -35,6 +35,7 @@ import {
   tint,
 } from '@/components/report-card/template'
 import type { ReportLayout, ReportTemplate } from '@/components/report-card/template'
+import { confirmDialog } from '@/components/ui/confirm-dialog'
 
 export const Route = createFileRoute('/_authenticated/dashboard/academics/report-card-design')({
   component: ReportCardDesignRoute,
@@ -118,6 +119,13 @@ function ReportCardDesignRoute() {
 
   const switchToDefault = async () => {
     if (!ownKey) return
+    const ok = await confirmDialog({
+      title: tr('Use the school’s default design for {{scope}}?', { scope: scope }),
+      description: tr('The design made for {{scope}} is deleted.', { scope: scope }),
+      confirmText: tr('Use default'),
+      danger: true,
+    })
+    if (!ok) return
     try {
       await deleteMutation.mutateAsync(ownKey)
       toast.success(tr('{{scope}} now uses the school\'s default design', { scope: scope }))

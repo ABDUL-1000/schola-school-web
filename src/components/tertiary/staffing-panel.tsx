@@ -8,6 +8,7 @@ import { levelLabel, useKitAction, useKitQuery } from './kit/shared'
 import { SemesterPicker } from './kit/results-board'
 
 import { tr } from '@/lib/i18n'
+import { confirmDialog } from '@/components/ui/confirm-dialog'
 
 const B = '/school/tertiary' as const
 
@@ -127,7 +128,7 @@ function Lecturers() {
                       <Crown className="size-3" />
                     </button>
                     {l.name}
-                    <button type="button" onClick={() => remove.mutate({ id: l.id })} className="rounded-full p-0.5 text-muted-foreground hover:bg-muted hover:text-destructive" aria-label={tr('Remove {{name}}', { name: l.name })}>
+                    <button type="button" onClick={async () => { if (await confirmDialog({ title: tr('Remove {{name}} from this course?', { name: l.name }), confirmText: tr('Remove'), danger: true })) remove.mutate({ id: l.id }) }} className="rounded-full p-0.5 text-muted-foreground hover:bg-muted hover:text-destructive" aria-label={tr('Remove {{name}}', { name: l.name })}>
                       <X className="size-3" />
                     </button>
                   </span>

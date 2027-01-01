@@ -12,6 +12,7 @@ import { AUDIENCE_LABEL, KIND_LABEL } from '@/components/calendar/school-calenda
 import type { CalendarItem } from '@/components/calendar/school-calendar'
 import { toast } from '@/lib/toast'
 import { tr } from '@/lib/i18n'
+import { confirmDialog } from '@/components/ui/confirm-dialog'
 
 /**
  * Add or change a calendar entry. Events (PTA, sports, exams week...) can be
@@ -118,7 +119,7 @@ export function EventDialog({
     if (!item) return
     const upcoming = item.endDate >= new Date().toISOString().slice(0, 10)
     const note = item.source === 'EVENT' && upcoming ? ` ${tr('The people it was for will be told it’s cancelled.')}` : ''
-    if (!window.confirm(tr('Remove "{{title}}" from the calendar?', { title: item.title }) + note)) return
+    if (!(await confirmDialog({ title: tr('Remove "{{title}}" from the calendar?', { title: item.title }), description: note.trim() || undefined, confirmText: tr('Remove'), danger: true }))) return
     setBusy('delete')
     try {
       if (item.source === 'HOLIDAY' && item.holidayId && api.removeHoliday) await api.removeHoliday(item.holidayId)

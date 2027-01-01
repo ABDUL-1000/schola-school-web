@@ -327,7 +327,7 @@ function CurriculumView({ structure }: { structure: Structure }) {
                             <option value="REQUIRED">{tr('Required')}</option>
                             <option value="ELECTIVE">{tr('Elective')}</option>
                           </select>
-                          <button type="button" onClick={() => remove.mutate({ id: c.id })} className="shrink-0 rounded p-1 text-muted-foreground hover:bg-muted hover:text-destructive" aria-label={tr('Remove {{code}}', { code: c.code })}>
+                          <button type="button" onClick={async () => { if (await confirmDialog({ title: tr('Remove {{code}}?', { code: c.code }), confirmText: tr('Remove'), danger: true })) remove.mutate({ id: c.id }) }} className="shrink-0 rounded p-1 text-muted-foreground hover:bg-muted hover:text-destructive" aria-label={tr('Remove {{code}}', { code: c.code })}>
                             <X className="size-3.5" />
                           </button>
                         </div>
