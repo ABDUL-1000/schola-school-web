@@ -146,12 +146,19 @@ export function StaffTeachingPanel({ staffId, staffName }: { staffId: string; st
                       className="rounded-full p-0.5 hover:bg-primary/20"
                       aria-label={tr('Remove {{subject}} in {{className}}', { subject: subject, className: a.className })}
                       disabled={unassign.isPending}
-                      onClick={() =>
+                      onClick={async () => {
+                        const ok = await confirmDialog({
+                          title: tr('Remove {{subject}} in {{className}} from {{staffName}}?', { subject: subject, className: a.className, staffName: staffName }),
+                          description: tr('They will no longer teach it there, and its periods on the timetable are cleared. Scores already entered are kept.'),
+                          confirmText: tr('Remove'),
+                          danger: true,
+                        })
+                        if (!ok) return
                         unassign.mutate(a.id, {
                           onSuccess: () => toast.success(tr('{{subject}} in {{className}} removed from {{staffName}}', { subject: subject, className: a.className, staffName: staffName })),
                           onError: (e: any) => toast.error(e?.message || tr('Could not remove')),
                         })
-                      }
+                      }}
                     >
                       <X className="size-3" />
                     </button>

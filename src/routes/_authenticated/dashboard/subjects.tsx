@@ -46,6 +46,7 @@ import { LEVELS, LEVEL_LABEL, useAddDefaultSubjects, type LevelKey } from '@/hoo
 import { BranchSelect } from '@/components/pickers'
 
 import { tr } from '@/lib/i18n'
+import { confirmDialog } from '@/components/ui/confirm-dialog'
 
 export const Route = createFileRoute('/_authenticated/dashboard/subjects')({
   component: SubjectsPage,
@@ -349,7 +350,14 @@ function SubjectsPage() {
     )
   }
 
-  const handleRemoveAssignment = (assignmentId: string) => {
+  const handleRemoveAssignment = async (assignmentId: string) => {
+    const ok = await confirmDialog({
+      title: tr('Remove this class and teacher from the subject?'),
+      description: tr('The teacher will no longer teach this subject in that class. Scores already entered are kept.'),
+      confirmText: tr('Remove'),
+      danger: true,
+    })
+    if (!ok) return
     removeMutation.mutate(
       { subjectId: managingSubjectId, assignmentId },
       {

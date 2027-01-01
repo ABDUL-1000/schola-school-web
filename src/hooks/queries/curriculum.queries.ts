@@ -90,7 +90,8 @@ export function useAllStaff() {
 
 export interface ClassSubjectsResponse {
   class: { id: string; name: string; level: string | null; branchId: string; levelKey: LevelKey | null }
-  subjects: Array<{ assignmentId: string; subjectId: string; name: string; teacher: { id: string; fullname: string } | null }>
+  /** periods: how many periods a week the subject has on this class's timetable. */
+  subjects: Array<{ assignmentId: string; subjectId: string; name: string; teacher: { id: string; fullname: string } | null; periods?: number }>
 }
 
 export function useClassSubjects(classId?: string | null) {

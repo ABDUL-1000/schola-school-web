@@ -1,5 +1,9 @@
-import { useEffect, useMemo, useState } from 'react'
-import { AlertTriangle, Loader2, Search } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
+import { AlertTriangle, CalendarClock, Loader2, Search } from 'lucide-react'
+import { api } from '@/lib/api'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { SlotPicker, keyToSlot } from './slot-picker'
 import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -15,6 +19,8 @@ import {
   useAllSubjects,
   useClassSubjects,
   useSetClassSubjects,
+  clashInfo,
+  type ClassSubjectsResponse,
   type LevelKey,
 } from '@/hooks/queries/curriculum.queries'
 
@@ -33,6 +39,7 @@ export function ClassSubjectsSheet({ classId, onClose }: { classId: string | nul
   const { data: allClasses = [] } = useAllClasses()
   const { data: staff = [] } = useAllStaff()
   const save = useSetClassSubjects()
+  const qc = useQueryClient()
 
   const cls = data?.class
   const classLevel: LevelKey | null = cls ? cls.levelKey || levelKey(cls.level, cls.name) : null
@@ -43,6 +50,10 @@ export function ClassSubjectsSheet({ classId, onClose }: { classId: string | nul
   const [search, setSearch] = useState('')
   const [also, setAlso] = useState<Set<string>>(new Set())
   const [copyTeachers, setCopyTeachers] = useState(true)
+  // Periods picked here (optional): subjectId → slot keys, saved after the subjects.
+  const [slots, setSlots] = useState<Map<string, Set<string>>>(new Map())
+  const [periodsFor, setPeriodsFor] = useState<{ subjectId: string; name: string; staffId: string } | null>(null)
+  const [savingPeriods, setSavingPeriods] = useState(false)
 
   // Load the class's current subjects.
   useEffect(() => {
@@ -51,7 +62,20 @@ export function ClassSubjectsSheet({ classId, onClose }: { classId: string | nul
     setSearch('')
     setAlso(new Set())
     setCopyTeachers(true)
+    setSlots(new Map())
   }, [data])
+
+  const periodsNow = (subjectId: string) => data?.subjects.find((x) => x.subjectId === subjectId)?.periods ?? 0
+  const setTeacher = (subjectId: string, staffId: string) => {
+    setPicked((cur) => new Map(cur).set(subjectId, staffId))
+    // Periods were picked for the old teacher's free time: pick again for the new one.
+    setSlots((cur) => {
+      if (!cur.has(subjectId)) return cur
+      const next = new Map(cur)
+      next.delete(subjectId)
+      return next
+    })
+  }
 
   const branchSubjects = useMemo(
     () => allSubjects.filter((s) => s.branchId === cls?.branchId).sort((a, b) => a.name.localeCompare(b.name)),
@@ -85,6 +109,35 @@ export function ClassSubjectsSheet({ classId, onClose }: { classId: string | nul
   const otherClasses = sortClasses(allClasses.filter((c) => c.id !== classId))
   const sameLevel = otherClasses.filter((c) => classLevel && levelKey(c.level, c.name) === classLevel)
 
+  /** After the subjects are saved: put the picked periods on the timetable, subject by subject. */
+  const savePeriods = async (id: string) => {
+    const wanted = [...slots].filter(([subjectId]) => picked.get(subjectId))
+    if (!wanted.length) return { saved: 0, failed: [] as Array<string> }
+    setSavingPeriods(true)
+    const fresh = (await api.get(`/school/class/${id}/subjects`)).data?.data as ClassSubjectsResponse
+    const failed: Array<string> = []
+    const stillPending = new Map<string, Set<string>>()
+    let saved = 0
+    for (const [subjectId, keys] of wanted) {
+      const staffId = picked.get(subjectId)!
+      const row = fresh.subjects.find((x) => x.subjectId === subjectId && x.teacher?.id === staffId)
+      const name = branchSubjects.find((x) => x.id === subjectId)?.name ?? tr('A subject')
+      try {
+        if (!row) throw new Error(tr('not found'))
+        await api.put(`/school/staff/${staffId}/teaching/${row.assignmentId}/slots`, { slots: [...keys].map(keyToSlot) })
+        saved++
+      } catch (e) {
+        const clashes = clashInfo(e)?.clashes?.length
+        failed.push(clashes ? tr('{{name}} ({{n}} period(s) no longer free)', { name, n: clashes }) : name)
+        stillPending.set(subjectId, keys)
+      }
+    }
+    setSlots(stillPending)
+    setSavingPeriods(false)
+    for (const k of [['timetable'], ['teaching-slots'], ['class-subjects'], ['staff-teaching']]) void qc.invalidateQueries({ queryKey: k })
+    return { saved, failed }
+  }
+
   const submit = async () => {
     if (!classId) return
     try {
@@ -94,9 +147,16 @@ export function ClassSubjectsSheet({ classId, onClose }: { classId: string | nul
         alsoClassIds: [...also],
         copyTeachers,
       })
-      toast.success(res.message || tr('Subjects saved'))
+      const periods = await savePeriods(classId).catch(() => ({ saved: 0, failed: [tr('the periods')] }))
+      if (periods.failed.length) {
+        // The subjects are saved; keep the sheet open so the periods can be picked again.
+        toast.error(tr('Subjects saved, but the periods for {{names}} couldn’t be set. Pick them again and save.', { names: periods.failed.join(', ') }))
+        return
+      }
+      toast.success(periods.saved ? tr('{{message}} Periods set for {{n}} subject(s).', { message: res.message || tr('Subjects saved.'), n: periods.saved }) : res.message || tr('Subjects saved'))
       onClose()
     } catch (e: any) {
+      setSavingPeriods(false)
       toast.error(e?.message || tr('Could not save the subjects'))
     }
   }
@@ -164,11 +224,12 @@ export function ClassSubjectsSheet({ classId, onClose }: { classId: string | nul
                           <span className={cn('truncate', !on && 'text-muted-foreground')}>{s.name}</span>
                         </label>
                         {on && (
+                          <div className="flex items-center gap-2">
                           <select
                             aria-label={tr('Teacher for {{name}}', { name: s.name })}
                             className={cn(fieldSelect, 'sm:w-52')}
                             value={picked.get(s.id) || ''}
-                            onChange={(e) => setPicked((cur) => new Map(cur).set(s.id, e.target.value))}
+                            onChange={(e) => setTeacher(s.id, e.target.value)}
                           >
                             <option value="">{tr('No teacher yet')}</option>
                             {staff.map((t) => (
@@ -177,6 +238,14 @@ export function ClassSubjectsSheet({ classId, onClose }: { classId: string | nul
                               </option>
                             ))}
                           </select>
+                          <PeriodsButton
+                            teacherId={picked.get(s.id) || ''}
+                            pending={slots.get(s.id)}
+                            current={periodsNow(s.id)}
+                            teacherChanged={(data.subjects.find((x) => x.subjectId === s.id)?.teacher?.id || '') !== (picked.get(s.id) || '')}
+                            onOpen={() => setPeriodsFor({ subjectId: s.id, name: s.name, staffId: picked.get(s.id) || '' })}
+                          />
+                          </div>
                         )}
                       </li>
                     )
@@ -184,6 +253,10 @@ export function ClassSubjectsSheet({ classId, onClose }: { classId: string | nul
                 </ul>
               )}
             </section>
+
+            <p className="-mt-2 text-xs text-muted-foreground">
+              {tr('Periods are optional: pick them now, or set the timetable up later.')}
+            </p>
 
             {removed.length > 0 && (
               <div className="flex gap-2 rounded-md bg-amber-50 p-3 text-xs text-amber-900 dark:bg-amber-500/10 dark:text-amber-200">
@@ -256,12 +329,105 @@ export function ClassSubjectsSheet({ classId, onClose }: { classId: string | nul
           <Button variant="outline" className="flex-1" onClick={onClose}>
             {tr('Cancel')}
           </Button>
-          <Button className="flex-1" onClick={submit} disabled={save.isPending || !cls}>
-            {save.isPending && <Loader2 className="me-2 size-4 animate-spin" />}
+          <Button className="flex-1" onClick={submit} disabled={save.isPending || savingPeriods || !cls}>
+            {(save.isPending || savingPeriods) && <Loader2 className="me-2 size-4 animate-spin" />}
             {tr('Save{{value}}', { value: also.size ? tr('for {{value}} classes', { value: also.size + 1 }) : '' })}
           </Button>
         </SheetFooter>
       </SheetContent>
+
+      <PeriodsDialog
+        target={periodsFor}
+        classId={classId}
+        className={cls?.name ?? ''}
+        teacherName={staff.find((t) => t.id === periodsFor?.staffId)?.fullname ?? ''}
+        initial={periodsFor ? slots.get(periodsFor.subjectId) : undefined}
+        onClose={() => setPeriodsFor(null)}
+        onDone={(keys) => {
+          if (!periodsFor) return
+          setSlots((cur) => new Map(cur).set(periodsFor.subjectId, keys))
+          setPeriodsFor(null)
+        }}
+      />
     </Sheet>
+  )
+}
+
+/** "4/wk" (or "Add periods") next to a subject's teacher; needs a teacher first. */
+function PeriodsButton({ teacherId, pending, current, teacherChanged, onOpen }: { teacherId: string; pending?: Set<string>; current: number; teacherChanged: boolean; onOpen: () => void }) {
+  const n = pending ? pending.size : current
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      disabled={!teacherId}
+      title={!teacherId ? tr('Pick a teacher first to set periods') : pending ? tr('Periods picked: saved when you save') : teacherChanged && current ? tr('The periods move to the new teacher when you save') : tr('Set periods (optional)')}
+      className={cn(
+        'inline-flex h-9 shrink-0 items-center gap-1 rounded-md border px-2 text-xs transition-colors disabled:cursor-not-allowed disabled:opacity-40',
+        pending ? 'border-primary bg-primary/10 text-primary' : n ? 'text-foreground hover:bg-muted' : 'border-dashed text-muted-foreground hover:bg-muted',
+      )}
+    >
+      <CalendarClock className="size-3.5" />
+      {n ? tr('{{n}}/wk', { n }) : tr('Periods')}
+    </button>
+  )
+}
+
+/** Pick a subject's periods for this class; kept until the sheet is saved. */
+function PeriodsDialog({
+  target,
+  classId,
+  className,
+  teacherName,
+  initial,
+  onClose,
+  onDone,
+}: {
+  target: { subjectId: string; name: string; staffId: string } | null
+  classId: string | null
+  className: string
+  teacherName: string
+  initial?: Set<string>
+  onClose: () => void
+  onDone: (keys: Set<string>) => void
+}) {
+  const [value, setValue] = useState<Set<string>>(new Set())
+  // Periods already picked in this sheet win over the ones on the timetable.
+  const skipSeed = useRef(false)
+  useEffect(() => {
+    skipSeed.current = !!initial
+    setValue(initial ? new Set(initial) : new Set())
+  }, [target, initial])
+
+  return (
+    <Dialog open={!!target} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="sm:max-w-3xl">
+        <DialogHeader>
+          <DialogTitle>{tr('{{subject}} in {{className}}', { subject: target?.name ?? '', className })}</DialogTitle>
+          <DialogDescription>
+            {tr('Pick the periods {{teacher}} teaches it (optional). Only periods free for both the class and the teacher can be picked. They go on the timetable when you save the subjects.', { teacher: teacherName || tr('the teacher') })}
+          </DialogDescription>
+        </DialogHeader>
+        {target && classId ? (
+          <SlotPicker
+            staffId={target.staffId}
+            classId={classId}
+            subjectId={target.subjectId}
+            value={value}
+            onChange={(next) => {
+              if (skipSeed.current) {
+                skipSeed.current = false
+                return
+              }
+              setValue(next)
+            }}
+          />
+        ) : null}
+        <DialogFooter className="gap-2 sm:gap-0">
+          <Button variant="outline" onClick={onClose}>{tr('Cancel')}</Button>
+          <Button onClick={() => onDone(value)}>{tr('Use {{n}} period(s)', { n: value.size })}</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   )
 }

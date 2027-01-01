@@ -13,6 +13,7 @@ import {
 import { toast } from '@/lib/toast'
 
 import { tr } from '@/lib/i18n'
+import { confirmDialog } from '@/components/ui/confirm-dialog'
 
 interface TimetableEntryDrawerProps {
   open: boolean
@@ -121,8 +122,9 @@ export function TimetableEntryDrawer({
     )
   }
 
-  const handleClear = () => {
+  const handleClear = async () => {
     if (!existingEntryId) return
+    if (!(await confirmDialog({ title: tr('Clear this slot?'), description: tr('The lesson is taken off the timetable.'), confirmText: tr('Clear'), danger: true }))) return
     removeEntryMutation.mutate(existingEntryId, {
       onSuccess: () => {
         toast.success(tr('Slot cleared'))
