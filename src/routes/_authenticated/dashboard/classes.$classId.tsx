@@ -23,12 +23,14 @@ import {
 } from '@/hooks/queries/grading.queries'
 import { TermSelect } from '@/components/pickers'
 import { FeesPanel, QuestionsPanel } from '@/components/class-overview/class-overview-panels'
+import { ClassDepartmentsPanel } from '@/components/class-overview/class-departments-panel'
+import { parseClassName } from '@/lib/class-names'
 
 import { tr } from '@/lib/i18n'
 
 export const Route = createFileRoute('/_authenticated/dashboard/classes/$classId')({
-  validateSearch: (s: Record<string, unknown>): { tab?: 'students' | 'subjects' | 'report' | 'questions' | 'fees' } =>
-    s.tab === 'subjects' || s.tab === 'report' || s.tab === 'questions' || s.tab === 'fees' ? { tab: s.tab } : {},
+  validateSearch: (s: Record<string, unknown>): { tab?: 'students' | 'subjects' | 'report' | 'questions' | 'fees' | 'departments' } =>
+    s.tab === 'subjects' || s.tab === 'report' || s.tab === 'questions' || s.tab === 'fees' || s.tab === 'departments' ? { tab: s.tab } : {},
   component: ClassPage,
 })
 
@@ -58,6 +60,8 @@ function ClassPage() {
   const terms: Array<{ id: string; name: string; sessionName: string; isCurrent: boolean }> = sessions.flatMap((s: any) =>
     (s.terms || []).map((t: any) => ({ id: t.id, name: t.name, sessionName: s.name, isCurrent: !!t.isCurrent })),
   )
+  // Departments (Science, Arts…) are for senior classes.
+  const senior = !!cls && parseClassName(cls.name, cls.level)?.stage === 'SSS'
   const [termId, setTermId] = useState('')
   useEffect(() => {
     if (!termId && terms.length) setTermId((terms.find((t) => t.isCurrent) || terms[0]).id)
@@ -118,6 +122,7 @@ function ClassPage() {
           <TabsTrigger value="report">{tr('Class report sheet')}</TabsTrigger>
           <TabsTrigger value="questions">{tr('Question papers')}</TabsTrigger>
           <TabsTrigger value="fees">{tr('School fees')}</TabsTrigger>
+          {senior && <TabsTrigger value="departments">{tr('Departments')}</TabsTrigger>}
         </TabsList>
 
         <TabsContent value="students" className="pt-4">
@@ -152,6 +157,11 @@ function ClassPage() {
           {tab === 'questions' ? <QuestionsPanel base="/school" classId={classId} termId={termId} /> : null}
         </TabsContent>
 
+        {senior && (
+          <TabsContent value="departments" className="pt-4">
+            {tab === 'departments' ? <ClassDepartmentsPanel base="/school" classId={classId} /> : null}
+          </TabsContent>
+        )}
         <TabsContent value="fees" className="pt-4">
           {tab === 'fees' ? (
             <FeesPanel base="/school" classId={classId} termId={termId} onSetFees={() => void navigate({ to: '/dashboard/finance/structures' } as never)} />
@@ -325,6 +335,11 @@ function ReportSheetTab({ classId, termId, onCard }: { classId: string; termId: 
             {sheet?.class?.name}{' '}{tr('— Report sheet,')}{' '}{sheet?.term?.name} {sheet?.term?.session?.name}
           </p>
         </div>
+        {sheet?.rankedBy === 'average' && (
+          <p className="text-xs text-muted-foreground">
+            {tr("Students in different departments take different subjects, so positions go by average. 'n/a' marks a subject the student's department doesn't take.")}
+          </p>
+        )}
         <div className="overflow-x-auto rounded-lg border">
           <CardTable className="w-full text-sm">
             <thead className="bg-muted/50 text-xs text-muted-foreground">
@@ -348,12 +363,15 @@ function ReportSheetTab({ classId, termId, onCard }: { classId: string; termId: 
                   <td className="px-3 py-2">
                     <div className="font-medium">{row.student.fullname}</div>
                     <div className="text-xs text-muted-foreground">{row.student.regNumber || ''}</div>
+                    {row.student.department && <div className="text-[11px] font-medium text-primary">{row.student.department}</div>}
                   </td>
                   {subjects.map((s) => {
                     const bd = row.subjectBreakdowns?.[s.id]
                     return (
                       <td key={s.id} className="px-2 py-2 text-center tabular-nums">
-                        {bd && bd.totalScore ? (
+                        {bd?.notTaken ? (
+                          <span className="text-[10px] text-muted-foreground">{tr('n/a')}</span>
+                        ) : bd && bd.totalScore ? (
                           <>
                             {bd.totalScore}
                             {bd.grade && bd.grade !== '-' && <span className="ms-1 text-[10px] text-muted-foreground">{bd.grade}</span>}

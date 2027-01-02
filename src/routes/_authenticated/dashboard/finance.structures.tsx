@@ -24,6 +24,7 @@ import { useSessionsQuery } from '@/hooks/queries/academic.queries'
 import { toast } from '@/lib/toast'
 import { useInstitution, useStructure } from '@/components/tertiary/api'
 import { SessionSelect, TermSelect } from '@/components/pickers'
+import { EMPTY_TARGET, FeeTargetPicker, targetText, useFeeTargetData, type FeeTarget } from '@/components/finance/fee-target-picker'
 
 import { tr } from '@/lib/i18n'
 
@@ -79,7 +80,8 @@ export function FeeStructuresPage() {
   const [description, setDescription] = useState('')
   const [formSessionId, setFormSessionId] = useState('')
   const [formTermId, setFormTermId] = useState('')
-  const [classLevel, setClassLevel] = useState('ALL')
+  const [target, setTarget] = useState<FeeTarget>(EMPTY_TARGET)
+  const { classes: targetClasses, departments: targetDepts } = useFeeTargetData()
   // Universities, polytechnics and colleges bill by programme and/or level instead of class.
   const { data: institution } = useInstitution()
   const tertiary = !!institution?.tertiary
@@ -88,10 +90,10 @@ export function FeeStructuresPage() {
   const [tProgrammeId, setTProgrammeId] = useState('')
   const [tLevel, setTLevel] = useState('')
   const tLevels = [...new Set((tProgrammeId ? tProgrammes.filter((p) => p.id === tProgrammeId) : tProgrammes).flatMap((p) => p.levels))].sort((a, b) => a - b)
-  const targetLabel = (x: { classLevel: string; tertiaryProgrammeId?: string | null; tertiaryLevel?: number | null }) =>
+  const targetLabel = (x: { classLevel: string; classIds?: Array<string>; sections?: Array<string>; departmentIds?: Array<string>; tertiaryProgrammeId?: string | null; tertiaryLevel?: number | null }) =>
     tertiary
       ? [x.tertiaryProgrammeId ? tProgrammes.find((p) => p.id === x.tertiaryProgrammeId)?.label ?? 'Programme' : 'All programmes', x.tertiaryLevel ? `${x.tertiaryLevel} Level` : 'all levels'].join(', ')
-      : x.classLevel
+      : targetText(x, targetClasses, targetDepts)
   const [dueDate, setDueDate] = useState('')
   const [gracePeriodDays, setGracePeriodDays] = useState(7)
   const [warningNotice, setWarningNotice] = useState('')
@@ -121,7 +123,8 @@ export function FeeStructuresPage() {
       {
         sessionId: formSessionId,
         termId: formTermId,
-        classLevel: tertiary ? 'ALL' : classLevel,
+        classLevel: 'ALL',
+        ...(tertiary ? {} : target),
         ...(tertiary ? { tertiaryProgrammeId: tProgrammeId || null, tertiaryLevel: tLevel ? Number(tLevel) : null } : {}),
         title,
         description,
@@ -137,6 +140,7 @@ export function FeeStructuresPage() {
           setOpenCreate(false)
           setTitle('')
           setDescription('')
+          setTarget(EMPTY_TARGET)
         },
         onError: (err: any) => {
           toast.error(err?.response?.data?.message || tr('Failed to create fee schedule'))
@@ -202,25 +206,11 @@ export function FeeStructuresPage() {
                       </div>
                     </div>
                   ) : (
-                  <div className="space-y-1.5">
-                    <Label className="text-xs">{tr('Class Level *')}</Label>
-                    <CustomSelect
-                      placeholder={tr('Target Class')}
-                      items={[
-                        { label: 'All Classes (School-Wide)', value: 'ALL' },
-                        { label: 'JSS 1', value: 'JSS 1' },
-                        { label: 'JSS 2', value: 'JSS 2' },
-                        { label: 'JSS 3', value: 'JSS 3' },
-                        { label: 'SSS 1', value: 'SSS 1' },
-                        { label: 'SSS 2', value: 'SSS 2' },
-                        { label: 'SSS 3', value: 'SSS 3' },
-                      ]}
-                      value={classLevel}
-                      onValueChange={(val: string) => setClassLevel(val)}
-                    />
-                  </div>
+                  <div />
                   )}
                 </div>
+
+                {!tertiary && <FeeTargetPicker value={target} onChange={setTarget} />}
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1.5">

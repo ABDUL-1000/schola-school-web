@@ -49,6 +49,7 @@ import {
   GraduationCap,
   MonitorPlay,
   Pencil,
+  Shapes,
   UserCog,
   Wallet,
   Users,
@@ -337,6 +338,9 @@ function ClassesPage() {
           { label: tr('Exams, tests & quizzes'), icon: <MonitorPlay />, onSelect: () => go('/dashboard/exams', { classId: id }) },
           { label: tr('Question papers status'), icon: <ClipboardCheck />, onSelect: () => navigateTo({ to: '/dashboard/classes/$classId', params: { classId: id }, search: { tab: 'questions' } }) },
           { label: tr('School fees status'), icon: <Wallet />, onSelect: () => navigateTo({ to: '/dashboard/classes/$classId', params: { classId: id }, search: { tab: 'fees' } }) },
+          ...(parseClassName(cls.name, cls.level)?.stage === 'SSS'
+            ? [{ label: tr('Departments (Science, Arts…)'), icon: <Shapes />, onSelect: () => navigateTo({ to: '/dashboard/classes/$classId', params: { classId: id }, search: { tab: 'departments' } }) }]
+            : []),
           { label: tr('Timetable'), icon: <CalendarClock />, onSelect: () => go('/dashboard/timetable', { classId: id }) },
           { label: tr('View details'), icon: <Eye />, onSelect: () => openView(cls), separated: true },
           { label: tr('Edit class'), icon: <Pencil />, onSelect: () => openEdit(cls) },
