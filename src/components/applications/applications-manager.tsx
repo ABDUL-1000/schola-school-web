@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { CardTable } from '@/lib/card-table'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { format } from 'date-fns'
-import { Check, Copy, ExternalLink, Loader2, Search, ShieldAlert, X } from 'lucide-react'
+import { Check, CheckCheck, Copy, ExternalLink, Loader2, Printer, Search, ShieldAlert, X } from 'lucide-react'
 import { api } from '@/lib/api'
 import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
@@ -13,6 +13,9 @@ import { Textarea } from '@/components/ui/textarea'
 import { Checkbox } from '@/components/ui/checkbox'
 import { CustomSelect } from '@/components/ui/custom-select'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { confirmDialog } from '@/components/ui/confirm-dialog'
+import { printA4 } from '@/lib/print-a4'
 
 import { tr } from '@/lib/i18n'
 
@@ -133,6 +136,91 @@ export function EnrolmentQueue({ mode }: { mode: Mode }) {
   })
   const rows: Array<any> = data?.students || []
   const total: number = data?.pagination?.total || 0
+  const qc = useQueryClient()
+
+  // Bulk approval: tick rows (or approve every pending one). Each is enrolled in
+  // the class the parent applied for; the login details are shown at the end.
+  const [picked, setPicked] = useState<Set<string>>(new Set())
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null)
+  const [results, setResults] = useState<Array<ApprovalResult> | null>(null)
+  useEffect(() => setPicked(new Set()), [status, page])
+  const pending = status === 'PENDING'
+  const pageIds = rows.filter((s) => s.admissionStatus === 'PENDING').map((s) => s.id as string)
+  const allOnPage = pageIds.length > 0 && pageIds.every((id) => picked.has(id))
+  const toggle = (id: string) =>
+    setPicked((cur) => {
+      const next = new Set(cur)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+
+  const approveMany = async (list: Array<{ id: string; fullname: string; classId?: string | null; className?: string | null }>) => {
+    const out: Array<ApprovalResult> = []
+    setProgress({ done: 0, total: list.length })
+    // One at a time: registration numbers are given out in order.
+    for (const s of list) {
+      if (!s.classId) {
+        out.push({ id: s.id, fullname: s.fullname, error: tr('No class chosen: open it and pick a class') })
+      } else {
+        try {
+          const d = (await api.patch(`${paths.base}/enrollments/${s.id}/approve`, { classId: s.classId })).data?.data
+          out.push({ id: s.id, fullname: s.fullname, className: d?.student?.class?.name ?? s.className ?? null, regNumber: d?.student?.regNumber, tempPassword: d?.tempPassword, emailedTo: d?.emailedTo ?? null })
+        } catch (e) {
+          out.push({ id: s.id, fullname: s.fullname, error: (e as { message?: string } | null)?.message || tr('Could not approve') })
+        }
+      }
+      setProgress({ done: out.length, total: list.length })
+    }
+    setProgress(null)
+    setPicked(new Set())
+    setResults(out)
+    void qc.invalidateQueries({ queryKey: KEY })
+    void qc.invalidateQueries({ queryKey: ['students'] })
+    const ok = out.filter((r) => !r.error).length
+    if (ok) toast.success(tr('{{n}} students enrolled', { n: ok }))
+    if (ok < out.length) toast.error(tr("{{n}} couldn't be approved", { n: out.length - ok }))
+  }
+
+  const row = (s: any) => ({ id: s.id as string, fullname: s.fullname as string, classId: (s.classId ?? s.class?.id ?? null) as string | null, className: (s.class?.name ?? null) as string | null })
+
+  const approveSelected = async () => {
+    const list = rows.filter((s) => picked.has(s.id)).map(row)
+    if (!list.length) return
+    const ok = await confirmDialog({
+      title: tr('Approve {{n}} students?', { n: list.length }),
+      description: tr('Each is enrolled in the class their parent applied for and given a registration number. Parents with an email are told.'),
+      confirmText: tr('Approve & enroll'),
+    })
+    if (ok) await approveMany(list)
+  }
+
+  const approveAllPending = async () => {
+    // Every pending application, not just this page.
+    const all: Array<any> = (await api.get(`${paths.base}/enrollments`, { params: { status: 'PENDING', page: 1, limit: 500 } })).data?.data?.students || []
+    if (!all.length) return
+    const ok = await confirmDialog({
+      title: tr('Approve all {{n}} pending applications?', { n: all.length }),
+      description: tr('Each is enrolled in the class their parent applied for and given a registration number. Parents with an email are told.'),
+      confirmText: tr('Approve all'),
+    })
+    if (ok) await approveMany(all.map(row))
+  }
+
+  const approveOne = async (s: any) => {
+    const r = row(s)
+    if (!r.classId) {
+      setOpenId(s.id)
+      return
+    }
+    const ok = await confirmDialog({
+      title: tr('Approve {{name}}?', { name: s.fullname }),
+      description: tr('Enrol them in {{class}} and give them a registration number.', { class: r.className ?? '' }),
+      confirmText: tr('Approve & enroll'),
+    })
+    if (ok) await approveMany([r])
+  }
+  const busy = !!progress
 
   return (
     <div className="space-y-6">
@@ -146,8 +234,30 @@ export function EnrolmentQueue({ mode }: { mode: Mode }) {
         setting="acceptingStudents"
       />
 
-      <CustomSelect fieldClassName="w-full sm:w-[200px] shrink-0" className="w-full" value={status} onValueChange={(v) => { setStatus(v); setPage(1) }}
-        items={[{ label: 'Pending review', value: 'PENDING' }, { label: 'Enrolled', value: 'ENROLLED' }, { label: 'Rejected', value: 'REJECTED' }]} />
+      <div className="flex flex-wrap items-center gap-2">
+        <CustomSelect fieldClassName="w-full sm:w-[200px] shrink-0" className="w-full" value={status} onValueChange={(v) => { setStatus(v); setPage(1) }}
+          items={[{ label: 'Pending review', value: 'PENDING' }, { label: 'Enrolled', value: 'ENROLLED' }, { label: 'Rejected', value: 'REJECTED' }]} />
+        {pending && rows.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2 sm:ms-auto">
+            {progress ? (
+              <span className="inline-flex items-center gap-2 text-sm text-muted-foreground">
+                <Loader2 className="size-4 animate-spin" />
+                {tr('Approving {{done}} of {{total}}…', { done: progress.done, total: progress.total })}
+              </span>
+            ) : null}
+            {picked.size > 0 && (
+              <Button className="bg-emerald-600 text-white hover:bg-emerald-700" disabled={busy} onClick={() => void approveSelected()}>
+                <CheckCheck className="me-1.5 size-4" />
+                {tr('Approve selected ({{n}})', { n: picked.size })}
+              </Button>
+            )}
+            <Button variant="outline" disabled={busy} onClick={() => void approveAllPending()}>
+              <CheckCheck className="me-1.5 size-4" />
+              {tr('Approve all pending ({{n}})', { n: total })}
+            </Button>
+          </div>
+        )}
+      </div>
 
       {isLoading ? (
         <Loader2 className="mx-auto size-5 animate-spin text-primary" />
@@ -158,6 +268,16 @@ export function EnrolmentQueue({ mode }: { mode: Mode }) {
           <CardTable className="w-full text-sm">
             <thead className="bg-muted/50 text-xs text-muted-foreground">
               <tr>
+                {pending && (
+                  <th className="w-10 px-3 py-2">
+                    <Checkbox
+                      checked={allOnPage}
+                      disabled={busy || !pageIds.length}
+                      onCheckedChange={(v) => setPicked(v ? new Set([...picked, ...pageIds]) : new Set([...picked].filter((id) => !pageIds.includes(id))))}
+                      aria-label={tr('Select all on this page')}
+                    />
+                  </th>
+                )}
                 <th className="px-4 py-2 text-start font-medium">{tr('Student name')}</th>
                 <th className="px-4 py-2 text-start font-medium">{tr('Class')}</th>
                 <th className="px-4 py-2 text-start font-medium">{tr('Parent contact')}</th>
@@ -170,7 +290,14 @@ export function EnrolmentQueue({ mode }: { mode: Mode }) {
               {rows.map((s) => {
                 const g = s.guardians?.find((x: any) => x.isPrimary) || s.guardians?.[0]
                 return (
-                  <tr key={s.id} className="cursor-pointer border-t hover:bg-muted/40" onClick={() => setOpenId(s.id)}>
+                  <tr key={s.id} className={cn('cursor-pointer border-t hover:bg-muted/40', picked.has(s.id) && 'bg-emerald-50/60 dark:bg-emerald-500/5')} onClick={() => setOpenId(s.id)}>
+                    {pending && (
+                      <td className="px-3 py-2" onClick={(e) => e.stopPropagation()}>
+                        {s.admissionStatus === 'PENDING' ? (
+                          <Checkbox checked={picked.has(s.id)} disabled={busy} onCheckedChange={() => toggle(s.id)} aria-label={tr('Select {{name}}', { name: s.fullname })} />
+                        ) : null}
+                      </td>
+                    )}
                     <td className="px-4 py-2">
                       <div className="flex items-center gap-2.5">
                         {s.profileImage ? (
@@ -192,7 +319,24 @@ export function EnrolmentQueue({ mode }: { mode: Mode }) {
                     </td>
                     <td className="whitespace-nowrap px-4 py-2 text-xs">{format(new Date(s.createdAt), 'MMM d, yyyy')}</td>
                     <td className="px-4 py-2"><StatusPill status={s.admissionStatus} /></td>
-                    <td className="px-4 py-2 text-end"><Button size="sm" variant="ghost">{tr('View')}</Button></td>
+                    <td className="whitespace-nowrap px-4 py-2 text-end">
+                      {s.admissionStatus === 'PENDING' && (
+                        <Button
+                          size="sm"
+                          className="me-1 bg-emerald-600 text-white hover:bg-emerald-700"
+                          disabled={busy}
+                          title={s.class?.name ? undefined : tr('Pick a class first')}
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            void approveOne(s)
+                          }}
+                        >
+                          <Check className="me-1 size-3.5" />
+                          {tr('Approve')}
+                        </Button>
+                      )}
+                      <Button size="sm" variant="ghost">{tr('View')}</Button>
+                    </td>
                   </tr>
                 )
               })}
@@ -207,7 +351,101 @@ export function EnrolmentQueue({ mode }: { mode: Mode }) {
         />
       )}
       <EnrolmentSheet mode={mode} id={openId} onClose={() => setOpenId(null)} />
+      <ApprovalResults results={results} onClose={() => setResults(null)} />
     </div>
+  )
+}
+
+interface ApprovalResult {
+  id: string
+  fullname: string
+  className?: string | null
+  regNumber?: string
+  tempPassword?: string
+  emailedTo?: string | null
+  error?: string
+}
+
+/** After approving: each student's registration number and first password, to print or copy. */
+function ApprovalResults({ results, onClose }: { results: Array<ApprovalResult> | null; onClose: () => void }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const done = (results ?? []).filter((r) => !r.error)
+  const failed = (results ?? []).filter((r) => r.error)
+  const copy = async () => {
+    const text = done.map((r) => `${r.fullname}\t${r.className ?? ''}\t${r.regNumber ?? ''}\t${r.tempPassword ?? ''}`).join('\n')
+    try {
+      await navigator.clipboard.writeText(`${tr('Name')}\t${tr('Class')}\t${tr('Reg number')}\t${tr('Password')}\n${text}`)
+      toast.success(tr('Copied'))
+    } catch {
+      toast.error(tr('Copy failed — select the table and copy it manually'))
+    }
+  }
+  return (
+    <Dialog open={!!results} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>{tr('{{n}} students enrolled', { n: done.length })}</DialogTitle>
+          <DialogDescription>
+            {tr('Give each student their registration number and first password to sign in. They change the password after signing in. This is the only time the passwords are shown.')}
+          </DialogDescription>
+        </DialogHeader>
+        {failed.length > 0 && (
+          <div className="rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm">
+            <div className="font-medium text-destructive">{tr("{{n}} couldn't be approved", { n: failed.length })}</div>
+            <ul className="mt-1 space-y-0.5 text-xs">
+              {failed.map((r) => (
+                <li key={r.id}>
+                  <span className="font-medium">{r.fullname}</span>: {r.error}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {done.length > 0 && (
+          <div ref={ref} className="overflow-x-auto rounded-md border">
+            <h2 className="hidden p-2 text-lg font-bold print:block">{tr('Student login details')}</h2>
+            <table className="w-full text-sm">
+              <thead className="bg-muted/50 text-xs text-muted-foreground">
+                <tr>
+                  <th className="px-3 py-2 text-start font-medium">{tr('Student')}</th>
+                  <th className="px-3 py-2 text-start font-medium">{tr('Class')}</th>
+                  <th className="px-3 py-2 text-start font-medium">{tr('Reg number')}</th>
+                  <th className="px-3 py-2 text-start font-medium">{tr('First password')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {done.map((r) => (
+                  <tr key={r.id} className="border-t">
+                    <td className="px-3 py-2">
+                      <div className="font-medium">{r.fullname}</div>
+                      {r.emailedTo ? <div className="text-xs text-muted-foreground">{tr('Parent emailed: {{email}}', { email: r.emailedTo })}</div> : null}
+                    </td>
+                    <td className="px-3 py-2">{r.className ?? '–'}</td>
+                    <td className="px-3 py-2 font-mono">{r.regNumber ?? '–'}</td>
+                    <td className="px-3 py-2 font-mono">{r.tempPassword ?? '–'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <DialogFooter className="gap-2">
+          {done.length > 0 && (
+            <>
+              <Button variant="outline" onClick={() => void copy()}>
+                <Copy className="me-1.5 size-4" />
+                {tr('Copy')}
+              </Button>
+              <Button variant="outline" onClick={() => printA4(ref.current, { title: tr('Student login details') })}>
+                <Printer className="me-1.5 size-4" />
+                {tr('Print')}
+              </Button>
+            </>
+          )}
+          <Button onClick={onClose}>{tr('Done')}</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   )
 }
 
