@@ -42,6 +42,7 @@ import {
   BookOpen,
   CalendarCheck,
   CalendarClock,
+  ClipboardCheck,
   Eye,
   FileSpreadsheet,
   FolderOpen,
@@ -49,9 +50,10 @@ import {
   MonitorPlay,
   Pencil,
   UserCog,
+  Wallet,
   Users,
 } from 'lucide-react'
-import { EntityCard } from '@/components/entity-card'
+import { EntityCard, type EntityNote } from '@/components/entity-card'
 import { ClassSubjectsSheet } from '@/components/curriculum/class-subjects-sheet'
 import { CustomSelect } from '@/components/ui/custom-select'
 import { levelOfName, parseClassName, STAGE_LABEL } from '@/lib/class-names'
@@ -208,6 +210,33 @@ function ClassesPage() {
       },
     },
     {
+      id: 'fees',
+      header: () => <div className="text-center">{tr('School fees')}</div>,
+      cell: ({ row }) => {
+        const f = row.original.fees
+        if (!f) return <div className="text-center text-muted-foreground">—</div>
+        return (
+          <div className="text-center">
+            <button
+              type="button"
+              className="text-xs hover:underline"
+              onClick={() => navigateTo({ to: '/dashboard/classes/$classId', params: { classId: row.original.id }, search: { tab: 'fees' } })}
+            >
+              {!f.feesSet ? (
+                <span className="text-amber-700 dark:text-amber-400">{tr('Fees not set')}</span>
+              ) : (
+                <>
+                  <span className="text-emerald-700 dark:text-emerald-400">{tr('{{n}} paid', { n: f.paidCount })}</span>
+                  {' · '}
+                  <span className={f.owingCount ? 'font-medium text-destructive' : 'text-muted-foreground'}>{tr('{{n}} owing', { n: f.owingCount })}</span>
+                </>
+              )}
+            </button>
+          </div>
+        )
+      },
+    },
+    {
       id: 'formMaster',
       header: 'Form master',
       cell: ({ row }) => {
@@ -264,6 +293,22 @@ function ClassesPage() {
   ]
 
   /** The class as a folder: everything about the class is one tap away. */
+  const feeLabel = (f: NonNullable<ClassItem['fees']>) =>
+    f.feesSet ? tr('{{p}} paid · {{o}} owing', { p: f.paidCount, o: f.owingCount }) : tr('Fees not set')
+
+  const staffNote = (cls: ClassItem): EntityNote | undefined => {
+    const st = cls.staffing
+    if (!st) return undefined
+    if (!st.subjects) return { tone: 'warn', text: tr('No subjects yet'), detail: tr('Add subjects and teachers to this class.') }
+    if (!st.noTeacher) return { tone: 'ok', text: tr('All subjects have teachers') }
+    const names = st.noTeacherSubjects ?? []
+    return {
+      tone: 'warn',
+      text: tr('{{n}} subjects need a teacher', { n: st.noTeacher }),
+      detail: names.length ? tr('No teacher yet: {{list}}', { list: names.join(', ') }) : undefined,
+    }
+  }
+
   const classFolder = (cls: ClassItem) => {
     const id = cls.id
     const lead = (cls as any).classLeads?.[0]?.staff?.fullname as string | undefined
@@ -278,7 +323,9 @@ function ClassesPage() {
         meta={[
           { icon: <GraduationCap />, label: tr('{{n}} students', { n: students }) },
           { icon: <BookOpen />, label: tr('{{n}} subjects', { n: subjects }) },
+          ...(cls.fees ? [{ icon: <Wallet />, label: feeLabel(cls.fees) }] : []),
         ]}
+        note={staffNote(cls)}
         actions={[
           { label: tr('Open class'), icon: <FolderOpen />, onSelect: () => navigateTo({ to: '/dashboard/classes/$classId', params: { classId: id } }) },
           { label: tr('Students'), icon: <GraduationCap />, onSelect: () => go('/dashboard/students', { branchId: cls.branchId, classId: id }) },
@@ -288,6 +335,8 @@ function ClassesPage() {
           { label: tr('Results'), icon: <BarChart3 />, onSelect: () => go('/dashboard/results', { classId: id }) },
           { label: tr('Class report sheet'), icon: <FileSpreadsheet />, onSelect: () => navigateTo({ to: '/dashboard/classes/$classId', params: { classId: id }, search: { tab: 'report' } }) },
           { label: tr('Exams, tests & quizzes'), icon: <MonitorPlay />, onSelect: () => go('/dashboard/exams', { classId: id }) },
+          { label: tr('Question papers status'), icon: <ClipboardCheck />, onSelect: () => navigateTo({ to: '/dashboard/classes/$classId', params: { classId: id }, search: { tab: 'questions' } }) },
+          { label: tr('School fees status'), icon: <Wallet />, onSelect: () => navigateTo({ to: '/dashboard/classes/$classId', params: { classId: id }, search: { tab: 'fees' } }) },
           { label: tr('Timetable'), icon: <CalendarClock />, onSelect: () => go('/dashboard/timetable', { classId: id }) },
           { label: tr('View details'), icon: <Eye />, onSelect: () => openView(cls), separated: true },
           { label: tr('Edit class'), icon: <Pencil />, onSelect: () => openEdit(cls) },

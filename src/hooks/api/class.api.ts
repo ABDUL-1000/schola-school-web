@@ -21,6 +21,10 @@ export interface ClassItem {
     subjectAssignments: number
     classLeads: number
   }
+  /** Subjects on the class and how many still have no teacher. */
+  staffing?: { subjects: number; noTeacher: number; noTeacherSubjects?: Array<string> }
+  /** This term's school fees: students paid in full and students owing. */
+  fees?: { termName: string; feesSet: boolean; paidCount: number; owingCount: number; owing: number; paid: number } | null
 }
 
 export interface CreateClassDTO {

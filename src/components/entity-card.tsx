@@ -26,6 +26,8 @@ export type EntityAction = {
 }
 
 export type EntityMeta = { icon?: ReactNode; label: string }
+/** A short status line under the card, e.g. "2 subjects need a teacher". */
+export type EntityNote = { tone: 'ok' | 'warn'; text: string; detail?: string }
 
 const COLORS = ['#2563eb', '#16a34a', '#d97706', '#dc2626', '#7c3aed', '#0891b2', '#db2777', '#4f46e5', '#059669', '#ea580c']
 
@@ -103,6 +105,7 @@ export function EntityCard({
   photo,
   status,
   meta = [],
+  note,
   actions,
   color,
 }: {
@@ -114,6 +117,7 @@ export function EntityCard({
   photo?: string | null
   status?: 'ok' | 'warn' | 'off'
   meta?: Array<EntityMeta>
+  note?: EntityNote
   actions: Array<EntityAction>
   color?: string
 }) {
@@ -149,12 +153,29 @@ export function EntityCard({
               ))}
             </div>
           ) : null}
+          {note ? (
+            <span
+              title={note.detail}
+              className={cn(
+                'inline-flex max-w-full items-center gap-1 truncate rounded-full px-1.5 text-[9px] font-medium sm:px-2 sm:py-0.5 sm:text-[11px]',
+                note.tone === 'ok' ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400' : 'bg-amber-500/15 text-amber-700 dark:text-amber-400',
+              )}
+            >
+              <span className={cn('size-1.5 shrink-0 rounded-full', note.tone === 'ok' ? 'bg-emerald-500' : 'bg-amber-500')} />
+              <span className="truncate">{note.text}</span>
+            </span>
+          ) : null}
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="center" className="w-56">
         <DropdownMenuLabel className="flex flex-col">
           <span className="truncate">{title}</span>
           {subtitle ? <span className="truncate text-xs font-normal text-muted-foreground">{subtitle}</span> : null}
+          {note?.detail ? (
+            <span className={cn('whitespace-normal text-xs font-normal', note.tone === 'ok' ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400')}>
+              {note.detail}
+            </span>
+          ) : null}
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         {actions.map((a, i) => (
