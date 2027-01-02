@@ -123,6 +123,10 @@ const data = {
           url: '/dashboard/timetable',
         },
         {
+          title: 'Exam timetable',
+          url: '/dashboard/exam-timetable',
+        },
+        {
           title: 'Lesson Notes',
           url: '/dashboard/lesson-notes',
         },

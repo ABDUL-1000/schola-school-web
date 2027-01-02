@@ -39,6 +39,7 @@ import { Route as AuthenticatedDashboardCalendarRouteImport } from './routes/_au
 import { Route as AuthenticatedDashboardDepartmentsRouteImport } from './routes/_authenticated/dashboard/departments'
 import { Route as AuthenticatedDashboardEnrolmentQueueRouteImport } from './routes/_authenticated/dashboard/enrolment-queue'
 import { Route as AuthenticatedDashboardExamCentresRouteImport } from './routes/_authenticated/dashboard/exam-centres'
+import { Route as AuthenticatedDashboardExamTimetableRouteImport } from './routes/_authenticated/dashboard/exam-timetable'
 import { Route as AuthenticatedDashboardExamsRouteImport } from './routes/_authenticated/dashboard/exams'
 import { Route as AuthenticatedDashboardGuardiansRouteImport } from './routes/_authenticated/dashboard/guardians'
 import { Route as AuthenticatedDashboardIdCardsRouteImport } from './routes/_authenticated/dashboard/id-cards'
@@ -254,6 +255,12 @@ const AuthenticatedDashboardExamCentresRoute =
   AuthenticatedDashboardExamCentresRouteImport.update({
     id: '/exam-centres',
     path: '/exam-centres',
+    getParentRoute: () => AuthenticatedDashboardRouteRoute,
+  } as any)
+const AuthenticatedDashboardExamTimetableRoute =
+  AuthenticatedDashboardExamTimetableRouteImport.update({
+    id: '/exam-timetable',
+    path: '/exam-timetable',
     getParentRoute: () => AuthenticatedDashboardRouteRoute,
   } as any)
 const AuthenticatedDashboardExamsRoute =
@@ -609,6 +616,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/departments': typeof AuthenticatedDashboardDepartmentsRoute
   '/dashboard/enrolment-queue': typeof AuthenticatedDashboardEnrolmentQueueRoute
   '/dashboard/exam-centres': typeof AuthenticatedDashboardExamCentresRoute
+  '/dashboard/exam-timetable': typeof AuthenticatedDashboardExamTimetableRoute
   '/dashboard/exams': typeof AuthenticatedDashboardExamsRoute
   '/dashboard/guardians': typeof AuthenticatedDashboardGuardiansRoute
   '/dashboard/id-cards': typeof AuthenticatedDashboardIdCardsRoute
@@ -692,6 +700,7 @@ export interface FileRoutesByTo {
   '/dashboard/departments': typeof AuthenticatedDashboardDepartmentsRoute
   '/dashboard/enrolment-queue': typeof AuthenticatedDashboardEnrolmentQueueRoute
   '/dashboard/exam-centres': typeof AuthenticatedDashboardExamCentresRoute
+  '/dashboard/exam-timetable': typeof AuthenticatedDashboardExamTimetableRoute
   '/dashboard/exams': typeof AuthenticatedDashboardExamsRoute
   '/dashboard/guardians': typeof AuthenticatedDashboardGuardiansRoute
   '/dashboard/id-cards': typeof AuthenticatedDashboardIdCardsRoute
@@ -779,6 +788,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/departments': typeof AuthenticatedDashboardDepartmentsRoute
   '/_authenticated/dashboard/enrolment-queue': typeof AuthenticatedDashboardEnrolmentQueueRoute
   '/_authenticated/dashboard/exam-centres': typeof AuthenticatedDashboardExamCentresRoute
+  '/_authenticated/dashboard/exam-timetable': typeof AuthenticatedDashboardExamTimetableRoute
   '/_authenticated/dashboard/exams': typeof AuthenticatedDashboardExamsRoute
   '/_authenticated/dashboard/guardians': typeof AuthenticatedDashboardGuardiansRoute
   '/_authenticated/dashboard/id-cards': typeof AuthenticatedDashboardIdCardsRoute
@@ -865,6 +875,7 @@ export interface FileRouteTypes {
     | '/dashboard/departments'
     | '/dashboard/enrolment-queue'
     | '/dashboard/exam-centres'
+    | '/dashboard/exam-timetable'
     | '/dashboard/exams'
     | '/dashboard/guardians'
     | '/dashboard/id-cards'
@@ -948,6 +959,7 @@ export interface FileRouteTypes {
     | '/dashboard/departments'
     | '/dashboard/enrolment-queue'
     | '/dashboard/exam-centres'
+    | '/dashboard/exam-timetable'
     | '/dashboard/exams'
     | '/dashboard/guardians'
     | '/dashboard/id-cards'
@@ -1034,6 +1046,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/departments'
     | '/_authenticated/dashboard/enrolment-queue'
     | '/_authenticated/dashboard/exam-centres'
+    | '/_authenticated/dashboard/exam-timetable'
     | '/_authenticated/dashboard/exams'
     | '/_authenticated/dashboard/guardians'
     | '/_authenticated/dashboard/id-cards'
@@ -1317,6 +1330,13 @@ declare module '@tanstack/react-router' {
       path: '/exam-centres'
       fullPath: '/dashboard/exam-centres'
       preLoaderRoute: typeof AuthenticatedDashboardExamCentresRouteImport
+      parentRoute: typeof AuthenticatedDashboardRouteRoute
+    }
+    '/_authenticated/dashboard/exam-timetable': {
+      id: '/_authenticated/dashboard/exam-timetable'
+      path: '/exam-timetable'
+      fullPath: '/dashboard/exam-timetable'
+      preLoaderRoute: typeof AuthenticatedDashboardExamTimetableRouteImport
       parentRoute: typeof AuthenticatedDashboardRouteRoute
     }
     '/_authenticated/dashboard/exams': {
@@ -1745,6 +1765,7 @@ interface AuthenticatedDashboardRouteRouteChildren {
   AuthenticatedDashboardDepartmentsRoute: typeof AuthenticatedDashboardDepartmentsRoute
   AuthenticatedDashboardEnrolmentQueueRoute: typeof AuthenticatedDashboardEnrolmentQueueRoute
   AuthenticatedDashboardExamCentresRoute: typeof AuthenticatedDashboardExamCentresRoute
+  AuthenticatedDashboardExamTimetableRoute: typeof AuthenticatedDashboardExamTimetableRoute
   AuthenticatedDashboardExamsRoute: typeof AuthenticatedDashboardExamsRoute
   AuthenticatedDashboardGuardiansRoute: typeof AuthenticatedDashboardGuardiansRoute
   AuthenticatedDashboardIdCardsRoute: typeof AuthenticatedDashboardIdCardsRoute
@@ -1815,6 +1836,8 @@ const AuthenticatedDashboardRouteRouteChildren: AuthenticatedDashboardRouteRoute
       AuthenticatedDashboardEnrolmentQueueRoute,
     AuthenticatedDashboardExamCentresRoute:
       AuthenticatedDashboardExamCentresRoute,
+    AuthenticatedDashboardExamTimetableRoute:
+      AuthenticatedDashboardExamTimetableRoute,
     AuthenticatedDashboardExamsRoute: AuthenticatedDashboardExamsRoute,
     AuthenticatedDashboardGuardiansRoute: AuthenticatedDashboardGuardiansRoute,
     AuthenticatedDashboardIdCardsRoute: AuthenticatedDashboardIdCardsRoute,

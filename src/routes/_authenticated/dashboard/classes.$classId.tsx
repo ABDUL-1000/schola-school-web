@@ -22,12 +22,13 @@ import {
   useSingleReportSheetQuery,
 } from '@/hooks/queries/grading.queries'
 import { TermSelect } from '@/components/pickers'
+import { FeesPanel, QuestionsPanel } from '@/components/class-overview/class-overview-panels'
 
 import { tr } from '@/lib/i18n'
 
 export const Route = createFileRoute('/_authenticated/dashboard/classes/$classId')({
-  validateSearch: (s: Record<string, unknown>): { tab?: 'students' | 'subjects' | 'report' } =>
-    s.tab === 'subjects' || s.tab === 'report' ? { tab: s.tab } : {},
+  validateSearch: (s: Record<string, unknown>): { tab?: 'students' | 'subjects' | 'report' | 'questions' | 'fees' } =>
+    s.tab === 'subjects' || s.tab === 'report' || s.tab === 'questions' || s.tab === 'fees' ? { tab: s.tab } : {},
   component: ClassPage,
 })
 
@@ -111,10 +112,12 @@ function ClassPage() {
       </div>
 
       <Tabs value={tab} onValueChange={setTab}>
-        <TabsList>
+        <TabsList className="max-w-full justify-start overflow-x-auto">
           <TabsTrigger value="students">{tr('Students & report cards')}</TabsTrigger>
           <TabsTrigger value="subjects">{tr('Subjects & teachers')}</TabsTrigger>
           <TabsTrigger value="report">{tr('Class report sheet')}</TabsTrigger>
+          <TabsTrigger value="questions">{tr('Question papers')}</TabsTrigger>
+          <TabsTrigger value="fees">{tr('School fees')}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="students" className="pt-4">
@@ -143,6 +146,16 @@ function ClassPage() {
 
         <TabsContent value="report" className="pt-4">
           {termId ? <ReportSheetTab classId={classId} termId={termId} onCard={setCardFor} /> : <p className="text-sm text-muted-foreground">{tr('Create an academic session first.')}</p>}
+        </TabsContent>
+
+        <TabsContent value="questions" className="pt-4">
+          {tab === 'questions' ? <QuestionsPanel base="/school" classId={classId} termId={termId} /> : null}
+        </TabsContent>
+
+        <TabsContent value="fees" className="pt-4">
+          {tab === 'fees' ? (
+            <FeesPanel base="/school" classId={classId} termId={termId} onSetFees={() => void navigate({ to: '/dashboard/finance/structures' } as never)} />
+          ) : null}
         </TabsContent>
       </Tabs>
 

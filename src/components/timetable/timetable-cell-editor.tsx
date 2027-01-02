@@ -14,6 +14,7 @@ import { toast } from '@/lib/toast'
 
 import { tr } from '@/lib/i18n'
 import { confirmDialog } from '@/components/ui/confirm-dialog'
+import { askReplace, takenOf } from '@/lib/teacher-taken'
 
 interface TimetableEntryDrawerProps {
   open: boolean
@@ -101,7 +102,7 @@ export function TimetableEntryDrawer({
   }
   const currentTeacher = subjectId ? teacherOf(subjectId) : ''
 
-  const handleSave = () => {
+  const handleSave = (replace?: boolean) => {
     if (!isFree && !subjectId) {
       toast.error(tr('Choose a subject, or mark this slot as a free period.'))
       return
@@ -109,7 +110,7 @@ export function TimetableEntryDrawer({
     setEntryMutation.mutate(
       isFree
         ? { classId, periodId, day, subjectId: null, staffId: null, isSport: false, isLocked: true, note: FREE_PERIOD_NOTE }
-        : { classId, periodId, day, subjectId, staffId: staffId || null, isSport, isLocked, note: note || null },
+        : { classId, periodId, day, subjectId, staffId: staffId || null, isSport, isLocked, note: note || null, replace },
       {
         onSuccess: (res: any) => {
           const msg: string = res?.message || ''
@@ -117,7 +118,15 @@ export function TimetableEntryDrawer({
           onOpenChange(false)
           onSaved()
         },
-        onError: (error: any) => toast.error(errorText(error, 'Failed to save entry')),
+        onError: (error: any) => {
+          // Another teacher has this subject in the class: ask before replacing them.
+          const taken = takenOf(error)
+          if (taken?.length && !replace) {
+            void askReplace(taken).then((pick) => pick === 'replace' && handleSave(true))
+            return
+          }
+          toast.error(errorText(error, 'Failed to save entry'))
+        },
       },
     )
   }
@@ -145,7 +154,7 @@ export function TimetableEntryDrawer({
       description={`${dayLabel} · ${periodLabel}`}
       footer={
         <>
-          <Button onClick={handleSave} disabled={setEntryMutation.isPending}>
+          <Button onClick={() => handleSave()} disabled={setEntryMutation.isPending}>
             {setEntryMutation.isPending ? 'Saving...' : 'Save'}
           </Button>
           {existingEntryId && (

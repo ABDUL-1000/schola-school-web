@@ -82,10 +82,11 @@ export function useAssignClassTeacherMutation() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: ({ classId, staffId }: { classId: string; staffId: string }) =>
-      classApi.assignClassTeacher(classId, staffId),
+    mutationFn: ({ classId, staffId, replace }: { classId: string; staffId: string; replace?: boolean }) =>
+      classApi.assignClassTeacher(classId, staffId, replace),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: classKeys.all })
+      // The drawer's list and the staff list (who leads which class) change too.
+      for (const k of [classKeys.all, ['class-leads'], ['staffs'], ['staff-teaching']]) void queryClient.invalidateQueries({ queryKey: k })
     },
   })
 }
@@ -97,7 +98,7 @@ export function useRemoveClassTeacherMutation() {
     mutationFn: ({ classId, staffId }: { classId: string; staffId: string }) =>
       classApi.removeClassTeacher(classId, staffId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: classKeys.all })
+      for (const k of [classKeys.all, ['class-leads'], ['staffs'], ['staff-teaching']]) void queryClient.invalidateQueries({ queryKey: k })
     },
   })
 }

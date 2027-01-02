@@ -4,6 +4,7 @@ import { AlertTriangle, CalendarClock, Loader2, Search } from 'lucide-react'
 import { api } from '@/lib/api'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { SlotPicker, keyToSlot } from './slot-picker'
+import { askReplace, takenOf } from '@/lib/teacher-taken'
 import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -65,6 +66,16 @@ export function ClassSubjectsSheet({ classId, onClose }: { classId: string | nul
     setSlots(new Map())
   }, [data])
 
+  /** Periods already picked (not saved yet) for the class's other subjects: slot key → subject name. */
+  const reservedFor = (subjectId?: string) => {
+    const held = new Map<string, string>()
+    for (const [sid, keys] of slots) {
+      if (sid === subjectId || !picked.has(sid)) continue
+      const name = allSubjects.find((s) => s.id === sid)?.name ?? tr('another subject')
+      for (const k of keys) held.set(k, name)
+    }
+    return held
+  }
   const periodsNow = (subjectId: string) => data?.subjects.find((x) => x.subjectId === subjectId)?.periods ?? 0
   const setTeacher = (subjectId: string, staffId: string) => {
     setPicked((cur) => new Map(cur).set(subjectId, staffId))
@@ -138,7 +149,7 @@ export function ClassSubjectsSheet({ classId, onClose }: { classId: string | nul
     return { saved, failed }
   }
 
-  const submit = async () => {
+  const submit = async (replace?: boolean) => {
     if (!classId) return
     try {
       const res = await save.mutateAsync({
@@ -146,6 +157,7 @@ export function ClassSubjectsSheet({ classId, onClose }: { classId: string | nul
         subjects: [...picked].map(([subjectId, staffId]) => ({ subjectId, staffId: staffId || null })),
         alsoClassIds: [...also],
         copyTeachers,
+        replace,
       })
       const periods = await savePeriods(classId).catch(() => ({ saved: 0, failed: [tr('the periods')] }))
       if (periods.failed.length) {
@@ -157,6 +169,12 @@ export function ClassSubjectsSheet({ classId, onClose }: { classId: string | nul
       onClose()
     } catch (e: any) {
       setSavingPeriods(false)
+      // Some subjects already have another teacher: ask before replacing them.
+      const taken = takenOf(e)
+      if (taken?.length && !replace) {
+        if ((await askReplace(taken)) === 'replace') await submit(true)
+        return
+      }
       toast.error(e?.message || tr('Could not save the subjects'))
     }
   }
@@ -329,7 +347,7 @@ export function ClassSubjectsSheet({ classId, onClose }: { classId: string | nul
           <Button variant="outline" className="flex-1" onClick={onClose}>
             {tr('Cancel')}
           </Button>
-          <Button className="flex-1" onClick={submit} disabled={save.isPending || savingPeriods || !cls}>
+          <Button className="flex-1" onClick={() => void submit()} disabled={save.isPending || savingPeriods || !cls}>
             {(save.isPending || savingPeriods) && <Loader2 className="me-2 size-4 animate-spin" />}
             {tr('Save{{value}}', { value: also.size ? tr('for {{value}} classes', { value: also.size + 1 }) : '' })}
           </Button>
@@ -342,6 +360,7 @@ export function ClassSubjectsSheet({ classId, onClose }: { classId: string | nul
         className={cls?.name ?? ''}
         teacherName={staff.find((t) => t.id === periodsFor?.staffId)?.fullname ?? ''}
         initial={periodsFor ? slots.get(periodsFor.subjectId) : undefined}
+        reserved={reservedFor(periodsFor?.subjectId)}
         onClose={() => setPeriodsFor(null)}
         onDone={(keys) => {
           if (!periodsFor) return
@@ -380,6 +399,7 @@ function PeriodsDialog({
   className,
   teacherName,
   initial,
+  reserved,
   onClose,
   onDone,
 }: {
@@ -388,6 +408,7 @@ function PeriodsDialog({
   className: string
   teacherName: string
   initial?: Set<string>
+  reserved?: Map<string, string>
   onClose: () => void
   onDone: (keys: Set<string>) => void
 }) {
@@ -414,6 +435,7 @@ function PeriodsDialog({
             classId={classId}
             subjectId={target.subjectId}
             value={value}
+            reserved={reserved}
             onChange={(next) => {
               if (skipSeed.current) {
                 skipSeed.current = false

@@ -21,6 +21,10 @@ export interface ClassItem {
     subjectAssignments: number
     classLeads: number
   }
+  /** Subjects on the class and how many still have no teacher. */
+  staffing?: { subjects: number; noTeacher: number; noTeacherSubjects?: Array<string> }
+  /** This term's school fees: students paid in full and students owing. */
+  fees?: { termName: string; feesSet: boolean; paidCount: number; owingCount: number; owing: number; paid: number } | null
 }
 
 export interface CreateClassDTO {
@@ -98,10 +102,11 @@ export const classApi = {
     return response.data.data
   },
 
-  assignClassTeacher: async (classId: string, staffId: string) => {
+  /** replace: the class already has a form master; this teacher takes over. */
+  assignClassTeacher: async (classId: string, staffId: string, replace?: boolean) => {
     const response = await api.post<ApiResponse<any>>(
       `/school/class/${classId}/teachers`,
-      { staffId },
+      { staffId, replace },
     )
     return response.data.data
   },

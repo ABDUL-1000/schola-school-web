@@ -43,6 +43,7 @@ type Request =
   | { kind: 'confirm'; opts: ConfirmOptions; resolve: (v: boolean) => void }
   | { kind: 'alert'; opts: { title: string; description?: string; okText?: string }; resolve: () => void }
   | { kind: 'prompt'; opts: { title: string; description?: string; fields: Array<PromptField>; confirmText?: string }; resolve: (v: Array<string> | null) => void }
+  | { kind: 'choice'; opts: ConfirmOptions & { altText: string }; resolve: (v: 'confirm' | 'alt' | null) => void }
 
 let queue: Array<Request> = []
 const listeners = new Set<() => void>()
@@ -54,6 +55,14 @@ const push = (r: Request) => {
 
 export function confirmDialog(opts: ConfirmOptions): Promise<boolean> {
   return new Promise((resolve) => push({ kind: 'confirm', opts, resolve }))
+}
+
+/**
+ * A confirm with a second way forward, e.g. "Replace" or "Skip those".
+ * Resolves 'confirm', 'alt', or null when cancelled.
+ */
+export function choiceDialog(opts: ConfirmOptions & { altText: string }): Promise<'confirm' | 'alt' | null> {
+  return new Promise((resolve) => push({ kind: 'choice', opts, resolve }))
 }
 
 export function alertDialog(opts: { title: string; description?: string; okText?: string }): Promise<void> {
@@ -88,21 +97,23 @@ export function DialogHost() {
   }
   if (!current) return null
 
-  const danger = current.kind === 'confirm' && current.opts.danger
+  const asks = current.kind === 'confirm' || current.kind === 'choice'
+  const danger = asks && current.opts.danger
+  const cancelValue = current.kind === 'confirm' ? false : current.kind === 'alert' ? undefined : null
   const Icon = danger ? AlertTriangle : Info
 
   return (
     <AlertDialog
       open
       onOpenChange={(o) => {
-        if (!o) close(current.kind === 'confirm' ? false : current.kind === 'prompt' ? null : undefined)
+        if (!o) close(cancelValue)
       }}
     >
       <AlertDialogContent className="sm:max-w-md">
         <form
           onSubmit={(e) => {
             e.preventDefault()
-            close(current.kind === 'confirm' ? true : current.kind === 'prompt' ? values : undefined)
+            close(current.kind === 'confirm' ? true : current.kind === 'choice' ? 'confirm' : current.kind === 'prompt' ? values : undefined)
           }}
         >
           <AlertDialogHeader className="flex-row items-start gap-3 space-y-0 text-start">
@@ -139,12 +150,17 @@ export function DialogHost() {
 
           <AlertDialogFooter className="mt-5 gap-2 sm:gap-2">
             {current.kind !== 'alert' && (
-              <Button type="button" variant="outline" onClick={() => close(current.kind === 'confirm' ? false : null)}>
-                {current.kind === 'confirm' ? (current.opts.cancelText ?? 'Cancel') : 'Cancel'}
+              <Button type="button" variant="outline" onClick={() => close(cancelValue)}>
+                {asks ? (current.opts.cancelText ?? 'Cancel') : 'Cancel'}
+              </Button>
+            )}
+            {current.kind === 'choice' && (
+              <Button type="button" variant="secondary" onClick={() => close('alt')}>
+                {current.opts.altText}
               </Button>
             )}
             <Button type="submit" variant={danger ? 'destructive' : 'default'} autoFocus={current.kind !== 'prompt'}>
-              {current.kind === 'confirm' ? (current.opts.confirmText ?? 'Continue') : current.kind === 'prompt' ? (current.opts.confirmText ?? 'OK') : (current.opts.okText ?? 'OK')}
+              {asks ? (current.opts.confirmText ?? 'Continue') : current.kind === 'prompt' ? (current.opts.confirmText ?? 'OK') : (current.opts.okText ?? 'OK')}
             </Button>
           </AlertDialogFooter>
         </form>

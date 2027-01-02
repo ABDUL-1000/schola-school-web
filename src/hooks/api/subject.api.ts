@@ -49,6 +49,8 @@ export interface AssignTeacherDTO {
   staffId: string
   classId: string
   days: string
+  /** Another teacher has this subject in the class: replace them. */
+  replace?: boolean
 }
 
 export const subjectApi = {

@@ -103,7 +103,7 @@ export function useClassSubjects(classId?: string | null) {
 }
 
 const invalidateAll = (qc: ReturnType<typeof useQueryClient>) => {
-  for (const k of [KEYS.subjects, KEYS.classes, KEYS.staffs, ['class-subjects'], ['staff-teaching'], ['class-leads'], ['timetable'], ['teaching-slots']]) {
+  for (const k of [KEYS.subjects, KEYS.classes, KEYS.staffs, ['class-subjects'], ['staff-teaching'], ['class-leads'], ['timetable'], ['teaching-slots'], ['curriculum', 'shared-subjects']]) {
     void qc.invalidateQueries({ queryKey: k })
   }
 }
@@ -116,6 +116,8 @@ export function useSetClassSubjects() {
       subjects: Array<{ subjectId: string; staffId?: string | null }>
       alsoClassIds?: Array<string>
       copyTeachers?: boolean
+      /** Change subjects that already have another teacher. */
+      replace?: boolean
     }) => (await api.put('/school/class/subjects', body)).data as { message: string },
     onSuccess: () => invalidateAll(qc),
   })
@@ -163,11 +165,15 @@ export function useAssignTeaching(staffId: string) {
       /** Otherwise: this many lessons a week go into free periods. */
       periodsPerWeek?: number
       placeLessons?: boolean
+      /** Another teacher has some of these: take them over, or leave those out. */
+      replace?: boolean
+      skipTaken?: boolean
     }) =>
       (await api.post(`/school/staff/${staffId}/teaching`, body)).data as {
         message: string
         data: {
           replaced: Array<{ subject: string; class: string; previousTeacher: string }>
+          skipped?: Array<{ subject: string; class: string; teacher: string }>
           placements?: Array<{ class: string; subject: string; placed: number; total: number; wanted: number; short: number }>
         }
       },

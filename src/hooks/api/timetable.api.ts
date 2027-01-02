@@ -94,6 +94,8 @@ export interface SetEntryDTO {
   isSport?: boolean
   isLocked?: boolean
   note?: string | null
+  /** The subject has another teacher in this class: make this one its teacher. */
+  replace?: boolean
 }
 
 export interface GenerateTimetableDTO {
@@ -105,6 +107,8 @@ export interface GenerateTimetableDTO {
   respectDoublePeriods?: boolean
   commit?: boolean
   clearExistingUnlocked?: boolean
+  /** Rebuild a previewed option exactly (from its response); leave out for a new option. */
+  seed?: number
 }
 
 export interface GenerateTimetableResponse {
@@ -132,6 +136,19 @@ export interface GenerateTimetableResponse {
     utilizationRate: string
   }
   generatedEntriesCount: number
+  /** Pass back to commit this exact option. */
+  seed: number
+  /** The previewed option, with names (not sent when committing). */
+  draft?: GeneratedDraft
+}
+
+export interface GeneratedDraft {
+  classes: Array<{ id: string; name: string }>
+  days: Array<WeekDay>
+  periods: Array<{ id: string; label: string; startTime: string; endTime: string; isBreak: boolean; day: WeekDay | null }>
+  /** Each day's periods in order (breaks included). */
+  dayPeriodIds: Partial<Record<WeekDay, Array<string>>>
+  lessons: Array<{ classId: string; day: WeekDay; periodId: string; subject: string; teacher: string; locked: boolean }>
 }
 
 // ===== API Functions =====
