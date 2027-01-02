@@ -228,6 +228,7 @@ function Generator({ base, branches, onCancel, onSaved }: { base: string; branch
     onSuccess: (d) => {
       toast.success(d.message)
       void qc.invalidateQueries({ queryKey: ['exam-timetables'] })
+    void qc.invalidateQueries({ queryKey: ['calendar'] })
       onSaved(d.id)
     },
     onError: (e) => toast.error(errText(e)),
@@ -524,6 +525,7 @@ function SavedTimetable({ base, id, onBack }: { base: string; id: string; onBack
   const refresh = () => {
     void qc.invalidateQueries({ queryKey: ['exam-timetable', base, id] })
     void qc.invalidateQueries({ queryKey: ['exam-timetables'] })
+    void qc.invalidateQueries({ queryKey: ['calendar'] })
   }
   const publish = useMutation({
     mutationFn: async (published: boolean) => (await api.post(`${base}/${id}/publish`, { published })).data.data as { message: string },
@@ -546,6 +548,7 @@ function SavedTimetable({ base, id, onBack }: { base: string; id: string; onBack
     onSuccess: (d) => {
       toast.success(d.message)
       void qc.invalidateQueries({ queryKey: ['exam-timetables'] })
+    void qc.invalidateQueries({ queryKey: ['calendar'] })
       onBack()
     },
     onError: (e) => toast.error(errText(e)),
