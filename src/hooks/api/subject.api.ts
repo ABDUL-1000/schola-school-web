@@ -43,6 +43,8 @@ export interface CreateSubjectDTO {
   branchId: string
   name: string
   levels?: Array<string>
+  /** Senior classes: only students in these departments take it (empty = everyone). */
+  departmentIds?: Array<string>
 }
 
 export interface AssignTeacherDTO {

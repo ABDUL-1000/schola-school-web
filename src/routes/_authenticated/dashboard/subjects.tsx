@@ -1,3 +1,5 @@
+import { useQuery } from '@tanstack/react-query'
+import { api } from '@/lib/api'
 import { useState } from 'react'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import {
@@ -73,6 +75,8 @@ function SubjectsPage() {
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [editingSubject, setEditingSubject] = useState<SubjectItem | null>(null)
   const [form, setForm] = useState<CreateSubjectDTO>(emptyForm)
+  const { data: deptData } = useQuery({ queryKey: ['departments'], queryFn: async () => (await api.get('/school/department')).data })
+  const departments = ((deptData?.departments ?? []) as Array<{ id: string; name: string }>)
 
   const [viewDrawerOpen, setViewDrawerOpen] = useState(false)
   const [viewingSubject, setViewingSubject] = useState<SubjectItem | null>(null)
@@ -239,7 +243,7 @@ function SubjectsPage() {
         kind="book"
         title={sub.name}
         label={cover}
-        subtitle={levels.length ? levels.join(', ') : tr('Any level')}
+        subtitle={[levels.length ? levels.join(', ') : tr('Any level'), ...((sub.departments || []) as Array<{ name: string }>).map((d) => d.name)].join(' · ')}
         meta={[{ icon: <Users />, label: tr('{{n}} classes', { n: classes }) }]}
         actions={[
           { label: tr('View details'), icon: <Eye />, onSelect: () => openView(subject) },
@@ -256,7 +260,7 @@ function SubjectsPage() {
 
   const openEdit = (subject: SubjectItem) => {
     setEditingSubject(subject)
-    setForm({ branchId: subject.branchId, name: subject.name, levels: (subject as any).levels || [] })
+    setForm({ branchId: subject.branchId, name: subject.name, levels: (subject as any).levels || [], departmentIds: ((subject as any).departments || []).map((d: { id: string }) => d.id) })
     setDrawerOpen(true)
   }
 
@@ -582,6 +586,33 @@ function SubjectsPage() {
           </div>
           <p className="text-xs text-muted-foreground">{tr('Used to show the right subjects when setting up a class. Leave empty for any level.')}</p>
         </div>
+        {departments.length > 0 && (
+          <div className="space-y-2">
+            <Label>{tr('Departments (senior classes)')}</Label>
+            <div className="grid grid-cols-2 gap-2">
+              {departments.map((d) => {
+                const on = (form.departmentIds || []).includes(d.id)
+                return (
+                  <label key={d.id} className="flex items-center gap-2 text-sm">
+                    <Checkbox
+                      checked={on}
+                      onCheckedChange={(v) =>
+                        setForm((prev) => ({
+                          ...prev,
+                          departmentIds: v === true ? [...(prev.departmentIds || []), d.id] : (prev.departmentIds || []).filter((x) => x !== d.id),
+                        }))
+                      }
+                    />
+                    {d.name}
+                  </label>
+                )
+              })}
+            </div>
+            <p className="text-xs text-muted-foreground">
+              {tr('e.g. Physics → Science; Literature → Arts; Economics → Arts and Commercial. In senior classes only students in these departments take it. Leave empty for subjects everyone takes (English, Mathematics).')}
+            </p>
+          </div>
+        )}
       </AppDrawer>
 
       {/* Teacher Assignment Drawer */}

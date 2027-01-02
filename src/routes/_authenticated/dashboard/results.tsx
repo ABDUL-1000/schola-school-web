@@ -301,6 +301,10 @@ function ResultsIndexRoute() {
 
       broadsheet.subjects.forEach((sub: any) => {
         const bd = row.subjectBreakdowns?.[sub.id]
+        if (bd?.notTaken) {
+          line.push('n/a', 'n/a', 'n/a', 'n/a')
+          return
+        }
         line.push(bd?.caTotal ?? 0)
         line.push(bd?.examTotal ?? 0)
         line.push(bd?.totalScore ?? 0)
@@ -458,6 +462,12 @@ function ResultsIndexRoute() {
                 <Loader2 className="w-8 h-8 animate-spin text-primary" />
               </div>
             ) : broadsheet?.students ? (
+              <>
+              {broadsheet.rankedBy === 'average' && (
+                <p className="mb-2 text-xs text-muted-foreground">
+                  {tr("Students in different departments take different subjects, so positions go by average. 'n/a' marks a subject the student's department doesn't take.")}
+                </p>
+              )}
               <div className="rounded-md border overflow-x-auto">
                 <Table>
                   <TableHeader>
@@ -496,6 +506,9 @@ function ResultsIndexRoute() {
                         </TableCell>
                         <TableCell className="font-semibold sticky start-0 bg-background z-10">
                           {row.student.fullname}
+                          {row.student.department && (
+                            <div className="text-[10px] font-medium text-primary">{row.student.department}</div>
+                          )}
                         </TableCell>
                         <TableCell className="text-muted-foreground">
                           {row.student.regNumber || '-'}
@@ -510,6 +523,9 @@ function ResultsIndexRoute() {
                               colSpan={3}
                               className="border-s text-center p-1 font-mono text-[11px]"
                             >
+                              {bd?.notTaken ? (
+                                <span className="text-muted-foreground">{tr('n/a')}</span>
+                              ) : (
                               <div className="flex items-center justify-center gap-1.5">
                                 <span className="text-muted-foreground">{bd?.caTotal ?? '-'}</span>
                                 <span className="text-muted-foreground">/</span>
@@ -530,6 +546,7 @@ function ResultsIndexRoute() {
                                   </span>
                                 )}
                               </div>
+                              )}
                             </TableCell>
                           )
                         })}
@@ -587,6 +604,7 @@ function ResultsIndexRoute() {
                   </TableBody>
                 </Table>
               </div>
+              </>
             ) : null}
           </CardContent>
         </Card>
